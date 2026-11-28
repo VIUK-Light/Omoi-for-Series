@@ -1,4 +1,4 @@
-// All answers are choices for the current turn, never personality assessments.
+// An answer belongs to the current turn only and is never kept in completed turns.
 export const STORAGE_KEY = 'omoi-for-us:game:v1';
 export const GAME_VERSION = 4;
 export const DEFAULT_ROUNDS = 3;
@@ -77,7 +77,7 @@ function nextCard(state, cards, random) {
 }
 
 // The main player commits privately, everyone guesses, then one reveal and one
-// scoring step finish the turn. The optional conversation never adds points.
+// advance finish the turn. The optional conversation never adds another answer.
 export function advanceGame(state, action, cards, random = Math.random) {
   if (!state || !action) return state;
   if (action.type === 'CONTINUE') {
@@ -87,11 +87,13 @@ export function advanceGame(state, action, cards, random = Math.random) {
   if (state.screen === 'results') return state;
   const next = structuredClone(state);
   switch (action.type) {
-    case 'ANSWER':
-      if (state.screen !== 'choose' || !currentCard(state, cards)?.options.some(option => option.id === action.choice)) return state;
+    case 'ANSWER': {
+      if (state.screen !== 'choose') return state;
+      if (!['1', '2'].includes(action.choice)) return state;
       next.answer = action.choice;
       next.screen = 'guess';
       return next;
+    }
     case 'RESELECT':
       if (state.screen !== 'guess') return state;
       next.answer = null;
@@ -182,7 +184,11 @@ export function restoreGame(serialized, cards) {
     if (state.completedTurns.some((turn, index) => !turn || turn.playerId !== state.players[index % state.players.length].id || !pool.has(turn.questionId) || !validPlayers(turn.correctIds, turn.playerId) || Object.keys(turn).some(key => !['playerId', 'questionId', 'correctIds'].includes(key)))) return null;
     if (!validPlayers(state.correctIds, mainPlayer(state).id)) return null;
     const needsAnswer = ['guess', 'score'].includes(state.screen);
-    if (needsAnswer ? !currentCard(state, cards).options.some(option => option.id === state.answer) : state.answer !== null) return null;
+    if (needsAnswer) {
+      if (!['1', '2'].includes(state.answer)) return null;
+    } else {
+      if (state.answer !== null) return null;
+    }
     if (state.screen !== 'score' && (state.correctIds.length || state.conditionOpen)) return null;
     if (state.screen === 'results') {
       if (state.completedTurns.length !== (state.endedEarly ? state.turnIndex : totalTurns(state))) return null;

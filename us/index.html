@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Omoi for Us — 相手の選択を予想するゲーム</title>
-  <meta name="description" content="家族や友人と、相手の選択を予想して遊ぶOmoi for Us。2〜6人、スマホ1台。主役が画面で答えを選び、みんなが予想。当たった人は1点。">
+  <title>Omoi for Us — 相手の答えと理由を予想するゲーム</title>
+  <meta name="description" content="家族や友人と、相手の答えと理由を予想して遊ぶOmoi for Us。2〜6人、スマホ1台。主役が画面で答え、みんなが予想。得点はありません。">
   <link rel="canonical" href="https://omoi-for.viuk-light.org/us/">
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="fonts/omoi-us-ui-bold.woff2?v=us-rounds-5" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../shared/styles.css?v=us-rounds-5">
-  <link rel="stylesheet" href="game.css?v=us-rounds-5">
+  <link rel="preload" href="fonts/omoi-us-ui-bold.woff2?v=us-rounds-7" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../shared/styles.css?v=us-rounds-7">
+  <link rel="stylesheet" href="game.css?v=us-rounds-7">
 </head>
 <body data-audience="us">
   <a class="us-skip-link" href="#us-main">本文へ移動</a>
@@ -19,11 +19,11 @@
   </div>
   <dialog id="us-dialog" aria-labelledby="us-dialog-title">
     <h2 id="us-dialog-title">ここで終えますか？</h2>
-    <p>今の問いの得点は取り消し、ここまでの結果を表示します。</p>
+    <p>今の問いは記録せず、ここまでの結果を表示します。</p>
     <div class="us-dialog-actions"><button class="us-primary" data-action="confirm-finish" type="button">ここで終える</button><button class="us-secondary" data-action="cancel-finish" type="button">ゲームに戻る</button></div>
   </dialog>
   <p id="us-announcement" class="us-sr-only" role="status" aria-live="polite"></p>
   <noscript><p class="us-noscript">このゲームにはJavaScriptが必要です。<a href="howto.html">遊び方を見る</a></p></noscript>
-  <script type="module" src="app.js?v=us-rounds-5"></script>
+  <script type="module" src="app.js?v=us-rounds-7"></script>
 </body>
 </html>

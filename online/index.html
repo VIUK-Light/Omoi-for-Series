@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Omoi for Us — オンライン対戦</title>
+  <link rel="stylesheet" href="../us/game.css?v=us-rounds-7">
+  <style>
+    .online-lobby { max-width: 480px; margin: 0 auto; padding: 24px; }
+    .online-code { font-size: 32px; letter-spacing: 8px; text-align: center; padding: 16px; background: #f0f0f0; border-radius: 8px; margin: 16px 0; }
+    .online-players { list-style: none; padding: 0; }
+    .online-players li { padding: 8px; border-bottom: 1px solid #ddd; }
+    .online-guess { margin: 8px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
+    .online-guess .reason { color: #666; font-size: 14px; }
+    .online-revealed { background: #eef; padding: 12px; border-radius: 8px; margin: 8px 0; }
+  </style>
+</head>
+<body data-audience="us">
+  <div class="online-lobby">
+    <h1>Omoi for Us — オンライン</h1>
+    <div id="lobby">
+      <button id="create-room" class="us-primary">ルームを作る</button>
+      <div style="margin: 16px 0;">
+        <input id="room-code" placeholder="ルームコード" style="width: 100%; padding: 8px; font-size: 18px; text-transform: uppercase;">
+        <input id="player-name" placeholder="名前" style="width: 100%; padding: 8px; margin-top: 8px;">
+        <button id="join-room" class="us-secondary" style="width: 100%; margin-top: 8px;">参加する</button>
+      </div>
+    </div>
+    <div id="game" style="display: none;">
+      <div id="room-info"></div>
+      <div id="players-list"></div>
+      <div id="game-area"></div>
+    </div>
+  </div>
+  <script src="online.js"></script>
+</body>
+</html>

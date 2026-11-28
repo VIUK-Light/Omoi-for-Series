@@ -45,9 +45,9 @@ test('the committed answer survives reload and can only be reselected before rev
   state = advanceGame(state, { type: 'RESELECT' }, cards);
   assert.equal(state.screen, 'choose');
   assert.equal(state.answer, null);
-  state = advanceGame(state, { type: 'ANSWER', choice: '3' }, cards);
+  state = advanceGame(state, { type: 'ANSWER', choice: '2' }, cards);
   state = advanceGame(state, { type: 'REVEAL' }, cards);
-  assert.equal(state.answer, '3');
+  assert.equal(state.answer, '2');
   assert.equal(advanceGame(state, { type: 'RESELECT' }, cards), state);
   assert.equal(advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), state);
 });

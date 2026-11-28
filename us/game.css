@@ -1,5 +1,5 @@
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-rounds-5") format("woff2"); }
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-rounds-5") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-rounds-7") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-rounds-7") format("woff2"); }
 :root { --us-blue: #2947ef; --us-soft: #eef1fb; --us-ink: #272622; --us-line: #dedbd5; --us-muted: #77716b; --us-font: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 html { overflow-anchor: none; }
 body { --font-sans: var(--us-font); font-family: var(--us-font); }
@@ -69,38 +69,20 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-instruction { color: #625c54; font-size: 14px; line-height: 1.8; margin: 12px 0 0; overflow-wrap: anywhere; text-align: center; text-wrap: balance; width: min(100%, 340px); }
 .us-instruction span { display: block; }
 .us-actions { display: grid; gap: 4px; margin: 16px auto 0; width: min(100%, 340px); }
+.us-custom-answer { display: grid; gap: 8px; margin: 0 0 4px; width: 100%; }
+.us-custom-answer input { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
+.us-custom-answer input:focus { border-color: var(--us-blue); outline: none; }
+.us-custom-answer-text { font-size: 18px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
 .us-actions .us-text-button { justify-self: center; width: fit-content; }
 .us-actions .us-helper { margin: 2px 0 0; }
 .us-score-title { font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.6; margin: 0 0 16px; overflow-wrap: anywhere; }
 .us-revealed { align-items: center; background: transparent; border: 0; display: flex; font-size: 18px; font-weight: 700; gap: 10px; line-height: 1.65; padding: 0; text-align: left; width: 100%; }
 .us-revealed .us-choice-number { flex-basis: 28px; font-size: 14px; height: 28px; }
-.us-answer-edit-icon { color: var(--us-blue); flex: 0 0 15px; height: 15px; margin-left: auto; }
 .us-reason { color: var(--us-muted); font-size: 12px; line-height: 1.8; margin: 16px 0; }
-.us-score-label { color: #6b655e; font-size: 12px; font-weight: 700; line-height: 1.6; margin: 0 0 10px; text-align: left; }
-.us-scorers-heading { align-items: center; display: flex; gap: 8px; justify-content: space-between; margin: 0 0 6px; }
-.us-scorers-heading .us-score-label { margin: 0; }
-.us-all-correct { color: var(--us-blue); min-height: 44px; padding: 10px 0 10px 12px; }
 .us-public-answer { margin: 16px 0; text-align: left; }
 .us-answer-label { color: #625c54; display: block; font-size: 12px; line-height: 1.6; margin: 0 0 6px; text-align: left; }
 .us-public-answer p { align-items: flex-start; display: flex; font-size: 14px; gap: 8px; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
 .us-public-answer .us-choice-number { margin-top: 1px; }
-.us-scorers { display: grid; gap: 7px; }
-.us-scorer { align-items: center; background: #fff; border: 1px solid var(--us-line); border-radius: 8px; display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 10px; text-align: left; }
-.us-scorer[aria-pressed="true"] { background: #f2f4fd; border-color: var(--us-blue); }
-.us-checkbox { align-items: center; border: 1px solid #c7c4c0; border-radius: 4px; display: inline-flex; flex: 0 0 18px; height: 18px; justify-content: center; }
-.us-scorer[aria-pressed="true"] .us-checkbox { background: var(--us-blue); border-color: var(--us-blue); color: #fff; }
-.us-checkbox svg { height: 16px; width: 16px; }
-.us-scorer-name { min-width: 0; overflow-wrap: anywhere; }
-.us-point { color: var(--us-blue); font-size: 13px; margin-left: auto; white-space: nowrap; }
-.us-condition-reference { color: var(--us-muted); font-size: 11px; line-height: 1.8; margin-top: 8px; text-align: left; }
-.us-condition-reference summary { cursor: pointer; padding: 5px 0; }
-.us-condition-reference p { margin: 8px 0; white-space: pre-line; }
-.us-rank-list { display: grid; gap: 10px; list-style: none; margin: 28px 0; padding: 0; }
-.us-rank-row { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 16px; gap: 16px; line-height: 1.6; min-height: 56px; padding: 12px 0; }
-.us-rank-row.is-first { font-weight: 700; }
-.us-rank { color: var(--us-muted); flex: 0 0 32px; font-size: 12px; }
-.us-rank-name { min-width: 0; overflow-wrap: anywhere; }
-.us-rank-score { color: var(--us-blue); margin-left: auto; white-space: nowrap; }
 .us-discoveries { border-top: 1px solid var(--us-line); margin-top: 24px; padding-top: 20px; }
 .us-discoveries h2 { font-size: 18px; line-height: 1.6; margin: 0; }
 .us-discoveries p, .us-discoveries summary { font-size: 14px; line-height: 1.8; }
@@ -115,12 +97,10 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-large-text .us-condition-copy { font-size: 22px; }
 .us-large-text .us-option { font-size: 20px; min-height: 50px; }
 .us-large-text .us-question-reference, .us-large-text .us-public-answer p { font-size: 16px; }
-.us-large-text .us-condition-reference, .us-large-text .us-answer-label { font-size: 14px; }
-.us-large-text .us-scorer { font-size: 18px; min-height: 50px; }
+.us-large-text .us-answer-label { font-size: 14px; }
 .us-large-text .us-revealed { font-size: 22px; }
 .us-large-text .us-score-title { font-size: 24px; }
 .us-large-text .us-reason { font-size: 16px; }
-.us-large-text .us-score-label, .us-large-text .us-all-correct { font-size: 14px; }
 .us-large-text .us-instruction { width: min(100%, 480px); }
 .us-notice, .us-error { border-radius: 8px; font-size: 12px; line-height: 1.8; margin: 18px 0; padding: 12px 14px; }
 .us-notice { background: var(--us-soft); }
