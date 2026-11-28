@@ -22,9 +22,14 @@ test('adaptation tables reject missing rows, duplicate origins and incomplete ch
   const row = '1|問い|選択1|選択2|選択3|追加条件';
   assert.equal(readEdits(row, 1).size, 1);
   assert.equal(readEdits('1|最初。\\n次の文。|選択1|選択2|選択3|条件の文。', 1).get(1).prompt, '最初。\n次の文。');
+  const binary = readEdits('1|問い|はい|いいえ|追加条件', 1).get(1);
+  assert.deepEqual(binary.options, [{ id: '1', text: 'はい' }, { id: '2', text: 'いいえ' }]);
+  assert.equal(binary.condition, '追加条件');
   assert.throws(() => readEdits(row, 2), /2問/u);
   assert.throws(() => readEdits(`${row}\n${row}`, 1), /対応/u);
   assert.throws(() => readEdits('1|問い|選択1|選択2||追加条件', 1), /対応/u);
+  assert.throws(() => readEdits('1|問い|選択1|追加条件', 1), /対応/u);
+  assert.throws(() => readEdits('1|問い|選択1|選択2|選択3|選択4|追加条件', 1), /対応/u);
 });
 
 test('draft play is local-only, explicit, and cannot leak pending adaptations into a published release', () => {

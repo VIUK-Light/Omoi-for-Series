@@ -52,5 +52,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const data = read('shared/questions/us.json');
   const issues = validateUsDataset(data, read('shared/series-manifest.json'));
   if (issues.length) { issues.forEach(issue => console.error(`FAIL: ${issue}`)); process.exitCode = 1; }
-  else console.log('PASS: Us 316問（家族166・友人150）— 1対1の原文対応、3選択肢、個別の条件変更、公開ゲート');
+  else console.log('PASS: Us 316問（家族166・友人150）— 1対1の原文対応、2〜3選択肢、個別の条件変更、公開ゲート');
 }

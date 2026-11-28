@@ -1,0 +1,23 @@
+name = "omoi-for-us-online"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[durable_objects]
+bindings = [
+  { name = "ROOM", class_name = "Room" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["Room"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "omoi-for-us"
+database_id = ""
+
+[vars]
+ENVIRONMENT = "production"
+MAX_PLAYERS = "6"
+VOICE_MAX_SECONDS = "30"
+ROOM_TTL_MS = "0"
