@@ -36,6 +36,7 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .wordmark { color: #272622; font-family: var(--font-sans); font-size: 18px; font-weight: 700; letter-spacing: -.025em; text-decoration: none; white-space: nowrap; }
 .brand-prefix { color: #272622; }
 .brand-target { color: var(--accent); }
+.brand-live { color: #9a948c; font-size: .66em; font-weight: 400; letter-spacing: .04em; }
 .header-actions { align-items: center; display: flex; gap: 16px; }
 .text-button { background: transparent; border: 0; color: var(--muted); cursor: pointer; font-size: 12px; line-height: 1.5; min-height: 40px; padding: 9px 0; white-space: nowrap; }
 .text-link { align-content: center; text-decoration: none; }
@@ -241,6 +242,8 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 }
 
 /* Couplesオンライン(開発プレビュー・LAN限定) */
+.online-room-code { color: #9a948c; font-size: 11px; letter-spacing: .04em; margin-left: 10px; }
+.online-resume-note { background: var(--accent-soft); border-radius: 10px; color: #6a6059; margin-top: 14px; padding: 12px 14px; }
 .online-code { align-items: center; background: #f6f5f2; border: 1px solid var(--line); border-radius: 12px; color: #272622; display: flex; font-size: clamp(24px, 7vw, 32px); font-variant-numeric: tabular-nums; font-weight: 700; justify-content: center; letter-spacing: .26em; margin: 16px 0 0; min-height: 68px; padding: 14px; text-indent: .26em; }
 .online-join-input { background: #fff; border: 1px solid var(--line); border-radius: 10px; color: #272622; font-size: 16px; line-height: 1.5; min-height: 46px; padding: 10px 12px; width: 100%; }
 .online-join-input:focus { border-color: #2947ef; outline: none; }

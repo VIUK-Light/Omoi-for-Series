@@ -3,7 +3,7 @@
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
-import { questionCardFrameMarkup, focusQuestionCard } from '../shared/question-card.mjs';
+import { questionCardFrameMarkup, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
@@ -69,6 +69,7 @@ export function createUsOnlineController({
   function primary(label, action, extra = '') {
     return `<button class="us-primary" data-action="${action}" type="button" ${extra}>${label}</button>`;
   }
+  const liveFrameMarkup = props => questionCardFrameMarkup({ ...props, brandSuffix: 'Live' });
   function notices() {
     const items = [];
     if (connectionLost) items.push('<p class="us-notice" role="status">接続が切れています。再接続しています…</p>');
@@ -79,7 +80,7 @@ export function createUsOnlineController({
     const finish = inSession && view?.you?.host && !['lobby', 'results'].includes(view.screen)
       ? '<button class="us-text-button" data-action="finish" type="button">ここで終える</button>' : '';
     const largeText = isLargeText();
-    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a>${inSession
+    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${inSession
       ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button>${finish}</div>`
       : `<a class="us-text-link" href="${escape(howtoHref)}">遊び方</a>`}</header>`;
   }
@@ -184,7 +185,7 @@ export function createUsOnlineController({
         <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
       return;
     }
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: 'waiting', target: 'Us', className: 'us-question', revealed: false, frontLabel: '問いを選択中', backLabel: 'おまけの会話', frontContent: '<p class="us-reason">問いが決まると、予想に進みます。</p>', backContent: '<p class="us-reason">おまけの会話は公開のあとに。</p>' })}
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: 'waiting', target: 'Us', className: 'us-question', revealed: false, frontLabel: '問いを選択中', backLabel: 'おまけの会話', frontContent: '<p class="us-reason">問いが決まると、予想に進みます。</p>', backContent: '<p class="us-reason">おまけの会話は公開のあとに。</p>' })}
       <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
   }
 
@@ -199,11 +200,11 @@ export function createUsOnlineController({
       const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options" aria-label="2つの選択肢">${options}</ol>
         <div class="online-reason"><p class="online-reason-label">あなたの理由</p><textarea id="online-reason" maxlength="100" placeholder="例:みんなのペースを乱したくないから">${escape(mainDraft.reason)}</textarea></div>`;
       const ready = mainDraft.choice && mainDraft.reason.trim();
-      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
+      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
         <div class="us-actions">${primary('答えを送る', 'send-answer', ready ? '' : 'disabled')}<p class="us-helper">${v.ownAnswer ? '送信済みです。公開までは送り直せます。' : '送ると、答えと理由は隠れます。'}</p>${passButton(v)}</div>`, true);
       return;
     }
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えと理由は公開まで表示されません。</p>`, backContent: cardBack(card) })}
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えと理由は公開まで表示されません。</p>`, backContent: cardBack(card) })}
       <div class="us-actions">${passButton(v)}</div>`, true);
   }
 
@@ -215,7 +216,7 @@ export function createUsOnlineController({
       : '<span>答えと、主役がどう考えているかを予想して送ってください。</span>';
     if (isMain) {
       const waiting = v.guesses.map(guess => `<li><span>${escape(nameOf(v, guess.playerId))}</span><span class="online-mark${guess.guessed ? ' is-guessed' : ''}">${guess.guessed ? '予想ずみ' : '予想まち'}</span></li>`).join('');
-      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: cardBack(card) })}
+      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: cardBack(card) })}
         <h2 class="online-guess-title">予想の進み</h2><ul class="online-waiting" aria-live="polite">${waiting}</ul>
         <div class="us-actions">${primary('答えを公開', 'reveal')}<p class="us-helper">みんなの予想がそろったらタップしてください。</p>${passButton(v)}</div>`, true);
       return;
@@ -224,7 +225,7 @@ export function createUsOnlineController({
     const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options online-guess-form" aria-label="予想を選ぶ">${options}</ol>
       <div class="online-reason"><p class="online-reason-label">主役の考えの予想</p><textarea id="online-reason" maxlength="100" placeholder="主役はこう考えているはず…">${escape(guessDraft.reason)}</textarea></div>${recorderMarkup(v)}`;
     const sent = Boolean(v.ownGuess);
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
       <div class="us-actions">${primary(sent ? '予想を送り直す' : '予想を送る', 'send-guess', guessDraft.choice ? '' : 'disabled')}<p class="us-helper">${sent ? '送信済みです。公開までは送り直せます。' : '選んでから送ってください。'}</p>${passButton(v)}</div>`, true);
   }
 

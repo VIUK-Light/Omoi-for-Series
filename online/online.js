@@ -1,7 +1,7 @@
 // Standalone entry point for /online/ (Omoi for Us — Omoi Live).
 // Reuses the shared Us Omoi Live controller in ../us/us-online.mjs.
 import { playableCards } from '../us/deck.mjs';
-import { createUsOnlineController } from '../us/us-online.mjs';
+import { createUsOnlineController } from '../us/us-online.mjs?v=us-live-2';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -25,11 +25,11 @@ const online = createUsOnlineController({
 function renderLoadState() {
   app.setAttribute('aria-busy', String(loadState === 'loading'));
   if (loadState === 'loading') {
-    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">接続を準備しています。</h1></main>`;
+    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">接続を準備しています。</h1></main>`;
   } else if (loadState === 'unpublished') {
-    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div></main>`;
+    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div></main>`;
   } else if (loadState === 'error') {
-    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">開けませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions"><button class="us-primary" data-action="retry" type="button">もう一度読み込む</button></div></main>`;
+    app.innerHTML = `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header><main id="us-main"><h1 class="us-page-title" tabindex="-1">開けませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions"><button class="us-primary" data-action="retry" type="button">もう一度読み込む</button></div></main>`;
   }
 }
 

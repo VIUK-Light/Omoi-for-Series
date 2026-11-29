@@ -12,6 +12,7 @@ async function newPlayer(browser) {
   // First load fetches the whole question dataset, so allow more than the default.
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
+  await expect(page.locator('.us-brand .brand-live')).toHaveText('Live');
   return page;
 }
 
