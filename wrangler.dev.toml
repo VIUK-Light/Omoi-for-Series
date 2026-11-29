@@ -22,6 +22,8 @@ bucket_name = "omoi-for-us-voice"
 ENVIRONMENT = "development"
 MAX_PLAYERS = "6"
 VOICE_MAX_SECONDS = "30"
+TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+TURNSTILE_HOSTNAMES = "127.0.0.1,localhost" 
 
 [dev]
 # Bound to all interfaces so other devices on the same LAN can play.
