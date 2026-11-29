@@ -185,9 +185,6 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .hub-links .brand-target { color: var(--series-accent); }
 .hub-links small { color: #888078; font-size: 12px; grid-column: 1; line-height: 1.6; }
 .hub-links b { color: #888078; font-size: 18px; font-weight: 400; grid-column: 2; grid-row: 1 / span 2; }
-.hub-sublinks { border-bottom: 1px solid var(--line); padding: 0 0 14px; }
-.hub-sublinks a { color: #888078; font-size: 12px; text-decoration: none; }
-.hub-sublinks a:hover { color: #272622; }
 
 @media (max-width: 640px) {
   .site-shell, .hub-shell { padding: 20px 22px 18px; }
