@@ -331,3 +331,20 @@ test('reloading an extended game preserves the originally chosen length for a fr
   expect((await snapshot(page)).rounds).toBe(1);
   await expect(page.locator('.us-progress')).toContainText('1 / 1 周目');
 });
+
+
+test('a fresh navigation does not restore a saved play mode', async ({ page }) => {
+  await page.goto('/us/');
+  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  // Fresh navigation (not a reload) must not auto-jump into the saved choice.
+  await page.goto('/us/');
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+});
+
+test('reloading restores the saved play mode', async ({ page }) => {
+  await page.goto('/us/');
+  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+});

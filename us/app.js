@@ -3,6 +3,7 @@ import { playableCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
 import { createUsOnlineController } from './us-online.mjs?v=us-live-2';
+import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -18,7 +19,8 @@ const MODE_KEY = 'omoi-for-us:play-mode:v1';
 let showIntro = true;
 try { showIntro = sessionStorage.getItem(INTRO_KEY) !== 'true'; } catch { /* Show the introduction when storage is unavailable. */ }
 let playMode = roomParam ? 'live' : null;
-if (!playMode) {
+if (!playMode && isReloadNavigation()) {
+  // 再読み込みのときだけ保存済みのあそびかたに戻る。普通の移動では最初から選ぶ。
   try {
     const savedMode = sessionStorage.getItem(MODE_KEY);
     if (savedMode === 'live' || savedMode === 'offline') playMode = savedMode;
@@ -110,6 +112,8 @@ function readSavedGame() {
       names = restored.players.map(player => player.name);
       rounds = [1, 3, 5].includes(restored.initialRounds) ? restored.initialRounds : DEFAULT_ROUNDS;
       showIntro = false;
+      // デッキが違う場合もオフラインのセットアップ画面を出すため、あそびかたをオフラインに寄せる。
+      playMode = 'offline';
       const label = restored.audience === 'family' ? '家族用' : '友人用';
       notice = `${label}のゲームが残っています。前のゲームへ戻るか、新しいゲームをはじめられます。`;
       return;
@@ -337,7 +341,7 @@ async function load() {
       render();
       return;
     }
-    const resumedOnline = await online.tryResume();
+    const resumedOnline = isReloadNavigation() ? await online.tryResume() : false;
     if (resumedOnline) {
       playMode = 'live';
       savePlayMode();

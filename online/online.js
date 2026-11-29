@@ -2,6 +2,7 @@
 // Reuses the shared Us Omoi Live controller in ../us/us-online.mjs.
 import { playableCards } from '../us/deck.mjs';
 import { createUsOnlineController } from '../us/us-online.mjs?v=us-live-2';
+import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -56,7 +57,7 @@ async function load() {
     }
     cards = playable.cards;
     loadState = 'ready';
-    const resumed = await online.tryResume();
+    const resumed = isReloadNavigation() ? await online.tryResume() : false;
     if (resumed) return;
     online.enter({
       action: roomParam ? 'join' : null,

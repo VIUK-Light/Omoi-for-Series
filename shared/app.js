@@ -9,6 +9,7 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-4";
+import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
 const audience = document.body.dataset.audience;
@@ -95,7 +96,8 @@ if (audience === "couples") {
   if (onlineRoomCode) {
     playMode = "live";
     liveAction = "join";
-  } else {
+  } else if (isReloadNavigation()) {
+    // 再読み込みのときだけ保存済みのあそびかたに戻る。普通の移動では最初から選ぶ。
     try {
       const savedMode = sessionStorage.getItem(COUPLES_MODE_KEY);
       if (savedMode === "live" || savedMode === "offline") playMode = savedMode;
@@ -463,7 +465,7 @@ async function loadQuestions() {
     displayCopies = assertDisplayCopy(await displayResponse.json(), audience, Array.isArray(data) ? data : data.questions);
     app.setAttribute("data-question-count", String(questions.length));
     loadState = questions.length ? "ready" : developmentPreview ? "preview-empty" : "empty";
-    if (audience === "couples" && loadState === "ready") {
+    if (audience === "couples" && loadState === "ready" && isReloadNavigation()) {
       // 再読み込みでCouplesオンラインのセッションが残っていたら同じ座席へ復帰する。
       const resumed = await resumeCouplesOnline({
         questions,
