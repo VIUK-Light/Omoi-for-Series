@@ -44,6 +44,81 @@ async function openJoinRoom(page) {
   await expect(page.getByRole('button', { name: '合流する' })).toBeEnabled({ timeout: 15000 });
 }
 
+async function startLivePair(browser, { deep = false } = {}) {
+  const host = await newPage(browser);
+  await openCreateRoom(host);
+  if (deep) await host.getByRole('button', { name: 'Deep' }).click();
+  await host.locator('#couples-online-name').fill('かなと');
+  await host.getByRole('button', { name: '部屋を作る' }).click();
+  const code = (await host.locator('.online-code').textContent()).trim();
+  expect(code).toMatch(/^[A-Z2-9]{6}$/u);
+
+  const partner = await newPage(browser);
+  await openJoinRoom(partner);
+  await partner.locator('#couples-online-name').fill('ユウ');
+  await partner.locator('#couples-online-code').fill(code);
+  await partner.getByRole('button', { name: '合流する' }).click();
+
+  await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
+  await host.getByRole('button', { name: '問いを選ぶ' }).click();
+  await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  return { host, partner, code, prompt: await host.locator('#main-question').textContent() };
+}
+
+async function submitLiteRound(host, partner, { a = 'わたしはこの意見に賛成の気持ち', b = 'わたしはどちらかというと反対', pa = 'ユウはきっと反対だと思う', pb = 'かなとは賛成側だと思う' } = {}) {
+  await host.locator('#couples-thought').fill(a);
+  await host.getByRole('button', { name: '意見を送る' }).click();
+  await expect(host.locator('.couples-writing-status')).toContainText('送信済み');
+  await expect(host.getByRole('button', { name: '意見を送り直す' })).toBeVisible();
+  await expect(partner.locator('.couples-writing-status')).toContainText('相手は送信済み', { timeout: 10000 });
+
+  await partner.locator('#couples-thought').fill(b);
+  await partner.getByRole('button', { name: '意見を送る' }).click();
+
+  await expect(host.locator('#couples-prediction')).toBeVisible({ timeout: 10000 });
+  await expect(partner.locator('#couples-prediction')).toBeVisible();
+  await expect(host.locator('.online-own-note')).toContainText(a);
+  await host.locator('#couples-prediction').fill(pa);
+  await host.getByRole('button', { name: '予想を送る' }).click();
+  await expect(partner.locator('.couples-prediction-status')).toContainText('相手は送信済み', { timeout: 10000 });
+
+  await partner.locator('#couples-prediction').fill(pb);
+  await partner.getByRole('button', { name: '予想を送る' }).click();
+  await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
+}
+
+async function submitDeepMain(host, partner) {
+  await host.locator('[data-stance="自分の立場"][data-value="賛成"]').click();
+  await host.locator('#couples-thought').fill('この事案には賛成の立場でいる');
+  await host.getByRole('button', { name: '意見を送る' }).click();
+  await expect(partner.locator('.couples-writing-status')).toContainText('相手は送信済み', { timeout: 10000 });
+
+  await partner.locator('[data-stance="自分の立場"][data-value="反対"]').click();
+  await partner.locator('#couples-thought').fill('わたしは反対の立場を取る');
+  await partner.getByRole('button', { name: '意見を送る' }).click();
+
+  await expect(host.getByText('相手の立場の予想')).toBeVisible({ timeout: 10000 });
+  await expect(host.locator('.online-own-note')).toContainText('賛成');
+  await host.locator('[data-stance="相手の立場"][data-value="反対"]').click();
+  await host.getByRole('button', { name: '予想を送る' }).click();
+  await expect(partner.locator('.couples-prediction-status')).toContainText('相手は送信済み', { timeout: 10000 });
+
+  await partner.locator('[data-stance="相手の立場"][data-value="賛成"]').click();
+  await partner.getByRole('button', { name: '予想を送る' }).click();
+  await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
+}
+
+async function answerDeep(host, partner, hostAnswer, partnerAnswer) {
+  const prompt = await host.locator('.deep-question-text').textContent();
+  await host.locator('#couples-deep').fill(hostAnswer);
+  await host.getByRole('button', { name: '答えを送る' }).click();
+  await expect(partner.locator('.couples-deep-status')).toContainText('相手は送信済み', { timeout: 10000 });
+  await partner.locator('#couples-deep').fill(partnerAnswer);
+  await partner.getByRole('button', { name: '答えを送る' }).click();
+  await expect(host.getByRole('heading', { name: 'ふたりの答え' })).toBeVisible({ timeout: 10000 });
+  return prompt;
+}
+
 test('a Lite question opens in the published build where draft follow-ups are unavailable', async ({ browser }) => {
   const host = await newPage(browser, { published: true });
   await openCreateRoom(host);
@@ -62,49 +137,30 @@ test('a Lite question opens in the published build where draft follow-ups are un
 
   // The card must still render instead of throwing on a null follow-up.
   await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
-  await expect(host.getByText('あなたの考え')).toBeVisible();
+  await expect(host.getByText('あなたの意見')).toBeVisible();
   await expect(host.locator('#follow-up-question')).not.toHaveText('');
+  await expect(host.locator('.online-reason textarea')).toHaveCount(1);
   await expect(partner.locator('#main-question')).toBeVisible({ timeout: 10000 });
 });
 
 test('a partner who leaves mid-session can rejoin by name and continue', async ({ browser }) => {
-  const host = await newPage(browser);
-  await openCreateRoom(host);
-  await host.locator('#couples-online-name').fill('かなと');
-  await host.getByRole('button', { name: '部屋を作る' }).click();
-  const code = (await host.locator('.online-code').textContent()).trim();
+  const { host, partner, code } = await startLivePair(browser);
 
-  const partner = await newPage(browser);
-  await openJoinRoom(partner);
-  await partner.locator('#couples-online-name').fill('ユウ');
-  await partner.locator('#couples-online-code').fill(code);
-  await partner.getByRole('button', { name: '合流する' }).click();
-  await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
-
-  await host.getByRole('button', { name: '問いを選ぶ' }).click();
-  await expect(partner.locator('#main-question')).toBeVisible({ timeout: 10000 });
-
-  // Leaving mid-question clears the tab session but keeps the server seat.
-  await partner.getByRole('button', { name: 'オンラインをやめる' }).click();
-  await expect(partner.getByText(/前回のルーム/)).toContainText(code);
+  // Closing the tab drops the connection but keeps the server seat.
+  await partner.close();
   await expect(host.getByText(/相手は接続を切っています/)).toBeVisible({ timeout: 10000 });
 
   // The same name + code reclaims the seat without a reload.
-  await partner.getByRole('button', { name: /合流する/ }).click();
-  await partner.locator('#couples-online-name').fill('ユウ');
-  await expect(partner.locator('#couples-online-code')).toHaveValue(code);
-  await partner.getByRole('button', { name: '合流する' }).click();
-  await expect(partner.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  const returning = await newPage(browser);
+  await openJoinRoom(returning);
+  await returning.locator('#couples-online-name').fill('ユウ');
+  await returning.locator('#couples-online-code').fill(code);
+  await returning.getByRole('button', { name: '合流する' }).click();
+  await expect(returning.locator('#main-question')).toBeVisible({ timeout: 10000 });
   await expect(host.getByText(/相手は接続を切っています/)).toHaveCount(0, { timeout: 10000 });
 
   // The resumed seat can finish the same question.
-  await host.locator('#couples-thought').fill('ホストの考え');
-  await host.locator('#couples-prediction').fill('相手はこう考える');
-  await host.getByRole('button', { name: '答えを送る' }).click();
-  await partner.locator('#couples-thought').fill('戻ってきた考え');
-  await partner.locator('#couples-prediction').fill('ホストはこう考える');
-  await partner.getByRole('button', { name: '答えを送る' }).click();
-  await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
+  await submitLiteRound(host, returning, { b: '戻ってきた考え', pb: 'ホストはこう考える' });
   await expect(host.getByText('戻ってきた考え')).toBeVisible();
 });
 
@@ -120,98 +176,112 @@ test('the offline Couples flow keeps working after choosing 通常のOmoi', asyn
   await expect(page.getByText('おつかれさま')).toBeVisible();
 });
 
-test('two partners create or join via Omoi Live, write and get their entries revealed together', async ({ browser }) => {
-  const host = await newPage(browser);
-  await openCreateRoom(host);
-  await host.locator('#couples-online-name').fill('かなと');
-  await host.getByRole('button', { name: '部屋を作る' }).click();
-  const code = (await host.locator('.online-code').textContent()).trim();
-  expect(code).toMatch(/^[A-Z2-9]{6}$/u);
+test('two partners write, predict each other and get the round revealed together', async ({ browser }) => {
+  const { host, partner, prompt } = await startLivePair(browser);
 
-  const partner = await newPage(browser);
-  await openJoinRoom(partner);
-  await partner.locator('#couples-online-name').fill('ユウ');
-  await partner.locator('#couples-online-code').fill(code);
-  await partner.getByRole('button', { name: '合流する' }).click();
-
-  // Both see the shared room; the host draws the question.
-  await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
-  await host.getByRole('button', { name: '問いを選ぶ' }).click();
-
-  // Writing: each side sees the same question card and their own form only.
-  await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  // Writing: each side sees the same card and only their own opinion field.
   await expect(host.locator('#question-card .brand-live').first()).toHaveText('Live');
-  const prompt = await host.locator('#main-question').textContent();
   await expect(partner.locator('#main-question')).toHaveText(prompt);
-  await expect(partner.locator('.online-reason textarea')).toHaveCount(2);
-  await expect(host.locator('.selection-note')).toContainText('相手の記入を待って');
+  await expect(partner.locator('.online-reason textarea')).toHaveCount(1);
+  await expect(host.locator('.couples-writing-status')).toContainText('まだ送信していません');
 
-  await host.locator('#couples-thought').fill('わたしはこの意見に賛成の気持ち');
-  await host.locator('#couples-prediction').fill('ユウはきっと反対だと思う');
-  await host.getByRole('button', { name: '答えを送る' }).click();
-  await expect(host.locator('.selection-note')).toContainText('相手の記入を待って');
-  await expect(partner.locator('.selection-note')).toContainText('相手は記入ずみ', { timeout: 10000 });
+  await submitLiteRound(host, partner);
 
-  await partner.locator('#couples-thought').fill('わたしはどちらかというと反対');
-  await partner.locator('#couples-prediction').fill('かなとは賛成側だと思う');
-  await partner.getByRole('button', { name: '答えを送る' }).click();
-
-  // Auto-reveal: both entries appear on both screens with the predictions.
+  // The prediction step shows the author's own opinion but never the partner's.
   await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
   await expect(partner.getByText('ふたりの考え')).toBeVisible();
   await expect(host.getByText('わたしはこの意見に賛成の気持ち')).toBeVisible();
   await expect(host.getByText('わたしはどちらかというと反対')).toBeVisible();
+  await expect(host.getByText('お互いの予想')).toBeVisible();
   await expect(partner.getByText('かなとは賛成側だと思う')).toBeVisible();
   await expect(host.getByRole('button', { name: '次の問いへ' })).toBeVisible();
   await expect(partner.getByText('ホストが次を選びます。')).toBeVisible();
 
-  // Next question: back to the shared selection state.
+  // Next question: both sides go straight to the next writing screen.
   await host.getByRole('button', { name: '次の問いへ' }).click();
-  await expect(host.getByText('ふたりのルーム')).toBeVisible({ timeout: 10000 });
-  await expect(partner.getByText('ふたりのルーム')).toBeVisible();
+  await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  await expect(host.locator('#main-question')).not.toHaveText(prompt);
+  await expect(partner.locator('#main-question')).toHaveText(await host.locator('#main-question').textContent());
+  await expect(host.getByText('ふたりのルーム')).toHaveCount(0);
+  await expect(partner.getByText('ふたりのルーム')).toHaveCount(0);
 });
 
-test('a deep (episode) question works without the joining partner selecting Deep beforehand', async ({ browser }) => {
-  const host = await newPage(browser);
-  await openCreateRoom(host);
-  await host.getByRole('button', { name: 'Deep' }).click();
-  await host.locator('#couples-online-name').fill('かなと');
-  await host.getByRole('button', { name: '部屋を作る' }).click();
-  const code = (await host.locator('.online-code').textContent()).trim();
+test('a deep question runs the stance prediction and two written follow-ups', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser, { deep: true });
 
-  const partner = await newPage(browser);
-  await openJoinRoom(partner);
-  await partner.locator('#couples-online-name').fill('ユウ');
-  await partner.locator('#couples-online-code').fill(code);
-  await partner.getByRole('button', { name: '合流する' }).click();
-
-  await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
-  await host.getByRole('button', { name: '問いを選ぶ' }).click();
-  await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
-
-  // Deep writing: stance vote + thought + the partner's stance prediction.
+  // Writing: the case stance and the opinion, no partner prediction yet.
   await expect(host.getByText('この事案に賛成？反対？')).toBeVisible();
   await expect(host.locator('[data-stance="自分の立場"][aria-pressed="true"]')).toHaveCount(0);
-  await host.locator('[data-stance="自分の立場"][data-value="賛成"]').click();
-  await host.locator('#couples-thought').fill('この事案には賛成の立場でいる');
-  await host.locator('[data-stance="相手の立場"][data-value="反対"]').click();
-  await expect(host.getByRole('button', { name: '答えを送る' })).toBeEnabled();
-  await host.getByRole('button', { name: '答えを送る' }).click();
-  // The partner (still writing) sees the marker that the main side submitted.
-  await expect(partner.locator('.selection-note')).toContainText('相手は記入ずみ', { timeout: 10000 });
+  await expect(host.locator('[data-stance="相手の立場"]')).toHaveCount(0);
 
-  await partner.locator('[data-stance="自分の立場"][data-value="賛成"]').waitFor({ timeout: 10000 });
-  await partner.locator('[data-stance="自分の立場"][data-value="反対"]').click();
-  await partner.locator('#couples-thought').fill('わたしは反対の立場を取る');
-  await partner.locator('[data-stance="相手の立場"][data-value="賛成"]').click();
-  await partner.getByRole('button', { name: '答えを送る' }).click();
+  await submitDeepMain(host, partner);
 
-  await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
+  // The main reveal scores both stance predictions.
   await expect(host.locator('.couples-compare').first()).toContainText('賛成');
   await expect(host.locator('.couples-compare').first()).toContainText('反対');
-  // Host predicted 反対 for the partner and was right.
   await expect(host.locator('.couples-compare').nth(1)).toContainText('的中');
-  await expect(partner.getByRole('button', { name: 'オンラインをやめる' })).toBeVisible();
+  await expect(partner.locator('.couples-compare').nth(1)).toContainText('的中');
+
+  // Deep follow-ups: text only, one at a time, revealed after both answer.
+  // Some episodes carry three follow-ups after the shared opening, so read the
+  // total from the progress line instead of assuming two.
+  await expect(host.getByRole('button', { name: '深い問いへ' })).toBeVisible();
+  await expect(partner.getByText('ホストが深い問いへ進みます。')).toBeVisible();
+  await host.getByRole('button', { name: '深い問いへ' }).click();
+  await expect(host.getByText(/深い問い 1 \/ \d+/)).toBeVisible({ timeout: 10000 });
+  await expect(host.locator('[data-stance]')).toHaveCount(0);
+  const total = Number((await host.locator('.progress').textContent()).match(/1 \/ (\d+)/)[1]);
+  expect(total).toBeGreaterThanOrEqual(2);
+  expect(total).toBeLessThanOrEqual(3);
+  const prompts = [];
+  for (let index = 1; index <= total; index += 1) {
+    if (index > 1) {
+      await host.getByRole('button', { name: '次の深い問いへ' }).click();
+      await expect(host.getByText(`深い問い ${index} / ${total}`)).toBeVisible({ timeout: 10000 });
+    }
+    const prompt = await answerDeep(host, partner, `ホストの深い答え${index}`, `パートナーの深い答え${index}`);
+    prompts.push(prompt.trim());
+    await expect(host.getByText(`ホストの深い答え${index}`)).toBeVisible();
+    await expect(partner.getByText(`パートナーの深い答え${index}`)).toBeVisible();
+  }
+  expect(prompts.every(Boolean)).toBe(true);
+  expect(new Set(prompts).size).toBe(prompts.length);
+
+  // The last follow-up leads to the next main question.
+  await host.getByRole('button', { name: '次の問いへ' }).click();
+  await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  await expect(host.getByText('この事案に賛成？反対？')).toBeVisible();
+});
+
+test('今日はここまで warns first, shows the round recap, then resets both players', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser);
+  await submitLiteRound(host, partner);
+  await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
+
+  // The warning can be cancelled and the room continues.
+  await host.getByRole('button', { name: '今日はここまでにする' }).click();
+  await expect(host.getByText('今日はここまでにしますか？')).toBeVisible();
+  await host.getByRole('button', { name: 'まだ続ける' }).click();
+  await expect(host.getByText('ふたりの考え')).toBeVisible();
+
+  // Confirming ends the room for both and shows today's recap.
+  await host.getByRole('button', { name: '今日はここまでにする' }).click();
+  await host.getByRole('button', { name: '今日はここまでにする' }).click();
+  await expect(host.getByRole('heading', { name: '今日はここまで' })).toBeVisible({ timeout: 10000 });
+  await expect(host.getByText('1問、話しました。')).toBeVisible();
+  await expect(host.locator('.couples-recap')).toContainText('わたしはこの意見に賛成の気持ち');
+  await expect(partner.getByRole('heading', { name: '今日はここまで' })).toBeVisible({ timeout: 10000 });
+  await expect(partner.getByText('相手が今日はここまでにしました。')).toBeVisible();
+  expect(new URL(host.url()).searchParams.get('room')).toBeNull();
+  expect(new URL(partner.url()).searchParams.get('room')).toBeNull();
+
+  // Returning to the start clears the saved mode and shows the chooser.
+  await host.getByRole('button', { name: '最初へ戻る' }).click();
+  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await partner.getByRole('button', { name: '最初へ戻る' }).click();
+  await expect(partner.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await host.reload();
+  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible({ timeout: 15000 });
 });
 
 test('Couples Omoi Live validates errors on join and supports back navigation', async ({ browser }) => {

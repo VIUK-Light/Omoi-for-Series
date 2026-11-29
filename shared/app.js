@@ -8,7 +8,7 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-2";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-4";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
 const audience = document.body.dataset.audience;
@@ -471,6 +471,7 @@ async function loadQuestions() {
         selectedIntensity,
         appElement: app,
         onStopped: handleCouplesOnlineStop,
+        onEnded: handleCouplesOnlineEnded,
       });
       if (resumed) return;
     }
@@ -483,7 +484,7 @@ async function loadQuestions() {
   }
 }
 
-function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false) {
+function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false, resetToStart = false) {
   onlineError = reason || "";
   if (forgetRoom) onlineRoomCode = "";
   else if (roomCode) onlineRoomCode = roomCode.trim().toUpperCase();
@@ -492,9 +493,19 @@ function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false)
     if (fromUrl) onlineRoomCode = fromUrl.trim().toUpperCase();
   }
   if (!reason) liveAction = null;
-  playMode = "live";
+  playMode = resetToStart ? null : "live";
   savePlayMode();
   render();
+}
+
+// 「今日はここまで」でルームを終えたら、次に開いたときにいきなりLiveへ
+// 戻らないよう、保存済みのあそびかたも消す(結果画面はオンライン側が持つ)。
+function handleCouplesOnlineEnded() {
+  playMode = null;
+  liveAction = null;
+  onlineRoomCode = "";
+  onlineError = "";
+  savePlayMode();
 }
 
 app.addEventListener("click", (event) => {
@@ -578,7 +589,7 @@ app.addEventListener("click", (event) => {
         break;
       }
       onlineError = "";
-      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop });
+      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded });
       break;
     }
     case "start-live-join": {
@@ -592,7 +603,7 @@ app.addEventListener("click", (event) => {
         break;
       }
       onlineError = "";
-      startCouplesOnline({ code, name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop });
+      startCouplesOnline({ code, name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded });
       break;
     }
     case "start":
