@@ -3,9 +3,9 @@
 // カードを見て、各自「自分の考え」と「相手の考えの予想」を書き、両者送信で自動公開。
 // Deep(エピソード)の問いでは、さらにこの事案への賛成/反対と、相手の立場の予想をお互いやる。
 // 問いの本文は各端末が自分の couples.json のコピーから描画する(サーバーはIDだけ扱う)。
-import { questionCardMarkup, focusQuestionCard } from './question-card.mjs';
+import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { chooseSessionQuestions, filterQuestions } from './question-engine.mjs';
+import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion } from './question-engine.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
@@ -49,7 +49,7 @@ function shell(content) {
   app.replaceChildren(template.content);
 }
 function header() {
-  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></a><span class="header-actions"><button class="text-button" data-action="online-leave" type="button">オンラインをやめる</button></span></header>`;
+  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions"><button class="text-button" data-action="online-leave" type="button">オンラインをやめる</button></span></header>`;
 }
 function notices() {
   return notice ? `<p class="selection-note" role="status">${escapeHtml(notice)}</p>` : '';
@@ -96,6 +96,7 @@ function waitingScreen(v) {
   shell(`<h1 class="page-title">ふたりのルーム</h1><p class="online-code">${escape(session.roomId)}</p><p class="selection-note">${joined ? 'ふたりそろいました。' : 'このコードを相手に伝えて、同じページから合流してもらってください。'}</p>
     <ul class="couples-players"><li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${v.you.host ? '<span class="online-tag host">ホスト</span>' : ''}</li>${partnerRow}</ul>
     ${modePicker}
+    ${partnerConnectionNote(v)}
     ${joined && v.you.host ? '<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">問いを選ぶ</button></div>' : ''}
     ${joined && !v.you.host ? '<p class="selection-note">ホストが問いを選ぶと始まります。</p>' : ''}`);
 }
@@ -106,14 +107,22 @@ function stanceButtons(group, selected) {
 
 function cardMarkup(card, revealed) {
   if (!card) return '';
+  const followUp = displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches) ?? discussionPromptsForQuestion(card, 'couples')[0];
   return `<div class="card-stage"><div class="online-card-holder">${questionCardMarkup({
     id: card.id,
     target: 'Couples',
     text: displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches),
-    followUp: displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches),
+    followUp,
     textFormat: card.textFormat,
     revealed,
+    brandSuffix: 'Live',
   })}</div></div>`;
+}
+
+function partnerConnectionNote(v) {
+  const partner = partnerOf(v);
+  if (!partner || partner.online) return '';
+  return '<p class="selection-note online-resume-note" role="status">相手は接続を切っています。相手が同じ名前とルームコードで合流すると、続きから再開できます。</p>';
 }
 
 function writingStatusText(v) {
@@ -131,22 +140,23 @@ function writingScreen(v) {
        <div class="couples-form-block"><p class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
     : `<div class="online-reason"><p class="online-reason-label">あなたの考え</p><textarea id="couples-thought" maxlength="200" placeholder="この問いについて、あなたはどう思っている？">${escape(draft.thought)}</textarea></div>
        <div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
-  shell(`<p class="progress" aria-label="オンラインセッション">オンライン</p>${cardMarkup(card, false)}
-    ${fields}<div class="selection-actions"><button class="primary-button" data-action="online-submit" type="button">答えを送る</button></div>
+  shell(`<p class="progress" aria-label="オンラインセッション">オンライン<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, false)}
+    <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}<div class="selection-actions"><button class="primary-button" data-action="online-submit" type="button">答えを送る</button></div>
     <p class="selection-note couples-writing-status">${writingStatusText(v)}</p>`);
   syncSubmitState();
 }
 
 function revealedScreen(v) {
   const card = cardById(v.questionId);
-  const hint = card ? displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches) ?? card.followUp ?? '' : '';
+  const hint = card ? displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches) ?? discussionPromptsForQuestion(card, 'couples')[0] : '';
   const rows = (v.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${v.deep ? `<span class="online-tag ${entry.stance === '賛成' ? 'host' : 'you'}">${entry.stance}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
   const predictions = (v.entries ?? []).map(entry => {
     const partnerEntry = (v.entries ?? []).find(candidate => candidate.playerId !== entry.playerId);
     const hit = v.deep && entry.stancePrediction && entry.stancePrediction === partnerEntry?.stance;
-    return `<li><strong>${escape(entry.name)}さんの予想</strong>${hit ? '<span class="online-tag host">的中</span>' : ''}${v.deep ? `<span class="online-tag offline">予想: ${escape(entry.stancePrediction ?? '')}</span>` : ''}<p class="couples-entry-text">${escape(entry.prediction)}</p></li>`;
+    return `<li><strong>${escape(entry.name)}さんの予想</strong>${hit ? '<span class="online-tag host">的中</span>' : ''}${v.deep ? `<span class="online-tag offline">予想: ${escape(entry.stancePrediction ?? '')}</span>` : ''}<p class="couples-entry-text">${escape(entry.prediction ?? '')}</p></li>`;
   }).join('');
-  shell(`<p class="progress" aria-label="オンラインセッション">ふたりの答え</p>${cardMarkup(card, true)}
+  shell(`<p class="progress" aria-label="オンラインセッション">ふたりの答え<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, true)}
+    <div class="online-partner-status">${partnerConnectionNote(v)}</div>
     <section class="us-discoveries" aria-labelledby="couples-thoughts-title"><h2 id="couples-thoughts-title">ふたりの考え</h2><ul class="couples-compare">${rows}</ul></section>
     <section class="us-discoveries" aria-labelledby="couples-predictions-title"><h2 id="couples-predictions-title">お互いの予想</h2><ul class="couples-compare">${predictions}</ul></section>
     ${hint ? `<p class="selection-note">話し合いのヒント：${escapeHtml(hint)}</p>` : ''}
@@ -179,6 +189,8 @@ function renderView(next, announce) {
     const status = app.querySelector('.couples-writing-status');
     if (status) {
       status.textContent = writingStatusText(next);
+      const partnerStatus = app.querySelector('.online-partner-status');
+      if (partnerStatus) partnerStatus.innerHTML = partnerConnectionNote(next);
       if (announce) announceOnline(announce);
       return;
     }
@@ -221,6 +233,18 @@ function readSavedSession() {
   try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
 }
 
+function rememberRoomInUrl(roomId) {
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomId);
+  history.replaceState(null, '', url);
+}
+
+function forgetRoomInUrl() {
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  history.replaceState(null, '', url);
+}
+
 async function createOrJoin(code, name) {
   try {
     if (!code) {
@@ -247,7 +271,7 @@ function attachSocket() {
     onMessage: msg => {
       if (msg.type === 'view') renderView(msg.view, msg.announce);
       else if (msg.type === 'error') { notice = msg.message; render(); }
-      else if (msg.type === 'room_gone') { stopCouplesOnline(); onStop?.('ルームが見つかりませんでした。'); }
+      else if (msg.type === 'room_gone') { forgetRoomInUrl(); stopCouplesOnline(); onStop?.('ルームが見つかりませんでした。', '', true); }
     },
     onStatus: ({ lost }) => {
       if (lost) { notice = '接続が切れています。再接続しています…'; render(); }
@@ -314,10 +338,11 @@ function bindInputs() {
       case 'online-next':
         send({ type: 'next' });
         return;
-      case 'online-leave':
-        stopCouplesOnline();
-        onStop?.();
+      case 'online-leave': {
+        const roomCode = stopCouplesOnline();
+        onStop?.('', roomCode);
         return;
+      }
       default:
         return;
     }
@@ -366,6 +391,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     return false;
   }
   saveSession(session);
+  rememberRoomInUrl(session.roomId);
   view = await fetchOnlineView({ apiBase, roomId: session.roomId, playerId: session.playerId });
   if (!view) {
     stopCouplesOnline();
@@ -392,6 +418,7 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
   view = null;
   active = true;
   session = saved;
+  rememberRoomInUrl(saved.roomId);
   bindInputs();
   shell('<h1 class="page-title">ルームに接続しています。</h1>');
   view = await fetchOnlineView({ apiBase, roomId: saved.roomId, playerId: saved.playerId });
@@ -408,6 +435,7 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
 }
 
 export function stopCouplesOnline() {
+  const roomId = session?.roomId ?? '';
   socket?.close();
   socket = null;
   session = null;
@@ -417,4 +445,5 @@ export function stopCouplesOnline() {
   lastScreen = null;
   draft = { questionId: null, thought: '', prediction: '', stance: '', stancePrediction: '' };
   saveSession(null);
+  return roomId;
 }

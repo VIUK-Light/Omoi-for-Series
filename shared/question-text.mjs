@@ -1,4 +1,4 @@
-const escapeHtml = (text) => text.replace(/[&<>"']/g, (character) => ({
+const escapeHtml = (text) => String(text ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[character]));
 

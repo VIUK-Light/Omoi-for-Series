@@ -1,8 +1,8 @@
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-rounds-7';
 import { playableCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
-import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs';
-import { createUsOnlineController } from './us-online.mjs';
+import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
+import { createUsOnlineController } from './us-online.mjs?v=us-live-2';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -64,7 +64,7 @@ function header(active = false) {
   const help = !game && playMode === 'offline' && !showIntro
     ? '<button class="us-text-button" data-action="show-intro" type="button">遊び方</button>'
     : `<a class="us-text-link" href="howto.html">${!game && playMode === 'offline' && showIntro ? '詳しい遊び方' : '遊び方'}</a>`;
-  return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a>${active
+  return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span>${playMode === 'live' ? ' <span class="brand-live">Live</span>' : ''}</a>${active
     ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button><button class="us-text-button" data-action="finish" type="button">ここで終える</button></div>`
     : help}</header>`;
 }
