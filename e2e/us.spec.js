@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 const STORAGE = 'omoi-for-us:game:v1';
 const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), STORAGE);
 async function enterSetup(page) {
+  await expect(page.locator('[data-action="choose-offline"], [data-action="intro-next"], [data-action="start"]')).toBeVisible();
+  if (await page.locator('[data-action="choose-offline"]').count()) await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('[data-action="intro-next"], [data-action="start"]')).toBeVisible();
   if (await page.locator('[data-action="intro-next"]').count()) await page.locator('[data-action="intro-next"]').click();
   await expect(page.locator('[data-action="start"]')).toBeVisible();
@@ -35,6 +37,9 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await page.goto('/');
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await page.locator('[data-action="choose-offline"]').click();
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await enterSetup(page);
   await expect(page.getByRole('heading', { name: /知っているつもり/ })).toBeVisible();
@@ -232,7 +237,9 @@ test('keyboard play covers private answer, reveal and optional discussion with r
 
 test('Couples, Adults and Self-Care retain their existing card flows', async ({ page }) => {
   for (const series of ['couples', 'adults', 'self-care']) {
-    await page.goto(`/${series}/`); await expect(page.locator('[data-action="start"]')).toBeEnabled();
+    await page.goto(`/${series}/`);
+    if (series === 'couples') await page.locator('[data-action="choose-offline"]').click();
+    await expect(page.locator('[data-action="start"]')).toBeEnabled();
     if (series === 'adults') await page.locator('[data-intensity="deep"]').click();
     await page.locator('[data-action="start"]').click(); if (series === 'adults') await page.locator('[data-action="confirm-deep"]').click();
     await expect(page.locator('#question-card')).toBeVisible(); await page.locator('[data-action="reveal"]').click();
@@ -243,6 +250,7 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
 
 test('first entry shows four rules before setup and remembers dismissal in the same tab', async ({ page }) => {
   await page.goto('/us/?deck=friends');
+  await page.locator('[data-action="choose-offline"]').click();
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await expect(page.locator('.us-tutorial li')).toHaveCount(4);
   await expect(page.locator('[data-name-index], [data-action="start"]')).toHaveCount(0);

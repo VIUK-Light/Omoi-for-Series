@@ -1,25 +1,39 @@
 const { test, expect } = require('@playwright/test');
 
 const COUPLES = 'http://127.0.0.1:4174/couples/';
-const API = 'http://127.0.0.1:8790';
 
 async function newPage(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(COUPLES);
-  await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
   return page;
 }
 
-async function enableOnline(page) {
-  await page.getByRole('button', { name: /オンラインでやる/ }).click();
-  await expect(page.getByRole('button', { name: /ふたりでオンラインで始める/ })).toBeVisible();
+async function openLiveChoice(page) {
+  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
 }
 
-test('the offline Couples flow keeps working when the online toggle is off', async ({ browser }) => {
+async function openCreateRoom(page) {
+  await openLiveChoice(page);
+  await page.getByRole('button', { name: /部屋を作る/ }).click();
+  await expect(page.getByRole('button', { name: '部屋を作る' })).toBeEnabled({ timeout: 15000 });
+}
+
+async function openJoinRoom(page) {
+  await openLiveChoice(page);
+  await page.getByRole('button', { name: /合流する/ }).click();
+  await expect(page.getByRole('button', { name: '合流する' })).toBeEnabled({ timeout: 15000 });
+}
+
+test('the offline Couples flow keeps working after choosing 通常のOmoi', async ({ browser }) => {
   const page = await newPage(browser);
-  await expect(page.getByRole('button', { name: /オンラインでやる/ })).toBeVisible();
+  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await expect(page.getByRole('button', { name: 'はじめる' })).toBeEnabled({ timeout: 15000 });
   await page.getByRole('button', { name: 'はじめる' }).click();
   await expect(page.locator('#question-card')).toBeVisible();
   await page.locator('[data-action="reveal"]').click();
@@ -28,19 +42,19 @@ test('the offline Couples flow keeps working when the online toggle is off', asy
   await expect(page.getByText('おつかれさま')).toBeVisible();
 });
 
-test('two partners connect online, write and get their entries revealed together', async ({ browser }) => {
+test('two partners create or join via Omoi Live, write and get their entries revealed together', async ({ browser }) => {
   const host = await newPage(browser);
-  await enableOnline(host);
+  await openCreateRoom(host);
   await host.locator('#couples-online-name').fill('かなと');
-  await host.getByRole('button', { name: /ふたりでオンラインで始める/ }).click();
+  await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
   expect(code).toMatch(/^[A-Z2-9]{6}$/u);
 
   const partner = await newPage(browser);
-  await enableOnline(partner);
+  await openJoinRoom(partner);
   await partner.locator('#couples-online-name').fill('ユウ');
   await partner.locator('#couples-online-code').fill(code);
-  await partner.getByRole('button', { name: /ふたりでオンラインで始める/ }).click();
+  await partner.getByRole('button', { name: '合流する' }).click();
 
   // Both see the shared room; the host draws the question.
   await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
@@ -78,20 +92,19 @@ test('two partners connect online, write and get their entries revealed together
   await expect(partner.getByText('ふたりのルーム')).toBeVisible();
 });
 
-test('a deep (episode) question adds the 賛成/反対 vote and the stance prediction', async ({ browser }) => {
+test('a deep (episode) question works without the joining partner selecting Deep beforehand', async ({ browser }) => {
   const host = await newPage(browser);
-  await enableOnline(host);
+  await openCreateRoom(host);
   await host.getByRole('button', { name: 'Deep' }).click();
   await host.locator('#couples-online-name').fill('かなと');
-  await host.getByRole('button', { name: /ふたりでオンラインで始める/ }).click();
+  await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
 
   const partner = await newPage(browser);
-  await enableOnline(partner);
-  await partner.getByRole('button', { name: 'Deep' }).click();
+  await openJoinRoom(partner);
   await partner.locator('#couples-online-name').fill('ユウ');
   await partner.locator('#couples-online-code').fill(code);
-  await partner.getByRole('button', { name: /ふたりでオンラインで始める/ }).click();
+  await partner.getByRole('button', { name: '合流する' }).click();
 
   await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
@@ -122,9 +135,23 @@ test('a deep (episode) question adds the 賛成/反対 vote and the stance predi
   await expect(partner.getByRole('button', { name: 'オンラインをやめる' })).toBeVisible();
 });
 
-test('the online toggle survives only on the Couples page', async ({ browser }) => {
+test('Couples Omoi Live validates errors on join and supports back navigation', async ({ browser }) => {
+  const page = await newPage(browser);
+  await openJoinRoom(page);
+  await page.locator('#couples-online-name').fill('ユウ');
+  await page.locator('#couples-online-code').fill('ZZZZ99');
+  await page.getByRole('button', { name: '合流する' }).click();
+  await expect(page.locator('.error-message')).toContainText('見つかりません');
+
+  await page.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
+  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
+  await page.getByRole('button', { name: /あそびかたに戻る/ }).click();
+  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+});
+
+test('Omoi Live prompt appears only on Couples and Us, not Adults', async ({ browser }) => {
   const couples = await newPage(browser);
-  await expect(couples.getByRole('button', { name: /オンラインでやる/ })).toBeVisible();
+  await expect(couples.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
   const adults = await browser.newContext().then(async context => {
     const page = await context.newPage();
     await page.setViewportSize({ width: 390, height: 844 });
@@ -132,5 +159,5 @@ test('the online toggle survives only on the Couples page', async ({ browser }) 
     await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible({ timeout: 15000 });
     return page;
   });
-  await expect(adults.getByRole('button', { name: /オンラインでやる/ })).toHaveCount(0);
+  await expect(adults.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
 });

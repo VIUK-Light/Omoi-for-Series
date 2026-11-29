@@ -10,7 +10,7 @@
 .online-join-form { display: grid; gap: 10px; margin-top: 16px; }
 .online-join-form input, .online-reason input, .online-reason textarea { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; color: var(--us-ink); font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
 .online-join-form input:focus, .online-reason textarea:focus { border-color: var(--us-blue); outline: none; }
-.online-join-form input { text-transform: uppercase; }
+#online-code { text-transform: uppercase; }
 .online-room-actions { display: grid; gap: 10px; margin-top: 24px; }
 .online-waiting { display: grid; gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; text-align: left; }
 .online-waiting li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 14px; gap: 8px; justify-content: space-between; line-height: 1.7; min-height: 36px; }

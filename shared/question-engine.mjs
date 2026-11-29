@@ -102,3 +102,9 @@ export function discussionPromptsForQuestion(question, series) {
 export function isDevelopmentHost(locationLike) {
   return locationLike?.protocol === "file:" || ["localhost", "127.0.0.1", "::1"].includes(locationLike?.hostname);
 }
+
+export function isPrivateLanHost(locationLike) {
+  const hostname = locationLike?.hostname || "";
+  return /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)(?:\d{1,3}\.){0,3}\d{1,3}$/.test(hostname)
+    || /^[a-z0-9-]+\.local$/i.test(hostname);
+}

@@ -2,17 +2,28 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { playableCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs';
+import { createUsOnlineController } from './us-online.mjs';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
 const announcement = document.querySelector('#us-announcement');
-const queryDeck = new URLSearchParams(location.search).get('deck');
+const search = new URLSearchParams(location.search);
+const queryDeck = search.get('deck');
+const roomParam = search.get('room')?.trim().toUpperCase() || '';
 let audience = queryDeck === 'friends' ? 'friends' : 'family';
 let names = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 let rounds = DEFAULT_ROUNDS;
 const INTRO_KEY = 'omoi-for-us:intro:v1';
+const MODE_KEY = 'omoi-for-us:play-mode:v1';
 let showIntro = true;
 try { showIntro = sessionStorage.getItem(INTRO_KEY) !== 'true'; } catch { /* Show the introduction when storage is unavailable. */ }
+let playMode = roomParam ? 'live' : null;
+if (!playMode) {
+  try {
+    const savedMode = sessionStorage.getItem(MODE_KEY);
+    if (savedMode === 'live' || savedMode === 'offline') playMode = savedMode;
+  } catch { /* Ask play mode on fresh entry when storage is unavailable. */ }
+}
 let cards = [];
 let game = null;
 let parkedGame = null;
@@ -24,18 +35,38 @@ let storageAvailable = true;
 let largeText = false;
 try { largeText = sessionStorage.getItem('omoi-for-us:large-text') === 'true'; } catch { /* Use the default display when storage is unavailable. */ }
 
+function savePlayMode() {
+  try {
+    if (playMode) sessionStorage.setItem(MODE_KEY, playMode);
+    else sessionStorage.removeItem(MODE_KEY);
+  } catch { /* Play mode still lives in memory for this tab. */ }
+}
+
+const online = createUsOnlineController({
+  app,
+  dialog,
+  announcement,
+  getCards: () => cards,
+  onExit: () => {
+    playMode = null;
+    savePlayMode();
+    render(true);
+  },
+  howtoHref: 'howto.html',
+});
+
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 function header(active = false) {
-  const help = !game && !showIntro
+  const help = !game && playMode === 'offline' && !showIntro
     ? '<button class="us-text-button" data-action="show-intro" type="button">遊び方</button>'
-    : `<a class="us-text-link" href="howto.html">${!game && showIntro ? '詳しい遊び方' : '遊び方'}</a>`;
+    : `<a class="us-text-link" href="howto.html">${!game && playMode === 'offline' && showIntro ? '詳しい遊び方' : '遊び方'}</a>`;
   return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a>${active
     ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button><button class="us-text-button" data-action="finish" type="button">ここで終える</button></div>`
-    : `<div class="us-header-actions"><a class="us-text-link" href="../online/">オンライン</a>${help}</div>`}</header>`;
+    : help}</header>`;
 }
 function notices() { return notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
@@ -105,6 +136,14 @@ function saveGame() {
   if (!storageAvailable && game) notice = 'このブラウザでは、再読み込みするとゲームが終了します。';
 }
 
+function modeChoice() {
+  const choiceCard = (action, title, description) =>
+    `<button class="choice-card mode-card" data-action="${action}" type="button"><span class="choice-copy"><strong>${escape(title)}</strong><small>${escape(description)}</small></span><span class="mode-card-arrow" aria-hidden="true">→</span></button>`;
+  shell(`<h1 class="us-hero-title" tabindex="-1">知っているつもりの、<br><span>あなたへ。</span></h1><p class="us-intro">あそびかたを選んでください。</p>
+    <fieldset class="us-fieldset"><legend>あそびかた</legend><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${choiceCard('choose-live', 'Omoi Live', 'オンライン・それぞれの端末からみんなで')}${choiceCard('choose-offline', '通常のOmoi', 'この端末1台で・2〜6人でまわしながら')}</div></fieldset>
+    ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
+}
+
 function introduction() {
   shell(`<h1 class="us-page-title" tabindex="-1">遊び方</h1><p class="us-intro">相手の答えと理由を、みんなで予想しよう。<br>2〜6人・スマホ1台で遊べます。</p>
     <ol class="us-tutorial" role="list">
@@ -112,7 +151,7 @@ function introduction() {
       <li><h2>みんなで答えと理由を予想</h2><p>画面をみんなに見せて、主役以外が答えと理由を口頭で予想します。</p></li>
       <li><h2>答えを公開して、理由を話す</h2><p>「答えを公開」で答えを表示。なぜそう答えたのかを話してみよう。</p></li>
       <li><h2>次の人へ交代、何周でも</h2><p>全員の番を終えたら1周。標準は3周で、長さはあとで選べます。</p></li>
-    </ol><p class="us-helper us-tutorial-note">答えを公開した後は、条件を変えて話すおまけもあります。</p><div class="us-start">${primary('メンバーを決める', 'intro-next')}</div>`);
+    </ol><p class="us-helper us-tutorial-note">答えを公開した後は、条件を変えて話すおまけもあります。</p><div class="us-start">${primary('メンバーを決める', 'intro-next')}</div><div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
 }
 
 function setup() {
@@ -123,7 +162,7 @@ function setup() {
     <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
     <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds" aria-describedby="us-people-help">${people}</div><p class="us-helper" id="us-people-help" aria-live="polite">${names.length}人で遊ぶ</p></fieldset>
     <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${names.length * rounds}問</p></fieldset>
-    <p class="us-helper">2〜6人・スマホ1台</p>${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}<div class="us-start">${primary('はじめる', 'start')}</div>${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
+    <p class="us-helper">2〜6人・スマホ1台</p>${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}<div class="us-start">${primary('はじめる', 'start')}</div><div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
 }
 
 function progress() {
@@ -151,11 +190,16 @@ function results() {
 }
 
 function render(moveFocus = false) {
+  if (online.isActive()) return;
   app.setAttribute('aria-busy', String(loadState === 'loading'));
   if (loadState === 'loading') shell('<h1 class="us-page-title" tabindex="-1">問いを読み込んでいます。</h1>');
   else if (loadState === 'unpublished') shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div>');
   else if (loadState === 'error') shell(`<h1 class="us-page-title" tabindex="-1">問いを読み込めませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions">${primary('もう一度読み込む', 'retry')}</div>`);
-  else if (!game) { if (showIntro) introduction(); else setup(); }
+  else if (!game) {
+    if (playMode === null) modeChoice();
+    else if (showIntro) introduction();
+    else setup();
+  }
   else if (game.screen === 'results') results();
   else if (game.screen === 'score') revealScreen();
   else questionScreen();
@@ -182,6 +226,7 @@ app.addEventListener('input', event => {
 });
 
 document.addEventListener('click', event => {
+  if (online.isActive()) return;
   const button = event.target.closest('button');
   if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
   if (button.dataset.deck && !game) { audience = button.dataset.deck; setupError = ''; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
@@ -189,6 +234,27 @@ document.addEventListener('click', event => {
   if (button.dataset.people && !game) { const count = Number(button.dataset.people); names = Array.from({ length: count }, (_, index) => `プレイヤー${index + 1}`); render(); app.querySelector(`[data-people="${count}"]`)?.focus({ preventScroll: true }); return; }
   if (button.dataset.choice && game) { act({ type: 'ANSWER', choice: button.dataset.choice }); return; }
   switch (button.dataset.action) {
+    case 'choose-live':
+      if (!game) {
+        playMode = 'live';
+        savePlayMode();
+        online.enter();
+      }
+      break;
+    case 'choose-offline':
+      if (!game) {
+        playMode = 'offline';
+        savePlayMode();
+        render(true);
+      }
+      break;
+    case 'back-to-mode':
+      if (!game) {
+        playMode = null;
+        savePlayMode();
+        render(true);
+      }
+      break;
     case 'intro-next':
       if (!game) {
         showIntro = false;
@@ -222,6 +288,8 @@ document.addEventListener('click', event => {
     case 'resume':
       if (parkedGame && !game) {
         game = parkedGame; parkedGame = null; audience = game.audience;
+        playMode = 'offline';
+        savePlayMode();
         names = game.players.map(player => player.name);
         rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
         const url = new URL(location.href); url.searchParams.set('deck', audience); history.replaceState(null, '', url);
@@ -262,6 +330,39 @@ async function load() {
     cards = playable.cards;
     if (!['family', 'friends'].every(deck => cards.some(card => card.audience === deck))) throw new Error('家族用・友人用の問いを準備しています。');
     readSavedGame();
+    if (game) {
+      playMode = 'offline';
+      savePlayMode();
+      loadState = 'ready';
+      render();
+      return;
+    }
+    const resumedOnline = await online.tryResume();
+    if (resumedOnline) {
+      playMode = 'live';
+      savePlayMode();
+      loadState = 'ready';
+      return;
+    }
+    if (online.getNotice()) {
+      playMode = 'live';
+      savePlayMode();
+      loadState = 'ready';
+      online.enter({ keepNotice: true });
+      return;
+    }
+    if (roomParam) {
+      playMode = 'live';
+      savePlayMode();
+      loadState = 'ready';
+      online.enter({ action: 'join', roomCode: roomParam });
+      return;
+    }
+    if (playMode === 'live') {
+      loadState = 'ready';
+      online.enter();
+      return;
+    }
     loadState = 'ready'; render();
   } catch (error) {
     loadState = 'error';

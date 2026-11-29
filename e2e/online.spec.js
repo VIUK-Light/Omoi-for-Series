@@ -3,29 +3,35 @@ const { test, expect } = require('@playwright/test');
 // Static files come from the shared node server (port 4174); the online
 // preview talks to the Worker on port 8790 via ?api= (two-server development).
 const ONLINE = 'http://127.0.0.1:4174/online/?api=http://127.0.0.1:8790';
+const US = 'http://127.0.0.1:4174/us/?api=http://127.0.0.1:8790';
 
 async function newPlayer(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(ONLINE);
   // First load fetches the whole question dataset, so allow more than the default.
-  await expect(page.getByRole('button', { name: 'ルームをつくる' })).toBeVisible({ timeout: 20 * 1000 });
+  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 20 * 1000 });
+  await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
   return page;
 }
 
 async function startRoom(browser, hostName = 'ホスト') {
   const host = await newPlayer(browser);
+  await host.getByRole('button', { name: /部屋を作る/ }).click();
   await host.getByPlaceholder('あなたの名前').fill(hostName);
-  await host.getByRole('button', { name: 'ルームをつくる' }).click();
+  await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
   expect(code).toMatch(/^[A-Z2-9]{6}$/u);
   return { host, code };
 }
 
 async function join(guest, code, guestName = 'ゲスト') {
+  if (await guest.locator('[data-action="live-join"]').count()) {
+    await guest.getByRole('button', { name: /合流する/ }).click();
+  }
   await guest.getByPlaceholder('あなたの名前').fill(guestName);
   await guest.getByPlaceholder('ルームコード').fill(code);
-  await guest.getByRole('button', { name: '参加する' }).click();
+  await guest.getByRole('button', { name: '合流する' }).click();
 }
 
 test('two players complete one round and the answer stays hidden until the reveal', async ({ browser }) => {
@@ -170,4 +176,37 @@ test('the lobby validates a duplicate name and reports a wrong room code', async
   await expect(guest.locator('.us-notice')).toContainText('見つかりません');
   await join(guest, code, 'ホスト');
   await expect(guest.locator('.us-notice')).toContainText('使われています');
+});
+
+test('entering /us/ asks Omoi Live or 通常のOmoi first, then 部屋を作る or 合流する', async ({ browser }) => {
+  const host = await (await browser.newContext()).newPage();
+  await host.goto(US);
+  await expect(host.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 20 * 1000 });
+  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await host.getByRole('button', { name: /Omoi Live/ }).click();
+  await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
+  await expect(host.getByRole('button', { name: /合流する/ })).toBeVisible();
+
+  await host.getByRole('button', { name: /部屋を作る/ }).click();
+  await host.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
+  await host.getByRole('button', { name: /あそびかたに戻る/ }).click();
+  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+
+  await host.getByRole('button', { name: /Omoi Live/ }).click();
+  await host.getByRole('button', { name: /部屋を作る/ }).click();
+  await host.getByPlaceholder('あなたの名前').fill('たろう');
+  await host.getByRole('button', { name: '部屋を作る' }).click();
+  const code = (await host.locator('.online-code').textContent()).trim();
+  expect(code).toMatch(/^[A-Z2-9]{6}$/u);
+
+  const guest = await (await browser.newContext()).newPage();
+  await guest.goto(US);
+  await guest.getByRole('button', { name: /Omoi Live/ }).click();
+  await guest.getByRole('button', { name: /合流する/ }).click();
+  await guest.getByPlaceholder('あなたの名前').fill('はなこ');
+  await guest.getByPlaceholder('ルームコード').fill(code);
+  await guest.getByRole('button', { name: '合流する' }).click();
+
+  await expect(host.locator('.online-players li')).toHaveCount(2);
+  await expect(guest.locator('.online-players li')).toHaveCount(2);
 });
