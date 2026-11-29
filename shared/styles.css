@@ -261,3 +261,16 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .couples-compare li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .couples-compare strong { display: block; font-size: 15px; margin-bottom: 4px; }
 .couples-entry-text { font-size: 15px; line-height: 1.8; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+
+/* Omoi Live / 通常のOmoi 選択カード共通 */
+.mode-choice-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.mode-card { align-items: center; display: flex; gap: 12px; justify-content: space-between; }
+.mode-card .choice-copy { padding-right: 0; }
+.mode-card-arrow { color: var(--muted); flex: none; font-size: 18px; line-height: 1; transition: transform 140ms ease, color 140ms ease; }
+.mode-card:hover .mode-card-arrow { color: var(--accent); transform: translateX(2px); }
+.selection-back { display: flex; justify-content: flex-start; margin-top: 18px; }
+.online-form-actions { display: grid; gap: 8px; margin-top: 24px; }
+@media (max-width: 480px) {
+  .mode-choice-pair { grid-template-columns: 1fr; }
+  .mode-card { min-height: 82px; padding: 16px 18px; }
+}

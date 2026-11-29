@@ -1,4 +1,4 @@
-import { isDevelopmentHost } from '../shared/question-engine.mjs';
+import { isDevelopmentHost, isPrivateLanHost } from '../shared/question-engine.mjs';
 
 export function assertGameDataset(data) {
   if (data?.schemaVersion !== 1 || data.series !== 'us' || !['published', 'unpublished'].includes(data.publicationStatus)
@@ -21,7 +21,8 @@ export function playableCards(data, release, locationLike) {
   if (!release || !['published', 'unpublished'].includes(release.status) || release.status !== data.publicationStatus) {
     throw new Error('Usの公開設定と質問データが一致していません。');
   }
-  const preview = release.status === 'unpublished' && release.developmentPreview === true && isDevelopmentHost(locationLike);
+  const preview = release.status === 'unpublished' && release.developmentPreview === true
+    && (isDevelopmentHost(locationLike) || isPrivateLanHost(locationLike));
   if (release.status === 'unpublished' && !preview) return { available: false, cards: [] };
   return { available: true, cards: data.questions.filter(card => card.reviewStatus === 'approved' || (preview && release.draftPreview === true)) };
 }

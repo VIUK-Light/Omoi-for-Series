@@ -34,8 +34,9 @@ test('adaptation tables reject missing rows, duplicate origins and incomplete ch
 
 test('draft play is local-only, explicit, and cannot leak pending adaptations into a published release', () => {
   const release = manifest.series.us;
-  for (const hostname of ['localhost', '127.0.0.1', '::1']) {
+  for (const hostname of ['localhost', '127.0.0.1', '::1', '192.168.1.25', '10.0.0.5', 'macbook.local']) {
     const result = playableCards(data, release, { protocol: 'http:', hostname });
+    assert.equal(result.available, true);
     assert.equal(result.cards.length, 316);
   }
   for (const hostname of ['omoi-for.viuk-light.org', '127.0.0.1.example.com']) {
