@@ -19,7 +19,7 @@
         "id": "family-daily-1-1",
         "textSha256": "f2ef9c40c14107cbf1ab863c2719fd228d333703b9e723f8902b8c7414e12eaf"
       },
-      "prompt": "家族とのコミュニケーションについて、大切にすべきだと思う？",
+      "prompt": "家族との会話は、朝のあいだが一番大事だ",
       "options": [
         {
           "id": "1",
@@ -30,7 +30,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族とのコミュニケーションを実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "朝バタバタの中でしか話せない家だったら",
       "reviewStatus": "pending"
     },
     {
@@ -43,7 +43,7 @@
         "id": "family-daily-1-2",
         "textSha256": "df8c9fb2e386f449337879b9e297fb236e666e34e0263db558cf42ac219a1137"
       },
-      "prompt": "家族への感謝について、優先すべきだと思う？",
+      "prompt": "家族が落ち着ける場所は、家の中にある",
       "options": [
         {
           "id": "1",
@@ -54,7 +54,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への感謝を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "家の外に逃げ場を探している家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -67,7 +67,7 @@
         "id": "editorial-family-fit-001",
         "textSha256": "9f7e8a890e264101e54bba5250d9227525bb6a64a8b5b8eaff0e3602438fb64f"
       },
-      "prompt": "家族との言い合いについて、伝えるべきだと思う？",
+      "prompt": "家族との食事は、賑やかなほうがおいしい",
       "options": [
         {
           "id": "1",
@@ -78,7 +78,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との言い合いを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "食事中にスマホを手放せない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -91,7 +91,7 @@
         "id": "family-daily-1-4",
         "textSha256": "cc91c0405d973afae7feb7503129fc6fded21c6baef356b24454f5140f5afdd5"
       },
-      "prompt": "家族への本音について、話すべきだと思う？",
+      "prompt": "家族の口ぐせは、子どもにうつる",
       "options": [
         {
           "id": "1",
@@ -102,7 +102,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への本音を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "口ぐせを笑い合える家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -115,7 +115,7 @@
         "id": "family-daily-1-5",
         "textSha256": "be81d6b16c7724a1ab189d35aa21656b4a22378f10033949945508d3c8f56ce8"
       },
-      "prompt": "家族への思い込みについて、変えるべきだと思う？",
+      "prompt": "家族で過ごすなら、外に出るほうがいい",
       "options": [
         {
           "id": "1",
@@ -126,7 +126,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への思い込みを実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "家でしかくつろげない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -139,7 +139,7 @@
         "id": "editorial-family-fit-002",
         "textSha256": "10ce34f9ca65938bc80eb6a2e55cf4d8b33ae3ea42a88a6e92ed0d65b15225f3"
       },
-      "prompt": "家族と意見が違う時について、続けるべきだと思う？",
+      "prompt": "映画などの感想は、その場で話すほうがいい",
       "options": [
         {
           "id": "1",
@@ -150,7 +150,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族と意見が違う時を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "感想を言うと飽きるタイプの家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -163,7 +163,7 @@
         "id": "editorial-family-fit-003",
         "textSha256": "5be8bfeea902ad13ba25502525e75c2806a8e0dd5b4531f811882e898f2c2f84"
       },
-      "prompt": "家族への謝罪について、残すべきだと思う？",
+      "prompt": "生活時間がずれても、短い連絡でつながっていられる",
       "options": [
         {
           "id": "1",
@@ -174,7 +174,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への謝罪を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "連絡すら合間に取れないほど忙しい家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -187,7 +187,7 @@
         "id": "family-daily-1-8",
         "textSha256": "0f965e0e213a166f9322df2bf478e903ba68ebb346100390fa7956d78456ba54"
       },
-      "prompt": "家族への助けについて、聞くべきだと思う？",
+      "prompt": "家族からの連絡は、内容より「きたこと」がうれしい",
       "options": [
         {
           "id": "1",
@@ -198,7 +198,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への助けを実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "連絡が用件だけの家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -211,7 +211,7 @@
         "id": "editorial-family-fit-004",
         "textSha256": "3a08ff1ffaf1348bb7ce5a57793398006b36bd289619080cf58636c15fc8ac87"
       },
-      "prompt": "家族への期待について、学ぶべきだと思う？",
+      "prompt": "家の居心地をよくするのは、自由さだ",
       "options": [
         {
           "id": "1",
@@ -222,7 +222,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への期待を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "掃除の行き届いた家のほうが居心地いいという家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -235,7 +235,7 @@
         "id": "editorial-family-fit-005",
         "textSha256": "1fcb18ddb199a937b349dab6b27ff5e9da95a62e4aac74960c4f814949e7d22b"
       },
-      "prompt": "家族との距離について、選ぶべきだと思う？",
+      "prompt": "家族旅行は、予定を詰めないほうがいい",
       "options": [
         {
           "id": "1",
@@ -246,7 +246,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "予定がないと不安になる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -259,7 +259,7 @@
         "id": "family-daily-1-11",
         "textSha256": "e7f9e5d690ade54314ea49a4813b2a8b55cedf7d204368e437e9fd3b5a9f051e"
       },
-      "prompt": "家族への失敗報告について、認めるべきだと思う？",
+      "prompt": "感謝は、思ったらその場で声に出すべきだ",
       "options": [
         {
           "id": "1",
@@ -270,7 +270,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への失敗報告を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "照れ隠しで冗談にする家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -283,7 +283,7 @@
         "id": "family-daily-1-12",
         "textSha256": "3cc1b56e18337148ea02fa13a58383e0b14a21ddcf00110bbe916121d178c75b"
       },
-      "prompt": "家族との考え方の違いについて、始めるべきだと思う？",
+      "prompt": "家族は、性格が似てくるものだ",
       "options": [
         {
           "id": "1",
@@ -294,7 +294,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との考え方の違いを実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "自分だけ価値観が違うと感じる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -307,7 +307,7 @@
         "id": "family-daily-1-13",
         "textSha256": "b84e4f364275a03f5a9fd489e52c3c36f19ca5a2bdbddd069d67ccc4b0004bf6"
       },
-      "prompt": "家族の役割について、整えるべきだと思う？",
+      "prompt": "家族で挑戦するなら、小さいことから始めるべきだ",
       "options": [
         {
           "id": "1",
@@ -318,7 +318,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の役割を実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "一発大きいのに挑むほうが盛り上がる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -331,7 +331,7 @@
         "id": "family-daily-1-14",
         "textSha256": "43fa8d7e34290c1b5012b4d15f27491df81133020c965724914167b4866b4983"
       },
-      "prompt": "家族の元気について、引くべきだと思う？",
+      "prompt": "家族写真は、はずかしい瞬間こそ残すべきだ",
       "options": [
         {
           "id": "1",
@@ -342,7 +342,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の元気を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "写真に収まること自体を嫌がる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -355,7 +355,7 @@
         "id": "family-daily-1-15",
         "textSha256": "4b65757a64f7179dac75cdd5c87536ce49feb48e72417cb4a3fa8eb0f3277fea"
       },
-      "prompt": "家族への伝達について、踏み出すべきだと思う？",
+      "prompt": "家族の思い出話は、同じ話でも何度でも聞く",
       "options": [
         {
           "id": "1",
@@ -366,7 +366,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への伝達を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "笑い話が毎回長引く家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -379,7 +379,7 @@
         "id": "family-daily-1-16",
         "textSha256": "c6e21e668243f7d5674c55e534159f683a5619b6dfcb9a76cac21616e7abde19"
       },
-      "prompt": "家族との予定共有について、大切にすべきだと思う？",
+      "prompt": "家族の小さな習慣は、形が変わっても続けるべきだ",
       "options": [
         {
           "id": "1",
@@ -390,7 +390,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との予定共有を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "続かずに自然消滅してきた家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -403,7 +403,7 @@
         "id": "family-daily-1-17",
         "textSha256": "83eeccb0ff8bb75fa4971b11d69b599cfc2af109958364eff1973b2de18c3dfa"
       },
-      "prompt": "家族への直接的感謝について、優先すべきだと思う？",
+      "prompt": "家族におすすめしたものは、実際に試してもらうべきだ",
       "options": [
         {
           "id": "1",
@@ -414,7 +414,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への直接的感謝を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "趣味がまったく合わない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -427,7 +427,7 @@
         "id": "family-daily-1-18",
         "textSha256": "4baadd4e7b5d3adf19113aa68fee657d856ec87f3cfe794a4e5c8b159977b349"
       },
-      "prompt": "家族との仲直りについて、伝えるべきだと思う？",
+      "prompt": "季節の行事は、面倒でも家族でやるべきだ",
       "options": [
         {
           "id": "1",
@@ -438,7 +438,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との仲直りを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "行事ごとにバラバラで過ごす家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -451,7 +451,7 @@
         "id": "family-daily-1-19",
         "textSha256": "dee31609666d1ee74d02a1466180dc04a2b8b7012fabf8bc5bdd2fff0816ba4b"
       },
-      "prompt": "家族への弱さについて、話すべきだと思う？",
+      "prompt": "家族といる時も、静かに過ごせる時間は必要だ",
       "options": [
         {
           "id": "1",
@@ -462,7 +462,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への弱さを実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "常に話していないと気まずがる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -475,7 +475,7 @@
         "id": "family-daily-1-20",
         "textSha256": "cc6a6d94501ef1206e41ccde46858db43c139898640e86be5375a1f203337113"
       },
-      "prompt": "家族への準備について、変えるべきだと思う？",
+      "prompt": "うれしい言葉も、口に出して言われなければ伝わらない",
       "options": [
         {
           "id": "1",
@@ -486,7 +486,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への準備を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "照れて直接言えない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -499,7 +499,7 @@
         "id": "family-daily-1-21",
         "textSha256": "3bd10bf4b243d03e6f7defb2b3f03942f9206460917d08a1946b0d8d85ada1c4"
       },
-      "prompt": "家族との折り合いについて、続けるべきだと思う？",
+      "prompt": "家族の味は、レシピより記憶にある",
       "options": [
         {
           "id": "1",
@@ -510,7 +510,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との折り合いを実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "味が変わってしまった家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -523,7 +523,7 @@
         "id": "editorial-family-fit-006",
         "textSha256": "14ce3f915318909855af3da44d1e33fa7cf260bb928e3959e2b92bedb4cd954d"
       },
-      "prompt": "家族への具体的謝罪について、残すべきだと思う？",
+      "prompt": "家族の得意なことは、遠慮なく教わるべきだ",
       "options": [
         {
           "id": "1",
@@ -534,7 +534,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への具体的謝罪を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "教えるのが苦手な家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -547,7 +547,7 @@
         "id": "family-daily-1-25",
         "textSha256": "e74567cfb73caefcbf267def85476779ff47cf2d76266c8190d98d2016c6086c"
       },
-      "prompt": "家族との沈黙について、聞くべきだと思う？",
+      "prompt": "休日の家族時間は、何も決めないほうが楽しめる",
       "options": [
         {
           "id": "1",
@@ -558,7 +558,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との沈黙を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "予定がないと不機嫌になる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -571,7 +571,7 @@
         "id": "editorial-family-fit-007",
         "textSha256": "f757d61c324eac7adea5157c29e45004d5695da544b72620551d5ae0ef8ad0b7"
       },
-      "prompt": "家族への相談について、学ぶべきだと思う？",
+      "prompt": "家族とのお茶は、たわいもない話が一番だ",
       "options": [
         {
           "id": "1",
@@ -582,7 +582,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への相談を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "深刻な話しかしない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -595,7 +595,7 @@
         "id": "family-daily-1-27",
         "textSha256": "fedb4d86c9a86141a7206e0eee1f2025fe67d4e20dc4564bceb28b02c0ed020f"
       },
-      "prompt": "家族への早期伝達について、選ぶべきだと思う？",
+      "prompt": "家族との散歩は、目的地より会話が目的だ",
       "options": [
         {
           "id": "1",
@@ -606,7 +606,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への早期伝達を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "歩くのが好きじゃない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -619,7 +619,7 @@
         "id": "family-daily-1-28",
         "textSha256": "ca18dd0d78c88194285fba4b52bb78b0b8f6ca4f215571337cda025494138365"
       },
-      "prompt": "家族との距離決定について、認めるべきだと思う？",
+      "prompt": "家族の意外な一面は、あえて確かめないほうがいい",
       "options": [
         {
           "id": "1",
@@ -630,7 +630,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離決定を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "面白がって深掘りする家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -643,7 +643,7 @@
         "id": "editorial-family-fit-008",
         "textSha256": "b3f5d75af460739ccb533144c0374ca914635dd78e02f4743c20c527d56ecb8e"
       },
-      "prompt": "家族への干渉について、始めるべきだと思う？",
+      "prompt": "行き先は、くじ引きみたいな決め方のほうが楽しい",
       "options": [
         {
           "id": "1",
@@ -654,7 +654,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への干渉を実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "希望を言い合わないと決まらない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -667,7 +667,7 @@
         "id": "family-daily-1-35",
         "textSha256": "612356194f0b1ee5d05ed050c5b9b3d46796bd61be91ab9de019315042121d9f"
       },
-      "prompt": "家族の幸せについて、整えるべきだと思う？",
+      "prompt": "小さな特技は、どこかのタイミングで家族に見せるべきだ",
       "options": [
         {
           "id": "1",
@@ -678,7 +678,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の幸せを実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "見せても反応がない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -691,7 +691,7 @@
         "id": "family-memories-1-36",
         "textSha256": "5b41f383980ecbf38b2d89c372ddcf6b15631283e2a52f34d50e9d37263d5647"
       },
-      "prompt": "家族への変化要求について、引くべきだと思う？",
+      "prompt": "思い出の場所は、もう一度家族で行くべきだ",
       "options": [
         {
           "id": "1",
@@ -702,7 +702,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への変化要求を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "行っても変わってしまっていた場所だったら",
       "reviewStatus": "pending"
     },
     {
@@ -715,7 +715,7 @@
         "id": "family-memories-1-37",
         "textSha256": "4adfa3ce305c6018a613c460058a36165d3c2d47dd4484cac20a90f295bca4e9"
       },
-      "prompt": "家族との関係変化について、踏み出すべきだと思う？",
+      "prompt": "昔の写真は、家族で見返す機会をつくるべきだ",
       "options": [
         {
           "id": "1",
@@ -726,7 +726,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との関係変化を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "写真を撮っても見返さない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -739,7 +739,7 @@
         "id": "family-memories-1-38",
         "textSha256": "a20e786978ce29f7d06c5e6ec3c31ecdd6584e4fa8eaab9c52d7754571ccc0d8"
       },
-      "prompt": "家族の価値観について、大切にすべきだと思う？",
+      "prompt": "お祝いは、派手さより「してくれた気持ち」が残る",
       "options": [
         {
           "id": "1",
@@ -750,7 +750,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の価値観を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "お祝いをしない主義の家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -763,7 +763,7 @@
         "id": "family-memories-1-39",
         "textSha256": "9f0810d75d754d450e6bff468c79c65fb697bd45796d5466394e7a5814db26ca"
       },
-      "prompt": "家族の考え方について、優先すべきだと思う？",
+      "prompt": "小さい頃の言葉は、大人になっても口に出したくなるものだ",
       "options": [
         {
           "id": "1",
@@ -774,7 +774,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の考え方を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "厳しかった言葉しか残っていない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -787,7 +787,7 @@
         "id": "family-memories-1-42",
         "textSha256": "26fd93bc1ca3a0ac11cb33761cfb0b296884207872ecf65bcf2add37c1339046"
       },
-      "prompt": "家族の豊かさについて、伝えるべきだと思う？",
+      "prompt": "昔いっしょに見ていた番組は、今も話題になるべきだ",
       "options": [
         {
           "id": "1",
@@ -798,7 +798,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の豊かさを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "番組の記憶がない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -811,7 +811,7 @@
         "id": "family-memories-1-44",
         "textSha256": "a5cbc56d6c641585a8281073561eb818848d7019f312176f8e2de3048eb255cf"
       },
-      "prompt": "家族の助言について、話すべきだと思う？",
+      "prompt": "夏の思い出は、家族でつくるべきものだ",
       "options": [
         {
           "id": "1",
@@ -822,7 +822,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の助言を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "夏はそれぞれバラバラに過ごす家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -835,7 +835,7 @@
         "id": "family-memories-1-45",
         "textSha256": "8ae05698f5a2ab13b71612d5ec831cf58c16c1416942eee600eb8df80f02812f"
       },
-      "prompt": "家族の習慣について、変えるべきだと思う？",
+      "prompt": "昔の話は、少し盛って語られてもいい",
       "options": [
         {
           "id": "1",
@@ -846,7 +846,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の習慣を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "盛られた話を真に受ける家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -859,7 +859,7 @@
         "id": "family-memories-1-46",
         "textSha256": "200d8b4dbeeede56552ad1bd96a945b5837c07459eff379f0d6ad87acdcbe227"
       },
-      "prompt": "家族の期待について、続けるべきだと思う？",
+      "prompt": "一緒につくった作品は、実家に残しておくべきだ",
       "options": [
         {
           "id": "1",
@@ -870,7 +870,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "物は捨てる主義の家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -883,7 +883,7 @@
         "id": "family-memories-1-48",
         "textSha256": "55824eb75cc3cae36413f7da4b01dc057faa7c5471b5eb85f07c91d9d239e5f9"
       },
-      "prompt": "家族の秘密について、残すべきだと思う？",
+      "prompt": "記念日の思い出は、写真より食事に残る",
       "options": [
         {
           "id": "1",
@@ -894,7 +894,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の秘密を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "記念日を特別にしない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -907,7 +907,7 @@
         "id": "family-memories-1-50",
         "textSha256": "4cd5c4b741e77cc304a1e773828a969e87e3aadb6aed16a027658be38daee85f"
       },
-      "prompt": "家族の過去について、聞くべきだと思う？",
+      "prompt": "もう一度見返したくなる写真は、人に見せるものだ",
       "options": [
         {
           "id": "1",
@@ -918,7 +918,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の過去を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "写真を人に見せない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -931,7 +931,7 @@
         "id": "family-communication-2-1",
         "textSha256": "2b57c5697d0b3d0e626d1db90f782c6f2669c76d880e52b3aa2bcaef88ae50b1"
       },
-      "prompt": "家族の生き方について、学ぶべきだと思う？",
+      "prompt": "家族との連絡は、毎日でなくても毎週がいい",
       "options": [
         {
           "id": "1",
@@ -942,7 +942,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の生き方を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "必要な時だけ連絡する家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -955,7 +955,7 @@
         "id": "family-communication-2-2",
         "textSha256": "0444fc9797778d29dd68ed5943faecd62ae2aff5bb11d1b4ee5748542845b98a"
       },
-      "prompt": "家族の選択について、選ぶべきだと思う？",
+      "prompt": "意見が違う時は、時間を置いてから話すべきだ",
       "options": [
         {
           "id": "1",
@@ -966,7 +966,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の選択を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "その場で言い合うほうが早い家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -979,7 +979,7 @@
         "id": "family-communication-2-3",
         "textSha256": "207d1cbb7a2771b03e8d5ad4fd56c05bc76929702577775d5a331c9002e7f447"
       },
-      "prompt": "家族の幸せと自分の幸せについて、認めるべきだと思う？",
+      "prompt": "家族への謝り方は、言葉より行動で示すほうが早い",
       "options": [
         {
           "id": "1",
@@ -990,7 +990,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の幸せと自分の幸せを実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "謝る文化がない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1003,7 +1003,7 @@
         "id": "family-communication-2-4",
         "textSha256": "101ec21242438e33063e93de5d804ddacea5af71b65e5c6b19138fd57fe07dd4"
       },
-      "prompt": "家族のわだかまりについて、始めるべきだと思う？",
+      "prompt": "困った時こそ、家族に相談すべきだ",
       "options": [
         {
           "id": "1",
@@ -1014,7 +1014,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族のわだかまりを実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "相談すると心配をかけるだけの家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1027,7 +1027,7 @@
         "id": "family-communication-2-5",
         "textSha256": "ca727f1b4fd7434628e30b93b85ff7a218948f1b90ac65c45d464dde4bf6c017"
       },
-      "prompt": "家族の期待の重さについて、整えるべきだと思う？",
+      "prompt": "家で決めることは、本人に任せるべきだ",
       "options": [
         {
           "id": "1",
@@ -1038,7 +1038,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待の重さを実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "全員で決めないと納得しない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1051,7 +1051,7 @@
         "id": "family-care-2-6",
         "textSha256": "6cee96e97f0a04ba47210e090f8579c05467aac4ea82df6e428070d27736cd1c"
       },
-      "prompt": "家族の関わりについて、引くべきだと思う？",
+      "prompt": "助けを頼む時は、目的から先に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -1062,7 +1062,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関わりを実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "頼みにくい雰囲気の家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1075,7 +1075,7 @@
         "id": "family-values-2-7",
         "textSha256": "b909fdaa770fd62d08aa62efe0da314280305fbede34ef5152ab5a1ef0040879"
       },
-      "prompt": "家族の在り方について、踏み出すべきだと思う？",
+      "prompt": "家族のいいところは、本人に直接言うべきだ",
       "options": [
         {
           "id": "1",
@@ -1086,7 +1086,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の在り方を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "褒めるのが照れくさい家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1099,7 +1099,7 @@
         "id": "family-communication-2-8",
         "textSha256": "1a4a383b18f5a63a6975fe1d4bb3eabd214f76027cbcb53b320e68460eb6b6b9"
       },
-      "prompt": "家族の関わり方について、大切にすべきだと思う？",
+      "prompt": "直してほしいことは、家族だからこそ言うべきだ",
       "options": [
         {
           "id": "1",
@@ -1110,7 +1110,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関わり方を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "言われた方が傷つく家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1123,7 +1123,7 @@
         "id": "family-boundaries-2-9",
         "textSha256": "3282a173d311ac1713c8e8070e125f28a9ee8f3d8248d4574a8134a83e4eb295"
       },
-      "prompt": "家族の早期伝達について、優先すべきだと思う？",
+      "prompt": "家族にも知られたくないことは、あっていい",
       "options": [
         {
           "id": "1",
@@ -1134,7 +1134,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の早期伝達を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "なんでも共有が愛だと考える家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1147,7 +1147,7 @@
         "id": "family-care-2-10",
         "textSha256": "85b2dca9b8cc975fa1d493cdbba83804f37e09cc199183c7c2d66ace7c91f3bb"
       },
-      "prompt": "家族の手助けについて、伝えるべきだと思う？",
+      "prompt": "応援してほしいことは、形を決めて頼むべきだ",
       "options": [
         {
           "id": "1",
@@ -1158,7 +1158,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の手助けを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "勝手に背中を押してくれる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1171,7 +1171,7 @@
         "id": "family-boundaries-2-11",
         "textSha256": "bc395af5ad4fbaef566fe029523c912719233412636d4dda47783d12dae7413c"
       },
-      "prompt": "家族の思い出について、話すべきだと思う？",
+      "prompt": "家族との距離が近すぎる時は、変えていい",
       "options": [
         {
           "id": "1",
@@ -1182,7 +1182,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の思い出を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "距離を感じるとすねる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1195,7 +1195,7 @@
         "id": "family-communication-2-12",
         "textSha256": "f2ab1ecdcba6348378ccf0042d4f3997f37f676a15c5f1cd8476c46db711b5b2"
       },
-      "prompt": "家族の関係について、変えるべきだと思う？",
+      "prompt": "失敗したことは、後からでも家族に話すべきだ",
       "options": [
         {
           "id": "1",
@@ -1206,7 +1206,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "失敗を笑い話にしてしまう家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1219,7 +1219,7 @@
         "id": "family-values-2-13",
         "textSha256": "0d649adbe57da75d68546538a7c0768052a7d280cd721a9b1400d0b2378d9c8b"
       },
-      "prompt": "家族の境界線について、続けるべきだと思う？",
+      "prompt": "家族の中で考え方が違うのは、悪いことではない",
       "options": [
         {
           "id": "1",
@@ -1230,7 +1230,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の境界線を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "考え方が同じが幸せだと考える家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1243,7 +1243,7 @@
         "id": "family-values-2-14",
         "textSha256": "623c508c860732bc3d4dad195afce9b7634e7f4fccc8106b8f7a901d652cb728"
       },
-      "prompt": "家族の苦しさについて、残すべきだと思う？",
+      "prompt": "お金の話は、家族だからこそ具体的に話すべきだ",
       "options": [
         {
           "id": "1",
@@ -1254,7 +1254,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の苦しさを実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "お金の話をタブー視する家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1267,7 +1267,7 @@
         "id": "family-daily-2-15",
         "textSha256": "659c324fdc8548995bca0a1e95b6c02409f2f73b94d8aa23ec0e99bc25a84f71"
       },
-      "prompt": "家族の許容について、聞くべきだと思う？",
+      "prompt": "家族との時間は、長さより密度が大事だ",
       "options": [
         {
           "id": "1",
@@ -1278,7 +1278,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の許容を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "長くいることが愛だと考える家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1291,7 +1291,7 @@
         "id": "family-values-2-16",
         "textSha256": "2d4474752d78ea17fd92b44479b9aae702fb3443995a0424eb177cf5f2f39a3e"
       },
-      "prompt": "家族の期待疲労について、学ぶべきだと思う？",
+      "prompt": "家族への期待は、減らしたほうがいい",
       "options": [
         {
           "id": "1",
@@ -1302,7 +1302,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待疲労を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "期待が励みになるタイプの家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1315,7 +1315,7 @@
         "id": "editorial-family-fit-010",
         "textSha256": "f9f4976b3347c94c9b71e461db26e6ae466c17654b96f7ed51d2d577eafa1189"
       },
-      "prompt": "家族の関係大切について、選ぶべきだと思う？",
+      "prompt": "担いがちな役割は、家族の中でも交代すべきだ",
       "options": [
         {
           "id": "1",
@@ -1326,7 +1326,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係大切を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "役割が決まっていると安心する家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1339,7 +1339,7 @@
         "id": "family-care-2-18",
         "textSha256": "a4d0b6ad340fc5d833a02ff4bfa48edb8511af8d30be90ebe564f59892e616cf"
       },
-      "prompt": "家族の選択認容について、認めるべきだと思う？",
+      "prompt": "元気がない家族には、そっとしておくべきだ",
       "options": [
         {
           "id": "1",
@@ -1350,7 +1350,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の選択認容を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "声をかけないと心配する家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1363,7 +1363,7 @@
         "id": "family-communication-2-19",
         "textSha256": "230489663a9601c5932562d6d1fa2d89617fe9f46a8d466e5dc4babf7514c888"
       },
-      "prompt": "家族の謝罪要求について、始めるべきだと思う？",
+      "prompt": "言いにくいことこそ、伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -1374,7 +1374,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の謝罪要求を実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "伝えると関係がこじれる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1387,7 +1387,7 @@
         "id": "family-values-2-20",
         "textSha256": "358ff19dbc7451dc625d591aaa5dda452745cac6406838f69a2d0ee6c122157e"
       },
-      "prompt": "家族の謝罪前準備について、整えるべきだと思う？",
+      "prompt": "家族への思い込みは、一度確かめるべきだ",
       "options": [
         {
           "id": "1",
@@ -1398,7 +1398,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の謝罪前準備を実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "確かめると嫌な気持ちになるかもしれないなら",
       "reviewStatus": "pending"
     },
     {
@@ -1411,7 +1411,7 @@
         "id": "family-communication-2-21",
         "textSha256": "c0a8716efe6a369108ea8d979a990a4f6602b71572a3d88915b689fc14dfd3d3"
       },
-      "prompt": "家族の伝達場について、引くべきだと思う？",
+      "prompt": "家族との連絡は、電話よりメッセージがいい",
       "options": [
         {
           "id": "1",
@@ -1422,7 +1422,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の伝達場を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "電話が好きな家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1435,7 +1435,7 @@
         "id": "family-communication-2-22",
         "textSha256": "03e4ac35ba4d129d9f0f56accc69242590a9edf4c407614af11e3edc89b98632"
       },
-      "prompt": "家族の事情について、踏み出すべきだと思う？",
+      "prompt": "家族との会話では、聞き役でいい",
       "options": [
         {
           "id": "1",
@@ -1446,7 +1446,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の事情を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "聞き役だと疎外感が出る家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1459,7 +1459,7 @@
         "id": "family-communication-2-23",
         "textSha256": "c1be6a15ca6574407ecf9f7a0393b88fd8490e49257f044a37f9e8c74d5b557c"
       },
-      "prompt": "家族の役割離脱について、大切にすべきだと思う？",
+      "prompt": "自分の予定は、家族にも概ね共有すべきだ",
       "options": [
         {
           "id": "1",
@@ -1470,7 +1470,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の役割離脱を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "予定を細かく聞く家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1483,7 +1483,7 @@
         "id": "family-communication-2-25",
         "textSha256": "044ef1b91d9c0786c01e02a5ce32d33bb3b318292cfd87356d429a7b0b86143c"
       },
-      "prompt": "家族の理解されない選択について、優先すべきだと思う？",
+      "prompt": "感謝を伝える機会は、つくってでも増やすべきだ",
       "options": [
         {
           "id": "1",
@@ -1494,7 +1494,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の理解されない選択を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "お互い様だから言葉はいらない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1507,7 +1507,7 @@
         "id": "family-communication-2-26",
         "textSha256": "ea1e61df12555e7328928f2e48a964590bf2cf3bffcbad1705c98af498a77548"
       },
-      "prompt": "家族の助け方について、伝えるべきだと思う？",
+      "prompt": "言い合いの後は、時間をおいても謝るべきだ",
       "options": [
         {
           "id": "1",
@@ -1518,7 +1518,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の助け方を実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "喧嘩は水に流す風習の家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1531,7 +1531,7 @@
         "id": "family-values-2-27",
         "textSha256": "63fba9a04a60a1e1f0f740ac76690cd9d5f3345422ddec3d1dbabe159766b702"
       },
-      "prompt": "家族の分かってほしいことについて、話すべきだと思う？",
+      "prompt": "家族から学んだことは、自分の言葉で使い直すべきだ",
       "options": [
         {
           "id": "1",
@@ -1542,7 +1542,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の分かってほしいことを実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "そのまま受け継ぐのがいい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1555,7 +1555,7 @@
         "id": "family-values-2-28",
         "textSha256": "eed7899ba1fa8f5a39a9db7f41b0bfd10c63d22d355c5ed4b11627f4be5fd762"
       },
-      "prompt": "家族の関係変化について、変えるべきだと思う？",
+      "prompt": "家族の習慣は、真似して取り入れるべきだ",
       "options": [
         {
           "id": "1",
@@ -1566,7 +1566,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係変化を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "習慣が合わない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1579,7 +1579,7 @@
         "id": "family-values-2-29",
         "textSha256": "3876007bf9bb9ecf5c7c331d8f45d262b03288d94421131b8cccb24c39015be5"
       },
-      "prompt": "家族の過去の見方について、続けるべきだと思う？",
+      "prompt": "譲れない価値観は、家族でも妥協しない",
       "options": [
         {
           "id": "1",
@@ -1590,7 +1590,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の過去の見方を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "家族のためなら曲げるべきという家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1603,7 +1603,7 @@
         "id": "family-values-2-30",
         "textSha256": "b87076aef5059f23c9a8a6bacec2942ff878753e66ff0080cbaab7c272cdd1ed"
       },
-      "prompt": "家族の関係作りについて、残すべきだと思う？",
+      "prompt": "合わない考え方は、素直に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -1614,7 +1614,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係作りを実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "言わないで消耗している家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1627,7 +1627,7 @@
         "id": "family-values-2-31",
         "textSha256": "6589b9a044161672716661a3a8712e6c51c87ec6382a1613ef6bb8e8c419f787"
       },
-      "prompt": "家族のペースについて、聞くべきだと思う？",
+      "prompt": "家族にとっての豊かさは、お金より時間だ",
       "options": [
         {
           "id": "1",
@@ -1638,7 +1638,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族のペースを実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "お金があってこそ家族が豊かになるという家だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1651,7 +1651,7 @@
         "id": "family-values-2-32",
         "textSha256": "b03739738663da7ca1dd321ebb5c853fd7128aa8245b50330de9f203b1541bad"
       },
-      "prompt": "家族とのコミュニケーションについて、学ぶべきだと思う？（2）",
+      "prompt": "意味の分かりにくいルールは、廃止すべきだ",
       "options": [
         {
           "id": "1",
@@ -1662,7 +1662,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族とのコミュニケーションを実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "ルールは慣習だから大事という家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1675,7 +1675,7 @@
         "id": "family-care-2-33",
         "textSha256": "6361ac7ea3f28bc49f51e4b572507adf8f3c7e2c725f3a58615f1d38ca9c42d6"
       },
-      "prompt": "家族への感謝について、選ぶべきだと思う？（2）",
+      "prompt": "疲れが見えたら、何も言わず手伝うべきだ",
       "options": [
         {
           "id": "1",
@@ -1686,7 +1686,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への感謝を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "言葉で気遣ってほしい家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1699,7 +1699,7 @@
         "id": "family-care-2-34",
         "textSha256": "391de0798f5fb2d573766fb26cd2e861ed1d5ac8a179ff7b10d4e2485748cea4"
       },
-      "prompt": "家族との言い合いについて、認めるべきだと思う？（2）",
+      "prompt": "してあげたいことは、思ったらすぐ動くべきだ",
       "options": [
         {
           "id": "1",
@@ -1710,7 +1710,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との言い合いを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "サプライズより相談する家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1723,7 +1723,7 @@
         "id": "family-care-2-35",
         "textSha256": "f39a6bcc46ee082196335e8c3126a5f1457cc2a7aefcda6b30db75d94f8f45a1"
       },
-      "prompt": "家族への本音について、始めるべきだと思う？（2）",
+      "prompt": "元気がない時は、家族に心配をかけないほうがいい",
       "options": [
         {
           "id": "1",
@@ -1734,7 +1734,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への本音を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "聞いてほしいタイプだったら",
       "reviewStatus": "pending"
     },
     {
@@ -1747,7 +1747,7 @@
         "id": "family-care-2-36",
         "textSha256": "abe78c62d145c9aae0b9f3ad92ae6ec30a6bd34098bfb60bdfe217d3e8ea1490"
       },
-      "prompt": "家族への思い込みについて、整えるべきだと思う？（2）",
+      "prompt": "家族の健康は、遠慮なく口を出すべきだ",
       "options": [
         {
           "id": "1",
@@ -1758,7 +1758,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への思い込みを実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "自分の健康は自分で決める家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1771,7 +1771,7 @@
         "id": "editorial-family-fit-011",
         "textSha256": "157c57680d6ab96aaa4c90ac1a0324a38ba613e497d00dd786995f543690023b"
       },
-      "prompt": "家族と意見が違う時について、引くべきだと思う？（2）",
+      "prompt": "感謝の言葉は、具体的なエピソードがあって心に残る",
       "options": [
         {
           "id": "1",
@@ -1782,7 +1782,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族と意見が違う時を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "たった一言のほうが記憶に残る家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1795,7 +1795,7 @@
         "id": "family-boundaries-2-41",
         "textSha256": "fca8b84957f885f395e992585387fc5558261c9231fbf7cd78555d6c40083efd"
       },
-      "prompt": "家族への謝罪について、踏み出すべきだと思う？（2）",
+      "prompt": "受け取りにくいアドバイスは、聞き流していい",
       "options": [
         {
           "id": "1",
@@ -1806,7 +1806,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への謝罪を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "聞き流すと怒る家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1819,7 +1819,7 @@
         "id": "family-boundaries-2-42",
         "textSha256": "f87c8ad49326d11650ee7250084afee4ef7874589eaac9074615a323918c0352"
       },
-      "prompt": "家族への助けについて、大切にすべきだと思う？（2）",
+      "prompt": "干渉されたくない時は、はっきり境界を伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -1830,7 +1830,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への助けを実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "境界を伝えると気まずくなる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1843,7 +1843,7 @@
         "id": "family-boundaries-2-43",
         "textSha256": "1be3b3726c5b6b024312601f8eb83092dba9cf2c561c3b941b07ae23fef41849"
       },
-      "prompt": "家族への期待について、優先すべきだと思う？（2）",
+      "prompt": "自分が守りたい約束は、家族に明言すべきだ",
       "options": [
         {
           "id": "1",
@@ -1854,7 +1854,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への期待を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "守れる自信がない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1867,7 +1867,7 @@
         "id": "family-boundaries-2-44",
         "textSha256": "2dffb7a623d8dd97236e3d82e96508d7f206e2d4d49518218dcbf7a4a808169d"
       },
-      "prompt": "家族との距離について、伝えるべきだと思う？（2）",
+      "prompt": "自分だけの時間は、家族から守るべきだ",
       "options": [
         {
           "id": "1",
@@ -1878,7 +1878,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "一人時間は寂しがる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1891,7 +1891,7 @@
         "id": "family-daily-2-45",
         "textSha256": "becb68a9e3c1042113d41dcf271787a1344d8bd2b24545c837ab54be8c7d556e"
       },
-      "prompt": "家族への失敗報告について、話すべきだと思う？（2）",
+      "prompt": "理想の家族時間は、休日より日常の中にある",
       "options": [
         {
           "id": "1",
@@ -1902,7 +1902,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への失敗報告を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "休日しか会えない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1915,7 +1915,7 @@
         "id": "family-daily-2-46",
         "textSha256": "124911052d18f51a42ff5552c8e2d18d1f447ae0a8fef7fffb434cb5b65e7c7b"
       },
-      "prompt": "家族との考え方の違いについて、変えるべきだと思う？（2）",
+      "prompt": "分け合う料理は、取り分けずおかわりでいい",
       "options": [
         {
           "id": "1",
@@ -1926,7 +1926,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との考え方の違いを実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "分け合うのが楽しい家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1939,7 +1939,7 @@
         "id": "family-daily-2-47",
         "textSha256": "0883b5f42f0682e190c3d38a1bc0751c4a0ba915987e8c052267670a406ec4da"
       },
-      "prompt": "家族の役割について、続けるべきだと思う？（2）",
+      "prompt": "楽しみな予定は、家族にも先に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -1950,7 +1950,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の役割を実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "当日サプライズが好きな家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1963,7 +1963,7 @@
         "id": "family-daily-2-48",
         "textSha256": "b5abadde902d1e90dbb39caa9c485a5dc955bf1ce819e6dde968945b97edfbfa"
       },
-      "prompt": "家族の元気について、残すべきだと思う？（2）",
+      "prompt": "家族で買ったものは、思い出も一緒に買っている",
       "options": [
         {
           "id": "1",
@@ -1974,7 +1974,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の元気を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "買い物は実用だけで決める家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -1987,7 +1987,7 @@
         "id": "family-daily-2-50",
         "textSha256": "a219f5407e5099911dc39b83f730bfc8514fc34cf826f2554f2e1c767d61d877"
       },
-      "prompt": "家族への伝達について、聞くべきだと思う？（2）",
+      "prompt": "幸せを感じる瞬間は、小さいほど本物だ",
       "options": [
         {
           "id": "1",
@@ -1998,7 +1998,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への伝達を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "大きなイベントのほうが記憶に残る家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2011,7 +2011,7 @@
         "id": "family-values-3-1",
         "textSha256": "c64fb12df9218a20f322d7329b071e2317c1b15a2714b91c85ed87975485fd53"
       },
-      "prompt": "家族との予定共有について、学ぶべきだと思う？（2）",
+      "prompt": "考えを分かってもらえない時は、時間をかけて説得すべきだ",
       "options": [
         {
           "id": "1",
@@ -2022,7 +2022,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との予定共有を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "諦めて自分の道を進むべきだったら",
       "reviewStatus": "pending"
     },
     {
@@ -2035,7 +2035,7 @@
         "id": "family-values-3-2",
         "textSha256": "1d29e60b1796af5687015e941cc5288e3e38c7205d65af927c512f4225e2d367"
       },
-      "prompt": "家族への直接的感謝について、選ぶべきだと思う？（2）",
+      "prompt": "家族だからこそ分かってほしいことは、はっきり言うべきだ",
       "options": [
         {
           "id": "1",
@@ -2046,7 +2046,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への直接的感謝を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "察してほしい関係だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2059,7 +2059,7 @@
         "id": "family-values-3-3",
         "textSha256": "bab4562d6cddec8504cd43fbda7223259e0be56ffa3b0837b997e8bea2cb9c0d"
       },
-      "prompt": "家族との仲直りについて、認めるべきだと思う？（2）",
+      "prompt": "価値観が違っても、家族とは一緒にいられる",
       "options": [
         {
           "id": "1",
@@ -2070,7 +2070,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との仲直りを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "価値観の差が挨拶しかない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2083,7 +2083,7 @@
         "id": "family-care-3-4",
         "textSha256": "8784191ff7c58d83c6525ad9d979b388cccce32e74189a9fcf17fc5f0d98c5aa"
       },
-      "prompt": "家族への弱さについて、始めるべきだと思う？（2）",
+      "prompt": "我慢していることは、いずれ家族に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -2094,7 +2094,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への弱さを実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "言っても変えられない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2107,7 +2107,7 @@
         "id": "editorial-family-fit-012",
         "textSha256": "989578946f7b3274e05d602ef80a699d5d720f713d264f5869fb8f27204ba51f"
       },
-      "prompt": "家族への準備について、整えるべきだと思う？（2）",
+      "prompt": "家族の期待と自分の希望が違う時は、両方言うべきだ",
       "options": [
         {
           "id": "1",
@@ -2118,7 +2118,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への準備を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "期待だけを話す家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2131,7 +2131,7 @@
         "id": "family-communication-3-6",
         "textSha256": "19e91efa95c9ad41361b88a99741b606e776e5a297eeadb4b0e98b2852e1a218"
       },
-      "prompt": "家族との折り合いについて、引くべきだと思う？（2）",
+      "prompt": "本音を話すのに必要なのは、聞き方の約束だ",
       "options": [
         {
           "id": "1",
@@ -2142,7 +2142,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との折り合いを実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "本音は場の成り行きで生まれる家だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2155,7 +2155,7 @@
         "id": "family-values-3-7",
         "textSha256": "31e3d2b461cbb892baf669a594acb2116d901bf5df6c8a49950dc20db336a2fc"
       },
-      "prompt": "家族への具体的謝罪について、踏み出すべきだと思う？（2）",
+      "prompt": "家族の関係をよくするのは、何気ない日常の積み重ねだ",
       "options": [
         {
           "id": "1",
@@ -2166,7 +2166,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への具体的謝罪を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "深い話ができる時だけ親密になる家だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2179,7 +2179,7 @@
         "id": "family-future-3-8",
         "textSha256": "153ddce709428f992633afa598a7d963fa87804027872d656bd7fd715308dcd8"
       },
-      "prompt": "家族との沈黙について、大切にすべきだと思う？（2）",
+      "prompt": "家族と違う道を選ぶ不安は、家族と話すことで減る",
       "options": [
         {
           "id": "1",
@@ -2190,7 +2190,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との沈黙を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "話しても不安が増す家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2203,7 +2203,7 @@
         "id": "family-values-3-9",
         "textSha256": "1932ad4eb822957f65ae002bc3096fe2f3b64cc47f68dce5a832546bb790e395"
       },
-      "prompt": "家族への相談について、優先すべきだと思う？（2）",
+      "prompt": "家族の幸せと自分の幸せは、別物だ",
       "options": [
         {
           "id": "1",
@@ -2214,7 +2214,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への相談を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "家族の幸せが自分の幸せという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2227,7 +2227,7 @@
         "id": "family-communication-3-10",
         "textSha256": "78974b47181a5d0cbfdf2534f22a09f9f1a4646cb0c9af49ecb83001ab74972f"
       },
-      "prompt": "家族への早期伝達について、伝えるべきだと思う？（2）",
+      "prompt": "変わってほしいことは、家族でも伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -2238,7 +2238,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への早期伝達を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "人は変わらないから受け入れるべきという家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2251,7 +2251,7 @@
         "id": "family-care-3-11",
         "textSha256": "8395ec4a3ef7b3fed0471ef346ea19501c7b223407d70f532d7e20442850d302"
       },
-      "prompt": "家族との距離決定について、話すべきだと思う？（2）",
+      "prompt": "家族を支える距離は、自分が無理しない線で決める",
       "options": [
         {
           "id": "1",
@@ -2262,7 +2262,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離決定を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "全力で支えるのが家族という考えの家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2275,7 +2275,7 @@
         "id": "family-memories-3-12",
         "textSha256": "8b2615583628998cd8e4fb8e2ece8aa7421289d4a4cb9eaddf97f378cbc73e1a"
       },
-      "prompt": "家族への干渉について、変えるべきだと思う？（2）",
+      "prompt": "家族の過去は、聞きたいなら聞くべきだ",
       "options": [
         {
           "id": "1",
@@ -2286,7 +2286,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への干渉を実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "過去を語らない家だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2299,7 +2299,7 @@
         "id": "family-communication-3-13",
         "textSha256": "4579bdaae947a188a16a4b4cdb7e6d0c7f8076a2a17d9d706f55c7e736a51a7b"
       },
-      "prompt": "家族の幸せについて、続けるべきだと思う？（2）",
+      "prompt": "謝りたいことは、受け止められなくても伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -2310,7 +2310,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の幸せを実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "受け止めてもらえる自信がないなら",
       "reviewStatus": "pending"
     },
     {
@@ -2323,7 +2323,7 @@
         "id": "family-care-3-14",
         "textSha256": "843ca7ac7f1653076b5bd8d52c7c88e12218e4b76f2566479f31d364e5a7f8b9"
       },
-      "prompt": "家族への変化要求について、残すべきだと思う？（2）",
+      "prompt": "家族が困った時は、予定を変えてでも駆けつけるべきだ",
       "options": [
         {
           "id": "1",
@@ -2334,7 +2334,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への変化要求を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "離れていてもできる支援を考える家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2347,7 +2347,7 @@
         "id": "family-care-3-15",
         "textSha256": "3052399afcb03ce2b663fd5873e32a78e9ed8589aeec89a810bfc83f5c3ecd2c"
       },
-      "prompt": "家族との関係変化について、聞くべきだと思う？（2）",
+      "prompt": "安心感は、言葉より行動から生まれる",
       "options": [
         {
           "id": "1",
@@ -2358,7 +2358,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との関係変化を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "言葉がないと不安になる家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2371,7 +2371,7 @@
         "id": "family-values-3-16",
         "textSha256": "cdf9d7c143668711ca0f575d3a0a4c2abc6516a913472968ccc578a8849cf6db"
       },
-      "prompt": "家族の価値観について、学ぶべきだと思う？（2）",
+      "prompt": "理解することと納得することは、別物だ",
       "options": [
         {
           "id": "1",
@@ -2382,7 +2382,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の価値観を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "納得しないと理解したことにならない家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2395,7 +2395,7 @@
         "id": "family-memories-3-17",
         "textSha256": "3c83643bb8015e9ba094840b4988a14e71ddab6745b1bfe34da8f0a7fd021e80"
       },
-      "prompt": "家族の考え方について、選ぶべきだと思う？（2）",
+      "prompt": "受け継いだものは、自分の代で変えていい",
       "options": [
         {
           "id": "1",
@@ -2406,7 +2406,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の考え方を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "受け継いだものはそのまま守るべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2419,7 +2419,7 @@
         "id": "family-boundaries-3-18",
         "textSha256": "589337dfaad078deda778e10dbe0f1ef5b6cf7483ccd5faadf8d8cbeb2630308"
       },
-      "prompt": "家族の豊かさについて、認めるべきだと思う？（2）",
+      "prompt": "家族との距離は、自分で決めていい",
       "options": [
         {
           "id": "1",
@@ -2430,7 +2430,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の豊かさを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "距離は関係で決まるという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2443,7 +2443,7 @@
         "id": "family-communication-3-19",
         "textSha256": "8461075801c1cd73086910bf6ff72dc6f4d99d1181c95fbbddb91704d7c24afc"
       },
-      "prompt": "家族の助言について、始めるべきだと思う？（2）",
+      "prompt": "弱さを見せることは、家族への頼り方の一つだ",
       "options": [
         {
           "id": "1",
@@ -2454,7 +2454,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の助言を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "弱みを見せず強くあるべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2467,7 +2467,7 @@
         "id": "family-future-3-20",
         "textSha256": "76d68a5c23e040bf17156c35be36306ec83488848bbf14a043440655ffad3f27"
       },
-      "prompt": "家族の習慣について、整えるべきだと思う？（2）",
+      "prompt": "家族と増やしたい時間は、食事の時間だ",
       "options": [
         {
           "id": "1",
@@ -2478,7 +2478,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の習慣を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "食事より一緒に外出するほうがいい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2491,7 +2491,7 @@
         "id": "family-values-3-21",
         "textSha256": "c04784941931747c75e2de428e6f6741a9b49f36708a6b755163538dbfe814ab"
       },
-      "prompt": "家族の期待について、引くべきだと思う？（2）",
+      "prompt": "家族の生き方の影響は、意識して離れるべきだ",
       "options": [
         {
           "id": "1",
@@ -2502,7 +2502,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "影響は自然に受け取るものという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2515,7 +2515,7 @@
         "id": "family-values-3-22",
         "textSha256": "f11ddb086d4d8768f25213f712e41e6a0671978b2b3ea2baa5f4e3783b952d4b"
       },
-      "prompt": "家族の秘密について、踏み出すべきだと思う？（2）",
+      "prompt": "家族と違う選択をしたことは、無駄にはならない",
       "options": [
         {
           "id": "1",
@@ -2526,7 +2526,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の秘密を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "家族は同じ選択を望んでいたなら",
       "reviewStatus": "pending"
     },
     {
@@ -2539,7 +2539,7 @@
         "id": "family-values-3-23",
         "textSha256": "936383ad739455d69c9924b5c44bca4781385b6da3e75ba061ff228a40e90ab6"
       },
-      "prompt": "家族の過去について、大切にすべきだと思う？（2）",
+      "prompt": "家族同士を比べる言い方は、やめるべきだ",
       "options": [
         {
           "id": "1",
@@ -2550,7 +2550,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の過去を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "比較が励みになると思っている家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2563,7 +2563,7 @@
         "id": "family-values-3-24",
         "textSha256": "62915954e79076edb000e31c5fa46e803d67dc4c9c7fe238bdf35b61bf572eb9"
       },
-      "prompt": "家族の生き方について、優先すべきだと思う？（2）",
+      "prompt": "家族の幸せと自分の幸せが違う時は、自分を取るべきだ",
       "options": [
         {
           "id": "1",
@@ -2574,7 +2574,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の生き方を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "家族を取るべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2587,7 +2587,7 @@
         "id": "family-values-3-25",
         "textSha256": "11e265d2164ceb7cf234ed84b18a14202f1f585c26757ca92ada5b71691f60f6"
       },
-      "prompt": "家族の選択について、伝えるべきだと思う？（2）",
+      "prompt": "「うちらしい」瞬間は、わざわざつくれない",
       "options": [
         {
           "id": "1",
@@ -2598,7 +2598,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の選択を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "「うちらしい」ものを計画的につくる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2611,7 +2611,7 @@
         "id": "family-communication-3-26",
         "textSha256": "94ef0468d63343bf7b5c706cfc1ae7b17a6abf3fb8883dae9448d8e7d1054ba4"
       },
-      "prompt": "家族の幸せと自分の幸せについて、話すべきだと思う？（2）",
+      "prompt": "深い話は、決めてをつくらないほうが生まれる",
       "options": [
         {
           "id": "1",
@@ -2622,7 +2622,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の幸せと自分の幸せを実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "決めないと誰も話さない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2635,7 +2635,7 @@
         "id": "family-communication-3-27",
         "textSha256": "d3b9b073b81df53a6fcab672b4f2c63b4fa8f9847b209e335d8f0e76cd017a74"
       },
-      "prompt": "家族のわだかまりについて、変えるべきだと思う？（2）",
+      "prompt": "家族との沈黙は、埋めなくていい",
       "options": [
         {
           "id": "1",
@@ -2646,7 +2646,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族のわだかまりを実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "沈黙を埋めるのが家族の役目という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2659,7 +2659,7 @@
         "id": "family-communication-3-28",
         "textSha256": "1263f909161703c4d987ee2cd46ec298a4a5170593a69307ae6a91ccb524e7c0"
       },
-      "prompt": "家族の期待の重さについて、続けるべきだと思う？（2）",
+      "prompt": "家族の本音を知りたくない時は、聞かなくていい",
       "options": [
         {
           "id": "1",
@@ -2670,7 +2670,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待の重さを実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "本音は全部聞くべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2683,7 +2683,7 @@
         "id": "editorial-family-fit-013",
         "textSha256": "81fd2d566959317354251a8155221f7a783458cd40e9c0c42bb0276972913d67"
       },
-      "prompt": "家族の関わりについて、残すべきだと思う？（2）",
+      "prompt": "言い方を変えたい場面は、後からでも言い直すべきだ",
       "options": [
         {
           "id": "1",
@@ -2694,7 +2694,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関わりを実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "言い直しは蒸し返しだという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2707,7 +2707,7 @@
         "id": "family-communication-3-30",
         "textSha256": "8aa42fa2b532d8a6d0dd4ff404b50970e01e87ea51affc95f1a0e0c6d5370548"
       },
-      "prompt": "家族の在り方について、聞くべきだと思う？（2）",
+      "prompt": "避けている話題は、時期を見て話すべきだ",
       "options": [
         {
           "id": "1",
@@ -2718,7 +2718,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の在り方を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "避けている話題は永遠に避けていい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2731,7 +2731,7 @@
         "id": "family-care-3-31",
         "textSha256": "72f46881f6a2c5d1ced25e9f82786c652f97611d50ca9238bd7cd1f2fc74d51c"
       },
-      "prompt": "家族の関わり方について、学ぶべきだと思う？（2）",
+      "prompt": "家族を支えることと自分を支えることは、両立できる",
       "options": [
         {
           "id": "1",
@@ -2742,7 +2742,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関わり方を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "どちらかを削るしかない時期がある家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2755,7 +2755,7 @@
         "id": "family-care-3-32",
         "textSha256": "173e1055206edf18ebe10687af3386d3e9de00587834c2d4ade5a7498e0e4932"
       },
-      "prompt": "家族の早期伝達について、選ぶべきだと思う？（2）",
+      "prompt": "家族のために手放しかけたものは、取り返すべきだ",
       "options": [
         {
           "id": "1",
@@ -2766,7 +2766,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の早期伝達を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "手放したものは仕方なかったという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2779,7 +2779,7 @@
         "id": "editorial-family-fit-014",
         "textSha256": "eaf83e4ebd3f5f4d400cf992f19ccb3c79cf1b40eaaaf7a41c61660bfad9faa9"
       },
-      "prompt": "家族の手助けについて、認めるべきだと思う？（2）",
+      "prompt": "弱音を話さない家族には、自分から弱音を見せるべきだ",
       "options": [
         {
           "id": "1",
@@ -2790,7 +2790,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の手助けを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "弱音は聞かない主義の家族だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2803,7 +2803,7 @@
         "id": "family-care-3-35",
         "textSha256": "e893d6d771485f146c64ebeceb81e0dcaf6b0b907eb6886fcc69f0c25784f2ba"
       },
-      "prompt": "家族の思い出について、始めるべきだと思う？（2）",
+      "prompt": "思いやりが義務に感じられたら、一度距離を置くべきだ",
       "options": [
         {
           "id": "1",
@@ -2814,7 +2814,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の思い出を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "義務感も家族の営みだという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2827,7 +2827,7 @@
         "id": "family-future-3-36",
         "textSha256": "936d23bae9f67c37a483e5d55f3c74dfa5b5f887e50fd5349af79485ebbcb69b"
       },
-      "prompt": "家族の関係について、整えるべきだと思う？（2）",
+      "prompt": "数年後の家族との関係は、今より近くなっている",
       "options": [
         {
           "id": "1",
@@ -2838,7 +2838,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "遠くなるのが自然という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2851,7 +2851,7 @@
         "id": "family-future-3-37",
         "textSha256": "92b6b0cf36efe7ee253af6c0de5cd080426de58534cda87cf68b9d1aa23c8879"
       },
-      "prompt": "家族の境界線について、引くべきだと思う？（2）",
+      "prompt": "住む場所が離れても、家族との関係は変わらない",
       "options": [
         {
           "id": "1",
@@ -2862,7 +2862,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の境界線を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "離れたら関係も薄れるという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2875,7 +2875,7 @@
         "id": "family-future-3-38",
         "textSha256": "c2d2db5832de7dd3f1297cbb2f06adeecd2f9231aab809793814d970436ef5fe"
       },
-      "prompt": "家族の苦しさについて、踏み出すべきだと思う？（2）",
+      "prompt": "家族のこれからの計画には、意見すべきだ",
       "options": [
         {
           "id": "1",
@@ -2886,7 +2886,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の苦しさを実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "計画は本人に任せる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2899,7 +2899,7 @@
         "id": "family-future-3-39",
         "textSha256": "bf830e3bffb0a424571fc77833c9177c226bf5e3a3cd78aecd40ca54afcdb608"
       },
-      "prompt": "家族の許容について、大切にすべきだと思う？（2）",
+      "prompt": "自分の選択が家族に与える影響は、事前に話すべきだ",
       "options": [
         {
           "id": "1",
@@ -2910,7 +2910,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の許容を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "影響は結果を見てからでいいという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2923,7 +2923,7 @@
         "id": "family-future-3-40",
         "textSha256": "d654e064f16ff5d87ad694b479543d6a2828d755e914b6620cec2d272c1b143b"
       },
-      "prompt": "家族の期待疲労について、優先すべきだと思う？（2）",
+      "prompt": "家族と始める新しい習慣は、小さいほうが続く",
       "options": [
         {
           "id": "1",
@@ -2934,7 +2934,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の期待疲労を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "大きい挑戦のほうが盛り上がる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2947,7 +2947,7 @@
         "id": "family-memories-3-41",
         "textSha256": "f64d877f53cd6adf16cdb97907a1a227f480ba042ac63eec1bea9ae4484e736a"
       },
-      "prompt": "家族の関係大切について、伝えるべきだと思う？（2）",
+      "prompt": "家族の過去の選択は、聞いていい",
       "options": [
         {
           "id": "1",
@@ -2958,7 +2958,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係大切を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "過去の選択は詮索という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -2971,7 +2971,7 @@
         "id": "family-memories-3-42",
         "textSha256": "b62e3f2c4d597f01fe20571c1ac1ad7eb0ee688932faf3758bd9c1b449773ac3"
       },
-      "prompt": "家族の選択認容について、話すべきだと思う？（2）",
+      "prompt": "知らない家族の過去は、語れる人がいる時に聞くべきだ",
       "options": [
         {
           "id": "1",
@@ -2982,7 +2982,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の選択認容を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "もう聞ける人がいないなら",
       "reviewStatus": "pending"
     },
     {
@@ -2995,7 +2995,7 @@
         "id": "family-memories-3-43",
         "textSha256": "6a86b7d9903aff139385a8eb430f9d0db0d734b578d54c5b3208c1c48b82b38b"
       },
-      "prompt": "家族の謝罪要求について、変えるべきだと思う？（2）",
+      "prompt": "思い出についての正直な気持ちは、今伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3006,7 +3006,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の謝罪要求を実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "正直な気持ちは持ったままでいい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3019,7 +3019,7 @@
         "id": "family-memories-3-44",
         "textSha256": "47cacbbcdd4c1c7f025a60a5f2fef5b3742b3fd96cddbbbae1ea22b27d4d8fe1"
       },
-      "prompt": "家族の謝罪前準備について、続けるべきだと思う？（2）",
+      "prompt": "古い写真の空気は、家族と話すとより深く伝わる",
       "options": [
         {
           "id": "1",
@@ -3030,7 +3030,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の謝罪前準備を実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "写真は見るだけで十分な家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3043,7 +3043,7 @@
         "id": "family-memories-3-45",
         "textSha256": "a0bee5a00f267ce8cf24537e328640b88cc8652d57ccfb2537daa81a114832e1"
       },
-      "prompt": "家族の伝達場について、残すべきだと思う？（2）",
+      "prompt": "家族の話で生き方の参考になるものは、自然に使うべきだ",
       "options": [
         {
           "id": "1",
@@ -3054,7 +3054,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の伝達場を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "参考にしたと口に出すべき家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3067,7 +3067,7 @@
         "id": "family-boundaries-3-46",
         "textSha256": "b917a5014266d39eb6a4f2b6ea96aa8f8306f745442a87d80e2090e8fd28f76e"
       },
-      "prompt": "家族の事情について、聞くべきだと思う？（2）",
+      "prompt": "境界線を引いた時の罪悪感は、乗り越えていい",
       "options": [
         {
           "id": "1",
@@ -3078,7 +3078,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の事情を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "罪悪感を抱えたまま距離を保つほうがいい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3091,7 +3091,7 @@
         "id": "family-boundaries-3-47",
         "textSha256": "2a29b0247674b89b0cde5d8033a427c839eaa77a5a584868d2efee1f0a760ddd"
       },
-      "prompt": "家族の役割離脱について、学ぶべきだと思う？（2）",
+      "prompt": "ルールに従うなら、その理由を自分でも説明できるべきだ",
       "options": [
         {
           "id": "1",
@@ -3102,7 +3102,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の役割離脱を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "理由より従うことが大事な家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3115,7 +3115,7 @@
         "id": "family-boundaries-3-48",
         "textSha256": "282c67b0b633808a30db182ef6b6e7e6011a2c249b1a26d65f9e9ff8b9886431"
       },
-      "prompt": "家族の理解されない選択について、選ぶべきだと思う？（2）",
+      "prompt": "時間や空間の尊重は、家族にもはっきり伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3126,7 +3126,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の理解されない選択を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "言わなくても察する家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3139,7 +3139,7 @@
         "id": "family-boundaries-3-49",
         "textSha256": "9f2769fc46a3f90c3c3b32ab863fa695b7229fdef6b389082e3e4c986dc6e9cb"
       },
-      "prompt": "家族の助け方について、認めるべきだと思う？（2）",
+      "prompt": "心地よい距離感は、家族でも人でも変わらない",
       "options": [
         {
           "id": "1",
@@ -3150,7 +3150,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の助け方を実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "家族には特別な距離感が必要という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3163,7 +3163,7 @@
         "id": "family-boundaries-3-50",
         "textSha256": "3f4e78cde493a145ed5d6949860749f0cf7164f5ea8fb60efa8c73549f1513ad"
       },
-      "prompt": "家族の分かってほしいことについて、始めるべきだと思う？（2）",
+      "prompt": "家族だからこそ越えられない一線は、ある",
       "options": [
         {
           "id": "1",
@@ -3174,7 +3174,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の分かってほしいことを実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "家族には線はないという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3187,7 +3187,7 @@
         "id": "family-boundaries-4-1",
         "textSha256": "5c0fcfccee89ba7cdcfe265f19fb6543bb24f448d4e9527148029b4d9546a1b7"
       },
-      "prompt": "家族の関係変化について、整えるべきだと思う？（2）",
+      "prompt": "家族との関わりで苦しくなったら、自分を守るために離れるべきだ",
       "options": [
         {
           "id": "1",
@@ -3198,7 +3198,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係変化を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "苦しい時こそ家族に寄るべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3211,7 +3211,7 @@
         "id": "family-boundaries-4-2",
         "textSha256": "cc2eea0043744f0f71bd5a8e35f0f3a1614352e264143d9edd7dcdaaacb0ed8c"
       },
-      "prompt": "家族の過去の見方について、引くべきだと思う？（2）",
+      "prompt": "家族だから許さなければいけない、ということはない",
       "options": [
         {
           "id": "1",
@@ -3222,7 +3222,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の過去の見方を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "家族だからこそ許すべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3235,7 +3235,7 @@
         "id": "family-values-4-4",
         "textSha256": "9a81015d8d25215ca91aa3cb6c777da61e7accf64a0f1fc4558ac3ec4e107788"
       },
-      "prompt": "家族の関係作りについて、踏み出すべきだと思う？（2）",
+      "prompt": "家族の期待を背負って疲れた時は、家族以外に相談すべきだ",
       "options": [
         {
           "id": "1",
@@ -3246,7 +3246,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の関係作りを実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "家族内で話し合うべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3259,7 +3259,7 @@
         "id": "family-boundaries-4-5",
         "textSha256": "53b0cf231a95fbce0eb1f490905726a8050b9186d4d570fae421b3e5b82068a7"
       },
-      "prompt": "家族のペースについて、大切にすべきだと思う？（2）",
+      "prompt": "距離を置くことは、関係を大切にする方法になり得る",
       "options": [
         {
           "id": "1",
@@ -3270,7 +3270,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族のペースを実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "距離を置くのは関係の破綻という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3283,7 +3283,7 @@
         "id": "family-future-4-6",
         "textSha256": "1d64a915947f73cfb6c3a6de9a0581a351a8a5f02310e9b4518975f4a314a14e"
       },
-      "prompt": "家族とのコミュニケーションについて、優先すべきだと思う？（3）",
+      "prompt": "選択を認めてもらえなかったら、それでも進むべきだ",
       "options": [
         {
           "id": "1",
@@ -3294,7 +3294,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族とのコミュニケーションを実践してみたら、関係が変わった。優先すべきと思う？（3）",
+      "condition": "認めてもらえるまで待つべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3307,7 +3307,7 @@
         "id": "family-communication-4-7",
         "textSha256": "e34fec705a44fc834c878b500bb54d597ad8cbd277953bdbf837ae634e0eb04d"
       },
-      "prompt": "家族への感謝について、伝えるべきだと思う？（3）",
+      "prompt": "謝ってほしいことは、伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3318,7 +3318,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への感謝を実践してみたら、関係が変わった。伝えるべきと思う？（3）",
+      "condition": "謝罪は気持ちの中で消化する家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3331,7 +3331,7 @@
         "id": "family-communication-4-8",
         "textSha256": "a8b7b83593a1b0b9507ac8b363ce3e7c65b8eb0416675306b9a41e0f3fc9cfb0"
       },
-      "prompt": "家族との言い合いについて、話すべきだと思う？（3）",
+      "prompt": "謝る前に考えたいのは、相手の受け止め方だ",
       "options": [
         {
           "id": "1",
@@ -3342,7 +3342,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との言い合いを実践してみたら、関係が変わった。話すべきと思う？（3）",
+      "condition": "まず言葉にしてから考える家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3355,7 +3355,7 @@
         "id": "editorial-family-fit-015",
         "textSha256": "0408aecad02d6631adb4ff09f675effaff4df8e53daee8ef5a61669c62e6ae33"
       },
-      "prompt": "家族への本音について、変えるべきだと思う？（3）",
+      "prompt": "伝えにくい相談は、場を設けて話すべきだ",
       "options": [
         {
           "id": "1",
@@ -3366,7 +3366,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への本音を実践してみたら、関係が変わった。変えるべきと思う？（3）",
+      "condition": "突然話すほうが本音が出る家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3379,7 +3379,7 @@
         "id": "family-future-4-10",
         "textSha256": "9835fe945520e4aee025b7ecae0548128456776276595d668feec860ca69e357"
       },
-      "prompt": "家族への思い込みについて、続けるべきだと思う？（3）",
+      "prompt": "家族の事情と自分の人生がぶつかったら、自分の人生を優先すべきだ",
       "options": [
         {
           "id": "1",
@@ -3390,7 +3390,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への思い込みを実践してみたら、関係が変わった。続けるべきと思う？（3）",
+      "condition": "家族の事情を優先すべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3403,7 +3403,7 @@
         "id": "family-values-4-11",
         "textSha256": "8521abcb2a022f7a27990e33f5afcfb140c69cd8848ebc18d0ce73c61907e156"
       },
-      "prompt": "家族と意見が違う時について、残すべきだと思う？（3）",
+      "prompt": "決められた役割からは、離れていい",
       "options": [
         {
           "id": "1",
@@ -3414,7 +3414,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族と意見が違う時を実践してみたら、関係が変わった。残すべきと思う？（3）",
+      "condition": "役割は家族の潤滑油という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3427,7 +3427,7 @@
         "id": "family-communication-4-12",
         "textSha256": "727a636b41d6d9d5c3fd8a6ee33358bbd7c230536bd2c7185f520d5d81b20e23"
       },
-      "prompt": "家族への謝罪について、聞くべきだと思う？（3）",
+      "prompt": "理解されなくても、自分の選択は進められる",
       "options": [
         {
           "id": "1",
@@ -3438,7 +3438,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への謝罪を実践してみたら、関係が変わった。聞くべきと思う？（3）",
+      "condition": "理解なしに進めるのは関係を壊すという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3451,7 +3451,7 @@
         "id": "family-care-4-13",
         "textSha256": "7d66bcf26716599ad3328934c973b532354ec22287732cd3de89c90891333cc4"
       },
-      "prompt": "家族への助けについて、学ぶべきだと思う？（3）",
+      "prompt": "家族には、弱っている姿を見せないほうがいい",
       "options": [
         {
           "id": "1",
@@ -3462,7 +3462,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への助けを実践してみたら、関係が変わった。学ぶべきと思う？（3）",
+      "condition": "試したら素直に受け入れてくれたなら",
       "reviewStatus": "pending"
     },
     {
@@ -3475,7 +3475,7 @@
         "id": "family-communication-4-14",
         "textSha256": "86e78c30e828fa67f3f5bb4837781048991e2d2979773db4acf07a39cfbfe2dd"
       },
-      "prompt": "家族への期待について、選ぶべきだと思う？（3）",
+      "prompt": "分かってほしいことは、一つだけ選んで伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3486,7 +3486,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への期待を実践してみたら、関係が変わった。選ぶべきと思う？（3）",
+      "condition": "全部言わないと伝わらない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3499,7 +3499,7 @@
         "id": "family-future-4-15",
         "textSha256": "0cf01238d274d1b3f4f2b0a1f6f4bf01b07382150fc3c85c04cbfdf0ba76f417"
       },
-      "prompt": "家族との距離について、認めるべきだと思う？（3）",
+      "prompt": "関係を変えるためには、自分から動くしかない",
       "options": [
         {
           "id": "1",
@@ -3510,7 +3510,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離を実践してみたら、関係が変わった。認めるべきと思う？（3）",
+      "condition": "変化は時間が解決するという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3523,7 +3523,7 @@
         "id": "family-memories-4-17",
         "textSha256": "ff906f2d60b7b394f67860e49f8a09dd3009f295ea751d6bf9edc7689e935a11"
       },
-      "prompt": "家族への失敗報告について、始めるべきだと思う？（3）",
+      "prompt": "家族の過去を知れば、今の関係の見え方は変わる",
       "options": [
         {
           "id": "1",
@@ -3534,7 +3534,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への失敗報告を実践してみたら、関係が変わった。始めるべきと思う？（3）",
+      "condition": "過去は過去で今の関係には無関係という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3547,7 +3547,7 @@
         "id": "family-boundaries-4-18",
         "textSha256": "d7a65aeec5401d1a86df1c5af83fe49e6865f57279cf70657f40ae5cfe2caff7"
       },
-      "prompt": "家族との考え方の違いについて、整えるべきだと思う？（3）",
+      "prompt": "家族にも越えてほしくない境界線は、事前に伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3558,7 +3558,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との考え方の違いを実践してみたら、関係が変わった。整えるべきと思う？（3）",
+      "condition": "越えてから気づかせる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3571,7 +3571,7 @@
         "id": "family-communication-4-19",
         "textSha256": "dccea6d91dd4810d94b3ac5acfe4a25c8168395d77579d020223fc577aca2842"
       },
-      "prompt": "家族の役割について、引くべきだと思う？（3）",
+      "prompt": "言葉にしていない感謝は、伝わっていない",
       "options": [
         {
           "id": "1",
@@ -3582,7 +3582,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の役割を実践してみたら、関係が変わった。引くべきと思う？（3）",
+      "condition": "気持ちの中にも感謝は伝わるという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3595,7 +3595,7 @@
         "id": "family-future-4-20",
         "textSha256": "5b7edb7b3632684788c555c8670f3ffc8e7f2dca6b65ec0542f4e5fe3cce3416"
       },
-      "prompt": "家族の元気について、踏み出すべきだと思う？（3）",
+      "prompt": "これからの家族関係は、無理のない形でつくるべきだ",
       "options": [
         {
           "id": "1",
@@ -3606,7 +3606,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の元気を実践してみたら、関係が変わった。踏み出すべきと思う？（3）",
+      "condition": "理想の形に近づけるべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3619,7 +3619,7 @@
         "id": "family-communication-4-22",
         "textSha256": "7350222d3f55740654b3d845a2db49468012dc36999d931e2417488dcc5f8819"
       },
-      "prompt": "家族への伝達について、大切にすべきだと思う？（3）",
+      "prompt": "家族との距離が近いほど、本音は話しにくくなる",
       "options": [
         {
           "id": "1",
@@ -3630,7 +3630,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への伝達を実践してみたら、関係が変わった。大切にすべきと思う？（3）",
+      "condition": "見せにくさは今の雰囲気のせいだという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3643,7 +3643,7 @@
         "id": "family-communication-4-23",
         "textSha256": "e6f32b34dd489b5f24bd4900b6bd00ab0e80990d2812c9b7d53b6074e71d98d8"
       },
-      "prompt": "家族との予定共有について、優先すべきだと思う？（3）",
+      "prompt": "わだかまりがあるなら、それを認めるべきだ",
       "options": [
         {
           "id": "1",
@@ -3654,7 +3654,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との予定共有を実践してみたら、関係が変わった。優先すべきと思う？（3）",
+      "condition": "わだかまりは話さないほど好都合という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3667,7 +3667,7 @@
         "id": "family-boundaries-4-26",
         "textSha256": "582d618e5fbaf538037149f4e1b1b937a8966459b3b7923584f9f6e5d706bcdb"
       },
-      "prompt": "家族への直接的感謝について、伝えるべきだと思う？（3）",
+      "prompt": "期待が重い時は、関係を保ちながら距離を変えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3678,7 +3678,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への直接的感謝を実践してみたら、関係が変わった。伝えるべきと思う？（3）",
+      "condition": "期待は全部受け止めるべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3691,7 +3691,7 @@
         "id": "family-boundaries-4-27",
         "textSha256": "da5e04fed480a525f3f707ed5e477ab7d25d7c41b514b9937aabd1843c289681"
       },
-      "prompt": "家族との仲直りについて、話すべきだと思う？（3）",
+      "prompt": "希望が違う時は、歩み寄りの線を自分から言うべきだ",
       "options": [
         {
           "id": "1",
@@ -3702,7 +3702,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との仲直りを実践してみたら、関係が変わった。話すべきと思う？（3）",
+      "condition": "相手から折れてくるのを待つ家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3715,7 +3715,7 @@
         "id": "editorial-family-fit-016",
         "textSha256": "aef044e22c241b1fb88fa7bca126d8eabca274f5389790160d704d9c5fcba514"
       },
-      "prompt": "家族への弱さについて、変えるべきだと思う？（3）",
+      "prompt": "関わりを減らす時も、連絡だけは残すべきだ",
       "options": [
         {
           "id": "1",
@@ -3726,7 +3726,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への弱さを実践してみたら、関係が変わった。変えるべきと思う？（3）",
+      "condition": "減らすなら完全に切るべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3739,7 +3739,7 @@
         "id": "family-values-4-31",
         "textSha256": "1a7485ec4ece59656671bbb5116460f01f501ea7b16e3dd2c5fc40906a54ab26"
       },
-      "prompt": "家族への準備について、続けるべきだと思う？（3）",
+      "prompt": "家族が信じていることを疑ったまま過ごしてもいい",
       "options": [
         {
           "id": "1",
@@ -3750,7 +3750,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への準備を実践してみたら、関係が変わった。続けるべきと思う？（3）",
+      "condition": "疑いは家族内で共有すべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3763,7 +3763,7 @@
         "id": "family-values-4-32",
         "textSha256": "c656a5582b03f3e8456c29ad9302b8b6f8338babddbb31e6ba7618a39119a76b"
       },
-      "prompt": "家族との折り合いについて、残すべきだと思う？（3）",
+      "prompt": "価値観がぶつかった時も、自分は曲げない",
       "options": [
         {
           "id": "1",
@@ -3774,7 +3774,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との折り合いを実践してみたら、関係が変わった。残すべきと思う？（3）",
+      "condition": "家族のためなら曲げるべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3787,7 +3787,7 @@
         "id": "editorial-family-fit-009",
         "textSha256": "6cd3aa104fdd21ec8297997f44dc4f101c0f587e23d25be55d3fc99a9fdb0bee"
       },
-      "prompt": "家族への具体的謝罪について、聞くべきだと思う？（3）",
+      "prompt": "目標を変える前に、家族と話し合うべきだ",
       "options": [
         {
           "id": "1",
@@ -3798,7 +3798,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への具体的謝罪を実践してみたら、関係が変わった。聞くべきと思う？（3）",
+      "condition": "目標は家族と関係なく決めるべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3811,7 +3811,7 @@
         "id": "family-values-4-34",
         "textSha256": "818f00ea72d16bee7b1f91bfebc7ef3d58a3119a93a8bf8f539b9d8070702902"
       },
-      "prompt": "家族との沈黙について、学ぶべきだと思う？（3）",
+      "prompt": "置き去りにされたと感じたことは、話すべきだ",
       "options": [
         {
           "id": "1",
@@ -3822,7 +3822,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との沈黙を実践してみたら、関係が変わった。学ぶべきと思う？（3）",
+      "condition": "過去の感情は今になっても仕方ないという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3835,7 +3835,7 @@
         "id": "family-values-4-35",
         "textSha256": "5494115254c72b08c6abe4b3541ef3ea7a00faf015356fc1c5fc4434b05c7bc1"
       },
-      "prompt": "家族への相談について、選ぶべきだと思う？（3）",
+      "prompt": "家族の在り方を否定されると、自分まで否定された気持ちになる",
       "options": [
         {
           "id": "1",
@@ -3846,7 +3846,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への相談を実践してみたら、関係が変わった。選ぶべきと思う？（3）",
+      "condition": "家族の在り方と自分は別物という家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3859,7 +3859,7 @@
         "id": "editorial-family-fit-017",
         "textSha256": "a3488227430ccde75463c874634c4d8b5e0cdaa06ec9e7178dbbb93d9768a33a"
       },
-      "prompt": "家族への早期伝達について、認めるべきだと思う？（3）",
+      "prompt": "関わり方を変えるなら、少しずつのペースがいい",
       "options": [
         {
           "id": "1",
@@ -3870,7 +3870,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への早期伝達を実践してみたら、関係が変わった。認めるべきと思う？（3）",
+      "condition": "決断して一気に変えるほうがいい家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3883,7 +3883,7 @@
         "id": "family-future-4-40",
         "textSha256": "ea06ea76309e4d99184babacd0df8eea57f277a16e2becb0c08c259eba877828"
       },
-      "prompt": "家族との距離決定について、始めるべきだと思う？（3）",
+      "prompt": "今伝えたいことは、タイミングを待たずに伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3894,7 +3894,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との距離決定を実践してみたら、関係が変わった。始めるべきと思う？（3）",
+      "condition": "相手の人生が忙しい最中でも",
       "reviewStatus": "pending"
     },
     {
@@ -3907,7 +3907,7 @@
         "id": "editorial-family-fit-018",
         "textSha256": "8bf17a49cdf200b442868c5c447e88622f4ed428837b4d519b7a300195ab1d0b"
       },
-      "prompt": "家族への干渉について、整えるべきだと思う？（3）",
+      "prompt": "できる範囲は、家族に先に伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -3918,7 +3918,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への干渉を実践してみたら、関係が変わった。整えるべきと思う？（3）",
+      "condition": "範囲は見合いで決まる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3931,7 +3931,7 @@
         "id": "editorial-family-fit-019",
         "textSha256": "4857c9a1b1504a736f0b0e3e3a4a01a472baf75ed073b02ac11af84cf84bfd69"
       },
-      "prompt": "家族の幸せについて、引くべきだと思う？（3）",
+      "prompt": "思い出から生かしたいことは、今の関わりに少しずつ出すべきだ",
       "options": [
         {
           "id": "1",
@@ -3942,7 +3942,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族の幸せを実践してみたら、関係が変わった。引くべきと思う？（3）",
+      "condition": "思い出は思い出で終わらせる家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3955,7 +3955,7 @@
         "id": "family-memories-4-48",
         "textSha256": "3d5ccf377e369f0edca0a3fe3edb469e5d5686caf761b96f669923c771dce1ed"
       },
-      "prompt": "家族への変化要求について、踏み出すべきだと思う？（3）",
+      "prompt": "話しにくいことは、向き合うタイミングを選ぶべきだ",
       "options": [
         {
           "id": "1",
@@ -3966,7 +3966,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族への変化要求を実践してみたら、関係が変わった。踏み出すべきと思う？（3）",
+      "condition": "話しにくいことは話さない家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -3979,7 +3979,7 @@
         "id": "family-memories-4-50",
         "textSha256": "73d73ba407752b9e6cd5c24e68a00fc0924f78dfc4f62cae3ad2856c806679a0"
       },
-      "prompt": "家族との関係変化について、大切にすべきだと思う？（3）",
+      "prompt": "整理できていない感情は、無理に整理しなくていい",
       "options": [
         {
           "id": "1",
@@ -3990,7 +3990,7 @@
           "text": "反対"
         }
       ],
-      "condition": "家族との関係変化を実践してみたら、関係が変わった。大切にすべきと思う？（3）",
+      "condition": "感情は全部整理すべきという家庭だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4003,7 +4003,7 @@
         "id": "editorial-friends-fit-001",
         "textSha256": "6cfc2f3113b4ebcf5ca41925c660264fe104e1222abb22f52ffb515db67ae2f0"
       },
-      "prompt": "友人とのコミュニケーションについて、大切にすべきだと思う？",
+      "prompt": "盛り上がった話題は、また後日でも続きを話していい",
       "options": [
         {
           "id": "1",
@@ -4014,7 +4014,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人とのコミュニケーションを実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "話の内容が毎回変わる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4027,7 +4027,7 @@
         "id": "editorial-friends-fit-002",
         "textSha256": "b9d6184daa4d7dbfdd6ee5c0c5dcc44e0bed4a41078a8b437004f3af74025853"
       },
-      "prompt": "友人への感謝について、優先すべきだと思う？",
+      "prompt": "友達と会うのは、昼間のほうが気楽だ",
       "options": [
         {
           "id": "1",
@@ -4038,7 +4038,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への感謝を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "夜しか時間が取れない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4051,7 +4051,7 @@
         "id": "editorial-friends-fit-003",
         "textSha256": "c4d94ee98ae20fd28becc84cf83c2d7a73cf62a45eebc80c2adc91b04ac044e4"
       },
-      "prompt": "友人との言い合いについて、伝えるべきだと思う？",
+      "prompt": "一緒に食べるなら、気軽に入れる店が一番だ",
       "options": [
         {
           "id": "1",
@@ -4062,7 +4062,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との言い合いを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "こだわりの店に連れていきたがる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4075,7 +4075,7 @@
         "id": "editorial-friends-fit-004",
         "textSha256": "b6ac97a0278e80cb6b4dd8c3271703c3cf4ff19d18456397e5b0cfdd3a908301"
       },
-      "prompt": "友人への本音について、話すべきだと思う？",
+      "prompt": "会話のバランスは、聞く時間のほうを多くすべきだ",
       "options": [
         {
           "id": "1",
@@ -4086,7 +4086,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への本音を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "話す時間が対等でないと不満な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4099,7 +4099,7 @@
         "id": "editorial-friends-fit-005",
         "textSha256": "8a1a9744dc3927d520a3ba278ad3dba47baf1318e87bbb18864e6fb12d494197"
       },
-      "prompt": "友人への思い込みについて、変えるべきだと思う？",
+      "prompt": "気の合う友達となら、遠くまで出かける価値がある",
       "options": [
         {
           "id": "1",
@@ -4110,7 +4110,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への思い込みを実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "近場で済ませたがる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4123,7 +4123,7 @@
         "id": "editorial-friends-fit-006",
         "textSha256": "ff34767b340fdfddf445eb55acbcd2aabd8af95e03d0fc033e99baa74d75651a"
       },
-      "prompt": "友人と意見が違う時について、続けるべきだと思う？",
+      "prompt": "同じ作品を楽しむなら、先にネタバレを禁止すべきだ",
       "options": [
         {
           "id": "1",
@@ -4134,7 +4134,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人と意見が違う時を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "ネタバレしないと話せない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4147,7 +4147,7 @@
         "id": "editorial-friends-fit-007",
         "textSha256": "03b88865ba7f33d87f87e7366d2e2dde55a004c79062474a43c0ca1c00d823a4"
       },
-      "prompt": "友人への謝罪について、残すべきだと思う？",
+      "prompt": "ゆっくり話すなら、静かな場所が一番だ",
       "options": [
         {
           "id": "1",
@@ -4158,7 +4158,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への謝罪を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "賑やかな場所でないと緊張する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4171,7 +4171,7 @@
         "id": "editorial-friends-fit-008",
         "textSha256": "ba152bd957328e606ad42d35183ea130b1004d60a088d85d04c13f567b663eb7"
       },
-      "prompt": "友人への助けについて、聞くべきだと思う？",
+      "prompt": "心を許した友達にしか見せない一面は、あっていい",
       "options": [
         {
           "id": "1",
@@ -4182,7 +4182,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への助けを実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "家と同じ顔の友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4195,7 +4195,7 @@
         "id": "editorial-friends-fit-009",
         "textSha256": "6c540a1c248a94b500bf3fde6711aa120749214a601c2aeb74affff742ed6ed3"
       },
-      "prompt": "友人への期待について、学ぶべきだと思う？",
+      "prompt": "会話に定着した言葉や癖は、そのままにするべきだ",
       "options": [
         {
           "id": "1",
@@ -4206,7 +4206,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への期待を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "直すと気まずくなる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4219,7 +4219,7 @@
         "id": "editorial-friends-fit-010",
         "textSha256": "eac44a096b0f711e7e724373f020939f1eebb7ecc1471ac2e4ff9cb79240163e"
       },
-      "prompt": "友人との距離について、選ぶべきだと思う？",
+      "prompt": "残す写真は、計画より偶然の一枚だ",
       "options": [
         {
           "id": "1",
@@ -4230,7 +4230,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との距離を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "ポーズを決めて撮る友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4243,7 +4243,7 @@
         "id": "editorial-friends-fit-011",
         "textSha256": "dfcf7283f8e8c09a09089edff2d77e62f2dd6c4aea14e7ef148fc3bf44906eb5"
       },
-      "prompt": "友人への失敗報告について、認めるべきだと思う？",
+      "prompt": "気軽に始めるなら、散歩が一番ハードルが低い",
       "options": [
         {
           "id": "1",
@@ -4254,7 +4254,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への失敗報告を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "散歩に誘うと引く友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4267,7 +4267,7 @@
         "id": "editorial-friends-fit-012",
         "textSha256": "3c4841a4080af7fad907419662ca14395378799402ba04f1a6cf1e74664665ad"
       },
-      "prompt": "友人との考え方の違いについて、始めるべきだと思う？",
+      "prompt": "うれしいメッセージは、長文より短文だ",
       "options": [
         {
           "id": "1",
@@ -4278,7 +4278,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との考え方の違いを実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "長文でないと本意が伝わらない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4291,7 +4291,7 @@
         "id": "editorial-friends-fit-013",
         "textSha256": "6bb181f9b5c93c91c098e843c0340a7836ae47cacf077ee118904ceb4852b8a1"
       },
-      "prompt": "友人の役割について、整えるべきだと思う？",
+      "prompt": "お出かけの予定は、集合時間だけ決めておけばいい",
       "options": [
         {
           "id": "1",
@@ -4302,7 +4302,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の役割を実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "細かい計画がないと不安な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4315,7 +4315,7 @@
         "id": "editorial-friends-fit-014",
         "textSha256": "d6107c2173a1ab01d820734fda8a7f2d220d4081f34ac403351b02ae0e84ccb9"
       },
-      "prompt": "友人の元気について、引くべきだと思う？",
+      "prompt": "季節の楽しみは、思いついたら誘い合うべきだ",
       "options": [
         {
           "id": "1",
@@ -4326,7 +4326,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の元気を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "季節の話題は当日考える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4339,7 +4339,7 @@
         "id": "editorial-friends-fit-015",
         "textSha256": "fd235b58f90b85a0891ebb040da3ddfd36a15adb7b895727300d31c616d6028b"
       },
-      "prompt": "友人への伝達について、踏み出すべきだと思う？",
+      "prompt": "思い出して笑える場面は、本人と話してもまた笑える",
       "options": [
         {
           "id": "1",
@@ -4350,7 +4350,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への伝達を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "本人が覚えていない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4363,7 +4363,7 @@
         "id": "editorial-friends-fit-016",
         "textSha256": "6da756f9bf4aa9549a1ac9990ba50c47b1b29af4d01b0bde82fcc6f31b54406d"
       },
-      "prompt": "友人との予定共有について、大切にすべきだと思う？",
+      "prompt": "無言で過ごせる時間は、信頼の証だ",
       "options": [
         {
           "id": "1",
@@ -4374,7 +4374,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との予定共有を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "無言だと気まずがる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4387,7 +4387,7 @@
         "id": "editorial-friends-fit-017",
         "textSha256": "24d6c3c36f7b8d6538a052c0c4b6ef68b9cc73a01fdece188bbbc81527bea10f"
       },
-      "prompt": "友人への直接的感謝について、優先すべきだと思う？",
+      "prompt": "教えてもらったことは、二人で試すべきだ",
       "options": [
         {
           "id": "1",
@@ -4398,7 +4398,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への直接的感謝を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "教える側の自由にさせておく友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4411,7 +4411,7 @@
         "id": "editorial-friends-fit-018",
         "textSha256": "bdda825126d30466c0b1d1521cf44da19e42bda014fa14541197681bfe0f9952"
       },
-      "prompt": "友人との仲直りについて、伝えるべきだと思う？",
+      "prompt": "気に入っているのは、会わなくても続く付き合い方だ",
       "options": [
         {
           "id": "1",
@@ -4422,7 +4422,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との仲直りを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "会わないと関係が冷える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4435,7 +4435,7 @@
         "id": "editorial-friends-fit-019",
         "textSha256": "8508bb49f3cc238e95b2da3be2d56fc04890ae91d0e013e9fc1718136d96a245"
       },
-      "prompt": "友人への弱さについて、話すべきだと思う？",
+      "prompt": "帰り際は、一言だけ残して帰れるのが一番だ",
       "options": [
         {
           "id": "1",
@@ -4446,7 +4446,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への弱さを実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "お見送りまでしてくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4459,7 +4459,7 @@
         "id": "editorial-friends-fit-020",
         "textSha256": "d6338bba0eaa0090b3b8aed5a3ed91d53f2d425fa17f5d80c1e21d5612fbd413"
       },
-      "prompt": "友人への準備について、変えるべきだと思う？",
+      "prompt": "苦手なことは、会う前に伝えておくべきだ",
       "options": [
         {
           "id": "1",
@@ -4470,7 +4470,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への準備を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "その場で機転を利かせる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4483,7 +4483,7 @@
         "id": "editorial-friends-fit-021",
         "textSha256": "7f035c72e4f88ddb822154feed4754ac4de8f010a89be631406ce09bbb90404c"
       },
-      "prompt": "友人との折り合いについて、続けるべきだと思う？",
+      "prompt": "いつもと違う遊びは、失敗しても楽しい",
       "options": [
         {
           "id": "1",
@@ -4494,7 +4494,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との折り合いを実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "失敗を責める友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4507,7 +4507,7 @@
         "id": "editorial-friends-fit-022",
         "textSha256": "2cda7564908c80b79e20b4027787f79b529dc513c070e548b325450a858eb0ac"
       },
-      "prompt": "友人への具体的謝罪について、残すべきだと思う？",
+      "prompt": "もう少し話したい話題は、後日でも続きを話すべきだ",
       "options": [
         {
           "id": "1",
@@ -4518,7 +4518,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への具体的謝罪を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "話題を持ち帰らない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4531,7 +4531,7 @@
         "id": "editorial-friends-fit-023",
         "textSha256": "99b399aec902065ecaecb145656f7591a6f40834c1c3f185db3cb7729005bd0e"
       },
-      "prompt": "友人との沈黙について、聞くべきだと思う？",
+      "prompt": "趣味を一緒に楽しむなら、初心者側に合わせるべきだ",
       "options": [
         {
           "id": "1",
@@ -4542,7 +4542,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との沈黙を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "上級者のペースに引っ張る友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4555,7 +4555,7 @@
         "id": "editorial-friends-fit-024",
         "textSha256": "b60ef3c367e10fd4e69e65a6351ddf53ac1940c1ea776df867c4e785b113fd75"
       },
-      "prompt": "友人への相談について、学ぶべきだと思う？",
+      "prompt": "待ち合わせで変えるなら、集合のしやすさだ",
       "options": [
         {
           "id": "1",
@@ -4566,7 +4566,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への相談を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "集合より内容を気にする友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4579,7 +4579,7 @@
         "id": "editorial-friends-fit-025",
         "textSha256": "52da97866071e02890d3735350a51d6edb04fbd222ee2f8ce1249971adcc96be"
       },
-      "prompt": "友人への早期伝達について、選ぶべきだと思う？",
+      "prompt": "お店選びは、値段より雰囲気で決めるべきだ",
       "options": [
         {
           "id": "1",
@@ -4590,7 +4590,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への早期伝達を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "値段を最優先する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4603,7 +4603,7 @@
         "id": "editorial-friends-fit-026",
         "textSha256": "0a636a2b48cacb2567b6b98f9174184794433204494787b0e68d844829542140"
       },
-      "prompt": "友人との距離決定について、認めるべきだと思う？",
+      "prompt": "ゲームは、勝ち負けよりわいわいが楽しい",
       "options": [
         {
           "id": "1",
@@ -4614,7 +4614,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との距離決定を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "勝ち負けに本気になる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4627,7 +4627,7 @@
         "id": "editorial-friends-fit-028",
         "textSha256": "1c1d2fe5ace2ac1a1f2bd0fd43b7b87a5c534d0061f17d8cf3feda974f8a6c19"
       },
-      "prompt": "友人への干渉について、始めるべきだと思う？",
+      "prompt": "長く話してしまう話題は、時間が来ても切らないほうがいい",
       "options": [
         {
           "id": "1",
@@ -4638,7 +4638,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への干渉を実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "時間厳守の友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4651,7 +4651,7 @@
         "id": "editorial-friends-fit-030",
         "textSha256": "d5ea297500c1f0c94a2e61889b139136333b135bdd6b1ccf9438e834cf0b5b1c"
       },
-      "prompt": "友人の幸せについて、整えるべきだと思う？",
+      "prompt": "「らしい」と感じるところは、本人に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -4662,7 +4662,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の幸せを実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "言われると意識してしまう友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4675,7 +4675,7 @@
         "id": "editorial-friends-fit-031",
         "textSha256": "7061a59de728bf4b0dfdc458c11a5e1711bb5408f7a174a7e2861abfb4ebf6d4"
       },
-      "prompt": "友人への変化要求について、引くべきだと思う？",
+      "prompt": "気を張らずに過ごせているのは、いい関係の証だ",
       "options": [
         {
           "id": "1",
@@ -4686,7 +4686,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への変化要求を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "緊張感がないと物足りない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4699,7 +4699,7 @@
         "id": "editorial-friends-fit-032",
         "textSha256": "470761097a70767a327a9edb2bd006f58b9dfeaa9536c6f2489f1504c10ee8ee"
       },
-      "prompt": "友人との関係変化について、踏み出すべきだと思う？",
+      "prompt": "友達の行動でいいなと思ったら、その場で言うべきだ",
       "options": [
         {
           "id": "1",
@@ -4710,7 +4710,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との関係変化を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "褒められ慣れていない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4723,7 +4723,7 @@
         "id": "editorial-friends-fit-033",
         "textSha256": "470a3440401fa98e9ea71d3f3023e99135e0afc143c1ae2606f35943df24a310"
       },
-      "prompt": "友人の価値観について、大切にすべきだと思う？",
+      "prompt": "自然に守れている約束は、言葉にしないほうがいい",
       "options": [
         {
           "id": "1",
@@ -4734,7 +4734,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の価値観を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "約束は言葉にすべきという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4747,7 +4747,7 @@
         "id": "editorial-friends-fit-034",
         "textSha256": "36b6e120a34f9c7a6accc1b9fbb668790c82a705b60cab42c82efd2c043a6ffb"
       },
-      "prompt": "友人の考え方について、優先すべきだと思う？",
+      "prompt": "落ち込んだ友達には、軽い声かけが一番だ",
       "options": [
         {
           "id": "1",
@@ -4758,7 +4758,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の考え方を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "本気で心配してほしいタイプの友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4771,7 +4771,7 @@
         "id": "editorial-friends-fit-035",
         "textSha256": "445765d86d55feeb9a3bb2dc068c620a726657dbedc2eed7b8ef2bf867bc53c9"
       },
-      "prompt": "友人の豊かさについて、伝えるべきだと思う？",
+      "prompt": "小さなありがたいことは、記録していつか返すべきだ",
       "options": [
         {
           "id": "1",
@@ -4782,7 +4782,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の豊かさを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "すぐ忘れる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4795,7 +4795,7 @@
         "id": "editorial-friends-fit-036",
         "textSha256": "b6fef126335d22823f401c7b120b4ef74d67d6877475a8fea3875538f92267e7"
       },
-      "prompt": "友人の助言について、話すべきだと思う？",
+      "prompt": "話し終わるまで待ってほしい時は、その場で言うべきだ",
       "options": [
         {
           "id": "1",
@@ -4806,7 +4806,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の助言を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "察して黙って聞いてくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4819,7 +4819,7 @@
         "id": "editorial-friends-fit-037",
         "textSha256": "83a082eb8ca20442825e631d854a3c7bd4ddaae0217e9176b545bab89a418c2e"
       },
-      "prompt": "友人の習慣について、変えるべきだと思う？",
+      "prompt": "ありがとうは、今この瞬間に伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -4830,7 +4830,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の習慣を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "改まって言うと気まずい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4843,7 +4843,7 @@
         "id": "editorial-friends-fit-038",
         "textSha256": "d47a67f7414cf5feb0d027e9902bd6f23ff9415a4d4e50d1bd2107fb9a7f352a"
       },
-      "prompt": "友人の期待について、続けるべきだと思う？",
+      "prompt": "様子が違う時は、そのままの表現で聞くべきだ",
       "options": [
         {
           "id": "1",
@@ -4854,7 +4854,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "聞かれると重くなる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4867,7 +4867,7 @@
         "id": "editorial-friends-fit-039",
         "textSha256": "6c1aae419e33df476246b3d44d9894c0d87568b81e76361e61a6eac5c30c39b7"
       },
-      "prompt": "友人の秘密について、残すべきだと思う？",
+      "prompt": "初めて話した時の印象は、今は気にしないほうがいい",
       "options": [
         {
           "id": "1",
@@ -4878,7 +4878,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の秘密を実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "第一印象をずっと気にする友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4891,7 +4891,7 @@
         "id": "editorial-friends-fit-040",
         "textSha256": "361e339fbab04fac26555be2d42d7f6ac60a3bbb95663110a6d731a1b14c8b83"
       },
-      "prompt": "友人の過去について、聞くべきだと思う？",
+      "prompt": "一緒に喜んだ出来事は、繰り返し話すべきだ",
       "options": [
         {
           "id": "1",
@@ -4902,7 +4902,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の過去を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "過ぎた話を蒸し返さない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4915,7 +4915,7 @@
         "id": "editorial-friends-fit-041",
         "textSha256": "b2b87c71f3104cd4877404149cbed150cf49b2a38087cf8257c939401a64e1ed"
       },
-      "prompt": "友人の生き方について、学ぶべきだと思う？",
+      "prompt": "うまくいかなかったことほど、今に生かせる",
       "options": [
         {
           "id": "1",
@@ -4926,7 +4926,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の生き方を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "失敗話は掘り返さない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4939,7 +4939,7 @@
         "id": "editorial-friends-fit-042",
         "textSha256": "e8eed0b5f0c58f3605dded372be2672611f8dcd6e65ac0ef5add948e0c9cf6d7"
       },
-      "prompt": "友人の選択について、選ぶべきだと思う？",
+      "prompt": "気に入っている写真は、自分の記録だけにしておくべきだ",
       "options": [
         {
           "id": "1",
@@ -4950,7 +4950,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の選択を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "すぐ共有したがる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4963,7 +4963,7 @@
         "id": "editorial-friends-fit-043",
         "textSha256": "9198135d324d92a472400999f214da8cd13ee2ca824697e961514bd56d5f9f25"
       },
-      "prompt": "友人の幸せと自分の幸せについて、認めるべきだと思う？",
+      "prompt": "メッセージのペースは、相手に合わせていい",
       "options": [
         {
           "id": "1",
@@ -4974,7 +4974,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の幸せと自分の幸せを実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "即レスが当たり前の友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -4987,7 +4987,7 @@
         "id": "editorial-friends-fit-044",
         "textSha256": "13a06a50a1554cd4e90eb7249ecb442c6673ac9ecae995ab1264dc63000809aa"
       },
-      "prompt": "友人のわだかまりについて、始めるべきだと思う？",
+      "prompt": "触れずにおきたい話題は、相手からでも触れさせない",
       "options": [
         {
           "id": "1",
@@ -4998,7 +4998,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人のわだかまりを実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "触れないと関係が広がらない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5011,7 +5011,7 @@
         "id": "editorial-friends-fit-045",
         "textSha256": "e2e31c59bd6f9c3ba4d04c688c9db204ecdecbaa180d89bbb7f28908ed5d5a99"
       },
-      "prompt": "友人の期待の重さについて、整えるべきだと思う？",
+      "prompt": "誘いを断る時は、理由を付けずに断るほうが気が楽だ",
       "options": [
         {
           "id": "1",
@@ -5022,7 +5022,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待の重さを実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "理由を求める友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5035,7 +5035,7 @@
         "id": "editorial-friends-fit-048",
         "textSha256": "fbf7fc7783f0ac906f170b3bce091932fa5e530294aeb3d7ef090457782a4e86"
       },
-      "prompt": "友人の関わりについて、引くべきだと思う？",
+      "prompt": "気軽に話せるのは、どちらも嘘がない時だ",
       "options": [
         {
           "id": "1",
@@ -5046,7 +5046,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関わりを実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "盛り上げ役がいないと話せない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5059,7 +5059,7 @@
         "id": "editorial-friends-fit-049",
         "textSha256": "528b5b6b2be366f6dd52eac888fe3160e42963390f4f332bb3d6b360bce4c433"
       },
-      "prompt": "友人の在り方について、踏み出すべきだと思う？",
+      "prompt": "相談される時は、まず結論を聞くべきだ",
       "options": [
         {
           "id": "1",
@@ -5070,7 +5070,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の在り方を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "共感を先に求める友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5083,7 +5083,7 @@
         "id": "editorial-friends-fit-050",
         "textSha256": "dbd64c0f2cdb5e4584bdb8e40c34f33ba44365e0b66a394b73fd3d0978ffe9a6"
       },
-      "prompt": "友人の関わり方について、大切にすべきだと思う？",
+      "prompt": "約束の事前確認は、めんどくさくてもすべきだ",
       "options": [
         {
           "id": "1",
@@ -5094,7 +5094,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関わり方を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "当日の段取りを楽しむ友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5107,7 +5107,7 @@
         "id": "editorial-friends-fit-051",
         "textSha256": "8a30f851e8c532eaa4ff3874f9807d6c1b0cd05cb05c90c39bd99e22c672f64e"
       },
-      "prompt": "友人の早期伝達について、優先すべきだと思う？",
+      "prompt": "自分の希望を言いそびれることは、あってはならない",
       "options": [
         {
           "id": "1",
@@ -5118,7 +5118,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の早期伝達を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "譲り合いのほうが楽な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5131,7 +5131,7 @@
         "id": "editorial-friends-fit-052",
         "textSha256": "83a73d0473b0170e867f896cf4669324802b571a9811d6d10cb516255658d9ae"
       },
-      "prompt": "友人の手助けについて、伝えるべきだと思う？",
+      "prompt": "意見が違う時は、笑って流すほうが落ち着ける",
       "options": [
         {
           "id": "1",
@@ -5142,7 +5142,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の手助けを実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "納得まで話し込む友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5155,7 +5155,7 @@
         "id": "editorial-friends-fit-054",
         "textSha256": "0d0f0509254a72070b3df81c6926ebe2c70b0358b48c97d47331dc617e8936e4"
       },
-      "prompt": "友人の思い出について、話すべきだと思う？",
+      "prompt": "気分が違う日は、予定を変えてもらうのが楽だ",
       "options": [
         {
           "id": "1",
@@ -5166,7 +5166,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の思い出を実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "気分で予定を変えない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5179,7 +5179,7 @@
         "id": "editorial-friends-fit-056",
         "textSha256": "0c68b3fde6173877adefb98696dd9ca45865e6ba04292b34e3f0d61265ead29f"
       },
-      "prompt": "友人の関係について、変えるべきだと思う？",
+      "prompt": "気まずい時こそ、まず何気ない連絡を送るべきだ",
       "options": [
         {
           "id": "1",
@@ -5190,7 +5190,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "時間が解決すると思う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5203,7 +5203,7 @@
         "id": "editorial-friends-fit-057",
         "textSha256": "87a2e215a014abdb4d036653f30e04e8b6c547c6b73b25c3a3e36f2c8fd903e1"
       },
-      "prompt": "友人の境界線について、続けるべきだと思う？",
+      "prompt": "急な誘いは、断りやすい言い方を工夫すべきだ",
       "options": [
         {
           "id": "1",
@@ -5214,7 +5214,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の境界線を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "即答を求める友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5227,7 +5227,7 @@
         "id": "editorial-friends-fit-058",
         "textSha256": "3a91974880f3c2a500c5eefd3196d9d5760154929349acfdb8bc96ddeb3dfbc9"
       },
-      "prompt": "友人の苦しさについて、残すべきだと思う？",
+      "prompt": "受け止めやすい言い方は、結論のあとに理由だ",
       "options": [
         {
           "id": "1",
@@ -5238,7 +5238,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の苦しさを実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "理由を先に長く話す友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5251,7 +5251,7 @@
         "id": "editorial-friends-fit-059",
         "textSha256": "63e72388902acfb68b6d9a0d70e998acead70d97d003547633bf87f96fa6773b"
       },
-      "prompt": "友人の許容について、聞くべきだと思う？",
+      "prompt": "挑戦中のことには、結果を聞かない関わり方がいい",
       "options": [
         {
           "id": "1",
@@ -5262,7 +5262,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の許容を実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "進捗を気にかけてくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5275,7 +5275,7 @@
         "id": "editorial-friends-fit-060",
         "textSha256": "f186feba941b25414744702a98c9f15be75d6652f331329bb97b7e26c8eff138"
       },
-      "prompt": "友人の期待疲労について、学ぶべきだと思う？",
+      "prompt": "関わり方が変わった時期は、自然に任せていい",
       "options": [
         {
           "id": "1",
@@ -5286,7 +5286,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待疲労を実践してみたら、関係が変わった。学ぶべきと思う？",
+      "condition": "言葉にして確認すべき友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5299,7 +5299,7 @@
         "id": "editorial-friends-fit-061",
         "textSha256": "3b700233cc0fba2a220631f23a2ffbd1bf77a4a406e8de5bf5d3bfa11ec6b12f"
       },
-      "prompt": "友人の関係大切について、選ぶべきだと思う？",
+      "prompt": "うらやましい時こそ、その人の距離感を真似すべきだ",
       "options": [
         {
           "id": "1",
@@ -5310,7 +5310,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係大切を実践してみたら、関係が変わった。選ぶべきと思う？",
+      "condition": "人と比べたくない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5323,7 +5323,7 @@
         "id": "editorial-friends-fit-062",
         "textSha256": "c66d7fe98c853b6cf19d84740eb1272a50ec4a1c61978e47dc92d22a79d5e48e"
       },
-      "prompt": "友人の選択認容について、認めるべきだと思う？",
+      "prompt": "親しくても、残す領域は互いに必要だ",
       "options": [
         {
           "id": "1",
@@ -5334,7 +5334,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の選択認容を実践してみたら、関係が変わった。認めるべきと思う？",
+      "condition": "全部共有が親友という友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5347,7 +5347,7 @@
         "id": "editorial-friends-fit-063",
         "textSha256": "19bc7f1dfe581a6b07e9e6e999dff7f966598f1c9bad63d65bedc2420fee6f6f"
       },
-      "prompt": "友人の謝罪要求について、始めるべきだと思う？",
+      "prompt": "頼れるのは、自分一人では解決できない時だけだ",
       "options": [
         {
           "id": "1",
@@ -5358,7 +5358,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の謝罪要求を実践してみたら、関係が変わった。始めるべきと思う？",
+      "condition": "小さなことも頼ってほしい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5371,7 +5371,7 @@
         "id": "editorial-friends-fit-064",
         "textSha256": "43046e40726cf1a289e27ce6dd343799537cea29b118c1a1330cdcd5020525ea"
       },
-      "prompt": "友人の謝罪前準備について、整えるべきだと思う？",
+      "prompt": "無理なく続けるには、負担を言い合うしかない",
       "options": [
         {
           "id": "1",
@@ -5382,7 +5382,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の謝罪前準備を実践してみたら、関係が変わった。整えるべきと思う？",
+      "condition": "遠慮しないほうが気楽な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5395,7 +5395,7 @@
         "id": "editorial-friends-fit-065",
         "textSha256": "610ce8606df91644cdc7e1b8e969e3c3f4be4a983abcf8e8fddcc3bffd63cf5e"
       },
-      "prompt": "友人の伝達場について、引くべきだと思う？",
+      "prompt": "予定を変える時は、代替案まで伝えるのが助かる",
       "options": [
         {
           "id": "1",
@@ -5406,7 +5406,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の伝達場を実践してみたら、関係が変わった。引くべきと思う？",
+      "condition": "連絡だけで十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5419,7 +5419,7 @@
         "id": "editorial-friends-fit-066",
         "textSha256": "c67f2712b402540f8a7d569861e39953d5176d336ed8d8f927b0971e5afa1680"
       },
-      "prompt": "友人の事情について、踏み出すべきだと思う？",
+      "prompt": "行き違いがあったら、面白がって話題にするのが一番だ",
       "options": [
         {
           "id": "1",
@@ -5430,7 +5430,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の事情を実践してみたら、関係が変わった。踏み出すべきと思う？",
+      "condition": "きちんと話し合いたい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5443,7 +5443,7 @@
         "id": "editorial-friends-fit-067",
         "textSha256": "0f68b5906d7f86dec0db39663ec223a91557a709baf7d6ea97aac95136fcfe74"
       },
-      "prompt": "友人の役割離脱について、大切にすべきだと思う？",
+      "prompt": "返信が遅い時は、相手は気にしていないと受け止めていい",
       "options": [
         {
           "id": "1",
@@ -5454,7 +5454,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の役割離脱を実践してみたら、関係が変わった。大切にすべきと思う？",
+      "condition": "返信の速さを気にする友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5467,7 +5467,7 @@
         "id": "editorial-friends-fit-068",
         "textSha256": "1e32849f0fcb85a9a8a74699a1569a94c6c82d3bdfca3f990b73eef371842a65"
       },
-      "prompt": "友人の理解されない選択について、優先すべきだと思う？",
+      "prompt": "まだ話していないことを話すなら、二人きりの場面だ",
       "options": [
         {
           "id": "1",
@@ -5478,7 +5478,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の理解されない選択を実践してみたら、関係が変わった。優先すべきと思う？",
+      "condition": "集団で話したほうが気楽な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5491,7 +5491,7 @@
         "id": "editorial-friends-fit-069",
         "textSha256": "0b121c2e08459d070b8502651f96249acd7cec747008f052913e80a0ee42c0e1"
       },
-      "prompt": "友人の助け方について、伝えるべきだと思う？",
+      "prompt": "自分から話してみたい話題は、勇気を出して切り出すべきだ",
       "options": [
         {
           "id": "1",
@@ -5502,7 +5502,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の助け方を実践してみたら、関係が変わった。伝えるべきと思う？",
+      "condition": "相手が振ってくれるのを待つ友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5515,7 +5515,7 @@
         "id": "editorial-friends-fit-070",
         "textSha256": "41b257221e5263761181fcde7c910d5607cf365a8a9e458645156abd55f4becc"
       },
-      "prompt": "友人の分かってほしいことについて、話すべきだと思う？",
+      "prompt": "会話が楽しくなるのは、どちらかが質問した時だ",
       "options": [
         {
           "id": "1",
@@ -5526,7 +5526,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の分かってほしいことを実践してみたら、関係が変わった。話すべきと思う？",
+      "condition": "沈黙も自然な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5539,7 +5539,7 @@
         "id": "editorial-friends-fit-071",
         "textSha256": "89f6b7e244181de1a4b706fe6b70be5f1bc016d4cf225cc5cf9175c02b2c39b5"
       },
-      "prompt": "友人の関係変化について、変えるべきだと思う？",
+      "prompt": "お金の使い方は、割り勘のルールを先に決めるべきだ",
       "options": [
         {
           "id": "1",
@@ -5550,7 +5550,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係変化を実践してみたら、関係が変わった。変えるべきと思う？",
+      "condition": "気にせず出し合う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5563,7 +5563,7 @@
         "id": "editorial-friends-fit-072",
         "textSha256": "1645dfea1c5f8ed5bb08b7f83c69c7e511df9e05c2c2c92e3924b22bfbb1a75a"
       },
-      "prompt": "友人の過去の見方について、続けるべきだと思う？",
+      "prompt": "友達の話で選択肢が広がったら、感謝を伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -5574,7 +5574,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の過去の見方を実践してみたら、関係が変わった。続けるべきと思う？",
+      "condition": "感謝を言葉にしない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5587,7 +5587,7 @@
         "id": "editorial-friends-fit-074",
         "textSha256": "85ce43cf9bd76b0ae651c86bc60c0c163427f18fcdc430dffef475b426e9d726"
       },
-      "prompt": "友人の関係作りについて、残すべきだと思う？",
+      "prompt": "好みが違っても、気兼ねなく話せる関係は貴重だ",
       "options": [
         {
           "id": "1",
@@ -5598,7 +5598,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係作りを実践してみたら、関係が変わった。残すべきと思う？",
+      "condition": "好みが同じのほうが楽な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5611,7 +5611,7 @@
         "id": "editorial-friends-fit-075",
         "textSha256": "9f739dd426d4b01af6c7be28c9096ed944f7a79933f7f43bcdfc81987ea720ca"
       },
-      "prompt": "友人のペースについて、聞くべきだと思う？",
+      "prompt": "助け合えたと感じたら、その言葉を残すべきだ",
       "options": [
         {
           "id": "1",
@@ -5622,7 +5622,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人のペースを実践してみたら、関係が変わった。聞くべきと思う？",
+      "condition": "助け合いは自然のうちだという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5635,7 +5635,7 @@
         "id": "editorial-friends-fit-076",
         "textSha256": "4966b1ce8794ce7d601cb255139d0224d45a18eecfe1edc98afefdfa83a5daec"
       },
-      "prompt": "友人とのコミュニケーションについて、学ぶべきだと思う？（2）",
+      "prompt": "うれしい出来事は、すぐ電話で共有するほうが合う",
       "options": [
         {
           "id": "1",
@@ -5646,7 +5646,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人とのコミュニケーションを実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "メッセージで十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5659,7 +5659,7 @@
         "id": "editorial-friends-fit-077",
         "textSha256": "7013075e08819644ce685120864913540f9b7aae10b98af12772eac2fcaa54dd"
       },
-      "prompt": "友人への感謝について、選ぶべきだと思う？（2）",
+      "prompt": "弱音を話すには、厳しく言っても大丈夫な安心がいる",
       "options": [
         {
           "id": "1",
@@ -5670,7 +5670,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への感謝を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "優しく包んでくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5683,7 +5683,7 @@
         "id": "editorial-friends-fit-078",
         "textSha256": "36e8c1548cc6b5c57a8e8f9f2e6a844a0f8af670c5098e72bb58536d013305bd"
       },
-      "prompt": "友人との言い合いについて、認めるべきだと思う？（2）",
+      "prompt": "自分の小さな変化は、友達に話したほうがいい",
       "options": [
         {
           "id": "1",
@@ -5694,7 +5694,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との言い合いを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "変化は自分だけで抱える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5707,7 +5707,7 @@
         "id": "editorial-friends-fit-079",
         "textSha256": "3528c53ccfdbc444f44ac7b8d04f740dd5fbf045f07d118ad60d71501399f7c1"
       },
-      "prompt": "友人への本音について、始めるべきだと思う？（2）",
+      "prompt": "聞く余裕がない日は、正直に伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -5718,7 +5718,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への本音を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "余裕がなくても聞いてくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5731,7 +5731,7 @@
         "id": "editorial-friends-fit-081",
         "textSha256": "86866bc3137030e81fe5006b4bd4fecdcfbf389ae156b947cf4b799600e1f13d"
       },
-      "prompt": "友人への思い込みについて、整えるべきだと思う？（2）",
+      "prompt": "頼みを断るなら、理由より「無理」で始めるほうが言いやすい",
       "options": [
         {
           "id": "1",
@@ -5742,7 +5742,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への思い込みを実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "理由を丁寧に求める友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5755,7 +5755,7 @@
         "id": "editorial-friends-fit-082",
         "textSha256": "2cca3a823d9fbe77bc7a6f83f0fbb94cf608b87acec25e2f9bd37f48998f3a2e"
       },
-      "prompt": "友人と意見が違う時について、引くべきだと思う？（2）",
+      "prompt": "お互いを比べる話題は、競争だと思えば楽しめる",
       "options": [
         {
           "id": "1",
@@ -5766,7 +5766,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人と意見が違う時を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "比べられると落ち込む友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5779,7 +5779,7 @@
         "id": "editorial-friends-fit-083",
         "textSha256": "863dee08c94098a83083a35b5564c53410b92ecf22a59ebb6fe179500dab0c4d"
       },
-      "prompt": "友人への謝罪について、踏み出すべきだと思う？（2）",
+      "prompt": "今の距離感は、変えるべきではない",
       "options": [
         {
           "id": "1",
@@ -5790,7 +5790,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への謝罪を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "もっと深まりたい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5803,7 +5803,7 @@
         "id": "editorial-friends-fit-084",
         "textSha256": "4f24e07c358465594e15093c18c255ca454eac349af487713791ef6d134a9ef1"
       },
-      "prompt": "友人への助けについて、大切にすべきだと思う？（2）",
+      "prompt": "一人でいたい日は、前もって伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -5814,7 +5814,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への助けを実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "当日断るほうが気楽な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5827,7 +5827,7 @@
         "id": "editorial-friends-fit-085",
         "textSha256": "af424fc41957ab97f8beb8a3dd265ed1bd44d9280b695a7c671524ae0169d758"
       },
-      "prompt": "友人への期待について、優先すべきだと思う？（2）",
+      "prompt": "内緒にしてほしい話は、言った瞬間に明言すべきだ",
       "options": [
         {
           "id": "1",
@@ -5838,7 +5838,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への期待を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "察して守ってくれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5851,7 +5851,7 @@
         "id": "editorial-friends-fit-086",
         "textSha256": "efbe86664b59fa0be0836ec0fc5bfce522e96b67e16bb560e5d1e8b24d851d4f"
       },
-      "prompt": "友人との距離について、伝えるべきだと思う？（2）",
+      "prompt": "親しくなったと感じた場面は、本人に報告すべきだ",
       "options": [
         {
           "id": "1",
@@ -5862,7 +5862,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との距離を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "関係の変化を口に出さない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5875,7 +5875,7 @@
         "id": "editorial-friends-fit-087",
         "textSha256": "6f952ecc6d7b8359c214c6416731394ad4f43c523cce2bc00454c14cf56c41b0"
       },
-      "prompt": "友人への失敗報告について、話すべきだと思う？（2）",
+      "prompt": "思い出の場所は、同じメンバーで再訪すべきだ",
       "options": [
         {
           "id": "1",
@@ -5886,7 +5886,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への失敗報告を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "別のメンバーで行くほうが楽しい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5899,7 +5899,7 @@
         "id": "editorial-friends-fit-088",
         "textSha256": "8fee09d1884980cbe951ebab56fe5e893d9ebc4795271b1b902fafbdc0fb902c"
       },
-      "prompt": "友人との考え方の違いについて、変えるべきだと思う？（2）",
+      "prompt": "覚えている言葉は、思い出したら本人に言うべきだ",
       "options": [
         {
           "id": "1",
@@ -5910,7 +5910,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との考え方の違いを実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "照れくさがる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5923,7 +5923,7 @@
         "id": "editorial-friends-fit-090",
         "textSha256": "393fb2221c79c5c8f77c7e21499e844692cb2f409df6f9a50034395b21128f6c"
       },
-      "prompt": "友人の役割について、続けるべきだと思う？（2）",
+      "prompt": "会う頻度が変わるのは、自然なことだ",
       "options": [
         {
           "id": "1",
@@ -5934,7 +5934,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の役割を実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "頻度が変わると疎遠だと思う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5947,7 +5947,7 @@
         "id": "editorial-friends-fit-091",
         "textSha256": "6ed16235ea22a29c92f52e51600eeac15d033d83efdf0a915bc96932da3232a0"
       },
-      "prompt": "友人の元気について、残すべきだと思う？（2）",
+      "prompt": "違う伝え方をしたいことは、今からでも言い直すべきだ",
       "options": [
         {
           "id": "1",
@@ -5958,7 +5958,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の元気を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "過去のやりとりは手直ししない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5971,7 +5971,7 @@
         "id": "editorial-friends-fit-092",
         "textSha256": "74c1f4c34bf86dbf6f425914c59fedbb8c721ea1bd363b912b0ad7a48e5b8a1f"
       },
-      "prompt": "友人への伝達について、聞くべきだと思う？（2）",
+      "prompt": "大事な選択が違っても、付き合いは続けられる",
       "options": [
         {
           "id": "1",
@@ -5982,7 +5982,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への伝達を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "考えが合わないと付き合えない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -5995,7 +5995,7 @@
         "id": "editorial-friends-fit-095",
         "textSha256": "152b419819f9c09bc8317aa424093c04962db3b9d4bf02d24403bad06d2b88e4"
       },
-      "prompt": "友人との予定共有について、学ぶべきだと思う？（2）",
+      "prompt": "自分を作っている場面は、相手に伝えていい",
       "options": [
         {
           "id": "1",
@@ -6006,7 +6006,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との予定共有を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "作っていると言われると傷つく友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6019,7 +6019,7 @@
         "id": "editorial-friends-fit-096",
         "textSha256": "ac1179f58304142db26dc589886926269fad1224b07c38f07884edf5db0e47b0"
       },
-      "prompt": "友人への直接的感謝について、選ぶべきだと思う？（2）",
+      "prompt": "生活環境が変わっても、連絡の習慣だけは残すべきだ",
       "options": [
         {
           "id": "1",
@@ -6030,7 +6030,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への直接的感謝を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "環境が変われば付き合い方も変わる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6043,7 +6043,7 @@
         "id": "editorial-friends-fit-098",
         "textSha256": "a9fbbed66f1d506964cf34329bf6ba2a03d25ddd8be1765084ebe67764a290b9"
       },
-      "prompt": "友人との仲直りについて、認めるべきだと思う？（2）",
+      "prompt": "落ち込んでいる時は、言葉より一緒にいる時間だ",
       "options": [
         {
           "id": "1",
@@ -6054,7 +6054,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との仲直りを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "言葉で励ましてほしい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6067,7 +6067,7 @@
         "id": "editorial-friends-fit-099",
         "textSha256": "93442896e0d960c6f93cb4e3e2e8764dec14e8e0c51b3d13dacb344fe83a063c"
       },
-      "prompt": "友人への弱さについて、始めるべきだと思う？（2）",
+      "prompt": "話しづらくなったことは、扱わないで時を待つべきだ",
       "options": [
         {
           "id": "1",
@@ -6078,7 +6078,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への弱さを実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "早めに触れたほうが解決する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6091,7 +6091,7 @@
         "id": "editorial-friends-fit-100",
         "textSha256": "d6e4769884d2267af79f5437c96d49d849dfe7b6cfdce7bf1fa3111b07f70a58"
       },
-      "prompt": "友人への準備について、整えるべきだと思う？（2）",
+      "prompt": "過ごし方が合わない時は、交代制にすればいい",
       "options": [
         {
           "id": "1",
@@ -6102,7 +6102,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への準備を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "希望を絞り込む友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6115,7 +6115,7 @@
         "id": "editorial-friends-fit-102",
         "textSha256": "68942b7d39c0084e680709e763da4791f526d2da08140e794c6ae10a341b3b22"
       },
-      "prompt": "友人との折り合いについて、引くべきだと思う？（2）",
+      "prompt": "考え方が変わったら、その友達に感謝すべきだ",
       "options": [
         {
           "id": "1",
@@ -6126,7 +6126,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との折り合いを実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "変化は自分の力だと考える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6139,7 +6139,7 @@
         "id": "editorial-friends-fit-103",
         "textSha256": "dfd7840caa25d00a76c9ba84cfaaa1c3a6ccab8ecd059b2c0fe4aefe4ef9a11c"
       },
-      "prompt": "友人への具体的謝罪について、踏み出すべきだと思う？（2）",
+      "prompt": "これから作る思い出は、計画より偶然に任せるべきだ",
       "options": [
         {
           "id": "1",
@@ -6150,7 +6150,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への具体的謝罪を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "偶然だけでは集まれない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6163,7 +6163,7 @@
         "id": "editorial-friends-fit-104",
         "textSha256": "dceaf41d59e30b315650827e7dc2db14ade25cd3fd34ea173ba2d7b76864b441"
       },
-      "prompt": "友人との沈黙について、大切にすべきだと思う？（2）",
+      "prompt": "自分を責めている友達には、まず話を聞くだけにする",
       "options": [
         {
           "id": "1",
@@ -6174,7 +6174,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との沈黙を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "アドバイスまでしてほしい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6187,7 +6187,7 @@
         "id": "editorial-friends-fit-105",
         "textSha256": "4785061954050b7b0ca05fedae655cadf898449f5ccc45f328734303b9e2c078"
       },
-      "prompt": "友人への相談について、優先すべきだと思う？（2）",
+      "prompt": "選択に賛成できない時も、本人の決定を尊重すべきだ",
       "options": [
         {
           "id": "1",
@@ -6198,7 +6198,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への相談を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "強く止めるのが本当の友達という友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6211,7 +6211,7 @@
         "id": "editorial-friends-fit-106",
         "textSha256": "1413045162d27f8725a595d1aa524db36a95c6ac7871abf7020d3da3e6af21a3"
       },
-      "prompt": "友人への早期伝達について、伝えるべきだと思う？（2）",
+      "prompt": "対等に付き合えていると感じるのは、断り合える時だ",
       "options": [
         {
           "id": "1",
@@ -6222,7 +6222,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への早期伝達を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "対等は意見を言い合うことだという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6235,7 +6235,7 @@
         "id": "editorial-friends-fit-107",
         "textSha256": "c89940f4ae43f2ad7d5c33e2856c1581e4b150ca3368c7402c3548f88bfb4c30"
       },
-      "prompt": "友人との距離決定について、話すべきだと思う？（2）",
+      "prompt": "頼りが負担になったら、遠慮なく伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -6246,7 +6246,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との距離決定を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "負担にしても黙って受ける友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6259,7 +6259,7 @@
         "id": "editorial-friends-fit-108",
         "textSha256": "039c60a7261699589c924433a0c8e4dfb9d78ce488bfff9b8d30dc263c0f86e5"
       },
-      "prompt": "友人への干渉について、変えるべきだと思う？（2）",
+      "prompt": "大切に覚えていたい出来事は、記録に残すべきだ",
       "options": [
         {
           "id": "1",
@@ -6270,7 +6270,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への干渉を実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "記憶で十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6283,7 +6283,7 @@
         "id": "editorial-friends-fit-109",
         "textSha256": "878dd8a2dea0bda0b29f4be86bb94d35b9bc7e86de8937d937f23bf7b6832558"
       },
-      "prompt": "友人の幸せについて、続けるべきだと思う？（2）",
+      "prompt": "これからの距離感は、どちらからでも調整できる関係がいい",
       "options": [
         {
           "id": "1",
@@ -6294,7 +6294,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の幸せを実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "今の距離が一番だという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6307,7 +6307,7 @@
         "id": "editorial-friends-fit-110",
         "textSha256": "40eceb5b84d31c0df7d42845fa9719e793d1d754664e3a30bc8af52e2db70ede"
       },
-      "prompt": "友人への変化要求について、残すべきだと思う？（2）",
+      "prompt": "今の友達関係に足りないものは、そのまま伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -6318,7 +6318,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への変化要求を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "今の関係を変えるべきじゃない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6331,7 +6331,7 @@
         "id": "editorial-friends-fit-111",
         "textSha256": "9e072cec17d948904066c5c7cdf37dda27c8d07cdd112e9cb0e20b06c6156a68"
       },
-      "prompt": "友人との関係変化について、聞くべきだと思う？（2）",
+      "prompt": "まだ知ってもらいたい一面は、機会を見つけて見せるべきだ",
       "options": [
         {
           "id": "1",
@@ -6342,7 +6342,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との関係変化を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "自然に見える時を待つ友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6355,7 +6355,7 @@
         "id": "editorial-friends-fit-112",
         "textSha256": "ba5702a248ce669105f0838f17eee3a652d65b7038090bc7f6f870e639d01c56"
       },
-      "prompt": "友人の価値観について、学ぶべきだと思う？（2）",
+      "prompt": "考え方の違いで面白いと感じたら、そのまま言うべきだ",
       "options": [
         {
           "id": "1",
@@ -6366,7 +6366,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の価値観を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "違いは触れないほうがいい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6379,7 +6379,7 @@
         "id": "editorial-friends-fit-115",
         "textSha256": "18d512e7488335a2ba4a055fc7f8bd3a80f5404e2eaa7ac96db074a15c79b4a4"
       },
-      "prompt": "友人の考え方について、選ぶべきだと思う？（2）",
+      "prompt": "どちらかが変わったと感じたら、率直に聞くべきだ",
       "options": [
         {
           "id": "1",
@@ -6390,7 +6390,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の考え方を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "変化は指摘しない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6403,7 +6403,7 @@
         "id": "editorial-friends-fit-116",
         "textSha256": "184695aad8215d9aa8940ac1b0eafc00ad9f0f77414ae6dd37c2b71e91dc200e"
       },
-      "prompt": "友人の豊かさについて、認めるべきだと思う？（2）",
+      "prompt": "信頼を感じるのは、言わなくても守ってくれるやりとりだ",
       "options": [
         {
           "id": "1",
@@ -6414,7 +6414,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の豊かさを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "言って確認する関係がいい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6427,7 +6427,7 @@
         "id": "editorial-friends-fit-117",
         "textSha256": "edc301e01cd5a92aaea35a447e700fc505f820c254932c83f4c8905c7435ea6c"
       },
-      "prompt": "友人の助言について、始めるべきだと思う？（2）",
+      "prompt": "相談が重いと感じたら、正直に伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -6438,7 +6438,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の助言を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "重くても全部聞くべき友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6451,7 +6451,7 @@
         "id": "editorial-friends-fit-119",
         "textSha256": "798efc961579da67ad46fd0da162f478a5a04f0be2d37aa49ac3408ee9281ae4"
       },
-      "prompt": "友人の習慣について、整えるべきだと思う？（2）",
+      "prompt": "同じ行き違いが続いたら、一度きちんと話し合うべきだ",
       "options": [
         {
           "id": "1",
@@ -6462,7 +6462,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の習慣を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "行き違いは流していい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6475,7 +6475,7 @@
         "id": "editorial-friends-fit-121",
         "textSha256": "65fd1ee739f37b9ddfa7dc6cb4373c4ac688619ad957eec95b767ee62dca3d05"
       },
-      "prompt": "友人の期待について、引くべきだと思う？（2）",
+      "prompt": "負担を減らせる部分は、互いに言い合うべきだ",
       "options": [
         {
           "id": "1",
@@ -6486,7 +6486,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "減らす話をすると関係がこじれる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6499,7 +6499,7 @@
         "id": "editorial-friends-fit-122",
         "textSha256": "6a7aab14e087f1a304d6ed94fadfbe2bf9dba7ada99e1011ef3edc67dcbadcf0"
       },
-      "prompt": "友人の秘密について、踏み出すべきだと思う？（2）",
+      "prompt": "誤解を話すなら、落ち着ける場面を自分で選ぶべきだ",
       "options": [
         {
           "id": "1",
@@ -6510,7 +6510,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の秘密を実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "誤解は見つけ次第すぐ話す友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6523,7 +6523,7 @@
         "id": "editorial-friends-fit-124",
         "textSha256": "ef26c26cb0de6af8b3a62d4ffe25450237ba96cd5d8b281928390a79caac398d"
       },
-      "prompt": "友人の過去について、大切にすべきだと思う？（2）",
+      "prompt": "本音を話す前に気になるのは、相手の表情だ",
       "options": [
         {
           "id": "1",
@@ -6534,7 +6534,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の過去を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "反応より自分の言葉選びが大事な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6547,7 +6547,7 @@
         "id": "editorial-friends-fit-125",
         "textSha256": "a0bc6242e4fd8d22ef0c2a65972415e3f3308bb43ec239e2f6d5d3c3dbede998"
       },
-      "prompt": "友人の生き方について、優先すべきだと思う？（2）",
+      "prompt": "見せてもよい一面は、勇気を出して見せるべきだ",
       "options": [
         {
           "id": "1",
@@ -6558,7 +6558,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の生き方を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "見せる必要はない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6571,7 +6571,7 @@
         "id": "editorial-friends-fit-126",
         "textSha256": "0206c6bcd95b350aec35e8a708a321c20e8a3b319616a906977f43731c9e7ea0"
       },
-      "prompt": "友人の選択について、伝えるべきだと思う？（2）",
+      "prompt": "見計らっていることは、期限を決めて話すべきだ",
       "options": [
         {
           "id": "1",
@@ -6582,7 +6582,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の選択を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "タイミングは自然に任せる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6595,7 +6595,7 @@
         "id": "editorial-friends-fit-127",
         "textSha256": "e4f5051cd9bef56283faabb0ffccef03a2b92b4243c88706fc25f0da6ac5e585"
       },
-      "prompt": "友人の幸せと自分の幸せについて、話すべきだと思う？（2）",
+      "prompt": "期待が負担に感じられたら、期待ごと手放すべきだ",
       "options": [
         {
           "id": "1",
@@ -6606,7 +6606,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の幸せと自分の幸せを実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "期待は信頼の証という友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6619,7 +6619,7 @@
         "id": "editorial-friends-fit-129",
         "textSha256": "6e2c8d6d16c2cd7752fef017ccd6147654c0cfcf9bbfcca55a0899fef943feb4"
       },
-      "prompt": "友人のわだかまりについて、変えるべきだと思う？（2）",
+      "prompt": "互いに関わるのはここまで、と線を引くべきだ",
       "options": [
         {
           "id": "1",
@@ -6630,7 +6630,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人のわだかまりを実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "どこまでも関わるのが友達という友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6643,7 +6643,7 @@
         "id": "editorial-friends-fit-130",
         "textSha256": "9a6c5a4bb93eda37828f219c010a9bb48f94c23c524ae460f1cce45279975b25"
       },
-      "prompt": "友人の期待の重さについて、続けるべきだと思う？（2）",
+      "prompt": "都合が後回しになると感じたら、優先順位を話すべきだ",
       "options": [
         {
           "id": "1",
@@ -6654,7 +6654,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待の重さを実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "優先順位の話は野暮な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6667,7 +6667,7 @@
         "id": "editorial-friends-fit-131",
         "textSha256": "72e7a4f739e9db6c4c0b297a5a147c73dcf0ba2fa62acf49118cc17df2d0acb6"
       },
-      "prompt": "友人の関わりについて、残すべきだと思う？（2）",
+      "prompt": "付き合い方が合っているかの手がかりは、時間の使い方だ",
       "options": [
         {
           "id": "1",
@@ -6678,7 +6678,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関わりを実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "手がかりは会話の内容だという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6691,7 +6691,7 @@
         "id": "editorial-friends-fit-132",
         "textSha256": "37947d8ae5d296d69e2e6b9220b092d505c1941231342d65826dcc2f1e41938b"
       },
-      "prompt": "友人の在り方について、聞くべきだと思う？（2）",
+      "prompt": "連絡を続けるなら、写真付きの近況が続けやすい",
       "options": [
         {
           "id": "1",
@@ -6702,7 +6702,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の在り方を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "文章だけで十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6715,7 +6715,7 @@
         "id": "editorial-friends-fit-133",
         "textSha256": "6679a4a923ba1b5bf83eb4affe783e0691f225f671e7112b759fcf645600b0a5"
       },
-      "prompt": "友人の関わり方について、学ぶべきだと思う？（2）",
+      "prompt": "会う時間と一人の時間は、日にちを分けて両立すべきだ",
       "options": [
         {
           "id": "1",
@@ -6726,7 +6726,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関わり方を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "会う時に全部楽しむ友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6739,7 +6739,7 @@
         "id": "editorial-friends-fit-134",
         "textSha256": "4f81e52cd439dae14b4d66f56cd28bfa64173ac48db92dce9eef034fbca14e6c"
       },
-      "prompt": "友人の早期伝達について、選ぶべきだと思う？（2）",
+      "prompt": "年を重ねたら、昔話より今の趣味を語るべきだ",
       "options": [
         {
           "id": "1",
@@ -6750,7 +6750,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の早期伝達を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "昔話だけで十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6763,7 +6763,7 @@
         "id": "editorial-friends-fit-136",
         "textSha256": "224c5173021c2cd59cc7e11572a3e5ba960dacda41e6b19e94571c789f7c8aed"
       },
-      "prompt": "友人の手助けについて、認めるべきだと思う？（2）",
+      "prompt": "今も確かめたい誤解は、あえて問い直すべきだ",
       "options": [
         {
           "id": "1",
@@ -6774,7 +6774,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の手助けを実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "誤解は時が解決する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6787,7 +6787,7 @@
         "id": "editorial-friends-fit-137",
         "textSha256": "87ac0c2a38f2ac5639f77cd172182361e825da8b2afb35beef39421120959786"
       },
-      "prompt": "友人の思い出について、始めるべきだと思う？（2）",
+      "prompt": "以前話したことは、今も同じように扱えるとは限らない",
       "options": [
         {
           "id": "1",
@@ -6798,7 +6798,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の思い出を実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "昔の話は変わらないという友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6811,7 +6811,7 @@
         "id": "editorial-friends-fit-138",
         "textSha256": "7cd3c664d071986ea6086622e61d8c1fa42497cd5fe00eda2b8c2538779c9fd6"
       },
-      "prompt": "友人の関係について、整えるべきだと思う？（2）",
+      "prompt": "昔の写真は、見た目より当時の気持ちを思い出させる",
       "options": [
         {
           "id": "1",
@@ -6822,7 +6822,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "見た目に目が向く友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6835,7 +6835,7 @@
         "id": "editorial-friends-fit-139",
         "textSha256": "5839569e740c2cccacb1d620cb077e69fdb264aa5877e7ecdfa2b69dafceb10d"
       },
-      "prompt": "友人の境界線について、引くべきだと思う？（2）",
+      "prompt": "出会った頃との変化は、自然に受け止めるべきだ",
       "options": [
         {
           "id": "1",
@@ -6846,7 +6846,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の境界線を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "出会った頃のままでいたい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6859,7 +6859,7 @@
         "id": "editorial-friends-fit-140",
         "textSha256": "cee9e62becb840695dc0d9e772a16f8f9530fdb28df99d7f245ee0d65b089033"
       },
-      "prompt": "友人の苦しさについて、踏み出すべきだと思う？（2）",
+      "prompt": "傷ついた時は、距離を取っていい",
       "options": [
         {
           "id": "1",
@@ -6870,7 +6870,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の苦しさを実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "距離を取らず謝り合う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6883,7 +6883,7 @@
         "id": "editorial-friends-fit-141",
         "textSha256": "add310fbbbb87bb1ed4109f55dfe321a34caba7852977c5c52f0eadf89d89c11"
       },
-      "prompt": "友人の許容について、大切にすべきだと思う？（2）",
+      "prompt": "気持ちを分かってほしかった場面は、今からでも伝えるべきだ",
       "options": [
         {
           "id": "1",
@@ -6894,7 +6894,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の許容を実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "過ぎた場面は触れない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6907,7 +6907,7 @@
         "id": "editorial-friends-fit-143",
         "textSha256": "d5c43af9ff26c74532664e8ced620a5fe3307878d11a7fa7fe01fd316026e8fc"
       },
-      "prompt": "友人の期待疲労について、優先すべきだと思う？（2）",
+      "prompt": "改めて言葉にしたい約束は、あえて時間をとるべきだ",
       "options": [
         {
           "id": "1",
@@ -6918,7 +6918,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の期待疲労を実践してみたら、関係が変わった。優先すべきと思う？（2）",
+      "condition": "約束を改めて言うのは変な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6931,7 +6931,7 @@
         "id": "editorial-friends-fit-144",
         "textSha256": "4c058a8a0b8998d3a5a6283f00e6eea74e2db5f6bf4362a17bcd66f95feb869a"
       },
-      "prompt": "友人の関係大切について、伝えるべきだと思う？（2）",
+      "prompt": "つらい話を聞く時は、自分の限界を先に決めるべきだ",
       "options": [
         {
           "id": "1",
@@ -6942,7 +6942,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係大切を実践してみたら、関係が変わった。伝えるべきと思う？（2）",
+      "condition": "限界まで付き合う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6955,7 +6955,7 @@
         "id": "editorial-friends-fit-145",
         "textSha256": "7c04345862f303d9488d1e489b758a38f9c9a12bb770806f1f9c46aadad55bf3"
       },
-      "prompt": "友人の選択認容について、話すべきだと思う？（2）",
+      "prompt": "許せないことは、結論を出さずに考え続けていい",
       "options": [
         {
           "id": "1",
@@ -6966,7 +6966,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の選択認容を実践してみたら、関係が変わった。話すべきと思う？（2）",
+      "condition": "許すか許さないかはっきりすべき友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -6979,7 +6979,7 @@
         "id": "editorial-friends-fit-146",
         "textSha256": "ff8d79ce667b2ed99201c959435f10aa11a6e29f2a95cca840798e3cc4d5a5ef"
       },
-      "prompt": "友人の謝罪要求について、変えるべきだと思う？（2）",
+      "prompt": "別々の道に進む時も、連絡だけは残すべきだ",
       "options": [
         {
           "id": "1",
@@ -6990,7 +6990,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の謝罪要求を実践してみたら、関係が変わった。変えるべきと思う？（2）",
+      "condition": "思い出だけでいい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7003,7 +7003,7 @@
         "id": "editorial-friends-fit-147",
         "textSha256": "fdd6f5d9180ff866ea99fdaf98a42a795e2fa81eeacda2a2ef7dc233c745fc4a"
       },
-      "prompt": "友人の謝罪前準備について、続けるべきだと思う？（2）",
+      "prompt": "付き合いに寂しさを感じたら、会う頻度を上げるべきだ",
       "options": [
         {
           "id": "1",
@@ -7014,7 +7014,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の謝罪前準備を実践してみたら、関係が変わった。続けるべきと思う？（2）",
+      "condition": "寂しさは言わない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7027,7 +7027,7 @@
         "id": "editorial-friends-fit-148",
         "textSha256": "23179fb771cc1e00a9f9d93f034b301ce3147e8efd78c4ef8e1510f3a14a7f31"
       },
-      "prompt": "友人の伝達場について、残すべきだと思う？（2）",
+      "prompt": "距離を見直したい時は、伝え方を用意してから話すべきだ",
       "options": [
         {
           "id": "1",
@@ -7038,7 +7038,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の伝達場を実践してみたら、関係が変わった。残すべきと思う？（2）",
+      "condition": "思ったことをそのまま言う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7051,7 +7051,7 @@
         "id": "editorial-friends-fit-149",
         "textSha256": "9b281f15b5b52e60688d6620d7578b999ee762b31e8d0443dd5a9b9c60ca3009"
       },
-      "prompt": "友人の事情について、聞くべきだと思う？（2）",
+      "prompt": "余裕がない時は、断る理由まで話す必要はない",
       "options": [
         {
           "id": "1",
@@ -7062,7 +7062,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の事情を実践してみたら、関係が変わった。聞くべきと思う？（2）",
+      "condition": "理由まで説明してほしい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7075,7 +7075,7 @@
         "id": "editorial-friends-fit-151",
         "textSha256": "c821fd0b9a9bfdb81827ea57a17d7c85f4265219c809ef003ebc2e7684b781b6"
       },
-      "prompt": "友人の役割離脱について、学ぶべきだと思う？（2）",
+      "prompt": "理解されなくても決めておきたいことは、言わないでおくべきだ",
       "options": [
         {
           "id": "1",
@@ -7086,7 +7086,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の役割離脱を実践してみたら、関係が変わった。学ぶべきと思う？（2）",
+      "condition": "決め事は全部共有する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7099,7 +7099,7 @@
         "id": "editorial-friends-fit-152",
         "textSha256": "d938326da5394faf593387fc6eeaa3bda1a24f64db1378bd531908b40a84da16"
       },
-      "prompt": "友人の理解されない選択について、選ぶべきだと思う？（2）",
+      "prompt": "負担が偏っていると感じたら、分担を変えるべきだ",
       "options": [
         {
           "id": "1",
@@ -7110,7 +7110,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の理解されない選択を実践してみたら、関係が変わった。選ぶべきと思う？（2）",
+      "condition": "偏りは気にしない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7123,7 +7123,7 @@
         "id": "editorial-friends-fit-153",
         "textSha256": "1780011d0587167499ed365080ef79313005d1cddcf0747b438b561f10c19cd1"
       },
-      "prompt": "友人の助け方について、認めるべきだと思う？（2）",
+      "prompt": "心に残っている言葉は、その友達に教えるべきだ",
       "options": [
         {
           "id": "1",
@@ -7134,7 +7134,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の助け方を実践してみたら、関係が変わった。認めるべきと思う？（2）",
+      "condition": "教えると気まずくなる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7147,7 +7147,7 @@
         "id": "editorial-friends-fit-154",
         "textSha256": "185909c6509aedc6192cc35af9814f6738b8dccc161c2aac359b4113e73e177b"
       },
-      "prompt": "友人の分かってほしいことについて、始めるべきだと思う？（2）",
+      "prompt": "続けたい約束は、これからもやると宣言すべきだ",
       "options": [
         {
           "id": "1",
@@ -7158,7 +7158,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の分かってほしいことを実践してみたら、関係が変わった。始めるべきと思う？（2）",
+      "condition": "続くものは放っておく友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7171,7 +7171,7 @@
         "id": "editorial-friends-fit-155",
         "textSha256": "d195bc4bbe9dec1f72f0185f35a0a7f4c2162d3554d067865615e763e47cf182"
       },
-      "prompt": "友人の関係変化について、整えるべきだと思う？（2）",
+      "prompt": "変えてもよい部分と守りたい部分は、自分の中で線を引くべきだ",
       "options": [
         {
           "id": "1",
@@ -7182,7 +7182,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係変化を実践してみたら、関係が変わった。整えるべきと思う？（2）",
+      "condition": "関係は流動的に変える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7195,7 +7195,7 @@
         "id": "editorial-friends-fit-156",
         "textSha256": "ee3bb1940886cfa165ed07a57a248afab1b4bc2e04d6427a92b0b28c8644b019"
       },
-      "prompt": "友人の過去の見方について、引くべきだと思う？（2）",
+      "prompt": "「大丈夫」は、本当ならその場で訂正すべきだ",
       "options": [
         {
           "id": "1",
@@ -7206,7 +7206,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の過去の見方を実践してみたら、関係が変わった。引くべきと思う？（2）",
+      "condition": "大丈夫は大丈夫として聞く友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7219,7 +7219,7 @@
         "id": "editorial-friends-fit-157",
         "textSha256": "08893820e975817e8ac8350fb4d1f82111a1fc3fafeae9b04d4e62128af9a519"
       },
-      "prompt": "友人の関係作りについて、踏み出すべきだと思う？（2）",
+      "prompt": "今だから話せることは、時期を見て話すべきだ",
       "options": [
         {
           "id": "1",
@@ -7230,7 +7230,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の関係作りを実践してみたら、関係が変わった。踏み出すべきと思う？（2）",
+      "condition": "話せる話はいつ話してもいい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7243,7 +7243,7 @@
         "id": "editorial-friends-fit-158",
         "textSha256": "63f2be72c569e526ec6e967461e4f4cd680a4c30ae508f6a88bdacd8393b0457"
       },
-      "prompt": "友人のペースについて、大切にすべきだと思う？（2）",
+      "prompt": "距離を置いた後に話すなら、昔話から始めるのが一番だ",
       "options": [
         {
           "id": "1",
@@ -7254,7 +7254,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人のペースを実践してみたら、関係が変わった。大切にすべきと思う？（2）",
+      "condition": "まず今の状態を確かめる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7267,7 +7267,7 @@
         "id": "editorial-friends-fit-159",
         "textSha256": "41adf260507abb570f8fad932c92e1ddd87b2d03b8ae26fab588c1f7ed1d2621"
       },
-      "prompt": "友人とのコミュニケーションについて、優先すべきだと思う？（3）",
+      "prompt": "これからの付き合いで一番大切なのは、無理のなさだ",
       "options": [
         {
           "id": "1",
@@ -7278,7 +7278,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人とのコミュニケーションを実践してみたら、関係が変わった。優先すべきと思う？（3）",
+      "condition": "何事も本気で付き合う友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7291,7 +7291,7 @@
         "id": "editorial-friends-fit-160",
         "textSha256": "e1f057ac32b47aaefb9d94109086166b631a026894e61462f98ca502d1a867de"
       },
-      "prompt": "友人への感謝について、伝えるべきだと思う？（3）",
+      "prompt": "傷つけたと気づいたら、自分から謝りに行くべきだ",
       "options": [
         {
           "id": "1",
@@ -7302,7 +7302,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への感謝を実践してみたら、関係が変わった。伝えるべきと思う？（3）",
+      "condition": "気づかれたのを待つ友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7315,7 +7315,7 @@
         "id": "editorial-friends-fit-161",
         "textSha256": "f08bcb2c0d4f2921c02bdf9f2aefaf5b4d74518b5aca45b4435f3f913a6450c3"
       },
-      "prompt": "友人との言い合いについて、話すべきだと思う？（3）",
+      "prompt": "互いを比べてしまう時は、比べてもいい話題だけにする",
       "options": [
         {
           "id": "1",
@@ -7326,7 +7326,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との言い合いを実践してみたら、関係が変わった。話すべきと思う？（3）",
+      "condition": "比べる話題は全部避けるべき友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7339,7 +7339,7 @@
         "id": "editorial-friends-fit-162",
         "textSha256": "727ba691eda91015a706e997a1bac2092344560c5c6bd5d0af7442aaf24e13cd"
       },
-      "prompt": "友人への本音について、変えるべきだと思う？（3）",
+      "prompt": "関係を続けるか迷ったら、会う頻度で答えが出る",
       "options": [
         {
           "id": "1",
@@ -7350,7 +7350,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への本音を実践してみたら、関係が変わった。変えるべきと思う？（3）",
+      "condition": "迷いは言葉にして確かめる友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7363,7 +7363,7 @@
         "id": "editorial-friends-fit-163",
         "textSha256": "f49b7c2524212ab3db5c5fa0730ab938dd696aeaa42de33208145732ecf5303b"
       },
-      "prompt": "友人への思い込みについて、続けるべきだと思う？（3）",
+      "prompt": "説明せずに守っておきたいことは、説明を求めないほうがいい",
       "options": [
         {
           "id": "1",
@@ -7374,7 +7374,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への思い込みを実践してみたら、関係が変わった。続けるべきと思う？（3）",
+      "condition": "理由を聞くのが友達という友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7387,7 +7387,7 @@
         "id": "editorial-friends-fit-165",
         "textSha256": "50ed1fbd5949a9bf3471233df73199ac9276930828a06ede58b5be3a76a3460b"
       },
-      "prompt": "友人と意見が違う時について、残すべきだと思う？（3）",
+      "prompt": "距離を置く時の連絡は、ルールを先に決めるべきだ",
       "options": [
         {
           "id": "1",
@@ -7398,7 +7398,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人と意見が違う時を実践してみたら、関係が変わった。残すべきと思う？（3）",
+      "condition": "その時に考える友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7411,7 +7411,7 @@
         "id": "editorial-friends-fit-166",
         "textSha256": "90200d0f688697fb14080f2c1a322e34a23fdf331930d2ffb3084c933975edb0"
       },
-      "prompt": "友人への謝罪について、聞くべきだと思う？（3）",
+      "prompt": "相談が二人で難しい時は、信頼できる第三者を頼るべきだ",
       "options": [
         {
           "id": "1",
@@ -7422,7 +7422,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への謝罪を実践してみたら、関係が変わった。聞くべきと思う？（3）",
+      "condition": "二人の話は二人で解決する友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7435,7 +7435,7 @@
         "id": "editorial-friends-fit-167",
         "textSha256": "b6bef5abd1530cdf9f06012474f6ec0949ef59d444a576e9c84f490bccfc7972"
       },
-      "prompt": "友人への助けについて、学ぶべきだと思う？（3）",
+      "prompt": "弱いところを話すなら、助言なしに聞いてほしい",
       "options": [
         {
           "id": "1",
@@ -7446,7 +7446,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への助けを実践してみたら、関係が変わった。学ぶべきと思う？（3）",
+      "condition": "助言が欲しい友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7459,7 +7459,7 @@
         "id": "editorial-friends-fit-170",
         "textSha256": "2ed53d9128b43d31deecb56b8396f16870899eec11433ec14cc90ed1c8f10bdf"
       },
-      "prompt": "友人への期待について、選ぶべきだと思う？（3）",
+      "prompt": "頼みが考えと合わない時は、そのまま言うべきだ",
       "options": [
         {
           "id": "1",
@@ -7470,7 +7470,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への期待を実践してみたら、関係が変わった。選ぶべきと思う？（3）",
+      "condition": "頼まれごとは受ける友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7483,7 +7483,7 @@
         "id": "editorial-friends-fit-172",
         "textSha256": "464c978e928fcb311e769de6307e52a3719cbb9600f1c88e6de59c0e186784e3"
       },
-      "prompt": "友人との距離について、認めるべきだと思う？（3）",
+      "prompt": "友達に見せる自分と、本当の自分は違っていていい",
       "options": [
         {
           "id": "1",
@@ -7494,7 +7494,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との距離を実践してみたら、関係が変わった。認めるべきと思う？（3）",
+      "condition": "違いは気づいてもらえなかったら",
       "reviewStatus": "pending"
     },
     {
@@ -7507,7 +7507,7 @@
         "id": "editorial-friends-fit-173",
         "textSha256": "3fc459939f087aa49c781b04d653b7203212e648dab5f6e11a11f438d764592f"
       },
-      "prompt": "友人への失敗報告について、始めるべきだと思う？（3）",
+      "prompt": "連絡が自然に減ったら、そのまま受け止めるべきだ",
       "options": [
         {
           "id": "1",
@@ -7518,7 +7518,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人への失敗報告を実践してみたら、関係が変わった。始めるべきと思う？（3）",
+      "condition": "減ったら言い出す友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7531,7 +7531,7 @@
         "id": "editorial-friends-fit-174",
         "textSha256": "d24afb06a497ec8187eadf57c30a129e3b0b8ca4dea28da00bf840c396751866"
       },
-      "prompt": "友人との考え方の違いについて、整えるべきだと思う？（3）",
+      "prompt": "10年後のために残すべきは、写真と一言日記だ",
       "options": [
         {
           "id": "1",
@@ -7542,7 +7542,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人との考え方の違いを実践してみたら、関係が変わった。整えるべきと思う？（3）",
+      "condition": "今を楽しめば十分な友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7555,7 +7555,7 @@
         "id": "editorial-friends-fit-175",
         "textSha256": "af9ac76ff7e96a605a80d81233768abe4c321483117e0ab880260e32125bcc43"
       },
-      "prompt": "友人の役割について、引くべきだと思う？（3）",
+      "prompt": "過去のやりとりが今の距離感に影響しているなら、一度話すべきだ",
       "options": [
         {
           "id": "1",
@@ -7566,7 +7566,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の役割を実践してみたら、関係が変わった。引くべきと思う？（3）",
+      "condition": "影響を認めない友達だったら",
       "reviewStatus": "pending"
     },
     {
@@ -7579,7 +7579,7 @@
         "id": "editorial-friends-fit-177",
         "textSha256": "6347090de3e0ea9ab975c515a9a6ac1d758acff238a871e33f70548bc866e93f"
       },
-      "prompt": "友人の元気について、踏み出すべきだと思う？（3）",
+      "prompt": "自分らしさの出し方は、昔と変わっていい",
       "options": [
         {
           "id": "1",
@@ -7590,7 +7590,7 @@
           "text": "反対"
         }
       ],
-      "condition": "友人の元気を実践してみたら、関係が変わった。踏み出すべきと思う？（3）",
+      "condition": "昔のままでいい友達だったら",
       "reviewStatus": "pending"
     }
   ]

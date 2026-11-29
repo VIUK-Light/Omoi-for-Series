@@ -3,35 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Omoi for Us — オンライン対戦</title>
+  <title>Omoi for Us — みんなの端末で予想する</title>
+  <meta name="description" content="家族や友人と、それぞれの端末から参加して答えと理由を予想するOmoi for Usのオンライン対戦。2〜6人。">
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/styles.css?v=us-rounds-7">
   <link rel="stylesheet" href="../us/game.css?v=us-rounds-7">
-  <style>
-    .online-lobby { max-width: 480px; margin: 0 auto; padding: 24px; }
-    .online-code { font-size: 32px; letter-spacing: 8px; text-align: center; padding: 16px; background: #f0f0f0; border-radius: 8px; margin: 16px 0; }
-    .online-players { list-style: none; padding: 0; }
-    .online-players li { padding: 8px; border-bottom: 1px solid #ddd; }
-    .online-guess { margin: 8px 0; padding: 12px; border: 1px solid #ddd; border-radius: 8px; }
-    .online-guess .reason { color: #666; font-size: 14px; }
-    .online-revealed { background: #eef; padding: 12px; border-radius: 8px; margin: 8px 0; }
-  </style>
+  <link rel="stylesheet" href="online.css?v=online-1">
 </head>
 <body data-audience="us">
-  <div class="online-lobby">
-    <h1>Omoi for Us — オンライン</h1>
-    <div id="lobby">
-      <button id="create-room" class="us-primary">ルームを作る</button>
-      <div style="margin: 16px 0;">
-        <input id="room-code" placeholder="ルームコード" style="width: 100%; padding: 8px; font-size: 18px; text-transform: uppercase;">
-        <input id="player-name" placeholder="名前" style="width: 100%; padding: 8px; margin-top: 8px;">
-        <button id="join-room" class="us-secondary" style="width: 100%; margin-top: 8px;">参加する</button>
-      </div>
-    </div>
-    <div id="game" style="display: none;">
-      <div id="room-info"></div>
-      <div id="players-list"></div>
-      <div id="game-area"></div>
-    </div>
+  <a class="us-skip-link" href="#us-main">本文へ移動</a>
+  <div id="us-app" class="us-shell" aria-busy="true">
+    <header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a><a class="us-text-link" href="../us/howto.html">遊び方</a></header>
+    <main id="us-main"><h1 class="us-page-title">接続を準備しています。</h1></main>
   </div>
-  <script src="online.js"></script>
+  <dialog id="us-dialog" aria-labelledby="us-dialog-title">
+    <h2 id="us-dialog-title">ここで終えますか？</h2>
+    <p>今の問いは記録せず、ここまでの結果を全員に表示します。</p>
+    <div class="us-dialog-actions"><button class="us-primary" data-action="confirm-finish" type="button">ここで終える</button><button class="us-secondary" data-action="cancel-finish" type="button">ゲームに戻る</button></div>
+  </dialog>
+  <p id="us-announcement" class="us-sr-only" role="status" aria-live="polite"></p>
+  <noscript><p class="us-noscript">このゲームにはJavaScriptが必要です。<a href="../us/howto.html">遊び方を見る</a></p></noscript>
+  <script type="module" src="online.js?v=online-1"></script>
 </body>
 </html>

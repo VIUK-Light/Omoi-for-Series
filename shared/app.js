@@ -8,6 +8,7 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
 const audience = document.body.dataset.audience;
@@ -82,6 +83,9 @@ let loadError = "";
 let cardTransitionActive = false;
 let finishCardFlip = null;
 let usedByPool = new Map();
+let onlineSelected = false; // Couplesのみ: 選択UIの「オンラインでやる」チェック
+let onlineRoomCode = ""; // 参加する時に入力するルームコード
+let onlineName = ""; // オンラインでの自分の名前
 
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -170,7 +174,10 @@ function renderEmptyPreview() {
 function modeControls() {
   const heading = audience === "couples" ? "質問の種類" : "質問の踏み込み度";
   const styles = isEpisodeSession() ? "" : `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">会話のスタイル</h2><div class="choice-list choice-pair" role="group" aria-label="会話方式">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
-  return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${intensities.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}`;
+  const online = audience === "couples"
+    ? `<section class="selection-section" aria-labelledby="online-heading"><h2 id="online-heading">オンライン</h2><div class="choice-list choice-pair" role="group" aria-label="オンラインでやるか"><button class="choice-card${onlineSelected ? " is-selected" : ""}" data-action="toggle-online" type="button" aria-pressed="${onlineSelected}"><span class="choice-copy"><strong>オンラインでやる</strong><small>それぞれの端末からふたりで</small></span><span class="choice-mark" aria-hidden="true"></span></button></div></section>`
+    : "";
+  return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${intensities.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}${online}`;
 }
 
 function renderSelection() {
@@ -185,7 +192,11 @@ function renderSelection() {
       : loadState === "ready" && pool.length === 0
         ? '<p class="selection-note" role="status">質問を準備しています。</p>'
           : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${escapeHtml(series.setupHeading)}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${loadingNotice}</main>${footer()}</div>`;
+  const onlineControls = audience === "couples" && onlineSelected
+    ? `<div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">ルームコード(つくる場合は空のまま)</legend><input class="online-join-input" id="couples-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off"></div></div>`
+    : "";
+  const startLabel = audience === "couples" && onlineSelected ? "ふたりでオンラインで始める" : "はじめる";
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${escapeHtml(series.setupHeading)}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}${onlineControls}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>${escapeHtml(startLabel)} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${loadingNotice}</main>${footer()}</div>`;
 }
 
 function renderDeepWarning() {
@@ -323,6 +334,7 @@ function renderFinish() {
 }
 
 function render() {
+  if (isCouplesOnlineActive()) return; // Couplesオンラインは couples-online.mjs がDOMを持つ
   if (loadState === "unpublished") {
     renderUnpublished();
     return;
@@ -387,6 +399,11 @@ async function loadQuestions() {
     displayCopies = assertDisplayCopy(await displayResponse.json(), audience, Array.isArray(data) ? data : data.questions);
     app.setAttribute("data-question-count", String(questions.length));
     loadState = questions.length ? "ready" : developmentPreview ? "preview-empty" : "empty";
+    if (audience === "couples" && loadState === "ready") {
+      // 再読み込みでCouplesオンラインのセッションが残っていたら同じ座席へ復帰する。
+      const resumed = await resumeCouplesOnline({ questions: selectedPool(), copies: displayCopies, selectedIntensity, appElement: app, onStopped: () => render() });
+      if (resumed) return;
+    }
     render();
   } catch (error) {
     console.error(`質問データの読み込みに失敗しました: ${audience}`, error);
@@ -397,6 +414,8 @@ async function loadQuestions() {
 }
 
 app.addEventListener("click", (event) => {
+  // Couplesオンライン中は couples-online.mjs が同じapp要素に自前のリスナーを持つ。
+  if (isCouplesOnlineActive()) return;
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
   if (cardTransitionActive && ["reveal", "revisit", "advance-discussion", "previous-discussion", "next"].includes(button.dataset.action)) return;
@@ -414,9 +433,21 @@ app.addEventListener("click", (event) => {
     render();
     return;
   }
+  if (button.dataset.action === "toggle-online") {
+    onlineSelected = !onlineSelected;
+    render();
+    app.querySelector('[data-action="toggle-online"]')?.focus({ preventScroll: true });
+    return;
+  }
   switch (button.dataset.action) {
     case "start":
     case "again":
+      if (audience === "couples" && onlineSelected) {
+        const code = app.querySelector("#couples-online-code")?.value.trim().toUpperCase() ?? "";
+        const name = app.querySelector("#couples-online-name")?.value.trim() ?? "";
+        startCouplesOnline({ code, name, questions: selectedPool(), copies: displayCopies, selectedIntensity, appElement: app, onStopped: () => render() });
+        return;
+      }
       if (series.adultOnly && selectedIntensity === "deep") {
         deepWarningVisible = true;
         render();
@@ -481,6 +512,11 @@ app.addEventListener("keydown", (event) => {
     render();
     app.querySelector('[data-action="start"]')?.focus();
   }
+});
+
+app.addEventListener("input", (event) => {
+  if (event.target.id === "couples-online-name") onlineName = event.target.value;
+  if (event.target.id === "couples-online-code") onlineRoomCode = event.target.value.toUpperCase();
 });
 
 copyViewport.addEventListener("change", () => {

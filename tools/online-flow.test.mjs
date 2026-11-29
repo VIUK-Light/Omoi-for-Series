@@ -1,0 +1,272 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createRoom, joinRoom, startGame, handleMessage, viewFor, registerVoiceKey } from '../src/online-game.mjs';
+
+const cards = ['family', 'friends'].flatMap(audience => Array.from({ length: 8 }, (_, index) => ({
+  id: `${audience}-${index}`, audience, prompt: `${audience}の問い${index}`, condition: `追加条件${index}`,
+  options: [{ id: '1', text: '賛成' }, { id: '2', text: '反対' }],
+})));
+const fixed = () => .99;
+
+function makeRoom(count = 3) {
+  const room = createRoom({ code: 'ABC234', maxPlayers: 6 });
+  const ids = [];
+  for (let index = 0; index < count; index++) ids.push(joinRoom(room, `人${index + 1}`).playerId);
+  return { room, ids };
+}
+function started(count = 3, rounds = 1, audience = 'family') {
+  const { room, ids } = makeRoom(count);
+  const start = startGame(room, ids[0], { audience, rounds }, cards, fixed);
+  assert.equal(start.changed, true);
+  return { room, ids };
+}
+// Turn start: the main player picks the first of the five candidates.
+function picked({ room, ids }, mainIndex = 0) {
+  const candidates = room.game.candidates;
+  assert.equal(candidates.length, 5);
+  return handleMessage(room, ids[mainIndex], { type: 'pick', questionId: candidates[0] }, cards, fixed);
+}
+function answered({ room, ids }, mainIndex = 0, choice = '1', reason = '本音の理由') {
+  return handleMessage(room, ids[mainIndex], { type: 'answer', choice, reason }, cards, fixed);
+}
+function guessed({ room, ids }, guesserIndex, choice = '2', reason = 'こう考えているはず') {
+  return handleMessage(room, ids[guesserIndex], { type: 'guess', choice, reason }, cards, fixed);
+}
+function revealed({ room, ids }, mainIndex = 0) {
+  return handleMessage(room, ids[mainIndex], { type: 'reveal' }, cards, fixed);
+}
+function advanced({ room, ids }, mainIndex = 0) {
+  return handleMessage(room, ids[mainIndex], { type: 'advance' }, cards, fixed);
+}
+// One complete turn with explicit guesses per player id.
+function played({ room, ids }, mainIndex, predictions) {
+  picked({ room, ids }, mainIndex);
+  answered({ room, ids }, mainIndex);
+  for (let index = 0; index < ids.length; index++) {
+    if (index === mainIndex) continue;
+    const prediction = predictions?.[ids[index]] ?? { choice: '2', reason: 'こう考えているはず' };
+    guessed({ room, ids }, index, prediction.choice, prediction.reason);
+  }
+  revealed({ room, ids }, mainIndex);
+  return viewFor(room, ids[mainIndex], cards);
+}
+
+test('joining seats players in order, makes the first joiner host, and validates names and capacity', () => {
+  const room = createRoom({ code: 'ABC234', maxPlayers: 3 });
+  assert.equal(joinRoom(room, 'あ').playerId, 'p1');
+  assert.equal(joinRoom(room, ' い  ').playerId, 'p2');
+  assert.equal(room.players[1].name, 'い');
+  assert.equal(room.hostId, 'p1');
+  for (const name of ['', '   ', 'あ'.repeat(17)]) assert.throws(() => joinRoom(room, name), /(名前を|16文字)/u);
+  assert.throws(() => joinRoom(room, 'あ'), /使われて/u);
+  assert.equal(joinRoom(room, 'う').playerId, 'p3');
+  assert.throws(() => joinRoom(room, 'え'), /満席/u);
+});
+
+test('only the host starts, and start requires two players, a valid kind and one of the 1/5/10 lengths', () => {
+  const { room, ids } = makeRoom(1);
+  const solo = startGame(room, ids[0], { audience: 'family', rounds: 1 }, cards, fixed);
+  assert.equal(solo.changed, false);
+  assert.match(solo.error, /2〜6人/u);
+  assert.equal(room.game, null);
+  const { room: full, ids: fullIds } = makeRoom(2);
+  assert.equal(startGame(full, fullIds[1], { audience: 'family', rounds: 1 }, cards, fixed).changed, false, 'only the host starts');
+  for (const [audience, rounds] of [['neighbors', 1], ['family', 3]]) {
+    assert.equal(startGame(full, fullIds[0], { audience, rounds }, cards, fixed).changed, false);
+  }
+  assert.equal(startGame(full, fullIds[0], { audience: 'family', rounds: 5 }, cards, fixed).changed, true);
+  assert.equal(full.game.rounds, 5);
+  const { room: ten, ids: tenIds } = makeRoom(2);
+  assert.equal(startGame(ten, tenIds[0], { audience: 'friends', rounds: 10 }, cards, fixed).changed, true);
+  assert.equal(ten.game.rounds, 10);
+  assert.equal(viewFor(ten, tenIds[0], cards).screen, 'pick');
+  assert.throws(() => joinRoom(ten, '遅れてきた人'), /すでに始まって/u);
+});
+
+test('the five candidates reach the main player alone, and nobody else sees them', () => {
+  const { room, ids } = started(3);
+  const candidates = room.game.candidates;
+  assert.equal(candidates.length, 5);
+  assert.equal(new Set(candidates).size, 5);
+  assert.ok(candidates.every(id => cards.some(card => card.id === id && card.audience === 'family')));
+  const mainView = viewFor(room, ids[0], cards);
+  assert.deepEqual(mainView.candidates.map(candidate => candidate.id), candidates);
+  for (const id of [ids[1], ids[2]]) {
+    const view = viewFor(room, id, cards);
+    assert.equal(view.candidates, null, 'candidate prompts never reach other players');
+  }
+  // A wrong pick or a pick by another player is ignored.
+  assert.equal(handleMessage(room, ids[1], { type: 'pick', questionId: candidates[0] }, cards, fixed).changed, false);
+  assert.equal(handleMessage(room, ids[0], { type: 'pick', questionId: 'family-99' }, cards, fixed).changed, false);
+  assert.equal(room.game.screen, 'pick');
+});
+
+test('the main player commits 賛成/反対 with a required brief reason that stays hidden', () => {
+  const { room, ids } = started(3);
+  picked({ room, ids });
+  assert.equal(viewFor(room, ids[0], cards).screen, 'answer');
+  for (const msg of [{ choice: '1', reason: '' }, { choice: '1', reason: 'あ'.repeat(101) }, { choice: '9', reason: '理由' }, { choice: '2' }]) {
+    assert.equal(handleMessage(room, ids[0], { type: 'answer', ...msg }, cards, fixed).changed, false);
+  }
+  assert.equal(handleMessage(room, ids[1], { type: 'answer', choice: '1', reason: '横取り' }, cards, fixed).changed, false);
+  const answer = answered({ room, ids });
+  assert.equal(answer.changed, true);
+  assert.equal(room.game.screen, 'guess');
+  assert.equal(room.game.answer, '1');
+  assert.equal(room.game.mainReason, '本音の理由');
+  // Before the reveal no view carries the choice or the reason — the main's
+  // own view shows them only through ownAnswer, their own committed draft.
+  for (const id of ids.slice(1)) {
+    const view = viewFor(room, id, cards);
+    assert.equal(view.answer, null);
+    assert.equal(view.mainReason, null);
+    assert.equal(view.card.prompt, cards.find(card => card.id === room.game.questionId).prompt);
+    assert.ok(!JSON.stringify(view).includes('本音の理由'), 'the main reason stays on the server');
+  }
+  const mainView = viewFor(room, ids[0], cards);
+  assert.deepEqual(mainView.ownAnswer, { choice: '1', reason: '本音の理由' });
+  const guesser = viewFor(room, ids[1], cards);
+  assert.ok(!JSON.stringify(guesser).includes('"answer":"1"'));
+  assert.deepEqual(guesser.guesses.map(entry => entry.guessed), [false, false]);
+});
+
+test('guessers send the choice plus what the main must be thinking; only the reveal opens it all', () => {
+  const { room, ids } = started(3);
+  picked({ room, ids });
+  answered({ room, ids }, 0, '2', '賛成の理由');
+  assert.equal(handleMessage(room, ids[0], { type: 'guess', choice: '1', reason: 'x' }, cards, fixed).changed, false, 'the main never guesses');
+  assert.equal(guessed({ room, ids }, 1, '2', 'きっと反対だと思う').announce, '');
+  assert.equal(handleMessage(room, ids[2], { type: 'guess', choice: '1', reason: 'x'.repeat(101) }, cards, fixed).changed, false, 'over-long predictions are rejected');
+  assert.equal(guessed({ room, ids }, 2, '1', 'いや賛成のはず').announce, '全員の予想がそろいました。主役が答えを公開します。');
+  const reveal = revealed({ room, ids });
+  assert.equal(reveal.changed, true);
+  const score = viewFor(room, ids[0], cards);
+  assert.equal(score.screen, 'score');
+  assert.equal(score.answer, '2');
+  assert.equal(score.mainReason, '賛成の理由');
+  assert.deepEqual(score.correctIds, [ids[1]]);
+  const serialized = JSON.stringify(score);
+  assert.ok(serialized.includes('きっと反対だと思う'), 'guess reasons are part of the reveal');
+  assert.ok(serialized.includes('賛成の理由'));
+  const advance = advanced({ room, ids });
+  assert.deepEqual(room.game.completedTurns[0], { playerId: ids[0], questionId: room.game.completedTurns[0].questionId, answer: '2', mainReason: '賛成の理由', correctIds: [ids[1]] });
+  assert.equal(room.game.screen, 'pick');
+  assert.equal(room.game.candidates.length, 5);
+  assert.equal(viewFor(room, ids[0], cards).main.id, ids[1]);
+  assert.equal(room.guesses['0'], undefined);
+});
+
+test('passing redraws the candidates for the same main, is main-only, and returns the turn voice keys', () => {
+  const { room, ids } = started(3);
+  picked({ room, ids });
+  answered({ room, ids }, 0, '1', '理由');
+  const key = registerVoiceKey(room, ids[1]).key;
+  guessed({ room, ids }, 1, '1', '');
+  handleMessage(room, ids[1], { type: 'guess', choice: '1', voiceKey: key }, cards, fixed);
+  // 予想中でも他の人がパスしてはならない。
+  assert.equal(handleMessage(room, ids[1], { type: 'pass' }, cards, fixed).changed, false);
+  assert.equal(handleMessage(room, ids[2], { type: 'pass' }, cards, fixed).changed, false);
+  assert.equal(room.game.screen, 'guess');
+  const before = [...room.game.candidates];
+  const pass = handleMessage(room, ids[0], { type: 'pass' }, cards, fixed);
+  assert.equal(pass.changed, true);
+  assert.deepEqual(pass.voiceKeys, [key]);
+  assert.equal(pass.announce, '同じ主役で、新しい候補を引きました。');
+  assert.equal(room.game.screen, 'pick');
+  assert.equal(room.game.answer, null);
+  assert.equal(room.game.mainReason, null);
+  assert.equal(room.game.completedTurns.length, 0);
+});
+
+test('only the host finishes, continues or restarts, and continue adds one round', () => {
+  const { room, ids } = started(3);
+  assert.equal(handleMessage(room, ids[1], { type: 'finish' }, cards, fixed).changed, false);
+  assert.equal(handleMessage(room, ids[0], { type: 'finish' }, cards, fixed).changed, true);
+  assert.equal(room.game.screen, 'results');
+  assert.equal(room.game.endedEarly, true);
+  assert.equal(handleMessage(room, ids[0], { type: 'continue' }, cards, fixed).changed, false, 'an early finish cannot continue');
+  const { room: full, ids: fullIds } = started(2, 1);
+  const key = registerVoiceKey(full, fullIds[1]).key;
+  played({ room: full, ids: fullIds }, 0, { [fullIds[1]]: { choice: '2', reason: '' } });
+  advanced({ room: full, ids: fullIds }, 0);
+  played({ room: full, ids: fullIds }, 1, { [fullIds[0]]: { choice: '1', reason: '' } });
+  advanced({ room: full, ids: fullIds }, 1);
+  assert.equal(viewFor(full, fullIds[0], cards).screen, 'results');
+  assert.equal(handleMessage(full, fullIds[1], { type: 'again' }, cards, fixed).changed, false);
+  const restart = handleMessage(full, fullIds[0], { type: 'again' }, cards, fixed);
+  assert.equal(restart.changed, true);
+  assert.deepEqual(full.game.completedTurns, []);
+  assert.equal(full.game.screen, 'pick');
+  assert.deepEqual(full.players.map(player => player.name), ['人1', '人2']);
+  assert.equal(full.audience, 'family');
+  const { room: continued, ids: continuedIds } = started(2, 1);
+  played({ room: continued, ids: continuedIds }, 0, { [continuedIds[1]]: { choice: '2', reason: '' } });
+  advanced({ room: continued, ids: continuedIds }, 0);
+  played({ room: continued, ids: continuedIds }, 1, { [continuedIds[0]]: { choice: '2', reason: '' } });
+  advanced({ room: continued, ids: continuedIds }, 1);
+  assert.equal(handleMessage(continued, continuedIds[1], { type: 'continue' }, continuedIds.length ? cards : cards, fixed).changed, false);
+  assert.equal(handleMessage(continued, continuedIds[0], { type: 'continue' }, cards, fixed).changed, true);
+  assert.equal(continued.game.rounds, 2);
+  assert.equal(continued.game.screen, 'pick');
+  assert.equal(continued.game.completedTurns.length, 2);
+});
+
+test('views restore a returning player mid-turn and results carry the review data', () => {
+  const { room, ids } = started(3);
+  picked({ room, ids }, 0);
+  answered({ room, ids }, 0, '1', 'ほぼ毎日話すべき');
+  guessed({ room, ids }, 1, '1', '仲がいいから');
+  const mainRestored = viewFor(room, ids[0], cards);
+  assert.deepEqual(mainRestored.ownAnswer, { choice: '1', reason: 'ほぼ毎日話すべき' });
+  const guesserRestored = viewFor(room, ids[2], cards);
+  assert.equal(guesserRestored.ownGuess, null);
+  assert.deepEqual(guesserRestored.guesses.map(entry => entry.guessed), [true, false]);
+  revealed({ room, ids }, 0);
+  advanced({ room, ids }, 0);
+  // Turn 2: the second player mains, everyone answers and reveals.
+  picked({ room, ids }, 1);
+  answered({ room, ids }, 1, '2', '距離が大事');
+  guessed({ room, ids }, 0, '1', 'もっと話すはず');
+  guessed({ room, ids }, 2, '2', '同じ意見のはず');
+  revealed({ room, ids }, 1);
+  advanced({ room, ids }, 1);
+  picked({ room, ids }, 2);
+  answered({ room, ids }, 2, '1', 'なんでも話せる');
+  guessed({ room, ids }, 0, '1', '気軽な関係');
+  guessed({ room, ids }, 1, '1', 'なんでも話す');
+  revealed({ room, ids }, 2);
+  advanced({ room, ids }, 2);
+  const results = viewFor(room, ids[2], cards);
+  assert.equal(results.screen, 'results');
+  assert.equal(results.completedCount, 3);
+  assert.deepEqual(results.completedTurns.map(turn => turn.playerId), [ids[0], ids[1], ids[2]]);
+  assert.deepEqual(results.completedTurns.map(turn => turn.correctIds.length), [1, 1, 2]);
+  assert.ok(results.completedTurns.every(turn => turn.mainReason && turn.answer));
+  assert.equal(results.card, null);
+  assert.equal(results.candidates, null);
+  const lobbyView = viewFor(makeRoom(2).room, 'p1', cards);
+  assert.equal(lobbyView.screen, 'lobby');
+});
+
+test('voice keys are registered per room and follow the room-scoped format', () => {
+  const { room, ids } = makeRoom(2);
+  const key = registerVoiceKey(room, ids[0]).key;
+  assert.match(key, /^voice\/ABC234\/p1\/[\w-]+\.webm$/u);
+  assert.deepEqual(room.voiceKeys, [key]);
+  assert.throws(() => registerVoiceKey(room, 'p9'), /参加していません/u);
+});
+
+test('a depleted pool refills the candidates from played questions', () => {
+  const { room, ids } = started(2, 10);
+  const familyIds = cards.filter(card => card.audience === 'family').map(card => card.id);
+  // Play every family question twice over; the draw must never run out.
+  for (let turn = 0; turn < familyIds.length + 1; turn++) {
+    assert.equal(room.game.candidates.length, 5);
+    picked({ room, ids }, turn % 2);
+    answered({ room, ids }, turn % 2, '1', '理由');
+    guessed({ room, ids }, (turn + 1) % 2, '1', '予想');
+    revealed({ room, ids }, turn % 2);
+    advanced({ room, ids }, turn % 2);
+  }
+  assert.ok(room.game.completedTurns.length >= familyIds.length);
+});

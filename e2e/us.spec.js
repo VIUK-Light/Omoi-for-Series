@@ -33,7 +33,7 @@ async function complete(page, choice = '2') {
 
 test('the hub has one Us entry and keeps the other three series', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.hub-links a')).toHaveCount(4);
+  await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await enterSetup(page);
@@ -46,6 +46,9 @@ test('Us loads both bundled font weights without external requests or console er
   page.on('request', request => { if (!['127.0.0.1', 'localhost'].includes(new URL(request.url()).hostname)) external.push(request.url()); });
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
   await openSetup(page);
+  // Ask for both weights explicitly: fonts.ready can resolve before the
+  // load of a not-yet-used face has started.
+  await page.evaluate(() => Promise.all([document.fonts.load('16px "Omoi Us UI"'), document.fonts.load('700 16px "Omoi Us UI"')]));
   await page.evaluate(() => document.fonts.ready);
   expect(await page.evaluate(() => Array.from(document.fonts).filter(font => font.family.includes('Omoi Us UI') && font.status === 'loaded').length)).toBe(2);
   expect(external).toEqual([]); expect(errors).toEqual([]);
@@ -59,7 +62,9 @@ test('the main player commits on screen and the guess screen reveals no selected
   expect((await snapshot(page)).screen).toBe('guess');
   await expect(page.locator('[data-choice], .us-revealed')).toHaveCount(0);
   await expect(page.locator('#question-card [aria-pressed="true"], #question-card [aria-selected="true"]')).toHaveCount(0);
-  await expect(page.locator('.question-card-front .us-option')).toHaveCount(2);
+  // The guess screen hides both the answer and the choices it was made from.
+  await expect(page.locator('.question-card-front .us-option')).toHaveCount(0);
+  await expect(page.locator('#question-card .us-reason').first()).toContainText('予想してみよう');
   await page.reload();
   await expect(page.locator('[data-action="reveal"]')).toBeVisible();
   await expect(page.locator('.us-notice')).toHaveCount(0);
@@ -110,7 +115,7 @@ test('larger display persists and every state fits narrow screens', async ({ pag
   await start(page);
   await page.locator('[data-action="toggle-large-text"]').click();
   expect((await page.locator('.card-stage').boundingBox()).width).toBeGreaterThan(340);
-  expect(await page.locator('.us-question .us-option').evaluate(button => parseFloat(getComputedStyle(button).fontSize))).toBeGreaterThanOrEqual(16);
+  expect(await page.locator('.us-question .us-option').first().evaluate(button => parseFloat(getComputedStyle(button).fontSize))).toBeGreaterThanOrEqual(16);
   await page.reload(); await expect(page.locator('[data-action="toggle-large-text"]')).toHaveAttribute('aria-pressed', 'true');
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

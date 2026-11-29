@@ -1,0 +1,29 @@
+# Dev config without the assets binding: static files are served by any
+# static server (see README) and this Worker only handles /api and /ws.
+# The [assets] pipeline in wrangler.toml stays for a future deployment.
+name = "omoi-for-us-online"
+main = "src/index.js"
+compatibility_date = "2026-11-28"
+
+[durable_objects]
+bindings = [
+  { name = "ROOM", class_name = "Room" }
+]
+
+[[migrations]]
+tag = "v1"
+new_classes = ["Room"]
+
+[[r2_buckets]]
+binding = "VOICE"
+bucket_name = "omoi-for-us-voice"
+
+[vars]
+ENVIRONMENT = "development"
+MAX_PLAYERS = "6"
+VOICE_MAX_SECONDS = "30"
+
+[dev]
+# Bound to all interfaces so other devices on the same LAN can play.
+ip = "0.0.0.0"
+port = 8790
