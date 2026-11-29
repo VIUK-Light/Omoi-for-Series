@@ -161,8 +161,8 @@ export function createUsOnlineController({
     if (liveAction === 'create') {
       shell(`<h1 class="us-page-title" tabindex="-1">部屋を作る</h1><p class="us-intro">作った人が種類と周回数を選んで始めます。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
-        <fieldset class="us-fieldset"><legend>bot 確認</legend><div class="turnstile-slot" data-action="create-room"></div></fieldset>
-        <div class="us-start">${primary('部屋を作る', 'create-room', 'disabled')}</div>
+        <fieldset class="us-fieldset"><legend>bot 確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
+        <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
         <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
       mountTurnstileForUs('create-room');
       return;
@@ -172,8 +172,8 @@ export function createUsOnlineController({
       shell(`<h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">ホストから共有されたルームコードを入力して参加します。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
-        <fieldset class="us-fieldset"><legend>bot 確認</legend><div class="turnstile-slot" data-action="join-room"></div></fieldset>
-        <div class="us-start">${primary('合流する', 'join-room', 'disabled')}</div>
+        <fieldset class="us-fieldset"><legend>bot 確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div>'}</fieldset>
+        <div class="us-start">${primary('合流する', 'join-room', turnstileToken ? '' : 'disabled')}</div>
         <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
       mountTurnstileForUs('join-room');
       if (joinCode) app.querySelector('#online-name')?.focus({ preventScroll: true });
