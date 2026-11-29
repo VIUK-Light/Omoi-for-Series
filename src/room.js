@@ -1,211 +1,178 @@
-// Durable Object: Room state + WebSocket real-time sync
-// One instance per room. Ephemeral (no persistence after room ends).
+// Durable Object: one instance per room. It owns the room state, persists it
+// to storage so the room survives restarts and WebSocket hibernation, and
+// pushes one sanitized view per session after every change. The turn rules all
+// live in the per-kind flow modules (online-game.mjs for Us, couples-game.mjs
+// for Couples); nothing here decides game rules.
+import * as usGame from './online-game.mjs';
+import * as couplesGame from './couples-game.mjs';
+import usData from '../shared/questions/us.json';
 
-import { createGame, advanceGame, currentCard, mainPlayer, totalTurns } from './game-engine.js';
+const CARDS = usData.questions;
+
+// Room kinds: 'us' (2〜6人, 賛成/反対予想ゲーム) and 'couples' (ふたり専用,
+// 思いと予想の比較). The kind decides which pure flow module drives the room.
+const flowFor = room => (room?.kind === 'couples' ? couplesGame : usGame);
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+}
 
 export class Room {
   constructor(state, env) {
     this.state = state;
     this.env = env;
-    this.sessions = new Map(); // WebSocket -> { playerId, name }
-    this.room = null; // { series, players, game, questionIds, ... }
-    this.lastActivity = Date.now();
+    this.sessions = new Map(); // WebSocket -> playerId
+    this.room = null;
+    this.ready = state.storage.get('room').then(saved => { if (saved) this.room = saved; }).catch(() => {});
   }
 
   async fetch(request) {
+    await this.ready;
     const url = new URL(request.url);
 
-    // Internal init
-    if (url.pathname === '/internal/init' && request.method === 'POST') {
-      const body = await request.json();
-      this.room = {
-        series: body.series || 'us',
-        maxPlayers: body.maxPlayers || 6,
-        players: [],
-        game: null,
-        questionIds: [],
-        createdAt: Date.now(),
-      };
-      return new Response(JSON.stringify({ ok: true }), { headers: { 'Content-Type': 'application/json' } });
+    if (url.pathname === '/internal/create' && request.method === 'POST') {
+      if (!this.room) {
+        const { code, maxPlayers, kind } = await request.json().catch(() => ({}));
+        const couples = kind === 'couples';
+        this.room = couples
+          ? couplesGame.createRoom({ code, maxPlayers: 2 })
+          : usGame.createRoom({ code, maxPlayers: Number(maxPlayers) || 6 });
+        await this.save();
+      }
+      return json({ ok: true });
     }
 
-    // Join
     if (url.pathname === '/internal/join' && request.method === 'POST') {
-      const body = await request.json();
-      const { name } = body;
-      if (!this.room) return new Response(JSON.stringify({ error: 'Room not initialized' }), { status: 404 });
-      if (this.room.players.length >= this.room.maxPlayers) {
-        return new Response(JSON.stringify({ error: 'Room full' }), { status: 403 });
+      if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
+      const { name } = await request.json().catch(() => ({}));
+      try {
+        const { playerId } = flowFor(this.room).joinRoom(this.room, name);
+        await this.save();
+        this.pushViews();
+        return json({ playerId });
+      } catch (error) {
+        return json({ error: error.message }, 409);
       }
-      // Check duplicate name
-      if (this.room.players.some(p => p.name === name)) {
-        return new Response(JSON.stringify({ error: 'Name taken' }), { status: 409 });
-      }
-      const playerId = `p${this.room.players.length + 1}`;
-      this.room.players.push({ id: playerId, name });
-      this.broadcast({ type: 'player_joined', playerId, name, playerCount: this.room.players.length });
-      return new Response(JSON.stringify({ playerId, name }), { headers: { 'Content-Type': 'application/json' } });
     }
 
-    // State
-    if (url.pathname === '/internal/state') {
-      if (!this.room) return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 });
-      return new Response(JSON.stringify({
-        series: this.room.series,
-        players: this.room.players,
-        game: this.room.game,
-        playerCount: this.room.players.length,
-      }), { headers: { 'Content-Type': 'application/json' } });
+    if (url.pathname === '/internal/view' && request.method === 'GET') {
+      if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
+      const playerId = url.searchParams.get('playerId');
+      if (!this.room.players.some(player => player.id === playerId)) return json({ error: 'このルームには参加していません。' }, 404);
+      const view = this.room.kind === 'couples'
+        ? couplesGame.viewFor(this.room, playerId)
+        : usGame.viewFor(this.room, playerId, CARDS);
+      return json({ view });
     }
 
-    // WebSocket upgrade
+    if (url.pathname === '/internal/voice-key' && request.method === 'POST') {
+      if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
+      const { playerId } = await request.json().catch(() => ({}));
+      try {
+        const key = registerVoiceKey(this.room, playerId);
+        await this.save();
+        return json(key);
+      } catch (error) {
+        return json({ error: error.message }, 404);
+      }
+    }
+
     if (request.headers.get('Upgrade') === 'websocket') {
       const pair = new WebSocketPair();
       const [client, server] = Object.values(pair);
+      // acceptWebSocket enables hibernation; incoming frames are delivered to
+      // the webSocketMessage/webSocketClose handlers below, not to listeners.
       this.state.acceptWebSocket(server);
-      server.addEventListener('message', (event) => this.handleMessage(server, event.data));
-      server.addEventListener('close', () => this.handleClose(server));
       return new Response(null, { status: 101, webSocket: client });
     }
 
     return new Response('Not found', { status: 404 });
   }
 
-  handleMessage(ws, data) {
+  async webSocketMessage(ws, message) {
+    try {
+      await this.onMessage(ws, message);
+    } catch (error) {
+      console.error('[room] message handler failed:', error);
+    }
+  }
+
+  async webSocketClose(ws) {
+    try {
+      await this.handleClose(ws);
+    } catch (error) {
+      console.error('[room] close handler failed:', error);
+    }
+  }
+
+  async onMessage(ws, data) {
+    await this.ready;
     let msg;
     try { msg = JSON.parse(data); } catch { return; }
-    const session = this.sessions.get(ws);
-    if (!session && msg.type !== 'auth') return;
+    if (!this.room || typeof msg !== 'object' || msg === null) return;
 
-    switch (msg.type) {
-      case 'auth':
-        // Associate WebSocket with player
-        const player = this.room?.players.find(p => p.id === msg.playerId);
-        if (player) {
-          this.sessions.set(ws, { playerId: msg.playerId, name: player.name });
-          ws.send(JSON.stringify({ type: 'auth_ok', playerId: msg.playerId }));
-          this.broadcast({ type: 'player_online', playerId: msg.playerId }, ws);
-        }
-        break;
-
-      case 'start':
-        if (!this.room || this.room.game) return;
-        if (this.room.players.length < 2) return;
-        // Load questions (series-specific)
-        // For now, questions are loaded client-side; server just tracks state
-        this.room.game = {
-          screen: 'choose',
-          turnIndex: 0,
-          rounds: msg.rounds || 3,
-          initialRounds: msg.rounds || 3,
-          questionId: null,
-          remainingIds: [],
-          usedIds: [],
-          answer: null,
-          correctIds: [],
-          conditionOpen: false,
-          completedTurns: [],
-          endedEarly: false,
-          catalog: null,
-          audience: this.room.series === 'us' ? 'family' : 'family',
-        };
-        this.broadcast({ type: 'game_started', game: this.room.game });
-        break;
-
-      case 'answer':
-        if (!this.room?.game || this.room.game.screen !== 'choose') return;
-        const { choice } = msg;
-        if (!['1', '2'].includes(choice)) return;
-        this.room.game.answer = choice;
-        this.room.game.screen = 'guess';
-        // Don't broadcast the answer; only notify that main player has answered
-        this.broadcast({ type: 'player_answered', playerId: session.playerId });
-        break;
-
-      case 'reveal':
-        if (!this.room?.game || this.room.game.screen !== 'guess') return;
-        this.room.game.screen = 'score';
-        // Broadcast the revealed answer to all
-        this.broadcast({ type: 'revealed', answer: this.room.game.answer });
-        break;
-
-      case 'advance':
-        if (!this.room?.game || this.room.game.screen !== 'score') return;
-        // Record completed turn
-        this.room.game.completedTurns.push({
-          playerId: this.room.players[this.room.game.turnIndex % this.room.players.length].id,
-          questionId: this.room.game.questionId,
-          correctIds: [...this.room.game.correctIds],
-        });
-        this.room.game.answer = null;
-        this.room.game.correctIds = [];
-        this.room.game.conditionOpen = false;
-        if (this.room.game.turnIndex + 1 >= this.room.players.length * this.room.game.rounds) {
-          this.room.game.screen = 'results';
-          this.broadcast({ type: 'game_over', game: this.room.game });
-        } else {
-          this.room.game.turnIndex++;
-          this.room.game.screen = 'choose';
-          this.room.game.questionId = null; // Client picks next question
-          this.broadcast({ type: 'turn_advanced', game: this.room.game });
-        }
-        break;
-
-      case 'pass':
-        if (!this.room?.game) return;
-        this.room.game.answer = null;
-        this.room.game.correctIds = [];
-        this.room.game.conditionOpen = false;
-        this.room.game.screen = 'choose';
-        this.room.game.questionId = null;
-        this.broadcast({ type: 'passed', game: this.room.game });
-        break;
-
-      case 'toggle_condition':
-        if (!this.room?.game || this.room.game.screen !== 'score') return;
-        this.room.game.conditionOpen = !this.room.game.conditionOpen;
-        this.broadcast({ type: 'condition_toggled', conditionOpen: this.room.game.conditionOpen });
-        break;
-
-      case 'guess':
-        // Player submits a prediction
-        if (!this.room?.game || this.room.game.screen !== 'guess') return;
-        if (!this.room.game.guesses) this.room.game.guesses = {};
-        this.room.game.guesses[session.playerId] = {
-          choice: msg.choice,
-          reason: msg.reason || '',
-          timestamp: Date.now(),
-        };
-        this.broadcast({ type: 'guess_submitted', playerId: session.playerId }, ws);
-        // Check if all non-main players have guessed
-        const mainPlayerId = this.room.players[this.room.game.turnIndex % this.room.players.length].id;
-        const guessers = this.room.players.filter(p => p.id !== mainPlayerId);
-        const allGuessed = guessers.every(p => this.room.game.guesses[p.id]);
-        if (allGuessed) {
-          this.broadcast({ type: 'all_guessed' });
-        }
-        break;
-
-      case 'ping':
-        ws.send(JSON.stringify({ type: 'pong' }));
-        break;
+    let playerId = this.sessions.get(ws);
+    if (!playerId) {
+      // Hibernation clears this.sessions while sockets stay open. Every client
+      // message carries its playerId, so a woken session re-attaches itself.
+      if (!this.room.players.some(player => player.id === msg.playerId)) return;
+      playerId = msg.playerId;
+      this.sessions.set(ws, playerId);
+      this.setOnline(playerId, true);
+      await this.save();
+      this.pushViews();
     }
+    if (msg.type === 'ping') { ws.send(JSON.stringify({ type: 'pong' })); return; }
+
+    const result = flowFor(this.room).handleMessage(this.room, playerId, msg, CARDS);
+    if (result.error) { ws.send(JSON.stringify({ type: 'error', message: result.error })); return; }
+    if (!result.changed) return;
+    await this.save();
+    await this.deleteVoice(result.voiceKeys);
+    this.pushViews(null, result.announce);
   }
 
-  handleClose(ws) {
-    const session = this.sessions.get(ws);
-    if (session) {
-      this.sessions.delete(ws);
-      this.broadcast({ type: 'player_offline', playerId: session.playerId });
-    }
+  async handleClose(ws) {
+    await this.ready;
+    const playerId = this.sessions.get(ws);
+    this.sessions.delete(ws);
+    if (!playerId || !this.room) return;
+    if ([...this.sessions.values()].includes(playerId)) return;
+    this.setOnline(playerId, false);
+    await this.save();
+    this.pushViews();
   }
 
-  broadcast(msg, excludeWs = null) {
-    const data = JSON.stringify(msg);
-    for (const [ws] of this.sessions) {
-      if (ws !== excludeWs && ws.readyState === 1) {
-        ws.send(data);
-      }
+  setOnline(playerId, online) {
+    const player = this.room?.players.find(entry => entry.id === playerId);
+    if (player) player.online = online;
+  }
+
+  save() {
+    return this.state.storage.put('room', this.room);
+  }
+
+  async deleteVoice(keys) {
+    if (!keys?.length || !this.env.VOICE) return;
+    try {
+      await this.env.VOICE.delete(keys);
+    } catch {
+      return; // Keep the keys registered so a later sweep can retry.
+    }
+    this.room.voiceKeys = this.room.voiceKeys.filter(key => !keys.includes(key));
+    await this.save();
+  }
+
+  pushViews(excludeWs = null, announce = '') {
+    if (!this.room) return;
+    for (const [ws, playerId] of this.sessions) {
+      if (ws === excludeWs || ws.readyState !== 1) continue;
+      const view = this.room.kind === 'couples'
+        ? couplesGame.viewFor(this.room, playerId)
+        : usGame.viewFor(this.room, playerId, CARDS);
+      const payload = { type: 'view', view };
+      if (announce) payload.announce = announce;
+      ws.send(JSON.stringify(payload));
     }
   }
 }

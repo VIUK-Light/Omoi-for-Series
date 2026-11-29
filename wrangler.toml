@@ -2,6 +2,13 @@ name = "omoi-for-us-online"
 main = "src/index.js"
 compatibility_date = "2026-11-28"
 
+# Omoi for Seriesの静的サイトはGitHub Pages(omoi-for.viuk-light.org)が配信する。
+# このWorkerはオンライン対戦のAPI専用(/api と /ws)。ページは配信しない。
+# デプロイにはこのMacに保存済みのCloudflareアカウント(zoudouriwei@gmail.com)
+# を使ってよい(ユーザー確認済み)。リソース(Worker・R2バケット・DO)はOmoi for用
+# として新規に作る。R2はアカウントで未有効化のため、ダッシュボードでの有効化が先。
+# 未承認データのため、部屋を作れるのはループバックとプライベートLANからだけ。
+
 [durable_objects]
 bindings = [
   { name = "ROOM", class_name = "Room" }
@@ -11,13 +18,12 @@ bindings = [
 tag = "v1"
 new_classes = ["Room"]
 
-[[d1_databases]]
-binding = "DB"
-database_name = "omoi-for-us"
-database_id = ""
+# Ephemeral room-scoped voice recordings. Never deployed until Us is approved.
+[[r2_buckets]]
+binding = "VOICE"
+bucket_name = "omoi-for-us-voice"
 
 [vars]
-ENVIRONMENT = "production"
+ENVIRONMENT = "development"
 MAX_PLAYERS = "6"
 VOICE_MAX_SECONDS = "30"
-ROOM_TTL_MS = "0"

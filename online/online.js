@@ -1,314 +1,531 @@
-// Online mode frontend for Omoi for Us
-// Connects to Cloudflare Worker via WebSocket
+// Online client for Omoi for Us. Every state change arrives as a per-player
+// sanitized view from the server (src/online-game.mjs); this file only renders
+// views with the shared card UI and forwards actions. It never derives game
+// state on its own and never receives the answer before the reveal.
+import { gameCardMarkup } from '../us/card-view.mjs?v=us-rounds-7';
+import { questionCardFrameMarkup, focusQuestionCard } from '../shared/question-card.mjs';
+import { assertGameDataset } from '../us/deck.mjs';
+import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
 
-const API_BASE = location.origin;
-let ws = null;
-let roomId = null;
-let playerId = null;
-let playerName = null;
-let gameState = null;
-let currentQuestion = null;
+const app = document.querySelector('#us-app');
+const dialog = document.querySelector('#us-dialog');
+const announcement = document.querySelector('#us-announcement');
+const SESSION_KEY = 'omoi-for-us:online:v1';
 
-// DOM elements
-const lobby = document.getElementById('lobby');
-const gameArea = document.getElementById('game');
-const roomInfo = document.getElementById('room-info');
-const playersList = document.getElementById('players-list');
-const gameDiv = document.getElementById('game-area');
+const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
+const mic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>';
+// Two-server development (static files + `npm run dev`) points the page at
+// the Worker origin; ?api=<url> or ?api=auto can set it explicitly. Without a
+// parameter, a page served on any other port (the static preview server) talks
+// to the Worker on the same host's 8790, while the Worker itself and a
+// same-origin deployment stay on relative paths.
+const apiParam = new URLSearchParams(location.search).get('api');
+const API_BASE = apiParam
+  ? (apiParam === 'auto' ? `${location.protocol}//${location.hostname}:8790` : apiParam.replace(/\/$/, ''))
+  : (location.port && location.port !== '8790' ? `${location.protocol}//${location.hostname}:8790` : '');
+const VOICE_URL = key => `${API_BASE}/api/voice/${encodeURIComponent(key)}`;
 
-// Create room
-document.getElementById('create-room').addEventListener('click', async () => {
-  const res = await fetch(`${API_BASE}/api/room/create`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ series: 'us' }),
-  });
-  const data = await res.json();
-  roomId = data.roomId;
-  // Show room code
-  lobby.innerHTML = `
-    <h2>ルームコード</h2>
-    <div class="online-code">${roomId}</div>
-    <p>友達にこのコードを共有してください</p>
-    <input id="host-name" placeholder="あなたの名前" style="width: 100%; padding: 8px;">
-    <button id="host-join" class="us-primary" style="width: 100%; margin-top: 8px;">参加する</button>
-  `;
-  document.getElementById('host-join').addEventListener('click', () => {
-    const name = document.getElementById('host-name').value.trim();
-    if (name) joinRoom(roomId, name);
-  });
-});
+let cfg = { maxPlayers: 6, voiceMaxSeconds: 30, voiceAvailable: false };
+let cards = [];
+let cardsById = new Map();
+let loadState = 'loading'; // loading | unpublished | error | ready
+let loadError = '';
+let notice = '';
+let session = null; // { roomId, playerId, name }
+let view = null; // latest per-player view from the server
+let socket = null;
+let connectionLost = false;
+let audience = 'family';
+let rounds = 1;
+let joinCode = new URLSearchParams(location.search).get('room')?.toUpperCase() || '';
+let joinName = '';
+// Drafts are kept per turn: typing survives view pushes, a submitted answer or
+// guess is restored after a reload, and pass/advance start a fresh one.
+let mainDraft = { turn: -1, choice: null, reason: '' };
+let guessDraft = { turn: -1, choice: null, reason: '', voice: null };
+let recorder = null;
+let recordChunks = [];
+let recordSeconds = 0;
+let largeText = false;
+try { largeText = sessionStorage.getItem('omoi-for-us:large-text') === 'true'; } catch { /* Use the default display when storage is unavailable. */ }
+let lastScreen = null;
+let lastTurnIndex = null;
+let lastCardId = null;
 
-// Join room
-document.getElementById('join-room').addEventListener('click', () => {
-  const code = document.getElementById('room-code').value.trim().toUpperCase();
-  const name = document.getElementById('player-name').value.trim();
-  if (code && name) joinRoom(code, name);
-});
+function primary(label, action, extra = '') { return `<button class="us-primary" data-action="${action}" type="button" ${extra}>${label}</button>`; }
+function notices() {
+  const items = [];
+  if (connectionLost) items.push('<p class="us-notice" role="status">接続が切れています。再接続しています…</p>');
+  if (notice) items.push(`<p class="us-notice" role="status">${escape(notice)}</p>`);
+  return items.join('');
+}
+function shell(content, active = false, noticesFirst = false) {
+  const template = document.createElement('template');
+  const noticeHtml = notices();
+  template.innerHTML = `${header(active)}<main id="us-main"${active ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
+  const card = template.content.querySelector('#question-card');
+  // Frames built directly from questionCardFrameMarkup have no .card-stage wrapper.
+  if (card && card.dataset.questionId !== lastCardId) card.closest('.card-stage')?.classList.add('is-entering');
+  lastCardId = card?.dataset.questionId || null;
+  app.classList.toggle('us-session-shell', active);
+  app.classList.toggle('us-large-text', largeText);
+  app.setAttribute('aria-busy', 'false');
+  app.replaceChildren(template.content);
+}
+function header(active = false) {
+  const finish = active && view?.you?.host && !['lobby', 'results'].includes(view.screen)
+    ? '<button class="us-text-button" data-action="finish" type="button">ここで終える</button>' : '';
+  return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a>${active
+    ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button>${finish}</div>`
+    : '<a class="us-text-link" href="../us/howto.html">遊び方</a>'}</header>`;
+}
+function nameOf(v, playerId) { return v.players.find(player => player.id === playerId)?.name || 'プレイヤー'; }
+function optionText(card, choice) { return card?.options.find(option => option.id === choice)?.text || ''; }
+function tag(label, kind) { return `<span class="online-tag ${kind}">${label}</span>`; }
+function passButton(v, label = 'この問いをパス') {
+  // パスは主役の権限。他の人がターンを勝手に潰せないようにする。
+  return v.main.id === v.you.id ? `<button class="us-text-button" data-action="pass" type="button">${label}</button>` : '';
+}
 
-async function joinRoom(code, name) {
-  const res = await fetch(`${API_BASE}/api/room/join`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ roomId: code, name }),
-  });
-  if (!res.ok) {
-    const err = await res.json();
-    alert(err.error || '参加に失敗しました');
+// The online preview is dev-side only. Loopback and a private LAN host are
+// allowed so phones on the same Wi-Fi can join; the Worker enforces the same
+// rule before any room exists.
+function previewAvailable(release, data) {
+  if (!release || release.status !== 'unpublished' || release.developmentPreview !== true || release.status !== data.publicationStatus) return false;
+  const hostname = location.hostname;
+  return ['localhost', '127.0.0.1', '::1'].includes(hostname)
+    || /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)(?:\d{1,3}\.){0,3}\d{1,3}$/.test(hostname)
+    || /^[a-z0-9-]+\.local$/i.test(hostname);
+}
+
+// --- Screens ----------------------------------------------------------------
+
+function startLobby() {
+  // Invited players (?room=) get the join form first, right under the name,
+  // so one screen is enough: type a name and tap 参加する.
+  const invited = Boolean(joinCode);
+  const nameField = `<fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>`;
+  const createSection = `<fieldset class="us-fieldset"><legend>新しいルームをつくる</legend><div class="us-start">${primary('ルームをつくる', 'create-room')}</div><p class="us-helper">作った人が種類と周回数を選んで始めます。</p></fieldset>`;
+  const joinSection = `<fieldset class="us-fieldset"><legend>コードで参加</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"><button class="us-secondary" data-action="join-room" type="button">参加する</button></div></fieldset>`;
+  shell(`<h1 class="us-hero-title" tabindex="-1">知っているつもりの、<br><span>あなたへ。</span></h1><p class="us-intro">オンライン版は、みんながそれぞれの端末から参加します。<br>主役が問いを選んで答え、みんながその考えを予想。</p>
+    ${nameField}${invited ? `${joinSection}${createSection}` : `${createSection}${joinSection}`}`, false, true);
+  if (invited) app.querySelector('#online-name')?.focus({ preventScroll: true });
+}
+
+function roomLobby(v) {
+  const players = v.players.map(player => `<li><span>${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
+  const decks = [['family', '家族用'], ['friends', '友人用']].map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}</button>`).join('');
+  const lengths = [1, 5, 10].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
+  const hostControls = v.you.host
+    ? `<fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
+       <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
+       <div class="online-room-actions">${primary(v.players.length >= 2 ? 'はじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`
+    : '<p class="us-instruction">ホストが種類と周回数を選ぶと始まります。</p>';
+  shell(`<h1 class="us-page-title" tabindex="-1">ルームに集まろう</h1><p class="online-code">${escape(session.roomId)}</p><p class="us-helper online-code-hint">このコードをみんなに伝えてください。<br>同じURLに「?room=コード」が付いた状態で開いてもらっても参加できます。</p>
+    <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
+    ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
+}
+
+function progress(v) {
+  return `<p class="us-progress"><span>${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目</span><span>${v.turnIndex % v.players.length + 1} / ${v.players.length} 人目</span><span>${escape(v.main.name)}の番</span></p>`;
+}
+
+function cardBack(card) {
+  return `<aside class="us-card-condition" aria-labelledby="follow-up-question"><h2 id="follow-up-question" class="follow-up-text us-condition-title" tabindex="-1">もしも、この条件なら？</h2><p class="us-condition-copy">${escape(card.condition)}</p></aside>
+    <p class="us-question-reference">${escape(card.prompt)}</p><p class="us-reason">ここからは自由に話すおまけ。追加の入力はありません。</p>`;
+}
+
+function pickScreen(v) {
+  const isMain = v.main.id === v.you.id;
+  const instruction = isMain
+    ? '<span>あなたが主役です。5つの問いから、答える一つを選んでください。</span>'
+    : `<span>${escape(v.main.name)}さんが問いを選んでいます。待ちましょう。</span>`;
+  if (isMain) {
+    const list = v.candidates.map((candidate, index) => `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(candidate.prompt)}</span></button></li>`).join('');
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
+      <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
     return;
   }
-  const data = await res.json();
-  roomId = code;
-  playerId = data.playerId;
-  playerName = data.name;
-
-  // Connect WebSocket
-  connectWebSocket(roomId, playerId);
-
-  // Show game area
-  lobby.style.display = 'none';
-  gameArea.style.display = 'block';
-  roomInfo.innerHTML = `<p>ルーム: ${roomId} / あなた: ${playerName}</p>`;
+  shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: 'waiting', target: 'Us', className: 'us-question', revealed: false, frontLabel: '問いを選択中', backLabel: 'おまけの会話', frontContent: '<p class="us-reason">問いが決まると、予想に進みます。</p>', backContent: '<p class="us-reason">おまけの会話は公開のあとに。</p>' })}
+    <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
 }
 
-function connectWebSocket(roomId, playerId) {
-  const wsUrl = `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}/ws/${roomId}`;
-  ws = new WebSocket(wsUrl);
-
-  ws.onopen = () => {
-    ws.send(JSON.stringify({ type: 'auth', playerId }));
-  };
-
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    handleMessage(msg);
-  };
-
-  ws.onclose = () => {
-    console.log('WebSocket closed');
-  };
-
-  ws.onerror = (err) => {
-    console.error('WebSocket error:', err);
-  };
+function answerScreen(v) {
+  const card = cardsById.get(v.card.id);
+  const isMain = v.main.id === v.you.id;
+  const instruction = isMain
+    ? '<span>選んだ問いに、賛成か反対かと理由を書いてください。公開まで隠れます。</span>'
+    : `<span>${escape(v.main.name)}さんが答えを書いています。待ちましょう。</span>`;
+  if (isMain) {
+    const options = v.card.options.map((option, index) => `<li><button class="us-option" data-answer-choice="${option.id}" type="button" aria-pressed="${mainDraft.choice === option.id}"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(option.text)}</span></button></li>`).join('');
+    const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options" aria-label="2つの選択肢">${options}</ol>
+      <div class="online-reason"><p class="online-reason-label">あなたの理由</p><textarea id="online-reason" maxlength="100" placeholder="例:みんなのペースを乱したくないから">${escape(mainDraft.reason)}</textarea></div>`;
+    const ready = mainDraft.choice && mainDraft.reason.trim();
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
+      <div class="us-actions">${primary('答えを送る', 'send-answer', ready ? '' : 'disabled')}<p class="us-helper">${v.ownAnswer ? '送信済みです。公開までは送り直せます。' : '送ると、答えと理由は隠れます。'}</p>${passButton(v)}</div>`, true);
+    return;
+  }
+  shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えと理由は公開まで表示されません。</p>`, backContent: cardBack(card) })}
+    <div class="us-actions">${passButton(v)}</div>`, true);
 }
 
-function handleMessage(msg) {
-  switch (msg.type) {
-    case 'auth_ok':
-      console.log('Authenticated as', msg.playerId);
-      break;
+function guessScreen(v) {
+  const card = cardsById.get(v.card.id);
+  const isMain = v.main.id === v.you.id;
+  const instruction = isMain
+    ? '<span>答えは決まりました。みんなの予想を待ちましょう。</span>'
+    : '<span>答えと、主役がどう考えているかを予想して送ってください。</span>';
+  if (isMain) {
+    const waiting = v.guesses.map(guess => `<li><span>${escape(nameOf(v, guess.playerId))}</span><span class="online-mark${guess.guessed ? ' is-guessed' : ''}">${guess.guessed ? '予想ずみ' : '予想まち'}</span></li>`).join('');
+    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: cardBack(card) })}
+      <h2 class="online-guess-title">予想の進み</h2><ul class="online-waiting" aria-live="polite">${waiting}</ul>
+      <div class="us-actions">${primary('答えを公開', 'reveal')}<p class="us-helper">みんなの予想がそろったらタップしてください。</p>${passButton(v)}</div>`, true);
+    return;
+  }
+  const options = v.card.options.map((option, index) => `<li><button class="us-option" data-guess-choice="${option.id}" type="button" aria-pressed="${guessDraft.choice === option.id}"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(option.text)}</span></button></li>`).join('');
+  const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options online-guess-form" aria-label="予想を選ぶ">${options}</ol>
+    <div class="online-reason"><p class="online-reason-label">主役の考えの予想</p><textarea id="online-reason" maxlength="100" placeholder="主役はこう考えているはず…">${escape(guessDraft.reason)}</textarea></div>${recorderMarkup(v)}`;
+  const sent = Boolean(v.ownGuess);
+  shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${questionCardFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: cardBack(card) })}
+    <div class="us-actions">${primary(sent ? '予想を送り直す' : '予想を送る', 'send-guess', guessDraft.choice ? '' : 'disabled')}<p class="us-helper">${sent ? '送信済みです。公開までは送り直せます。' : '選んでから送ってください。'}</p>${passButton(v)}</div>`, true);
+}
 
-    case 'player_joined':
-      updatePlayers(msg);
-      break;
+function recorderMarkup(v) {
+  const playing = guessDraft.voice || v.ownGuess?.voiceKey;
+  // マイクAPIが無い環境(LANのhttp配信など)では録音UIを隠し、テキストだけにする。
+  if (!navigator.mediaDevices?.getUserMedia && !playing) return '';
+  return `<div class="online-recorder"><button class="online-record-button${recorder ? ' is-recording' : ''}" data-action="toggle-record" type="button">${mic}${recorder ? '録音を止める' : '声で予想を録音'}</button>${recorder ? `<span class="online-record-time">${recordSeconds} / ${cfg.voiceMaxSeconds}秒</span>` : ''}</div>
+    ${playing ? `<audio class="online-voice-preview" controls preload="none" src="${VOICE_URL(playing)}"></audio>` : ''}
+    <p class="online-voice-hint">テキストで書いても構いません。録音は公開後に全員に再生され、ターンが終わると削除されます。</p>`;
+}
 
-    case 'player_online':
-    case 'player_offline':
-      break;
+function scoreScreen(v) {
+  const card = cardsById.get(v.card.id);
+  const next = v.turnIndex + 1 === v.totalTurns ? '結果を見る' : (v.turnIndex + 1) % v.players.length === 0 ? '次の周へ' : '次の人へ';
+  const guesses = v.guesses.map(guess => {
+    const correct = v.correctIds.includes(guess.playerId);
+    return `<li class="online-guess"><p class="online-guess-choice"><span class="us-choice-number">${guess.choice ?? '–'}</span><span class="us-option-text">${escape(guess.choice ? optionText(card, guess.choice) : '予想なし')}</span>${correct ? '<span class="online-correct">的中</span>' : ''}</p>
+      ${guess.reason ? `<p class="online-guess-reason">${escape(guess.reason)}</p>` : ''}
+      ${guess.voiceKey ? `<audio class="online-guess-audio" controls preload="none" src="${VOICE_URL(guess.voiceKey)}"></audio>` : ''}</li>`;
+  }).join('');
+  shell(`${progress(v)}${gameCardMarkup(card, { screen: 'score', answer: v.answer, conditionOpen: false }, { name: v.main.name })}
+    <div class="online-main-reason"><p class="online-reason-label">主役の理由</p><p class="online-main-reason-text">${escape(v.mainReason || '')}</p></div>
+    <h2 class="online-guess-title">みんなの予想</h2><ul class="online-guess-list">${guesses}</ul>
+    <div class="us-actions">${primary(next, 'advance')}<p class="us-helper">話が落ち着いたら次へ進みます。</p>${passButton(v)}</div>`, true);
+}
 
-    case 'game_started':
-      gameState = msg.game;
-      renderGame();
-      break;
+function resultsScreen(v) {
+  const review = v.completedCount
+    ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${v.completedTurns.map(turn => {
+      const card = cardsById.get(turn.questionId);
+      return `<li><strong>${escape(nameOf(v, turn.playerId))}</strong><span>${turn.correctIds.length ? `的中 ${turn.correctIds.length}人` : ''}</span><p>${escape(card?.prompt || turn.questionId)}</p><p class="online-review-answer">${escape(turn.answer ? optionText(card, turn.answer) : '')} — ${escape(turn.mainReason || '')}</p></li>`;
+    }).join('')}</ul></details></section>`
+    : '';
+  const hostActions = v.you.host
+    ? `${v.endedEarly ? '' : primary('もう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
+    : '<p class="us-helper">ホストが次を選びます。</p>';
+  shell(`<h1 class="us-page-title" tabindex="-1">${v.endedEarly ? 'ここまでの結果' : '今回の結果'}</h1><p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
+    ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
+}
 
-    case 'player_answered':
-      // Main player has answered (answer is hidden)
-      showWaitingForGuesses();
-      break;
+function render() {
+  if (loadState === 'loading') return shell('<h1 class="us-page-title" tabindex="-1">接続を準備しています。</h1>');
+  if (loadState === 'unpublished') return shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div>');
+  if (loadState === 'error') return shell(`<h1 class="us-page-title" tabindex="-1">開けませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions">${primary('もう一度読み込む', 'retry')}</div>`);
+  if (!session) return startLobby();
+  if (!view) return shell('<h1 class="us-page-title" tabindex="-1">ルームに接続しています。</h1>');
+  if (view.screen === 'lobby') return roomLobby(view);
+  if (view.screen === 'pick') return pickScreen(view);
+  if (view.screen === 'answer') return answerScreen(view);
+  if (view.screen === 'guess') return guessScreen(view);
+  if (view.screen === 'score') return scoreScreen(view);
+  return resultsScreen(view);
+}
 
-    case 'guess_submitted':
-      showGuessProgress();
-      break;
-
-    case 'all_guessed':
-      // All predictions in; auto-reveal or wait for someone to trigger
-      break;
-
-    case 'revealed':
-      showRevealed(msg.answer);
-      break;
-
-    case 'turn_advanced':
-      gameState = msg.game;
-      renderGame();
-      break;
-
-    case 'passed':
-      gameState = msg.game;
-      renderGame();
-      break;
-
-    case 'game_over':
-      gameState = msg.game;
-      showResults();
-      break;
-
-    case 'condition_toggled':
-      if (gameState) gameState.conditionOpen = msg.conditionOpen;
-      renderCondition();
-      break;
+function renderView(next, announce) {
+  view = next;
+  notice = '';
+  adoptDraft();
+  const changed = view.screen !== lastScreen || view.turnIndex !== lastTurnIndex;
+  render();
+  if (announce) announcement.textContent = announce;
+  if (changed) {
+    lastScreen = view.screen;
+    lastTurnIndex = view.turnIndex;
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    const card = app.querySelector('#question-card');
+    if (card) focusQuestionCard(card, false);
+    else app.querySelector('#us-main h1')?.focus({ preventScroll: true });
   }
 }
 
-function updatePlayers(msg) {
-  // Fetch full player list
-  fetch(`${API_BASE}/api/room/state?roomId=${roomId}`)
-    .then(r => r.json())
-    .then(data => {
-      playersList.innerHTML = '<ul class="online-players">' +
-        data.players.map(p => `<li>${p.name} ${p.id === playerId ? '(あなた)' : ''}</li>`).join('') +
-        '</ul>';
+// Drafts live per turn: typing survives view pushes, a committed answer or
+// guess is restored after a reload, and pass/advance/turn changes start fresh.
+function adoptDraft() {
+  if (view.screen !== 'answer' && mainDraft.turn !== -1) mainDraft = { turn: -1, choice: null, reason: '' };
+  if (view.screen !== 'guess' && guessDraft.turn !== -1) guessDraft = { turn: -1, choice: null, reason: '', voice: null };
+  if (view.screen === 'answer' && mainDraft.turn !== view.turnIndex) {
+    mainDraft = { turn: view.turnIndex, choice: view.ownAnswer?.choice ?? null, reason: view.ownAnswer?.reason ?? '' };
+  }
+  if (view.screen === 'guess' && guessDraft.turn !== view.turnIndex) {
+    guessDraft = { turn: view.turnIndex, choice: view.ownGuess?.choice ?? null, reason: view.ownGuess?.reason ?? '', voice: view.ownGuess?.voiceKey ?? null };
+  }
+}
+
+// --- Server connection ------------------------------------------------------
+
+function send(msg) {
+  socket?.send(msg);
+}
+
+function connect() {
+  socket = createOnlineSocket({
+    apiBase: API_BASE,
+    roomId: session.roomId,
+    playerId: session.playerId,
+    onMessage: msg => {
+      if (msg.type === 'view') renderView(msg.view, msg.announce);
+      else if (msg.type === 'announce') announcement.textContent = msg.message;
+      else if (msg.type === 'error') { notice = msg.message; render(); }
+      else if (msg.type === 'room_gone') leave('ルームが見つかりませんでした。新しいルームを作るか、コードで参加してください。');
+    },
+    onStatus: ({ lost }) => {
+      connectionLost = lost;
+      if (!lost) notice = '';
+      render();
+    },
+  });
+  socket.connect();
+}
+
+async function fetchView() {
+  return fetchOnlineView({ apiBase: API_BASE, roomId: session.roomId, playerId: session.playerId });
+}
+
+// --- Room lifecycle ---------------------------------------------------------
+
+function saveSession(next) {
+  session = next;
+  try {
+    if (session) sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else sessionStorage.removeItem(SESSION_KEY);
+  } catch { /* The session still lives in memory for this tab. */ }
+}
+
+async function createRoom() {
+  const res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST' });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { notice = data.error || 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。'; render(); return; }
+  await joinRoom(data.roomId);
+}
+
+async function joinRoom(roomId) {
+  let res;
+  try {
+    res = await fetch(`${API_BASE}/api/room/join`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ roomId, name: joinName }),
     });
+  } catch {
+    notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
+    render();
+    return;
+  }
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { notice = data.error || '参加に失敗しました。'; render(); return; }
+  saveSession({ roomId, playerId: data.playerId, name: joinName.trim() });
+  lastScreen = null;
+  view = await fetchView();
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomId);
+  history.replaceState(null, '', url);
+  connect();
+  render();
 }
 
-function renderGame() {
-  if (!gameState) return;
+function leave(message = '') {
+  socket?.close();
+  socket = null;
+  stopRecording(true);
+  view = null;
+  connectionLost = false;
+  saveSession(null);
+  lastScreen = null;
+  lastTurnIndex = null;
+  mainDraft = { turn: -1, choice: null, reason: '' };
+  guessDraft = { turn: -1, choice: null, reason: '', voice: null };
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  history.replaceState(null, '', url);
+  if (message) notice = message;
+  render();
+}
 
-  if (gameState.screen === 'choose') {
-    // Load question if needed
-    if (!gameState.questionId) {
-      // Pick a question (client-side for now, should be server-side in production)
-      fetchQuestion().then(q => {
-        currentQuestion = q;
-        gameState.questionId = q.id;
-        renderChooseScreen();
-      });
-    } else {
-      renderChooseScreen();
-    }
-  } else if (gameState.screen === 'guess') {
-    renderGuessScreen();
-  } else if (gameState.screen === 'score') {
-    renderScoreScreen();
-  } else if (gameState.screen === 'results') {
-    showResults();
+// --- Voice recording --------------------------------------------------------
+
+async function toggleRecord() {
+  if (recorder) return stopRecording();
+  if (!navigator.mediaDevices?.getUserMedia) {
+    // この環境ではマイクAPIが使えない(例:LANのhttp配信はブラウザがブロックする)。
+    notice = 'この画面では録音を利用できません。テキストで書いてください。';
+    render();
+    return;
+  }
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    recorder = new MediaRecorder(stream);
+    recordChunks = [];
+    recorder.ondataavailable = event => { if (event.data.size) recordChunks.push(event.data); };
+    recorder.onstop = () => {
+      stream.getTracks().forEach(track => track.stop());
+      clearInterval(recordTimer);
+      const blob = new Blob(recordChunks, { type: recorder.mimeType || 'audio/webm' });
+      recorder = null;
+      render();
+      uploadVoice(blob);
+    };
+    // The recording belongs to the guess turn that was open when it started.
+    recorder.start();
+    recordSeconds = 0;
+    render();
+    recordTimer = setInterval(() => {
+      recordSeconds++;
+      app.querySelector('.online-record-time')?.replaceChildren(`${recordSeconds} / ${cfg.voiceMaxSeconds}秒`);
+      if (recordSeconds >= cfg.voiceMaxSeconds) stopRecording();
+    }, 1000);
+  } catch {
+    notice = 'マイクにアクセスできませんでした。テキストで理由を書いてください。';
+    render();
   }
 }
 
-async function fetchQuestion() {
-  // Fetch from shared questions (client-side for now)
-  const res = await fetch('../shared/questions/us.json');
-  const data = await res.json();
-  const family = data.questions.filter(q => q.audience === 'family');
-  return family[Math.floor(Math.random() * family.length)];
+function stopRecording(silent = false) {
+  clearInterval(recordTimer);
+  if (recorder?.state === 'recording') recorder.stop();
+  else if (recorder && silent) { recorder.stream?.getTracks().forEach(track => track.stop()); recorder = null; }
 }
 
-function renderChooseScreen() {
-  if (!currentQuestion) return;
-  const isMain = isMainPlayer();
-  gameDiv.innerHTML = `
-    <p class="us-progress">${Math.floor(gameState.turnIndex / gameState.players.length) + 1} / ${gameState.rounds} 周目</p>
-    <h2>${currentQuestion.prompt}</h2>
-    ${isMain ? `
-      <div class="us-options">
-        ${currentQuestion.options.map((opt, i) => `
-          <button class="us-option" data-choice="${i + 1}" onclick="submitAnswer('${i + 1}')">
-            <span class="us-choice-number">${i + 1}</span>
-            <span class="us-option-text">${opt.text}</span>
-          </button>
-        `).join('')}
-      </div>
-    ` : '<p>主役が答えています...</p>'}
-    <button onclick="passQuestion()" class="us-text-button">この問いをパス</button>
-  `;
+async function uploadVoice(blob) {
+  const form = new FormData();
+  form.append('roomId', session.roomId);
+  form.append('playerId', session.playerId);
+  form.append('audio', new File([blob], 'reason.webm', { type: blob.type || 'audio/webm' }));
+  const res = await fetch(`${API_BASE}/api/voice/upload`, { method: 'POST', body: form });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) { notice = data.error || '音声を送れませんでした。テキストで書いてください。'; render(); return; }
+  guessDraft.voice = data.key;
+  render();
 }
 
-function submitAnswer(choice) {
-  ws.send(JSON.stringify({ type: 'answer', choice }));
+// --- Events -----------------------------------------------------------------
+
+let recordTimer = 0;
+const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+app.addEventListener('input', event => {
+  if (event.target.id === 'online-name') joinName = event.target.value;
+  else if (event.target.id === 'online-code') joinCode = event.target.value.toUpperCase();
+  else if (event.target.id === 'online-reason') {
+    if (view?.screen === 'answer') {
+      mainDraft.reason = event.target.value;
+      // Typing must not re-render (it would drop focus), so the send button's
+      // readiness is updated in place.
+      const button = app.querySelector('[data-action="send-answer"]');
+      if (button) button.disabled = !(mainDraft.choice && mainDraft.reason.trim());
+    } else if (view?.screen === 'guess') {
+      guessDraft.reason = event.target.value;
+    }
+  }
+  // A stale lobby error must not linger once the missing value is being typed.
+  if ((event.target.id === 'online-name' || event.target.id === 'online-code') && notice === '名前とルームコードを入力してください。') {
+    notice = '';
+    app.querySelector('.us-notice')?.remove();
+  }
+});
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
+  if (button.dataset.deck && view?.screen === 'lobby') { audience = button.dataset.deck; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
+  if (button.dataset.rounds && view?.screen === 'lobby') { rounds = Number(button.dataset.rounds); render(); app.querySelector(`[data-rounds="${rounds}"]`)?.focus({ preventScroll: true }); return; }
+  if (button.dataset.pick) { send({ type: 'pick', questionId: button.dataset.pick }); return; }
+  if (button.dataset.answerChoice) { mainDraft.choice = button.dataset.answerChoice; render(); app.querySelector(`[data-answer-choice="${mainDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
+  if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
+  switch (button.dataset.action) {
+    case 'create-room': if (joinName.trim()) createRoom(); else { notice = '名前を入力してください。'; render(); app.querySelector('#online-name')?.focus(); } break;
+    case 'join-room': if (joinName.trim() && joinCode.trim()) joinRoom(joinCode.trim()); else { notice = '名前とルームコードを入力してください。'; render(); } break;
+    case 'start': send({ type: 'start', audience, rounds }); break;
+    case 'send-answer':
+      if (!mainDraft.choice || !mainDraft.reason.trim()) break;
+      send({ type: 'answer', choice: mainDraft.choice, reason: mainDraft.reason });
+      break;
+    case 'reveal': send({ type: 'reveal' }); break;
+    case 'advance': send({ type: 'advance' }); break;
+    case 'pass': send({ type: 'pass' }); break;
+    case 'continue': send({ type: 'continue' }); break;
+    case 'again': send({ type: 'again' }); break;
+    case 'send-guess':
+      if (!guessDraft.choice) break;
+      send({ type: 'guess', choice: guessDraft.choice, reason: guessDraft.reason, voiceKey: guessDraft.voice });
+      break;
+    case 'toggle-record': toggleRecord(); break;
+    case 'finish':
+      if (view && !['lobby', 'results'].includes(view.screen) && view.you.host) dialog.showModal();
+      break;
+    case 'confirm-finish': dialog.close(); send({ type: 'finish' }); break;
+    case 'cancel-finish': dialog.close(); break;
+    case 'toggle-large-text':
+      largeText = !largeText;
+      try { sessionStorage.setItem('omoi-for-us:large-text', String(largeText)); } catch { /* The display still changes in memory. */ }
+      render();
+      app.querySelector('[data-action="toggle-large-text"]')?.focus({ preventScroll: true });
+      break;
+    case 'leave': leave(); break;
+    case 'retry': load(); break;
+  }
+});
+
+async function load() {
+  loadState = 'loading';
+  app.setAttribute('aria-busy', 'true');
+  render();
+  try {
+    const [configResponse, manifestResponse, dataResponse] = await Promise.all([
+      fetch(`${API_BASE}/api/config`, { cache: 'no-cache' }),
+      fetch('../shared/series-manifest.json', { cache: 'no-cache' }),
+      fetch('../shared/questions/us.json', { cache: 'no-cache' }),
+    ]);
+    if (!manifestResponse.ok || !dataResponse.ok) throw new Error('通信状態を確認して、もう一度お試しください。');
+    if (configResponse.ok) cfg = { ...cfg, ...(await configResponse.json()) };
+    const [manifest, data] = await Promise.all([manifestResponse.json(), dataResponse.json()]);
+    assertGameDataset(data);
+    if (!previewAvailable(manifest.series?.us, data)) { loadState = 'unpublished'; render(); return; }
+    cards = data.questions;
+    cardsById = new Map(cards.map(card => [card.id, card]));
+    let saved = null;
+    try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { /* No saved session. */ }
+    if (saved?.roomId && saved?.playerId) {
+      session = saved;
+      view = await fetchView();
+      if (view) {
+        joinName = view.you?.name || saved.name || '';
+        adoptDraft();
+        connect();
+        loadState = 'ready';
+        render();
+        return;
+      }
+      saveSession(null);
+      notice = '前のルームに戻れませんでした。新しいルームを作るか、コードで参加してください。';
+    }
+    loadState = 'ready';
+    render();
+  } catch (error) {
+    loadState = 'error';
+    loadError = error instanceof SyntaxError ? '質問データの形式を確認してください。' : error.message;
+    render();
+  }
 }
 
-function renderGuessScreen() {
-  const isMain = isMainPlayer();
-  gameDiv.innerHTML = `
-    <p class="us-progress">${Math.floor(gameState.turnIndex / gameState.players.length) + 1} / ${gameState.rounds} 周目</p>
-    <h2>${currentQuestion?.prompt || ''}</h2>
-    ${isMain ? '<p>答えは決まりました。みんなの予想を待ちます...</p>' : `
-      <p>答えと理由を予想してください</p>
-      <div>
-        ${currentQuestion?.options.map((opt, i) => `
-          <label><input type="radio" name="guess" value="${i + 1}"> ${opt.text}</label>
-        `).join('<br>')}
-      </div>
-      <textarea id="reason-input" placeholder="なぜそう思う？" rows="3" style="width: 100%; margin-top: 8px;"></textarea>
-      <button onclick="submitGuess()" class="us-primary" style="width: 100%; margin-top: 8px;">予想を送る</button>
-    `}
-    <button onclick="triggerReveal()" class="us-text-button">答えを公開</button>
-  `;
-}
-
-function submitGuess() {
-  const choice = document.querySelector('input[name="guess"]:checked')?.value;
-  const reason = document.getElementById('reason-input')?.value || '';
-  if (!choice) { alert('予想を選んでください'); return; }
-  ws.send(JSON.stringify({ type: 'guess', choice, reason }));
-}
-
-function triggerReveal() {
-  ws.send(JSON.stringify({ type: 'reveal' }));
-}
-
-function showRevealed(answer) {
-  const answerText = currentQuestion?.options[parseInt(answer) - 1]?.text || answer;
-  gameDiv.innerHTML = `
-    <p class="us-progress">${Math.floor(gameState.turnIndex / gameState.players.length) + 1} / ${gameState.rounds} 周目</p>
-    <h2>${currentQuestion?.prompt || ''}</h2>
-    <div class="online-revealed">
-      <strong>主役の答え: ${answer} ${answerText}</strong>
-    </div>
-    <h3>みんなの予想</h3>
-    ${Object.entries(gameState.guesses || {}).map(([pid, g]) => `
-      <div class="online-guess">
-        <strong>${getPlayerName(pid)}</strong>: ${g.choice} ${currentQuestion?.options[parseInt(g.choice) - 1]?.text || g.choice}
-        <div class="reason">${g.reason || '（理由なし）'}</div>
-      </div>
-    `).join('')}
-    <button onclick="advanceTurn()" class="us-primary" style="width: 100%; margin-top: 16px;">次の人へ</button>
-    <button onclick="toggleCondition()" class="us-text-button">この条件ならどう？（おまけ）</button>
-    <button onclick="passQuestion()" class="us-text-button">この問いをパス</button>
-  `;
-}
-
-function advanceTurn() {
-  ws.send(JSON.stringify({ type: 'advance' }));
-}
-
-function toggleCondition() {
-  ws.send(JSON.stringify({ type: 'toggle_condition' }));
-}
-
-function passQuestion() {
-  ws.send(JSON.stringify({ type: 'pass' }));
-}
-
-function showWaitingForGuesses() {
-  // Update UI to show that main player has answered
-  const status = document.querySelector('.guess-status');
-  if (status) status.textContent = '主役が答えました。予想を送ってください。';
-}
-
-function showGuessProgress() {
-  // Update guess count
-}
-
-function renderCondition() {
-  // Toggle condition display
-}
-
-function showResults() {
-  gameDiv.innerHTML = `
-    <h2>今回の結果</h2>
-    <p>${gameState.rounds}周、全${gameState.completedTurns.length}問を遊びました。</p>
-    <button onclick="location.reload()" class="us-primary">もう一度</button>
-  `;
-}
-
-function isMainPlayer() {
-  if (!gameState || !playerId) return false;
-  const mainIdx = gameState.turnIndex % gameState.players.length;
-  return gameState.players[mainIdx]?.id === playerId;
-}
-
-function getPlayerName(pid) {
-  return gameState?.players?.find(p => p.id === pid)?.name || pid;
-}
+load();

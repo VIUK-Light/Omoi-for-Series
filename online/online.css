@@ -1,0 +1,44 @@
+/* Online-only additions. Card, buttons and layout come from us/game.css. */
+.online-code { align-items: center; background: var(--us-soft); border: 1px solid var(--us-line); border-radius: 12px; color: var(--us-blue); display: flex; font-size: clamp(26px, 8vw, 34px); font-variant-numeric: tabular-nums; font-weight: 700; justify-content: center; letter-spacing: .28em; margin: 16px 0 0; min-height: 72px; padding: 14px; text-indent: .28em; }
+.online-code-hint { margin-top: 10px; }
+.online-players { list-style: none; margin: 18px 0 0; padding: 0; }
+.online-players li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 2px; }
+.online-tag { border-radius: 999px; flex: none; font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 9px; }
+.online-tag.host { background: var(--us-soft); color: var(--us-blue); }
+.online-tag.you { background: #2d2c29; color: #fff; }
+.online-tag.offline { background: none; border: 1px solid var(--us-line); color: var(--us-muted); font-weight: 400; }
+.online-join-form { display: grid; gap: 10px; margin-top: 16px; }
+.online-join-form input, .online-reason input, .online-reason textarea { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; color: var(--us-ink); font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
+.online-join-form input:focus, .online-reason textarea:focus { border-color: var(--us-blue); outline: none; }
+.online-join-form input { text-transform: uppercase; }
+.online-room-actions { display: grid; gap: 10px; margin-top: 24px; }
+.online-waiting { display: grid; gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; text-align: left; }
+.online-waiting li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 14px; gap: 8px; justify-content: space-between; line-height: 1.7; min-height: 36px; }
+.online-waiting .online-mark { color: var(--us-muted); font-size: 12px; }
+.online-waiting .online-mark.is-guessed { color: var(--us-blue); font-weight: 700; }
+.online-guess-form { display: grid; gap: 10px; margin: 14px 0 0; }
+.online-guess-form .us-option { font-size: 16px; }
+.us-options .us-option[aria-pressed="true"] { background: var(--us-soft); border-color: var(--us-blue); color: var(--us-blue); font-weight: 700; }
+.online-reason { display: grid; gap: 6px; }
+.online-reason textarea { font: inherit; min-height: 88px; resize: vertical; }
+.online-reason-label { color: #625c54; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 6px 0 0; }
+.online-recorder { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.online-record-button { align-items: center; background: #fff; border: 1px solid var(--us-line); border-radius: 999px; color: var(--us-ink); display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; min-height: 44px; padding: 8px 16px; }
+.online-record-button svg { height: 14px; width: 14px; }
+.online-record-button.is-recording { border-color: #b3261e; color: #b3261e; }
+.online-record-button.is-recording svg { animation: online-record-pulse 1.2s infinite; fill: #b3261e; }
+@keyframes online-record-pulse { 50% { opacity: .25; } }
+.online-record-time { color: var(--us-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.online-voice-preview { width: 100%; }
+.online-voice-hint { color: var(--us-muted); font-size: 11px; line-height: 1.8; margin: 8px 0 0; }
+.online-guess-list { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; text-align: left; }
+.online-guess-list li { border: 1px solid var(--us-line); border-radius: 12px; padding: 12px 14px; }
+.online-guess-choice { align-items: center; display: flex; font-size: 15px; font-weight: 700; gap: 10px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.online-guess-reason { color: #625c54; font-size: 14px; line-height: 1.8; margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.online-correct { border-radius: 999px; background: var(--us-soft); color: var(--us-blue); flex: none; font-size: 11px; font-weight: 700; line-height: 1; margin-left: auto; padding: 5px 9px; }
+.online-guess-audio { margin-top: 8px; width: 100%; }
+.online-guess-title { font-size: 16px; line-height: 1.6; margin: 22px 0 0; }
+.online-main-reason { border: 1px solid var(--us-line); border-radius: 12px; margin: 18px auto 0; padding: 12px 14px; text-align: left; width: min(100%, 340px); }
+.online-main-reason-text { font-size: 16px; font-weight: 700; line-break: strict; line-height: 1.75; margin: 6px 0 0; overflow-wrap: anywhere; }
+.online-review-answer { color: #625c54; font-size: 13px; line-height: 1.7; margin: 8px 0 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .online-record-button.is-recording svg { animation: none; } }

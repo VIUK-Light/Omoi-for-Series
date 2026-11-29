@@ -4,11 +4,11 @@
     "test": "node --test tools/*.test.mjs",
     "verify:data": "node tools/verify-series-datasets.mjs && node tools/verify-followups.mjs && node tools/verify-display-copy.mjs && node tools/build-us-dataset.mjs --check",
     "test:e2e": "playwright test",
-    "dev": "wrangler dev",
+    "dev": "wrangler dev -c wrangler.dev.toml",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",
-    "wrangler": "^3.0.0"
+    "wrangler": "^4.0.0"
   }
 }

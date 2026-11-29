@@ -35,7 +35,7 @@ function header(active = false) {
     : `<a class="us-text-link" href="howto.html">${!game && showIntro ? '詳しい遊び方' : '遊び方'}</a>`;
   return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span></a>${active
     ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button><button class="us-text-button" data-action="finish" type="button">ここで終える</button></div>`
-    : help}</header>`;
+    : `<div class="us-header-actions"><a class="us-text-link" href="../online/">オンライン</a>${help}</div>`}</header>`;
 }
 function notices() { return notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
@@ -88,6 +88,8 @@ function readSavedGame() {
     names = game.players.map(player => player.name);
     rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
     showIntro = false;
+    // Persist migrated saves (e.g. version 3) so a reload does not repeat it.
+    saveGame();
   } else {
     try { sessionStorage.removeItem(STORAGE_KEY); } catch { storageAvailable = false; }
     notice = '前のゲームを読み込めませんでした。内容の更新や保存状態の変更があったため、新しくはじめてください。';

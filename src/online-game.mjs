@@ -1,0 +1,322 @@
+// Pure flow for online rooms: joining, starting, per-turn messages and the
+// per-player views that are the only thing the server ever sends. No Workers
+// or DOM APIs live here, so node --test and the Durable Object run the exact
+// same code.
+//
+// The game: the main player alone sees five random questions and picks one,
+// answers 賛成/反対 with a brief reason (hidden), and everyone else predicts
+// the choice plus what the main player must be thinking. One reveal shows the
+// answer, the real reason and every prediction side by side.
+const AUDIENCES = ['family', 'friends'];
+const ROUNDS = [1, 5, 10];
+const MAX_REASON = 100;
+const CANDIDATES = 5;
+const VOICE_KEY = /^voice\/[A-Z2-9]{6}\/p\d+\/[\w-]+\.webm$/;
+
+export function createRoom({ code, maxPlayers = 6 } = {}) {
+  return {
+    code,
+    maxPlayers,
+    hostId: null,
+    players: [],
+    audience: null,
+    rounds: null,
+    game: null,
+    guesses: {}, // turnIndex -> playerId -> { choice, reason, voiceKey }
+    voiceKeys: [], // every key registered for this room, deleted as turns end
+    createdAt: Date.now(),
+  };
+}
+
+export function joinRoom(room, name) {
+  if (!room) throw new Error('ルームが見つかりません。');
+  if (room.game) throw new Error('このルームはすでに始まっています。');
+  if (room.players.length >= room.maxPlayers) throw new Error('このルームは満席です。');
+  const label = typeof name === 'string' ? name.trim() : '';
+  if (!label) throw new Error('名前を入力してください。');
+  if ([...label].length > 16) throw new Error('名前は16文字以内で入力してください。');
+  if (room.players.some(player => player.name === label)) throw new Error('その名前は使われています。別の名前にしてください。');
+  const playerId = `p${room.players.length + 1}`;
+  room.players.push({ id: playerId, name: label, online: false });
+  if (!room.hostId) room.hostId = playerId;
+  return { playerId };
+}
+
+export function registerVoiceKey(room, playerId) {
+  if (!room || !room.players.some(player => player.id === playerId)) throw new Error('ルームに参加していません。');
+  const key = `voice/${room.code}/${playerId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.webm`;
+  room.voiceKeys.push(key);
+  return { key };
+}
+
+function shuffle(items, random) {
+  const result = [...items];
+  for (let index = result.length - 1; index > 0; index--) {
+    const other = Math.floor(random() * (index + 1));
+    [result[index], result[other]] = [result[other], result[index]];
+  }
+  return result;
+}
+
+// Five questions for the main player: unused ones first, refilled from played
+// ones when the pool runs low.
+function drawCandidates(room, cards, random) {
+  const all = cards.filter(card => card.audience === room.game.audience).map(card => card.id);
+  const played = new Set(room.game.completedTurns.map(turn => turn.questionId));
+  const fresh = shuffle(all.filter(id => !played.has(id)), random);
+  const picked = fresh.slice(0, CANDIDATES);
+  if (picked.length < CANDIDATES) {
+    for (const id of shuffle(all, random)) {
+      if (picked.length >= CANDIDATES) break;
+      if (!picked.includes(id)) picked.push(id);
+    }
+  }
+  return picked;
+}
+
+function newGame(room, { audience, rounds }, cards, random) {
+  return {
+    screen: 'pick',
+    turnIndex: 0,
+    rounds,
+    initialRounds: rounds,
+    audience,
+    candidates: drawCandidates({ ...room, game: { audience, completedTurns: [] } }, cards, random),
+    questionId: null,
+    answer: null,
+    mainReason: null,
+    guesses: {},
+    completedTurns: [],
+    endedEarly: false,
+  };
+}
+
+export function startGame(room, playerId, { audience, rounds } = {}, cards, random = Math.random) {
+  const result = { changed: false, announce: '', voiceKeys: [] };
+  if (!room || room.game || room.hostId !== playerId) return result;
+  if (!AUDIENCES.includes(audience) || !ROUNDS.includes(Number(rounds))) return result;
+  if (room.players.length < 2 || room.players.length > Math.min(room.maxPlayers, 6)) {
+    result.error = '参加者は2〜6人で設定してください。';
+    return result;
+  }
+  try {
+    room.game = newGame(room, { audience, rounds: Number(rounds) }, cards, random);
+    room.audience = audience;
+    room.rounds = Number(rounds);
+    room.guesses = {};
+    result.changed = true;
+  } catch (error) {
+    result.error = error.message;
+  }
+  return result;
+}
+
+function mainOf(room) {
+  return room.players[room.game.turnIndex % room.players.length];
+}
+
+function totalTurns(room) {
+  return room.players.length * room.game.rounds;
+}
+
+function clearTurn(room, result, turnIndex) {
+  const turn = room.guesses[turnIndex];
+  if (turn) {
+    for (const guess of Object.values(turn)) {
+      if (guess.voiceKey) result.voiceKeys.push(guess.voiceKey);
+    }
+    delete room.guesses[turnIndex];
+  }
+}
+
+function turnView(room) {
+  return {
+    screen: room.game.screen,
+    turnIndex: room.game.turnIndex,
+    completedCount: room.game.completedTurns.length,
+    totalTurns: totalTurns(room),
+    endedEarly: room.game.endedEarly,
+    main: { id: room.players[room.game.turnIndex % room.players.length].id, name: room.players[room.game.turnIndex % room.players.length].name },
+  };
+}
+
+// Every mutation flows through this module, so the server enforces the same
+// turn rules for everyone. The answer and the main's reason stay on the server
+// until the reveal; guess contents stay until the reveal too — views carry
+// only guessed/un-guessed markers before that.
+export function handleMessage(room, playerId, msg, cards, random = Math.random) {
+  const result = { changed: false, announce: '', voiceKeys: [] };
+  if (!room || !room.players.some(player => player.id === playerId)) return result;
+  const game = room.game;
+  const type = msg?.type;
+  if (!game) {
+    if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
+    return result;
+  }
+  const main = mainOf(room);
+  const isMain = main.id === playerId;
+  const turn = () => room.guesses[game.turnIndex] ??= {};
+  const guisserIds = () => room.players.filter(player => player.id !== main.id).map(player => player.id);
+
+  switch (type) {
+    case 'pick': {
+      if (game.screen !== 'pick' || !isMain || !game.candidates.includes(msg.questionId)) return result;
+      game.questionId = msg.questionId;
+      game.screen = 'answer';
+      result.changed = true;
+      return result;
+    }
+    case 'answer': {
+      if (game.screen !== 'answer' || !isMain || !['1', '2'].includes(msg.choice)) return result;
+      const reason = typeof msg.reason === 'string' ? msg.reason.trim() : '';
+      if (!reason || reason.length > MAX_REASON) return result;
+      game.answer = msg.choice;
+      game.mainReason = reason;
+      game.screen = 'guess';
+      result.changed = true;
+      return result;
+    }
+    case 'guess': {
+      if (game.screen !== 'guess' || isMain || !['1', '2'].includes(msg.choice)) return result;
+      const reason = typeof msg.reason === 'string' ? msg.reason.trim().slice(0, MAX_REASON) : '';
+      if (msg.reason && msg.reason.trim().length > MAX_REASON) return result;
+      if (msg.voiceKey && !VOICE_KEY.test(msg.voiceKey)) return result;
+      turn()[playerId] = { choice: msg.choice, reason, voiceKey: msg.voiceKey || null };
+      result.changed = true;
+      if (guisserIds().every(id => room.guesses[game.turnIndex][id])) {
+        result.announce = '全員の予想がそろいました。主役が答えを公開します。';
+      }
+      return result;
+    }
+    case 'reveal': {
+      if (game.screen !== 'guess' || !isMain) return result;
+      game.screen = 'score';
+      // The main may reveal before anyone has guessed.
+      const turnGuesses = room.guesses[game.turnIndex] ?? {};
+      game.correctIds = guisserIds().filter(id => turnGuesses[id]?.choice === game.answer);
+      result.changed = true;
+      return result;
+    }
+    case 'advance': {
+      if (game.screen !== 'score') return result;
+      game.completedTurns.push({
+        playerId: main.id,
+        questionId: game.questionId,
+        answer: game.answer,
+        mainReason: game.mainReason,
+        correctIds: [...(game.correctIds ?? [])],
+      });
+      clearTurn(room, result, game.turnIndex);
+      if (game.turnIndex + 1 === totalTurns(room)) {
+        game.screen = 'results';
+      } else {
+        game.turnIndex++;
+        game.screen = 'pick';
+        game.questionId = null;
+        game.answer = null;
+        game.mainReason = null;
+        game.candidates = drawCandidates(room, cards, random);
+      }
+      result.changed = true;
+      return result;
+    }
+    case 'pass': {
+      // パスは主役の権限。他の人が予想や回答の途中でターンを潰せないようにする。
+      if (game.screen === 'results' || !isMain) return result;
+      clearTurn(room, result, game.turnIndex);
+      game.screen = 'pick';
+      game.questionId = null;
+      game.answer = null;
+      game.mainReason = null;
+      game.candidates = drawCandidates(room, cards, random);
+      result.changed = true;
+      result.announce = '同じ主役で、新しい候補を引きました。';
+      return result;
+    }
+    case 'finish': {
+      if (game.screen === 'results' || playerId !== room.hostId) return result;
+      clearTurn(room, result, game.turnIndex);
+      game.screen = 'results';
+      game.endedEarly = true;
+      game.answer = null;
+      game.mainReason = null;
+      result.changed = true;
+      return result;
+    }
+    case 'continue': {
+      if (game.screen !== 'results' || game.endedEarly || playerId !== room.hostId) return result;
+      game.rounds++;
+      game.turnIndex = game.completedTurns.length;
+      game.screen = 'pick';
+      game.questionId = null;
+      game.answer = null;
+      game.mainReason = null;
+      game.candidates = drawCandidates(room, cards, random);
+      result.changed = true;
+      return result;
+    }
+    case 'again': {
+      if (game.screen !== 'results' || playerId !== room.hostId) return result;
+      try {
+        room.game = newGame(room, { audience: room.audience, rounds: room.rounds }, cards, random);
+        result.voiceKeys = [...room.voiceKeys];
+        room.voiceKeys = [];
+        result.changed = true;
+      } catch {
+        result.error = 'ゲームをやり直せませんでした。';
+      }
+      return result;
+    }
+    default:
+      return result;
+  }
+}
+
+// The view is the only state that leaves the server, and every session gets
+// its own. The five candidates reach the main player alone; the answer and the
+// main's reason leave the server only after the reveal; the contents of any
+// guess stay hidden until then — before it, views carry guessed markers only.
+export function viewFor(room, playerId, cards) {
+  const you = room.players.find(player => player.id === playerId) || null;
+  const game = room.game;
+  const view = {
+    screen: game ? game.screen : 'lobby',
+    you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
+    players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
+    audience: room.audience,
+    rounds: game ? game.rounds : room.rounds,
+  };
+  if (!game) return view;
+  const main = room.players[game.turnIndex % room.players.length];
+  const turn = room.guesses[game.turnIndex] || {};
+  const guesserIds = room.players.filter(player => player.id !== main.id).map(player => player.id);
+  const card = cards.find(entry => entry.id === game.questionId);
+  const isMain = main.id === playerId;
+  return {
+    ...view,
+    ...turnView(room),
+    questionId: game.screen === 'pick' ? null : game.questionId,
+    card: card && ['answer', 'guess', 'score'].includes(game.screen)
+      ? { id: card.id, prompt: card.prompt, options: card.options.map(option => ({ id: option.id, text: option.text })) }
+      : null,
+    candidates: game.screen === 'pick' && isMain
+      ? game.candidates.map(id => {
+        const candidate = cards.find(entry => entry.id === id);
+        return { id, prompt: candidate?.prompt || id };
+      })
+      : null,
+    answer: game.screen === 'score' ? game.answer : null,
+    mainReason: game.screen === 'score' ? game.mainReason ?? '' : null,
+    correctIds: game.screen === 'score' ? [...(game.correctIds ?? [])] : [],
+    completedTurns: game.screen === 'results'
+      ? game.completedTurns.map(turn => ({ playerId: turn.playerId, questionId: turn.questionId, answer: turn.answer, mainReason: turn.mainReason ?? '', correctIds: [...(turn.correctIds ?? [])] }))
+      : [],
+    guesses: game.screen === 'score'
+      ? guesserIds.map(id => ({ playerId: id, choice: turn[id]?.choice ?? null, reason: turn[id]?.reason ?? '', voiceKey: turn[id]?.voiceKey ?? null }))
+      : guesserIds.map(id => ({ playerId: id, guessed: Boolean(turn[id]) })),
+    ownAnswer: isMain && ['answer', 'guess'].includes(game.screen) && game.answer
+      ? { choice: game.answer, reason: game.mainReason }
+      : null,
+    ownGuess: turn[playerId] ? { choice: turn[playerId].choice, reason: turn[playerId].reason, voiceKey: turn[playerId].voiceKey ?? null } : null,
+  };
+}
