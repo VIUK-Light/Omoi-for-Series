@@ -1,15 +1,14 @@
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
-// 「オンラインでやる」にチェックして開始すると、ここへ委譲される。ふたりが同じ問いの
-// カードを見て、各自「自分の考え」と「相手の考えの予想」を書き、両者送信で自動公開。
-// Deep(エピソード)の問いでは、さらにこの事案への賛成/反対と、相手の立場の予想をお互いやる。
+// 「Omoi Live」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
+// 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // 問いの本文は各端末が自分の couples.json のコピーから描画する(サーバーはIDだけ扱う)。
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion } from './question-engine.mjs';
+import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
-const MAX_ENTRY = 200;
+const MAX_DEEP_QUESTIONS = 3;
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const escapeHtml = escape;
 
@@ -30,12 +29,16 @@ let usedIds = [];
 let copyViewport = window.matchMedia(MOBILE_COPY_QUERY);
 let lastScreen = null;
 let notice = '';
-let draft = { questionId: null, thought: '', prediction: '', stance: '', stancePrediction: '' };
+let draft = { questionId: null, thought: '', stance: '', prediction: '', stancePrediction: '', deepIndex: -1, deepAnswer: '' };
 let active = false;
 let inputBound = false;
 let viewportBound = false;
 let announcer = null;
 let onStop = null; // Couplesオンラインをやめた時にapp.jsへ再描画してもらう
+let onEnd = null; // 保存済みのあそびかた(play-mode)を消してもらう
+let confirmingFinish = false;
+let ending = false;
+let endTimer = null;
 
 export function isCouplesOnlineActive() {
   return active;
@@ -43,13 +46,14 @@ export function isCouplesOnlineActive() {
 
 // --- 共通部品 ---------------------------------------------------------------
 
-function shell(content) {
+function shell(content, { canFinish = true } = {}) {
   const template = document.createElement('template');
-  template.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${content}${notices()}</main></div>`;
+  template.innerHTML = `<div class="site-shell">${header({ canFinish })}<main class="content-column selection-content">${content}${notices()}</main></div>`;
   app.replaceChildren(template.content);
 }
-function header() {
-  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions"><button class="text-button" data-action="online-leave" type="button">オンラインをやめる</button></span></header>`;
+function header({ canFinish = true } = {}) {
+  const finish = canFinish ? '<button class="text-button" data-action="online-finish" type="button">今日はここまでにする</button>' : '';
+  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions">${finish}</span></header>`;
 }
 function notices() {
   return notice ? `<p class="selection-note" role="status">${escapeHtml(notice)}</p>` : '';
@@ -72,13 +76,39 @@ function announceOnline(message) {
   announcer.textContent = message;
 }
 
+// 深い問いは「あなたはどう考える？」(カード裏の共通の問い)より後ろを使う。
+// データ上は最大3問。Deepの出来事質問は shared/followups/couples.json の
+// discussionQuestions がカードへマージされている。
+function deepPromptsFor(card) {
+  if (!card) return [];
+  const prompts = discussionPromptsForQuestion(card, 'couples');
+  const start = prompts[0] === COUPLES_SHARED_DISCUSSION_OPENING ? 1 : 0;
+  return prompts.slice(start, start + MAX_DEEP_QUESTIONS);
+}
+
 // --- 画面 -------------------------------------------------------------------
 
 function render() {
-  if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>');
-  if (view.screen === 'waiting') return waitingScreen(view);
-  if (view.screen === 'writing') return writingScreen(view);
-  return revealedScreen(view);
+  if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
+  if (ending) return shell('<h1 class="page-title">今日はここまで</h1><p class="page-intro" role="status">ルームを終了しています…</p>', { canFinish: false });
+  if (confirmingFinish) return finishWarningScreen();
+  switch (view.screen) {
+    case 'waiting': return waitingScreen(view);
+    case 'writing': return writingScreen(view);
+    case 'predicting': return predictingScreen(view);
+    case 'revealed': return revealedScreen(view);
+    case 'deep-writing': return deepWritingScreen(view);
+    case 'deep-revealed': return deepRevealedScreen(view);
+    case 'ended': return endedScreen(view);
+    default: return waitingScreen(view);
+  }
+}
+
+function finishWarningScreen() {
+  shell(`<h1 class="page-title">今日はここまでにしますか？</h1>
+    <p class="page-intro">ルームを終了すると、ふたりとも最初の画面に戻ります。今日の答えは、結果画面で振り返れます。</p>
+    <div class="finish-actions"><button class="primary-button" data-action="online-confirm-finish" type="button">今日はここまでにする</button><button class="text-button" data-action="online-cancel-finish" type="button">まだ続ける</button></div>`, { canFinish: false });
+  app.querySelector('[data-action="online-cancel-finish"]')?.focus({ preventScroll: true });
 }
 
 function waitingScreen(v) {
@@ -126,82 +156,296 @@ function partnerConnectionNote(v) {
 }
 
 function writingStatusText(v) {
-  return v.partnerSubmitted
-    ? '相手は記入ずみです。あなたの記入で自動公開します。公開までは送り直せます。'
-    : '相手の記入を待って、ふたりぶんを自動で公開します。公開までは送り直せます。';
+  const sent = Boolean(v.ownEntry);
+  const edited = sent && (v.ownEntry.thought !== draft.thought || (v.deep && v.ownEntry.stance !== draft.stance));
+  if (sent && edited) {
+    return v.partnerSubmitted
+      ? '送信済みの意見から変更があります。送り直すと、相手も送信済みなので予想の画面へ進みます。'
+      : '送信済みの意見から変更があります。「意見を送り直す」で更新できます。';
+  }
+  if (sent) {
+    return v.partnerSubmitted
+      ? 'あなたも相手も送信済みです。まもなく予想の画面へ進みます。'
+      : 'あなたの意見は送信済みです。相手の記入を待っています。公開までは送り直せます。';
+  }
+  if (v.partnerSubmitted) return '相手は送信済みです。あなたが送ると予想の画面へ進みます。';
+  return 'まだ送信していません。ふたりとも送ると、相手の予想を書く画面へ進みます。';
+}
+
+function writingStatusMarkup(v) {
+  const sent = Boolean(v.ownEntry);
+  const edited = sent && (v.ownEntry.thought !== draft.thought || (v.deep && v.ownEntry.stance !== draft.stance));
+  const chip = sent ? `<span class="online-tag you">${edited ? '送信済み・変更あり' : '送信済み'}</span> ` : '';
+  return `${chip}${escape(writingStatusText(v))}`;
 }
 
 function writingScreen(v) {
   const card = cardById(v.questionId);
   const deep = v.deep === true;
-  const fields = deep
-    ? `<div class="couples-form-block"><p class="online-reason-label">この事案に賛成？反対？</p>${stanceButtons('自分の立場', draft.stance)}</div>
-       <div class="online-reason"><p class="online-reason-label">あなたの考え</p><textarea id="couples-thought" maxlength="200" placeholder="ふたりの事案を、あなたはこう考える">${escape(draft.thought)}</textarea></div>
-       <div class="couples-form-block"><p class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
-    : `<div class="online-reason"><p class="online-reason-label">あなたの考え</p><textarea id="couples-thought" maxlength="200" placeholder="この問いについて、あなたはどう思っている？">${escape(draft.thought)}</textarea></div>
-       <div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
+  const stance = deep
+    ? `<div class="couples-form-block"><p class="online-reason-label">この事案に賛成？反対？</p>${stanceButtons('自分の立場', draft.stance)}</div>`
+    : '';
   shell(`<p class="progress" aria-label="オンラインセッション">オンライン<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, false)}
-    <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}<div class="selection-actions"><button class="primary-button" data-action="online-submit" type="button">答えを送る</button></div>
-    <p class="selection-note couples-writing-status">${writingStatusText(v)}</p>`);
+    <div class="online-partner-status">${partnerConnectionNote(v)}</div>${stance}
+    <div class="online-reason"><p class="online-reason-label">あなたの意見</p><textarea id="couples-thought" maxlength="200" placeholder="${deep ? 'この事案を、あなたはどう考える？' : 'この問いについて、あなたはどう思っている？'}">${escape(draft.thought)}</textarea></div>
+    <div class="selection-actions"><button class="primary-button${v.ownEntry ? ' is-sent' : ''}" data-action="online-submit-entry" type="button">${v.ownEntry ? '意見を送り直す' : '意見を送る'}</button></div>
+    <p class="selection-note couples-writing-status" role="status">${writingStatusMarkup(v)}</p>`);
+  syncSubmitState();
+}
+
+function predictionStatusText(v) {
+  const sent = Boolean(v.ownPrediction);
+  const edited = sent && (v.deep
+    ? v.ownPrediction.stancePrediction !== draft.stancePrediction
+    : v.ownPrediction.prediction !== draft.prediction);
+  if (sent && edited) {
+    return v.partnerPredictionSubmitted
+      ? '送信済みの予想から変更があります。送り直すと、相手も送信済みなので公開されます。'
+      : '送信済みの予想から変更があります。「予想を送り直す」で更新できます。';
+  }
+  if (sent) {
+    return v.partnerPredictionSubmitted
+      ? 'あなたも相手も送信済みです。まもなく公開されます。'
+      : 'あなたの予想は送信済みです。相手の記入を待っています。公開までは送り直せます。';
+  }
+  if (v.partnerPredictionSubmitted) return '相手は送信済みです。あなたが送ると公開されます。';
+  return 'まだ送信していません。ふたりとも送ると答えが公開されます。';
+}
+
+function predictionStatusMarkup(v) {
+  const sent = Boolean(v.ownPrediction);
+  const edited = sent && (v.deep
+    ? v.ownPrediction.stancePrediction !== draft.stancePrediction
+    : v.ownPrediction.prediction !== draft.prediction);
+  const chip = sent ? `<span class="online-tag you">${edited ? '送信済み・変更あり' : '送信済み'}</span> ` : '';
+  return `${chip}${escape(predictionStatusText(v))}`;
+}
+
+function predictingScreen(v) {
+  const card = cardById(v.questionId);
+  const deep = v.deep === true;
+  const own = v.ownEntry
+    ? `<section class="online-own-note" aria-label="あなたの意見"><p class="online-reason-label">あなたの意見</p>${deep && v.ownEntry.stance ? `<span class="online-tag you">${escape(v.ownEntry.stance)}</span> ` : ''}<p class="couples-entry-text">${escape(v.ownEntry.thought)}</p></section>`
+    : '';
+  const fields = deep
+    ? `<div class="couples-form-block"><p class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
+    : `<div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
+  shell(`<p class="progress" aria-label="オンラインセッション">相手の予想<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, false)}
+    <p class="selection-note">ふたりの意見がそろいました。${deep ? '相手の立場を' : '相手の考えを'}予想してみましょう。意見は公開まで隠れています。</p>
+    ${own}
+    <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}
+    <div class="selection-actions"><button class="primary-button${v.ownPrediction ? ' is-sent' : ''}" data-action="online-submit-prediction" type="button">${v.ownPrediction ? '予想を送り直す' : '予想を送る'}</button></div>
+    <p class="selection-note couples-prediction-status" role="status">${predictionStatusMarkup(v)}</p>`);
   syncSubmitState();
 }
 
 function revealedScreen(v) {
   const card = cardById(v.questionId);
-  const hint = card ? displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches) ?? discussionPromptsForQuestion(card, 'couples')[0] : '';
-  const rows = (v.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${v.deep ? `<span class="online-tag ${entry.stance === '賛成' ? 'host' : 'you'}">${entry.stance}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
-  const predictions = (v.entries ?? []).map(entry => {
+  const deep = v.deep === true;
+  const prompts = deep ? deepPromptsFor(card) : [];
+  const hasDeep = prompts.length > 0;
+  const rows = (v.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${deep && entry.stance ? `<span class="online-tag ${entry.stance === '賛成' ? 'stance-pro' : 'stance-con'}">${escape(entry.stance)}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
+  const predictions = (v.predictions ?? []).map(entry => {
     const partnerEntry = (v.entries ?? []).find(candidate => candidate.playerId !== entry.playerId);
-    const hit = v.deep && entry.stancePrediction && entry.stancePrediction === partnerEntry?.stance;
-    return `<li><strong>${escape(entry.name)}さんの予想</strong>${hit ? '<span class="online-tag host">的中</span>' : ''}${v.deep ? `<span class="online-tag offline">予想: ${escape(entry.stancePrediction ?? '')}</span>` : ''}<p class="couples-entry-text">${escape(entry.prediction ?? '')}</p></li>`;
+    const hit = deep && entry.stancePrediction && entry.stancePrediction === partnerEntry?.stance;
+    return `<li><strong>${escape(entry.name)}さんの予想</strong>${hit ? '<span class="online-tag hit">的中</span>' : ''}${deep ? `<span class="online-tag offline">予想: ${escape(entry.stancePrediction ?? '')}</span>` : ''}<p class="couples-entry-text">${escape(entry.prediction ?? '')}</p></li>`;
   }).join('');
+  const actions = v.you.host
+    ? hasDeep
+      ? `<button class="primary-button" data-action="online-start-deep" data-total="${prompts.length}" type="button">深い問いへ</button>`
+      : '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>'
+    : `<p class="selection-note">${hasDeep ? 'ホストが深い問いへ進みます。' : 'ホストが次を選びます。'}</p>`;
   shell(`<p class="progress" aria-label="オンラインセッション">ふたりの答え<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, true)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>
     <section class="us-discoveries" aria-labelledby="couples-thoughts-title"><h2 id="couples-thoughts-title">ふたりの考え</h2><ul class="couples-compare">${rows}</ul></section>
     <section class="us-discoveries" aria-labelledby="couples-predictions-title"><h2 id="couples-predictions-title">お互いの予想</h2><ul class="couples-compare">${predictions}</ul></section>
-    ${hint ? `<p class="selection-note">話し合いのヒント：${escapeHtml(hint)}</p>` : ''}
-    <div class="selection-actions">${v.you.host ? '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>' : '<p class="selection-note">ホストが次を選びます。</p>'}</div>`);
+    ${hasDeep ? `<p class="selection-note">このあと、深い問いを${prompts.length}問話します。</p>` : ''}
+    <div class="selection-actions">${actions}</div>
+    ${v.you.host && !hasDeep ? '<div class="selection-subactions"><button class="text-button" data-action="online-change-type" type="button">問いの種類を変えて選ぶ</button></div>' : ''}`);
   app.querySelector('#question-card')?.focus?.({ preventScroll: true });
 }
 
+function deepStatusText(v) {
+  const sent = Boolean(v.deepOwnAnswer);
+  const edited = sent && v.deepOwnAnswer !== draft.deepAnswer;
+  if (sent && edited) {
+    return v.deepPartnerSubmitted
+      ? '送信済みの答えから変更があります。送り直すと、相手も送信済みなので公開されます。'
+      : '送信済みの答えから変更があります。「答えを送り直す」で更新できます。';
+  }
+  if (sent) {
+    return v.deepPartnerSubmitted
+      ? 'あなたも相手も送信済みです。まもなく公開されます。'
+      : 'あなたの答えは送信済みです。相手の記入を待っています。';
+  }
+  if (v.deepPartnerSubmitted) return '相手は送信済みです。あなたが送ると公開されます。';
+  return 'まだ送信していません。ふたりとも送ると公開されます。';
+}
+
+function deepStatusMarkup(v) {
+  const sent = Boolean(v.deepOwnAnswer);
+  const edited = sent && v.deepOwnAnswer !== draft.deepAnswer;
+  const chip = sent ? `<span class="online-tag you">${edited ? '送信済み・変更あり' : '送信済み'}</span> ` : '';
+  return `${chip}${escape(deepStatusText(v))}`;
+}
+
+function deepWritingScreen(v) {
+  const card = cardById(v.questionId);
+  const prompts = deepPromptsFor(card);
+  const prompt = prompts[v.deepIndex] ?? '';
+  const total = v.deepTotal || prompts.length;
+  shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
+    <section class="online-deep" aria-labelledby="deep-question">
+      <p class="online-reason-label">深い問い</p>
+      <h1 id="deep-question" class="deep-question-text" tabindex="-1">${escape(prompt)}</h1>
+      <div class="online-reason"><p class="online-reason-label">あなたの答え</p><textarea id="couples-deep" maxlength="200" placeholder="この問いについて、あなたはどう考える？">${escape(draft.deepAnswer)}</textarea></div>
+      <div class="online-partner-status">${partnerConnectionNote(v)}</div>
+      <div class="selection-actions"><button class="primary-button${v.deepOwnAnswer ? ' is-sent' : ''}" data-action="online-submit-deep" type="button">${v.deepOwnAnswer ? '答えを送り直す' : '答えを送る'}</button></div>
+      <p class="selection-note couples-deep-status" role="status">${deepStatusMarkup(v)}</p>
+    </section>`);
+  syncSubmitState();
+}
+
+function deepRevealedScreen(v) {
+  const card = cardById(v.questionId);
+  const prompts = deepPromptsFor(card);
+  const prompt = prompts[v.deepIndex] ?? '';
+  const total = v.deepTotal || prompts.length;
+  const more = v.deepIndex + 1 < total;
+  const answers = (v.deepAnswers ?? []).map(answer => `<li><strong>${escape(answer.name)}</strong><p class="couples-entry-text">${escape(answer.answer)}</p></li>`).join('');
+  const action = v.you.host
+    ? more
+      ? '<button class="primary-button" data-action="online-next-deep" type="button">次の深い問いへ</button>'
+      : '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>'
+    : `<p class="selection-note">ホストが${more ? '次の深い問いへ' : '次の問いへ'}進みます。</p>`;
+  shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
+    <h1 class="deep-question-text">${escape(prompt)}</h1>
+    <section class="us-discoveries" aria-labelledby="deep-answers-title"><h2 id="deep-answers-title">ふたりの答え</h2><ul class="couples-compare">${answers}</ul></section>
+    <div class="selection-actions">${action}</div>`);
+  app.querySelector('.deep-question-text')?.focus?.({ preventScroll: true });
+}
+
+function recapMarkup(rounds) {
+  if (!rounds.length) return '';
+  return `<section class="us-discoveries couples-recap-section" aria-labelledby="recap-title"><h2 id="recap-title">今日の問い</h2><ul class="couples-recap">${rounds.map(round => {
+    const card = cardById(round.questionId);
+    const text = card ? (displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches) ?? card.text) : '';
+    const prompts = card && round.deep ? deepPromptsFor(card) : [];
+    const entries = (round.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${round.deep && entry.stance ? `<span class="online-tag ${entry.stance === '賛成' ? 'stance-pro' : 'stance-con'}">${escape(entry.stance)}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
+    const deep = (round.deepAnswers ?? []).map((answers, index) => {
+      const prompt = prompts[index];
+      if (!prompt || !answers.length) return '';
+      return `<div class="recap-deep"><p class="recap-deep-prompt">深い問い：${escape(prompt)}</p><ul class="couples-compare">${answers.map(answer => `<li><strong>${escape(answer.name)}</strong><p class="couples-entry-text">${escape(answer.answer)}</p></li>`).join('')}</ul></div>`;
+    }).join('');
+    return `<li><p class="recap-question">${escape(text)}</p><ul class="couples-compare">${entries}</ul>${deep}</li>`;
+  }).join('')}</ul></section>`;
+}
+
+function endedScreen(v) {
+  const rounds = v.rounds ?? [];
+  const partnerEnded = v.endedBy && v.you && v.endedBy !== v.you.id;
+  shell(`<h1 class="page-title">今日はここまで</h1>
+    <p class="page-intro">${rounds.length ? `${rounds.length}問、話しました。` : '今日はここまでにしました。'}</p>
+    ${partnerEnded ? '<p class="selection-note" role="status">相手が今日はここまでにしました。</p>' : ''}
+    ${recapMarkup(rounds)}
+    <div class="finish-actions"><button class="primary-button" data-action="online-reset" type="button">最初へ戻る</button></div>`, { canFinish: false });
+  app.querySelector('[data-action="online-reset"]')?.focus({ preventScroll: true });
+}
+
 function adoptDraft(next) {
-  if (next.screen !== 'writing') {
-    draft = { questionId: null, thought: '', prediction: '', stance: '', stancePrediction: '' };
+  if (next.screen === 'writing') {
+    if (draft.questionId !== next.questionId) {
+      draft = {
+        questionId: next.questionId,
+        thought: next.ownEntry?.thought ?? '',
+        stance: next.ownEntry?.stance ?? '',
+        prediction: '',
+        stancePrediction: '',
+        deepIndex: -1,
+        deepAnswer: '',
+      };
+    }
     return;
   }
-  if (draft.questionId !== next.questionId) {
-    draft = {
-      questionId: next.questionId,
-      thought: next.ownEntry?.thought ?? '',
-      prediction: next.ownEntry?.prediction ?? '',
-      stance: next.ownEntry?.stance ?? '',
-      stancePrediction: next.ownEntry?.stancePrediction ?? '',
-    };
+  if (next.screen === 'predicting') {
+    if (draft.questionId !== next.questionId || draft.phase !== 'predicting') {
+      draft = {
+        ...draft,
+        questionId: next.questionId,
+        prediction: next.ownPrediction?.prediction ?? '',
+        stancePrediction: next.ownPrediction?.stancePrediction ?? '',
+        phase: 'predicting',
+      };
+    }
+    return;
+  }
+  if (next.screen === 'deep-writing') {
+    if (draft.questionId !== next.questionId || draft.deepIndex !== next.deepIndex) {
+      draft = { ...draft, questionId: next.questionId, deepIndex: next.deepIndex, deepAnswer: next.deepOwnAnswer ?? '', phase: 'deep' };
+    }
   }
 }
 
+function refreshStatus(next) {
+  if (next.screen === 'writing') {
+    const status = app.querySelector('.couples-writing-status');
+    if (status) status.innerHTML = writingStatusMarkup(next);
+    const submit = app.querySelector('[data-action="online-submit-entry"]');
+    if (submit) {
+      submit.textContent = next.ownEntry ? '意見を送り直す' : '意見を送る';
+      submit.classList.toggle('is-sent', Boolean(next.ownEntry));
+    }
+  } else if (next.screen === 'predicting') {
+    const status = app.querySelector('.couples-prediction-status');
+    if (status) status.innerHTML = predictionStatusMarkup(next);
+    const submit = app.querySelector('[data-action="online-submit-prediction"]');
+    if (submit) {
+      submit.textContent = next.ownPrediction ? '予想を送り直す' : '予想を送る';
+      submit.classList.toggle('is-sent', Boolean(next.ownPrediction));
+    }
+  } else if (next.screen === 'deep-writing') {
+    const status = app.querySelector('.couples-deep-status');
+    if (status) status.innerHTML = deepStatusMarkup(next);
+    const submit = app.querySelector('[data-action="online-submit-deep"]');
+    if (submit) {
+      submit.textContent = next.deepOwnAnswer ? '答えを送り直す' : '答えを送る';
+      submit.classList.toggle('is-sent', Boolean(next.deepOwnAnswer));
+    }
+  }
+  const partnerStatus = app.querySelector('.online-partner-status');
+  if (partnerStatus) partnerStatus.innerHTML = partnerConnectionNote(next);
+  syncSubmitState();
+}
+
 function renderView(next, announce) {
-  const sameWritingTurn = view?.screen === 'writing' && next.screen === 'writing' && view.questionId === next.questionId;
+  const sameTurn = view
+    && next.screen === view.screen
+    && next.questionId === view.questionId
+    && (next.deepIndex ?? null) === (view.deepIndex ?? null);
   view = next;
   notice = '';
   adoptDraft(next);
-  if (sameWritingTurn) {
-    const status = app.querySelector('.couples-writing-status');
-    if (status) {
-      status.textContent = writingStatusText(next);
-      const partnerStatus = app.querySelector('.online-partner-status');
-      if (partnerStatus) partnerStatus.innerHTML = partnerConnectionNote(next);
-      if (announce) announceOnline(announce);
-      return;
-    }
+  if (next.screen === 'ended') {
+    clearEndFallback();
+    ending = false;
+    confirmingFinish = false;
+    clearSavedState();
   }
-  const changed = view.screen !== lastScreen;
-  lastScreen = view.screen;
+  if (sameTurn && ['writing', 'predicting', 'deep-writing'].includes(next.screen)) {
+    refreshStatus(next);
+    if (announce) announceOnline(announce);
+    return;
+  }
+  const changed = next.screen !== lastScreen;
+  lastScreen = next.screen;
   render();
   if (announce) announceOnline(announce);
   if (changed) {
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (view.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
+    if (next.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
+    else if (next.screen === 'predicting') app.querySelector('#couples-prediction')?.focus({ preventScroll: true });
+    else if (next.screen === 'deep-writing') app.querySelector('#couples-deep')?.focus({ preventScroll: true });
+    else if (next.screen === 'deep-revealed') app.querySelector('.deep-question-text')?.focus?.({ preventScroll: true });
     else focusQuestionCard(app.querySelector('#question-card'));
   }
 }
@@ -212,12 +456,41 @@ function send(msg) {
   socket?.send(msg);
 }
 
+function nextQuestionSelection() {
+  return chooseSessionQuestions(filterQuestions(questions, { intensity }), 1, new Set(usedIds));
+}
+
 function drawQuestion() {
-  const pool = filterQuestions(questions, { intensity });
-  const selection = chooseSessionQuestions(pool, 1, new Set(usedIds));
+  const selection = nextQuestionSelection();
   if (!selection.questions.length) { notice = '問いのプールが空です。'; render(); return; }
   usedIds = selection.usedIds;
   send({ type: 'set-question', questionId: selection.questions[0].id, deep: intensity === 'deep' });
+}
+
+// --- 終了 -------------------------------------------------------------------
+
+function clearSavedState() {
+  saveSession(null);
+  forgetRoomInUrl();
+  onEnd?.();
+}
+
+function clearEndFallback() {
+  if (endTimer) {
+    clearTimeout(endTimer);
+    endTimer = null;
+  }
+}
+
+function startEndFallback() {
+  clearEndFallback();
+  endTimer = setTimeout(() => {
+    endTimer = null;
+    if (!ending) return;
+    ending = false;
+    view = { ...(view ?? {}), screen: 'ended', questionId: null, endedBy: session?.playerId ?? null, rounds: [] };
+    render();
+  }, 3000);
 }
 
 // --- 開始・終了 -------------------------------------------------------------
@@ -292,9 +565,18 @@ function bindInputs() {
     if (!active) return;
     if (event.target.id === 'couples-thought') {
       draft.thought = event.target.value;
+      const status = app.querySelector('.couples-writing-status');
+      if (status && view) status.innerHTML = writingStatusMarkup(view);
       syncSubmitState();
     } else if (event.target.id === 'couples-prediction') {
       draft.prediction = event.target.value;
+      const status = app.querySelector('.couples-prediction-status');
+      if (status && view) status.innerHTML = predictionStatusMarkup(view);
+      syncSubmitState();
+    } else if (event.target.id === 'couples-deep') {
+      draft.deepAnswer = event.target.value;
+      const status = app.querySelector('.couples-deep-status');
+      if (status && view) status.innerHTML = deepStatusMarkup(view);
       syncSubmitState();
     }
   });
@@ -325,24 +607,68 @@ function bindInputs() {
       case 'online-draw':
         if (view?.players.length >= 2 && view.you.host) drawQuestion();
         return;
-      case 'online-submit': {
+      case 'online-submit-entry': {
         if (view?.screen !== 'writing') return;
-        const deep = view.deep === true;
         const thought = app.querySelector('#couples-thought')?.value.trim() ?? '';
-        const prediction = deep ? '' : app.querySelector('#couples-prediction')?.value.trim() ?? '';
-        const stance = deep ? app.querySelector('[data-stance="自分の立場"][aria-pressed="true"]')?.dataset.value ?? '' : '';
-        const stancePrediction = deep ? app.querySelector('[data-stance="相手の立場"][aria-pressed="true"]')?.dataset.value ?? '' : '';
-        send({ type: 'submit-entry', thought, prediction, stance, stancePrediction });
+        const stance = view.deep ? app.querySelector('[data-stance="自分の立場"][aria-pressed="true"]')?.dataset.value ?? '' : '';
+        send({ type: 'submit-entry', thought, stance });
         return;
       }
-      case 'online-next':
+      case 'online-submit-prediction': {
+        if (view?.screen !== 'predicting') return;
+        if (view.deep) {
+          const stancePrediction = app.querySelector('[data-stance="相手の立場"][aria-pressed="true"]')?.dataset.value ?? '';
+          send({ type: 'submit-prediction', stancePrediction });
+        } else {
+          const prediction = app.querySelector('#couples-prediction')?.value.trim() ?? '';
+          send({ type: 'submit-prediction', prediction });
+        }
+        return;
+      }
+      case 'online-start-deep': {
+        if (view?.screen !== 'revealed' || !view.you.host) return;
+        send({ type: 'start-deep', total: Number(button.dataset.total) || 0 });
+        return;
+      }
+      case 'online-submit-deep': {
+        if (view?.screen !== 'deep-writing') return;
+        const answer = app.querySelector('#couples-deep')?.value.trim() ?? '';
+        send({ type: 'submit-deep', answer });
+        return;
+      }
+      case 'online-next-deep':
+        if (view?.screen === 'deep-revealed' && view.you.host) send({ type: 'next-deep' });
+        return;
+      case 'online-next': {
+        const selection = nextQuestionSelection();
+        if (!selection.questions.length) { notice = '問いのプールが空です。'; render(); return; }
+        usedIds = selection.usedIds;
+        send({ type: 'next', questionId: selection.questions[0].id, deep: intensity === 'deep' });
+        return;
+      }
+      case 'online-change-type':
         send({ type: 'next' });
         return;
-      case 'online-leave': {
-        const roomCode = stopCouplesOnline();
-        onStop?.('', roomCode);
+      case 'online-finish':
+        confirmingFinish = true;
+        render();
         return;
-      }
+      case 'online-cancel-finish':
+        confirmingFinish = false;
+        render();
+        return;
+      case 'online-confirm-finish':
+        confirmingFinish = false;
+        ending = true;
+        clearSavedState();
+        send({ type: 'end' });
+        startEndFallback();
+        render();
+        return;
+      case 'online-reset':
+        stopCouplesOnline();
+        onStop?.('', '', true, true);
+        return;
       default:
         return;
     }
@@ -350,18 +676,34 @@ function bindInputs() {
 }
 
 function syncSubmitState() {
-  if (view?.screen !== 'writing') return;
-  const deep = view.deep === true;
-  const thought = app.querySelector('#couples-thought')?.value.trim() ?? '';
-  const button = app.querySelector('[data-action="online-submit"]');
-  if (!button) return;
-  if (deep) {
-    const stance = app.querySelector('[data-stance="自分の立場"][aria-pressed="true"]')?.dataset.value ?? '';
-    const stancePrediction = app.querySelector('[data-stance="相手の立場"][aria-pressed="true"]')?.dataset.value ?? '';
-    button.disabled = !(stance && thought && stancePrediction);
-  } else {
-    const prediction = app.querySelector('#couples-prediction')?.value.trim() ?? '';
-    button.disabled = !(thought && prediction);
+  if (!view) return;
+  if (view.screen === 'writing') {
+    const thought = app.querySelector('#couples-thought')?.value.trim() ?? '';
+    const button = app.querySelector('[data-action="online-submit-entry"]');
+    if (!button) return;
+    if (view.deep) {
+      const stance = app.querySelector('[data-stance="自分の立場"][aria-pressed="true"]')?.dataset.value ?? '';
+      button.disabled = !(stance && thought);
+    } else {
+      button.disabled = !thought;
+    }
+    return;
+  }
+  if (view.screen === 'predicting') {
+    const button = app.querySelector('[data-action="online-submit-prediction"]');
+    if (!button) return;
+    if (view.deep) {
+      const stance = app.querySelector('[data-stance="相手の立場"][aria-pressed="true"]')?.dataset.value ?? '';
+      button.disabled = !stance;
+    } else {
+      const prediction = app.querySelector('#couples-prediction')?.value.trim() ?? '';
+      button.disabled = !prediction;
+    }
+    return;
+  }
+  if (view.screen === 'deep-writing') {
+    const button = app.querySelector('[data-action="online-submit-deep"]');
+    if (button) button.disabled = !(app.querySelector('#couples-deep')?.value.trim() ?? '');
   }
 }
 
@@ -369,8 +711,9 @@ function syncSubmitState() {
 
 // オンラインセッションを開始する。code が空ならホストとして部屋を作り、
 // 入力されていればその部屋に参加する。questions/copies/intensity は選択UIの状態。
-export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped }) {
+export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded }) {
   onStop = onStopped ?? null;
+  onEnd = onEnded ?? null;
   app = appElement;
   questions = pool;
   displayCopies = copies;
@@ -380,8 +723,11 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   notice = '';
   view = null;
   active = true;
+  confirmingFinish = false;
+  ending = false;
+  clearEndFallback();
   bindInputs();
-  shell('<h1 class="page-title">ルームに接続しています。</h1>');
+  shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   session = await createOrJoin(code, name);
   if (!session) {
     const err = notice;
@@ -404,8 +750,9 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
 }
 
 // 再読み込み時の復帰: 保存済みセッションがあれば同じ座席に戻る。
-export async function resumeCouplesOnline({ questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped }) {
+export async function resumeCouplesOnline({ questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded }) {
   onStop = onStopped ?? null;
+  onEnd = onEnded ?? null;
   const saved = readSavedSession();
   if (!saved?.roomId || !saved?.playerId) return false;
   app = appElement;
@@ -417,10 +764,13 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
   notice = '';
   view = null;
   active = true;
+  confirmingFinish = false;
+  ending = false;
+  clearEndFallback();
   session = saved;
   rememberRoomInUrl(saved.roomId);
   bindInputs();
-  shell('<h1 class="page-title">ルームに接続しています。</h1>');
+  shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   view = await fetchOnlineView({ apiBase, roomId: saved.roomId, playerId: saved.playerId });
   if (!view) {
     active = false;
@@ -443,7 +793,10 @@ export function stopCouplesOnline() {
   active = false;
   notice = '';
   lastScreen = null;
-  draft = { questionId: null, thought: '', prediction: '', stance: '', stancePrediction: '' };
+  confirmingFinish = false;
+  ending = false;
+  clearEndFallback();
+  draft = { questionId: null, thought: '', stance: '', prediction: '', stancePrediction: '', deepIndex: -1, deepAnswer: '' };
   saveSession(null);
   return roomId;
 }
