@@ -73,7 +73,9 @@ async function verifyTurnstile(env, token, expectedAction, clientIp) {
     if (!res.ok) return false;
     const result = await res.json();
     if (result.success !== true) return false;
-    if (!hostnames.includes(result.hostname)) return false;
+    // テストキー (result_with_testing_key) のときは hostname チェックをスキップ。
+    const testingKey = result?.metadata?.result_with_testing_key === true;
+    if (!testingKey && hostnames.length > 0 && !hostnames.includes(result.hostname)) return false;
     if (expectedAction && result.action && result.action !== expectedAction) return false;
     return true;
   } catch {
