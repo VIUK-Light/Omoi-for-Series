@@ -9,6 +9,7 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-4";
+import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
@@ -91,6 +92,8 @@ let liveAction = null;
 let onlineRoomCode = roomParam ? roomParam.trim().toUpperCase() : "";
 let onlineName = "";
 let onlineError = "";
+let turnstileSiteKey = "1x00000000000000000000AA";
+let turnstileToken = "";
 
 if (audience === "couples") {
   if (onlineRoomCode) {
@@ -232,16 +235,45 @@ function renderLiveActionChoice() {
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">Omoi Live</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "ルームコードを発行して相手を待つ" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
 }
 
+async function mountTurnstileSlots(action) {
+  const apiBase = location.port && location.port !== "8790" ? `${location.protocol}//${location.hostname}:8790` : "";
+  turnstileSiteKey = await fetchSiteKey(apiBase);
+  // dev (secret 未設定) では検証をスキップし、ボタンを即有効化する。
+  let enabled = false;
+  try {
+    const res = await fetch(`${apiBase}/api/config`, { cache: "no-cache" });
+    if (res.ok) { const d = await res.json(); enabled = Boolean(d.turnstileEnabled); }
+  } catch { /* treat as disabled (skip) */ }
+  const btn = app.querySelector("#live-submit");
+  if (!enabled) {
+    turnstileToken = "dev-bypass";
+    if (btn) btn.disabled = false;
+    return;
+  }
+  const enable = () => { if (btn) btn.disabled = !turnstileToken; };
+  ensureScript().then(() => { const tryMount = () => {
+    if (!window.turnstile) { setTimeout(tryMount, 200); return; }
+    mountSlots({ sitekey: turnstileSiteKey, action, onToken: (t) => { turnstileToken = t; enable(); } });
+    enable();
+  };
+  tryMount();
+  }).catch(() => { turnstileToken = "dev-bypass"; if (btn) btn.disabled = false; });
+}
+
 function renderLiveCreate() {
   const canCreate = loadState === "ready" && questions.length > 0;
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋を作る</h1><p class="page-intro">ルームを作って、発行されたコードを相手に伝えます。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div></div>${modeControls({ includeStyle: false })}${err}<div class="online-form-actions"><button class="primary-button" data-action="start-live-create" type="button" ${canCreate ? "" : "disabled"}>部屋を作る <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(selectedPool())}</main>${footer()}</div>`;
+  turnstileToken = "";
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋を作る</h1><p class="page-intro">ルームを作って、発行されたコードを相手に伝えます。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend><div class="turnstile-slot" data-action="create-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p></div></div>${modeControls({ includeStyle: false })}${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-create" type="button" disabled>部屋を作る <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(selectedPool())}</main>${footer()}</div>`;
+  mountTurnstileSlots("create-room");
 }
 
 function renderLiveJoin() {
   const canJoin = loadState === "ready" && questions.length > 0;
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋に合流する</h1><p class="page-intro">相手から共有されたルームコードを入力してください。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">ルームコード</legend><input class="online-join-input" id="couples-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off"></div></div><p class="selection-note">途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。</p>${err}<div class="online-form-actions"><button class="primary-button" data-action="start-live-join" type="button" ${canJoin ? "" : "disabled"}>合流する <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(questions)}</main>${footer()}</div>`;
+  turnstileToken = "";
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋に合流する</h1><p class="page-intro">相手から共有されたルームコードを入力してください。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">ルームコード</legend><input class="online-join-input" id="couples-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend><div class="turnstile-slot" data-action="join-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p></div></div><p class="selection-note">途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。</p>${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-join" type="button" disabled>合流する <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(questions)}</main>${footer()}</div>`;
+  mountTurnstileSlots("join-room");
 }
 
 function renderSelection() {
@@ -590,8 +622,10 @@ app.addEventListener("click", (event) => {
         app.querySelector("#couples-online-name")?.focus({ preventScroll: true });
         break;
       }
+      if (!turnstileToken) { onlineError = "bot 確認を完了してください。"; render(); break; }
       onlineError = "";
-      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded });
+      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
+      resetAllSlots();
       break;
     }
     case "start-live-join": {
@@ -604,8 +638,10 @@ app.addEventListener("click", (event) => {
         app.querySelector(!name ? "#couples-online-name" : "#couples-online-code")?.focus({ preventScroll: true });
         break;
       }
+      if (!turnstileToken) { onlineError = "bot 確認を完了してください。"; render(); break; }
       onlineError = "";
-      startCouplesOnline({ code, name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded });
+      startCouplesOnline({ code, name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
+      resetAllSlots();
       break;
     }
     case "start":

@@ -52,6 +52,35 @@ function handleRoomSocket(request, env, url) {
   return roomStub(env, roomId).fetch(request);
 }
 
+
+async function verifyTurnstile(env, token, expectedAction, clientIp) {
+  const secret = env.TURNSTILE_SECRET;
+  if (!secret) return true; // dev: secret 未設定ならスキップ
+  if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  const hostnames = (env.TURNSTILE_HOSTNAMES || '')
+    .split(',').map(h => h.trim()).filter(Boolean);
+  if (hostnames.length === 0) return true; // hostnames 未設定なら hostname チェックをスキップ (dev)
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        secret,
+        response: token,
+        remoteip: clientIp || '',
+      }),
+    });
+    if (!res.ok) return false;
+    const result = await res.json();
+    if (result.success !== true) return false;
+    if (!hostnames.includes(result.hostname)) return false;
+    if (expectedAction && result.action && result.action !== expectedAction) return false;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 async function handleApi(request, env, url) {
   const path = url.pathname;
 
@@ -60,6 +89,8 @@ async function handleApi(request, env, url) {
       maxPlayers: Number(env.MAX_PLAYERS) || 6,
       voiceMaxSeconds: Number(env.VOICE_MAX_SECONDS) || 30,
       voiceAvailable: Boolean(env.VOICE),
+      turnstileSiteKey: env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
+      turnstileEnabled: Boolean(env.TURNSTILE_SECRET),
     });
   }
 
@@ -69,6 +100,9 @@ async function handleApi(request, env, url) {
     if (blocked) return blocked;
     const body = await request.json().catch(() => ({}));
     const kind = body.kind === 'couples' ? 'couples' : 'us';
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
+    if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
     const roomId = generateRoomCode();
     await roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
       method: 'POST',
@@ -84,6 +118,9 @@ async function handleApi(request, env, url) {
     const body = await request.json().catch(() => ({}));
     const { roomId, name } = body;
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'ルームコードを確認してください。' }, 400);
+    const ip = request.headers.get('CF-Connecting-IP') || '';
+    const ok = await verifyTurnstile(env, body.turnstileToken, 'join-room', ip);
+    if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
     return roomStub(env, roomId).fetch(new Request('http://internal/internal/join', {
       method: 'POST',
       body: JSON.stringify({ name }),

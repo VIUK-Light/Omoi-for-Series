@@ -27,3 +27,7 @@ bucket_name = "omoi-for-us-voice"
 ENVIRONMENT = "development"
 MAX_PLAYERS = "6"
 VOICE_MAX_SECONDS = "30"
+# Turnstile (bot 検出)。本番ではダッシュボードで作成したサイトキーとホスト名を設定する。
+# TURNSTILE_SITE_KEY = ""
+# TURNSTILE_HOSTNAMES = "omoi-for.viuk-light.org"
+# TURNSTILE_SECRET は `wrangler secret put TURNSTILE_SECRET` で登録する (chat には出さない)。

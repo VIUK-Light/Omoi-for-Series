@@ -5,6 +5,7 @@
 import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
 import { questionCardFrameMarkup, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
+import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
 const LARGE_TEXT_KEY = 'omoi-for-us:large-text';
@@ -50,6 +51,8 @@ export function createUsOnlineController({
   let rounds = 1;
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
   let joinName = '';
+  let turnstileToken = '';
+  let turnstileSiteKey = '1x00000000000000000000AA';
   let mainDraft = { turn: -1, choice: null, reason: '' };
   let guessDraft = { turn: -1, choice: null, reason: '', voice: null };
   let recorder = null;
@@ -123,25 +126,55 @@ export function createUsOnlineController({
     return `<button class="choice-card mode-card" data-action="${action}" type="button"><span class="choice-copy"><strong>${escape(title)}</strong><small>${escape(description)}</small></span><span class="mode-card-arrow" aria-hidden="true">→</span></button>`;
   }
 
+  async function mountTurnstileForUs(action) {
+    turnstileSiteKey = await fetchSiteKey(API_BASE);
+    let enabled = false;
+    try {
+      const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-cache' });
+      if (res.ok) { const d = await res.json(); enabled = Boolean(d.turnstileEnabled); }
+    } catch { /* treat as disabled (skip) */ }
+    const btn = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]');
+    if (!enabled) {
+      turnstileToken = 'dev-bypass';
+      if (btn) btn.disabled = false;
+      return;
+    }
+    const enable = () => { if (btn) btn.disabled = !turnstileToken; };
+    ensureScript().then(() => {
+      const tryMount = () => {
+        if (!window.turnstile) { setTimeout(tryMount, 200); return; }
+        mountSlots({ sitekey: turnstileSiteKey, action, onToken: (t) => { turnstileToken = t; enable(); } });
+        enable();
+      };
+      tryMount();
+    }).catch(() => { turnstileToken = 'dev-bypass'; if (btn) btn.disabled = false; });
+  }
+
   function startLobby() {
     const backToMode = onExit
       ? '<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button>'
       : `<a class="us-text-link" href="${escape(backHref)}">← あそびかたに戻る</a>`;
 
     if (liveAction === 'create') {
+      turnstileToken = '';
       shell(`<h1 class="us-page-title" tabindex="-1">部屋を作る</h1><p class="us-intro">作った人が種類と周回数を選んで始めます。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
-        <div class="us-start">${primary('部屋を作る', 'create-room')}</div>
+        <fieldset class="us-fieldset"><legend>bot 確認</legend><div class="turnstile-slot" data-action="create-room"></div></fieldset>
+        <div class="us-start">${primary('部屋を作る', 'create-room', 'disabled')}</div>
         <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
+      mountTurnstileForUs('create-room');
       return;
     }
 
     if (liveAction === 'join') {
+      turnstileToken = '';
       shell(`<h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">ホストから共有されたルームコードを入力して参加します。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
-        <div class="us-start">${primary('合流する', 'join-room')}</div>
+        <fieldset class="us-fieldset"><legend>bot 確認</legend><div class="turnstile-slot" data-action="join-room"></div></fieldset>
+        <div class="us-start">${primary('合流する', 'join-room', 'disabled')}</div>
         <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
+      mountTurnstileForUs('join-room');
       if (joinCode) app.querySelector('#online-name')?.focus({ preventScroll: true });
       return;
     }
@@ -347,9 +380,10 @@ export function createUsOnlineController({
   }
 
   async function createRoom() {
+    if (!turnstileToken) { notice = 'bot 確認を完了してください。'; render(); return; }
     let res;
     try {
-      res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST' });
+      res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstileToken }) });
     } catch {
       notice = 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。';
       render();
@@ -362,11 +396,12 @@ export function createUsOnlineController({
 
   async function joinRoom(roomId) {
     let res;
+    if (!turnstileToken) { notice = 'bot 確認を完了してください。'; render(); return; }
     try {
       res = await fetch(`${API_BASE}/api/room/join`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roomId, name: joinName }),
+        body: JSON.stringify({ roomId, name: joinName, turnstileToken }),
       });
     } catch {
       notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
@@ -375,6 +410,8 @@ export function createUsOnlineController({
     }
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { notice = data.error || '参加に失敗しました。'; render(); return; }
+    resetAllSlots();
+    turnstileToken = '';
     saveSession({ roomId, playerId: data.playerId, name: joinName.trim() });
     lastScreen = null;
     view = await fetchView();

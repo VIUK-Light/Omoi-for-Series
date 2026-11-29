@@ -518,15 +518,15 @@ function forgetRoomInUrl() {
   history.replaceState(null, '', url);
 }
 
-async function createOrJoin(code, name) {
+async function createOrJoin(code, name, turnstileToken = '') {
   try {
     if (!code) {
-      const res = await fetch(`${apiBase}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'couples' }) });
+      const res = await fetch(`${apiBase}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'couples', turnstileToken }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { notice = data.error || 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。'; return null; }
       code = data.roomId;
     }
-    const res = await fetch(`${apiBase}/api/room/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId: code, name }) });
+    const res = await fetch(`${apiBase}/api/room/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId: code, name, turnstileToken }) });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { notice = data.error || '参加に失敗しました。'; return null; }
     return { roomId: code, playerId: data.playerId, name: name.trim(), intensity };
@@ -711,7 +711,7 @@ function syncSubmitState() {
 
 // オンラインセッションを開始する。code が空ならホストとして部屋を作り、
 // 入力されていればその部屋に参加する。questions/copies/intensity は選択UIの状態。
-export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded }) {
+export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded, turnstileToken = '' }) {
   onStop = onStopped ?? null;
   onEnd = onEnded ?? null;
   app = appElement;
@@ -728,7 +728,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   clearEndFallback();
   bindInputs();
   shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
-  session = await createOrJoin(code, name);
+  session = await createOrJoin(code, name, turnstileToken);
   if (!session) {
     const err = notice;
     active = false;
