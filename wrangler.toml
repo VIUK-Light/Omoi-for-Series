@@ -16,7 +16,7 @@ bindings = [
 
 [[migrations]]
 tag = "v1"
-new_classes = ["Room"]
+new_sqlite_classes = ["Room"]
 
 # Ephemeral room-scoped voice recordings. Never deployed until Us is approved.
 # R2 (音声録音の共有) はアカウントで未有効化のため一時的に無効化。
