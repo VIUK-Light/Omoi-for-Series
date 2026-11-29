@@ -19,9 +19,11 @@ tag = "v1"
 new_classes = ["Room"]
 
 # Ephemeral room-scoped voice recordings. Never deployed until Us is approved.
-[[r2_buckets]]
-binding = "VOICE"
-bucket_name = "omoi-for-us-voice"
+# R2 (音声録音の共有) はアカウントで未有効化のため一時的に無効化。
+# 有効化後は下記を元に戻す。
+# [[r2_buckets]]
+# binding = "VOICE"
+# bucket_name = "omoi-for-us-voice"
 
 [vars]
 ENVIRONMENT = "development"
