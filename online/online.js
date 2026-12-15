@@ -1,7 +1,7 @@
 // Standalone entry point for /online/ (Omoi for Us — Omoi Live).
 // Reuses the shared Us Omoi Live controller in ../us/us-online.mjs.
 import { playableCards } from '../us/deck.mjs';
-import { createUsOnlineController } from '../us/us-online.mjs?v=us-live-2';
+import { createUsOnlineController } from '../us/us-online.mjs?v=us-sync-live-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 const app = document.querySelector('#us-app');

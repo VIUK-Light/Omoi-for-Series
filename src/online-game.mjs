@@ -7,6 +7,8 @@
 // answers 賛成/反対 with a brief reason (hidden), and everyone else predicts
 // the choice plus what the main player must be thinking. One reveal shows the
 // answer, the real reason and every prediction side by side.
+import { handleSyncMessage, syncView } from './us-sync-game.mjs';
+
 const AUDIENCES = ['family', 'friends'];
 const ROUNDS = [1, 5, 10];
 const MAX_REASON = 100;
@@ -149,6 +151,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   if (!room || !room.players.some(player => player.id === playerId)) return result;
   const game = room.game;
   const type = msg?.type;
+  if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg);
   if (!game) {
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
     return result;
@@ -287,6 +290,7 @@ export function viewFor(room, playerId, cards) {
     rounds: game ? game.rounds : room.rounds,
   };
   if (!game) return view;
+  if (game.mode === 'sync') return { ...view, ...syncView(room) };
   const main = room.players[game.turnIndex % room.players.length];
   const turn = room.guesses[game.turnIndex] || {};
   const guesserIds = room.players.filter(player => player.id !== main.id).map(player => player.id);
