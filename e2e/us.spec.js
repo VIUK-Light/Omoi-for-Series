@@ -145,6 +145,26 @@ for (const deck of ['family', 'friends']) test(`both archived ${deck} routes pre
   }
 });
 
+test('a Live invitation does not discard or get blocked by a saved offline game', async ({ page }) => {
+  await start(page);
+  await reveal(page);
+  const saved = await snapshot(page);
+  await page.route('https://challenges.cloudflare.com/**', route => route.abort());
+  await page.goto('/us/?room=ABCDEF');
+  await expect(page.getByRole('heading', { name: '部屋に合流する' })).toBeVisible();
+  await expect(page.locator('#online-code')).toHaveValue('ABCDEF');
+  expect(await snapshot(page)).toEqual(saved);
+
+  await page.locator('[data-action="back-to-live-action"]').click();
+  await page.locator('[data-action="back-to-mode"]').click();
+  await page.locator('[data-action="resume"]').click();
+  await expect(page.locator('.us-revealed .us-choice-number')).toBeVisible();
+  expect(new URL(page.url()).searchParams.has('room')).toBe(false);
+  await page.reload();
+  await expect(page.locator('.us-revealed .us-choice-number')).toBeVisible();
+  expect(await snapshot(page)).toEqual(saved);
+});
+
 test('two players can resume a revealed answer and replay', async ({ page }) => {
   await start(page); await reveal(page);
   await page.reload();
