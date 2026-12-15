@@ -42,3 +42,18 @@
 .online-main-reason-text { font-size: 16px; font-weight: 700; line-break: strict; line-height: 1.75; margin: 6px 0 0; overflow-wrap: anywhere; }
 .online-review-answer { color: #625c54; font-size: 13px; line-height: 1.7; margin: 8px 0 0; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { .online-record-button.is-recording svg { animation: none; } }
+
+@media (prefers-color-scheme: dark) {
+  .online-tag.you { background: var(--primary); color: var(--on-primary); }
+  .online-join-form input, .online-reason input, .online-reason textarea, .online-record-button {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .online-join-form input:focus-visible, .online-reason input:focus-visible, .online-reason textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .online-reason-label, .online-guess-reason, .online-review-answer { color: var(--muted); }
+  .online-record-button.is-recording { border-color: var(--danger); color: var(--danger); }
+  .online-record-button svg, .online-record-button.is-recording svg { fill: currentColor; }
+}

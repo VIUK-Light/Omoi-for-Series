@@ -1,0 +1,81 @@
+const { test, expect } = require('@playwright/test');
+
+const pageDark = 'rgb(22, 24, 27)';
+const surface = 'rgb(32, 35, 39)';
+const ink = 'rgb(240, 240, 238)';
+const muted = 'rgb(185, 185, 181)';
+
+test.use({ colorScheme: 'dark', reducedMotion: 'reduce' });
+test.beforeEach(async ({ page }) => {
+  await page.route('https://**/*', route => route.abort());
+});
+
+test('hub, guides and retired Family/Friends links follow the device theme', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
+  await expect(page.locator('body')).toHaveCSS('background-color', pageDark);
+  await expect(page.locator('.hub-lead')).toHaveCSS('color', muted);
+  const colors = await page.locator('.hub-links .brand-target').evaluateAll(links =>
+    links.map(link => getComputedStyle(link).color));
+  expect(new Set(colors).size).toBe(4);
+
+  for (const path of ['/howto.html', '/adults/howto.html', '/self-care/howto.html', '/couples/howto.html',
+    '/family/', '/family/howto.html', '/friends/', '/friends/howto.html', '/us/howto.html']) {
+    await page.goto(path);
+    await expect(page.locator('body')).toHaveCSS('background-color', pageDark);
+    await expect(page.locator('h1')).toHaveCSS('color', ink);
+    if (/^\/(family|friends)\//.test(path)) {
+      await expect(page.locator('.us-prose .us-primary')).toHaveCSS('color', 'rgb(23, 26, 29)');
+    }
+  }
+});
+
+for (const series of ['couples', 'adults', 'self-care']) {
+  test(series + ': dark settings, warning and both card faces; switching back keeps the card', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/' + series + '/');
+    if (series === 'couples') await page.locator('[data-action="choose-offline"]').click();
+    const start = page.locator('[data-action="start"]');
+    await expect(start).toBeEnabled();
+    const deep = page.locator('[data-intensity="deep"]');
+    await deep.press('Enter');
+    await expect(deep).toHaveCSS('outline-style', 'solid');
+    const tint = await deep.evaluate(choice => getComputedStyle(choice).backgroundColor);
+    expect(tint).not.toBe(surface);
+    await expect(deep.locator('small')).toHaveCSS('color', muted);
+    await expect(page.locator('[data-intensity="lite"]')).toHaveCSS('background-color', surface);
+    await expect(start).toHaveCSS('color', 'rgb(23, 26, 29)');
+    await start.click();
+    if (series === 'adults') {
+      await expect(page.locator('.deep-warning-card')).toHaveCSS('background-color', surface);
+      await page.locator('[data-action="confirm-deep"]').click();
+    }
+    await expect(page.locator('.question-card-front')).toHaveCSS('background-color', surface);
+    const stack = await page.locator('.card-stage').evaluate(el => getComputedStyle(el, '::before').backgroundColor);
+    expect(stack).toBe('rgb(43, 48, 54)');
+    await expect(page.locator('#main-question')).toHaveCSS('color', ink);
+    await page.locator('[data-action="reveal"]').click();
+    const back = page.locator('.question-card-back');
+    await expect(back).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('#follow-up-question')).toHaveCSS('color', ink);
+    await expect(back).toHaveCSS('background-color', tint);
+    const id = await page.locator('#question-card').getAttribute('data-question-id');
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+    await expect(back).not.toHaveCSS('background-color', tint);
+    await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', id);
+    await expect(back).toHaveAttribute('aria-hidden', 'false');
+  });
+}
+
+test('Couples and Us Live invitation forms keep text and keyboard focus visible', async ({ page }) => {
+  for (const series of ['couples', 'online']) {
+    await page.goto('/' + series + '/?room=AB23CD');
+    const code = page.locator(series === 'couples' ? '#couples-online-code' : '#online-code');
+    await expect(code).toHaveValue('AB23CD');
+    await code.focus();
+    await expect(code).toHaveCSS('background-color', surface);
+    await expect(code).toHaveCSS('color', ink);
+    await expect(code).toHaveCSS('outline-style', 'solid');
+  }
+});
