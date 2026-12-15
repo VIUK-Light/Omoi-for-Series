@@ -422,6 +422,15 @@ function renderFinish() {
   app.innerHTML = `<div class="site-shell"><div class="finish-screen">${header()}<main class="finish-content"><h1 class="page-title">おつかれさま</h1><p class="page-intro">${finishCopy}</p><div class="finish-actions"><button class="primary-button" data-action="again" type="button">もう一度</button><a class="secondary-button" href="../">シリーズ一覧へ</a></div></main></div>${footer()}</div>`;
 }
 
+function renderAfterChoice(button) {
+  const restoreFocus = document.activeElement === button;
+  const group = button.dataset.intensity ? "intensity" : "style";
+  render();
+  if (restoreFocus) {
+    app.querySelector(`[data-${group}][aria-pressed="true"]`)?.focus({ preventScroll: true });
+  }
+}
+
 function render() {
   if (isCouplesOnlineActive()) return; // Couplesオンラインは couples-online.mjs がDOMを持つ
   if (loadState === "unpublished") {
@@ -555,14 +564,14 @@ app.addEventListener("click", (event) => {
   if (button.dataset.intensity) {
     selectedIntensity = button.dataset.intensity;
     resetSession(true);
-    render();
+    renderAfterChoice(button);
     return;
   }
   if (button.dataset.style) {
     if (isEpisodeSession()) return;
     selectedStyle = button.dataset.style;
     revealed = false;
-    render();
+    renderAfterChoice(button);
     return;
   }
   switch (button.dataset.action) {
