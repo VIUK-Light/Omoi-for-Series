@@ -368,3 +368,29 @@ test('reloading restores the saved play mode', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
 });
+
+test('Us follows the system palette through a turn without changing the answer', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await openSetup(page, '/us/?deck=family');
+  const paper = 'rgb(32, 35, 39)';
+  const ink = 'rgb(240, 240, 238)';
+  await expect(page.locator('[data-deck="friends"]')).toHaveCSS('background-color', paper);
+  await expect(page.locator('[data-deck="family"]')).not.toHaveCSS('background-color', paper);
+  await page.locator('[data-action="start"]').click();
+  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', paper);
+  await expect(page.locator('[data-choice="2"]')).toHaveCSS('color', ink);
+  await reveal(page);
+  await page.locator('[data-action="toggle-condition"]').click();
+  await expect(page.locator('.us-condition-copy')).toHaveCSS('color', ink);
+  await page.locator('[data-action="finish"]').click();
+  await expect(page.locator('#us-dialog')).toHaveCSS('background-color', paper);
+  await page.locator('[data-action="cancel-finish"]').click();
+  const saved = await snapshot(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(page.locator('.us-condition-copy')).toHaveCSS('color', ink);
+  expect(await snapshot(page)).toEqual(saved);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

@@ -124,3 +124,37 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 @media (max-width: 640px) { .us-shell { padding: 24px 24px 18px; } .us-brand { font-size: 17px; } #us-main { padding-top: 32px; } .us-fieldset { margin-top: 24px; } }
 @media (max-width: 380px) { .us-shell { padding-left: 18px; padding-right: 18px; } .us-brand { font-size: 15px; } .us-question .question-card-face { padding-left: 20px; padding-right: 20px; } }
 @media (max-height: 660px) { .us-session-shell { padding-top: 16px; padding-bottom: 16px; } #us-main.us-session { padding-top: 16px; } .us-session .card-stage { margin-top: 12px; } }
+
+@media (prefers-color-scheme: dark) {
+  /* The Live client and the migration/help pages also use these components. */
+  body {
+    --us-blue: var(--us-accent);
+    --us-soft: var(--us-tint);
+    --us-ink: var(--ink);
+    --us-line: var(--line);
+    --us-muted: var(--muted);
+  }
+
+  .us-intro, .us-tutorial p, .us-fieldset legend, .us-section-title,
+  .us-question-reference, .us-instruction, .us-answer-label, .us-discoveries li p {
+    color: var(--us-muted);
+  }
+  .us-deck, .us-custom-answer input, .us-skip-link, #us-dialog { background: var(--surface); }
+  .us-deck, .us-name-row, .us-custom-answer input, #us-dialog { border-color: var(--border); }
+  .us-custom-answer input { color: var(--us-ink); }
+  .us-custom-answer input:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+  .us-option, .question-card-back .us-option { background: var(--page); border-color: var(--border); }
+  .us-choice-number { background: var(--hover); }
+  .us-question .us-condition-title, .us-noscript a { color: var(--us-blue); }
+  .us-error { background: var(--hover); color: var(--danger); }
+  #us-dialog::backdrop { background: var(--backdrop); }
+
+  .us-primary, .us-prose a.us-primary {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+  .us-primary:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .us-primary:disabled { background: var(--surface); border-color: var(--line); color: var(--disabled); opacity: 1; }
+  .us-secondary, .us-prose a.us-secondary { border-color: var(--border); color: var(--us-ink); }
+}

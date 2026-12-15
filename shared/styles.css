@@ -294,3 +294,79 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   .mode-choice-pair { grid-template-columns: 1fr; }
   .mode-card { min-height: 82px; padding: 16px 18px; }
 }
+
+/* Follow the device setting, using Omoi v3's dark palette on all series pages. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #16181b;
+    --surface: #202327;
+    --hover: #2b3036;
+    --ink: #f0f0ee;
+    --border: #757a80;
+    --primary: #d3d4d2;
+    --primary-hover: #eeeeeb;
+    --on-primary: #171a1d;
+    --link: #b8d2de;
+    --focus: #b8d2de;
+    --disabled: #90959b;
+    --danger: #f0a6a6;
+    --backdrop: rgb(0 0 0 / 70%);
+    --couples-accent: #ffb58a;
+    --family-accent: #b5d5a7;
+    --friends-accent: #a9cce3;
+    --us-accent: #a9bdff;
+    --us-tint: #253250;
+    --adults-accent: #dab4df;
+    --self-care-accent: #ffad9a;
+  }
+  body {
+    --muted: #b9b9b5;
+    --line: #3b4046;
+    --paper: var(--surface);
+    --accent: var(--couples-accent);
+    --accent-soft: #3b2b24;
+    color: var(--ink);
+  }
+  body, body[data-audience] { background: var(--page); }
+  body[data-audience="family"] { --accent: var(--family-accent); --accent-soft: #273629; }
+  body[data-audience="friends"] { --accent: var(--friends-accent); --accent-soft: #253341; }
+  body[data-audience="us"] { --accent: var(--us-accent); --accent-soft: var(--us-tint); }
+  body[data-audience="adults"] { --accent: var(--adults-accent); --accent-soft: #372b3b; }
+  body[data-audience="self-care"] { --accent: var(--self-care-accent); --accent-soft: #402b2a; }
+  .hub-links a.series-couples { --series-accent: var(--couples-accent); }
+  .hub-links a.series-family { --series-accent: var(--family-accent); }
+  .hub-links a.series-friends { --series-accent: var(--friends-accent); }
+  .hub-links a.series-us { --series-accent: var(--us-accent); }
+  .hub-links a.series-adults { --series-accent: var(--adults-accent); }
+  .hub-links a.series-self-care { --series-accent: var(--self-care-accent); }
+  .wordmark, .brand-prefix, .hub-links a { color: var(--ink); }
+  .hub-lead, .hub-links small, .hub-links b, .site-footer, .brand-live, .page-intro,
+  .selection-section h2, .progress, .content-notes, .howto-note p, .howto-age-notice p,
+  .deep-warning-copy p { color: var(--muted); }
+  .header-actions [data-action="finish"] { border-color: var(--line); }
+  .site-footer::before { background: var(--border); }
+  .error-message { color: var(--danger); }
+  .choice-mark, .choice-card { border-color: var(--border); }
+  .primary-button { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+  .primary-button:hover:not(:disabled) { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .primary-button:disabled, .question-actions .primary-button:disabled { background: var(--hover); border-color: var(--line); color: var(--disabled); }
+  .primary-button.is-sent { background: var(--surface); border-color: var(--border); color: var(--muted); }
+  .primary-button.is-sent:hover:not(:disabled) { background: var(--hover); }
+  .secondary-button { border-color: var(--border); color: var(--ink); }
+
+  .card-stage::before, .card-stage::after { background: var(--hover); border-color: var(--line); }
+  .deep-warning-card { background: var(--paper); }
+  .deep-warning-card, .question-card-face { border-color: var(--line); box-shadow: 0 12px 32px rgb(0 0 0 / 24%); }
+
+  /* Couples Live uses this file alone; Us Live also loads online.css. */
+  .online-room-code, .online-resume-note, .online-tag.offline,
+  .online-reason-label, .recap-deep-prompt { color: var(--muted); }
+  .online-code, .online-own-note { background: var(--surface); color: var(--ink); }
+  .online-tag.host, .online-tag.stance-pro { background: var(--us-tint); color: var(--us-accent); }
+  .online-tag.you, .online-tag.stance-con { background: var(--primary); color: var(--on-primary); }
+  .online-join-input, .online-reason textarea { background: var(--surface); border-color: var(--border); color: var(--ink); }
+  .online-join-input:focus, .online-reason textarea:focus { border-color: var(--focus); }
+  input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+  .online-join-input:focus-visible, .online-reason textarea:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+}
