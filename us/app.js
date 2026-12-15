@@ -107,11 +107,12 @@ function readSavedGame() {
   if (!saved) return;
   const restored = restoreGame(saved, cards);
   if (restored) {
-    if (['family', 'friends'].includes(queryDeck) && restored.audience !== queryDeck) {
+    if (roomParam || (['family', 'friends'].includes(queryDeck) && restored.audience !== queryDeck)) {
       parkedGame = restored;
       names = restored.players.map(player => player.name);
       rounds = [1, 3, 5].includes(restored.initialRounds) ? restored.initialRounds : DEFAULT_ROUNDS;
       showIntro = false;
+      if (roomParam) return; // Let the invite open without discarding the offline game.
       // デッキが違う場合もオフラインのセットアップ画面を出すため、あそびかたをオフラインに寄せる。
       playMode = 'offline';
       const label = restored.audience === 'family' ? '家族用' : '友人用';
@@ -296,7 +297,7 @@ document.addEventListener('click', event => {
         savePlayMode();
         names = game.players.map(player => player.name);
         rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
-        const url = new URL(location.href); url.searchParams.set('deck', audience); history.replaceState(null, '', url);
+        const url = new URL(location.href); url.searchParams.delete('room'); url.searchParams.set('deck', audience); history.replaceState(null, '', url);
         notice = ''; saveGame(); render(true);
       }
       break;
