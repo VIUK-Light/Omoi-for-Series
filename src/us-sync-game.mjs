@@ -1,22 +1,25 @@
 // Us Live: one simultaneous pick per person, with one optional retry for
 // collisions. Only this turn is kept. Persist plain data for room rehydration.
-import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { SYNC_CARDS, SYNC_HAND_SIZE, drawSyncCards } from '../shared/us-sync-cards.mjs';
 
-function startTurn(turnIndex, locked = null) {
+// Rooms created before the first random deal used these three cards in order.
+const legacyCardIds = ['base', 'outage', 'future'];
+
+function startTurn(cardIds, turnIndex, locked = null) {
   return {
-    mode: 'sync', screen: 'sync-choose', turnIndex,
+    mode: 'sync', screen: 'sync-choose', cardIds, turnIndex,
     attempt: locked === null ? 1 : 2,
     locked: locked ?? [], picks: {},
   };
 }
 
 function choices(room) {
-  const { turnIndex, locked } = room.game;
-  const source = SYNC_CARDS[turnIndex];
+  const { turnIndex, locked, cardIds = legacyCardIds } = room.game;
+  const source = SYNC_CARDS.find(card => card.id === cardIds[turnIndex]);
   const options = source.options.slice(0, room.players.length)
     .map((text, i) => ({ id: String(i + 1), text }));
   return {
-    card: { ...source, options },
+    card: { id: source.id, prompt: source.prompt, followup: source.followup, options },
     eligibleIds: room.players.map(p => p.id).filter(id => !locked.some(entry => entry.playerId === id)),
     allowedChoices: options.map(option => option.id).filter(id => !locked.some(entry => entry.choice === id)),
   };
@@ -37,7 +40,7 @@ function undisputed(submissions) {
     choice === null || submissions.filter(entry => entry.choice === choice).length === 1);
 }
 
-export function handleSyncMessage(room, playerId, msg) {
+export function handleSyncMessage(room, playerId, msg, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   const game = room.game;
   const isHost = room.hostId === playerId;
@@ -47,8 +50,10 @@ export function handleSyncMessage(room, playerId, msg) {
       result.error = '参加者は2〜6人で設定してください。';
       return result;
     }
-    room.game = startTurn(0);
+    const { questions } = drawSyncCards(new Set(), random);
+    room.game = startTurn(questions.map(card => card.id), 0);
   } else {
+    const cardIds = game.cardIds ?? legacyCardIds;
     if (game.screen === 'sync-results' || msg?.turnIndex !== game.turnIndex || msg.attempt !== game.attempt) return result;
     if (msg.type === 'sync-submit' && game.screen === 'sync-choose') {
       const { eligibleIds, allowedChoices } = choices(room);
@@ -62,11 +67,11 @@ export function handleSyncMessage(room, playerId, msg) {
     } else if (isHost && msg.type === 'sync-retry' && game.screen === 'sync-reveal' && game.attempt === 1) {
       const locked = undisputed(revealed(room));
       if (locked.length === room.players.length) return result;
-      room.game = startTurn(game.turnIndex, locked);
+      room.game = startTurn(cardIds, game.turnIndex, locked);
     } else if (isHost && (msg.type === 'sync-finish' || (msg.type === 'sync-next' && game.screen === 'sync-reveal'))) {
       const endedEarly = msg.type === 'sync-finish';
-      room.game = !endedEarly && game.turnIndex + 1 < SYNC_CARDS.length
-        ? startTurn(game.turnIndex + 1)
+      room.game = !endedEarly && game.turnIndex + 1 < cardIds.length
+        ? startTurn(cardIds, game.turnIndex + 1)
         : { mode: 'sync', screen: 'sync-results', turnIndex: game.turnIndex, attempt: game.attempt, endedEarly };
     } else return result;
   }
@@ -85,7 +90,7 @@ export function syncView(room) {
   const submissions = game.screen === 'sync-reveal' ? revealed(room) : [];
   return {
     mode: 'sync', turnIndex: game.turnIndex, attempt: game.attempt,
-    totalTurns: SYNC_CARDS.length, endedEarly: Boolean(game.endedEarly),
+    totalTurns: SYNC_HAND_SIZE, endedEarly: Boolean(game.endedEarly),
     card, eligibleIds, allowedChoices,
     submittedIds: eligibleIds.filter(id => Object.hasOwn(game.picks, id)),
     submissions,

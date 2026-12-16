@@ -27,7 +27,7 @@ function conditionFace(card, game) {
     <p class="us-reason">ここからは自由に話すおまけ。追加の入力はありません。</p>`;
 }
 
-export function gameCardMarkup(card, game, person) {
+export function gameCardMarkup(card, game, person, brandSuffix = '') {
   const revealed = game.screen === 'score';
   const choosing = !revealed && game.screen === 'choose';
   const hint = game.screen === 'guess'
@@ -37,10 +37,10 @@ export function gameCardMarkup(card, game, person) {
     ? revealFace(card, game, person)
     : `<h1 id="main-question" class="question-text" tabindex="-1">${escape(card.prompt)}</h1>${choosing ? choiceOptions(card) : hint}`;
   return `<div class="card-stage">${questionCardFrameMarkup({
-    id: card.id, target: 'Us', className: 'us-question', revealed: game.conditionOpen,
+    id: card.id, target: 'Us', brandSuffix, className: 'us-question', revealed: game.conditionOpen,
     frontLabel: revealed ? '主役の答え' : game.screen === 'choose' ? '主役だけが答える' : 'みんなで予想する',
     backLabel: 'おまけの会話',
     frontContent: front,
-    backContent: conditionFace(card, game),
+    backContent: revealed ? conditionFace(card, game) : '',
   })}</div>`;
 }

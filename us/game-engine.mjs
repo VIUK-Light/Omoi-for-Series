@@ -1,18 +1,24 @@
+import { isUsDeck } from './deck.mjs';
+
 // An answer belongs to the current turn only and is never kept in completed turns.
 export const STORAGE_KEY = 'omoi-for-us:game:v1';
 export const GAME_VERSION = 4;
 export const DEFAULT_ROUNDS = 3;
 const SCREENS = ['choose', 'guess', 'score', 'results'];
-const signatureCache = new WeakMap();
-
 export function catalogSignature(cards) {
-  if (signatureCache.has(cards)) return signatureCache.get(cards);
   const text = JSON.stringify(cards.map(({ id, audience, prompt, options, condition }) => ({ id, audience, prompt, options, condition })));
   let hash = 2166136261;
   for (let index = 0; index < text.length; index++) hash = Math.imul(hash ^ text.charCodeAt(index), 16777619) >>> 0;
-  const signature = `${cards.length}:${hash.toString(16)}`;
-  signatureCache.set(cards, signature);
-  return signature;
+  return `${cards.length}:${hash.toString(16)}`;
+}
+
+function gameSignature(cards, audience) {
+  // Existing v3/v4 saves fingerprint both adapted decks together, in source order.
+  // A revision of one source must not invalidate saves from the other.
+  const source = audience === 'everyone'
+    ? cards.filter(card => card.audience === 'everyone')
+    : cards.filter(card => card.audience === 'family' || card.audience === 'friends');
+  return catalogSignature(source);
 }
 
 function shuffled(items, random) {
@@ -36,7 +42,7 @@ export function nextPlayerName(names) {
 }
 
 export function createGame({ names, audience, rounds = DEFAULT_ROUNDS }, cards, random = Math.random) {
-  if (!['family', 'friends'].includes(audience)) throw new Error('家族用か友人用を選んでください。');
+  if (!isUsDeck(audience)) throw new Error('遊ぶデッキを選んでください。');
   if (!Array.isArray(names) || names.length < 2 || names.length > 6) throw new Error('参加者は2〜6人で設定してください。');
   if (!Number.isSafeInteger(rounds) || rounds < 1 || !Number.isSafeInteger(rounds * names.length)) throw new Error('周回数を確認してください。');
   const players = names.map((name, index) => {
@@ -48,7 +54,7 @@ export function createGame({ names, audience, rounds = DEFAULT_ROUNDS }, cards, 
   const deck = shuffled(eligibleIds(cards, audience), random);
   if (!deck.length) throw new Error('この種類の問いがありません。');
   return {
-    version: GAME_VERSION, catalog: catalogSignature(cards), audience, players, rounds, initialRounds: rounds,
+    version: GAME_VERSION, catalog: gameSignature(cards, audience), audience, players, rounds, initialRounds: rounds,
     screen: 'choose', turnIndex: 0,
     questionId: deck[0], remainingIds: deck.slice(1), usedIds: [deck[0]],
     answer: null, correctIds: [], conditionOpen: false,
@@ -167,8 +173,8 @@ export function restoreGame(serialized, cards) {
     const state = JSON.parse(serialized);
     // Version 3 used the same turn flow, with one round and no rounds field.
     if (state?.version === 3 && !Object.hasOwn(state, 'rounds') && !Object.hasOwn(state, 'initialRounds')) { state.version = GAME_VERSION; state.rounds = 1; state.initialRounds = 1; }
-    if (!state || state.version !== GAME_VERSION || state.catalog !== catalogSignature(cards)) return null;
-    if (!['family', 'friends'].includes(state.audience) || !SCREENS.includes(state.screen)) return null;
+    if (!state || state.version !== GAME_VERSION || !isUsDeck(state.audience) || !SCREENS.includes(state.screen)) return null;
+    if (state.catalog !== gameSignature(cards, state.audience)) return null;
     if (!Array.isArray(state.players) || state.players.length < 2 || state.players.length > 6) return null;
     if (state.players.some((player, index) => player?.id !== `p${index + 1}` || typeof player.name !== 'string' || !player.name.trim() || [...player.name].length > 16)) return null;
     if (new Set(state.players.map(player => player.name)).size !== state.players.length) return null;

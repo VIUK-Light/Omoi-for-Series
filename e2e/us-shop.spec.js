@@ -84,6 +84,7 @@ test('Us meeting keeps wishes secret, reveals each kind once, and permits a sing
   await action(page, 'shop-again').click();
   await expect(page.locator('body')).not.toContainText('おむすび');
   await action(page, 'shop-exit').click();
+  await expect(action(page, 'choose-shop')).toBeFocused();
   await expect(action(page, 'choose-offline')).toBeVisible();
 });
 
@@ -139,4 +140,67 @@ test('keyboard, cancel, early exit and reload do not retain a meeting or disrupt
   await action(page, 'start').click();
   await action(page, 'finish').click();
   await expect(page.locator('dialog')).toContainText('今の問いは記録せず');
+});
+
+for (const entry of [
+  { id: 'trip', n: 4, key: 'stay', revision: '布団から朝日が見える海辺の宿' },
+  { id: 'holiday', n: 6, key: 'name', revision: 'ちょっと遠回りする日' },
+]) test(`meeting ${entry.id}: choose, share one revision and clear every wish`, async ({ page }) => {
+  const { MEETING_THEMES } = await import('../us/meeting-themes.mjs');
+  const theme = MEETING_THEMES.find(t => t.id === entry.id);
+  await page.setViewportSize({ width: 320, height: 760 });
+  await page.goto('/us/');
+  await action(page, 'choose-shop').click();
+  const selectTheme = page.locator(`[data-theme="${entry.id}"]`);
+  await selectTheme.press('Enter');
+  await expect(selectTheme).toBeFocused();
+  await expect(selectTheme).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.us-theme-prompt')).toHaveText(theme.prompt);
+  await page.locator(`[data-count="${entry.n}"]`).click();
+  await action(page, 'shop-start').click();
+  const before = await storage(page);
+  const calls = [];
+  page.on('request', r => calls.push(r.url()));
+  const noWishes = async () => {
+    for (const wish of theme.wishes) await expect(page.locator('body')).not.toContainText(wish);
+  };
+  for (let i = 0; i < entry.n; i++) {
+    await noWishes();
+    await action(page, 'shop-ready').click();
+    await expect(action(page, 'shop-wish')).toHaveText(theme.wishes);
+    await action(page, 'shop-wish').nth([2, 1, 0][i % 3]).click();
+  }
+  await noWishes();
+  for (const field of theme.fields) {
+    await expect(action(page, 'shop-idea')).toHaveText(field.ideas);
+    await action(page, 'shop-idea').first().click();
+    await expect(page.locator('#shop-draft')).toHaveValue(field.ideas[0]);
+    await fits(page);
+    if (field.key !== 'name') await action(page, 'shop-apply').click();
+  }
+  await noWishes();
+  await action(page, 'shop-reveal').click();
+  await expect(page.locator('.us-public-answer').last().locator('p')).toHaveText(
+    theme.wishes.slice(0, 3).map(wish => '・' + wish));
+  await expect(page.locator('#question-card')).not.toContainText(/人目|プレイヤー|パス/);
+  await action(page, 'shop-revise').click();
+  await page.locator(`[data-field="${entry.key}"]`).click();
+  await expect(action(page, 'shop-apply')).toBeDisabled();
+  await page.locator('#shop-draft').fill(entry.revision);
+  await action(page, 'shop-apply').click();
+  await expect(page.locator('#question-card')).toContainText(theme.finish);
+  await expect(page.locator('#question-card')).toContainText(entry.revision);
+  await expect(action(page, 'shop-revise')).toHaveCount(0);
+  for (const field of theme.fields.filter(f => f.key !== entry.key)) {
+    await expect(page.locator('#question-card')).toContainText(field.ideas[0]);
+  }
+  await noWishes();
+  await fits(page);
+  await action(page, 'shop-again').click();
+  await expect(selectTheme).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator(`[data-count="${entry.n}"]`)).toHaveAttribute('aria-pressed', 'true');
+  await noWishes();
+  await expect(page.locator('body')).not.toContainText(entry.revision);
+  expect(await storage(page)).toBe(before);
+  expect(calls).toEqual([]);
 });

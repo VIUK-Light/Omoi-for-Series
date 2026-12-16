@@ -179,11 +179,11 @@ test('the lobby validates a duplicate name and reports a wrong room code', async
   await expect(guest.locator('.us-notice')).toContainText('使われています');
 });
 
-test('entering /us/ asks Omoi Live or 通常のOmoi first, then 部屋を作る or 合流する', async ({ browser }) => {
+test('entering /us/ lists three games and a separate Omoi Live entry, then 部屋を作る or 合流する', async ({ browser }) => {
   const host = await (await browser.newContext()).newPage();
   await host.goto(US);
   await expect(host.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 20 * 1000 });
-  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(host.getByRole('button', { name: /なんて答える？/ })).toBeVisible();
   await host.getByRole('button', { name: /Omoi Live/ }).click();
   await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await expect(host.getByRole('button', { name: /合流する/ })).toBeVisible();
@@ -191,7 +191,7 @@ test('entering /us/ asks Omoi Live or 通常のOmoi first, then 部屋を作る 
   await host.getByRole('button', { name: /部屋を作る/ }).click();
   await host.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
   await host.getByRole('button', { name: /あそびかたに戻る/ }).click();
-  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(host.getByRole('button', { name: /なんて答える？/ })).toBeVisible();
 
   await host.getByRole('button', { name: /Omoi Live/ }).click();
   await host.getByRole('button', { name: /部屋を作る/ }).click();
@@ -210,4 +210,120 @@ test('entering /us/ asks Omoi Live or 通常のOmoi first, then 部屋を作る 
 
   await expect(host.locator('.online-players li')).toHaveCount(2);
   await expect(guest.locator('.online-players li')).toHaveCount(2);
+});
+
+test('everyone is the Live default and opening a condition is private to that device', async ({ browser }) => {
+  const { host, code } = await startRoom(browser);
+  const guest = await newPlayer(browser);
+  await join(guest, code);
+  const third = await newPlayer(browser);
+  await join(third, code, '三人目');
+  await expect(host.locator('.online-players li')).toHaveCount(3);
+  await expect(host.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.getByRole('heading', { name: 'なんて答える？' })).toBeVisible();
+  await expect(host.getByText('もしも会議')).toHaveCount(0);
+  await host.getByRole('button', { name: 'はじめる' }).click();
+  await expect(host.locator('[data-pick^="us-everyone-"]')).toHaveCount(5);
+  const first = host.locator('[data-pick]').first();
+  const id = await first.getAttribute('data-pick');
+  const original = require('../shared/questions/us-everyone.json').questions.find(q => q.id === id);
+  await first.click();
+  await host.locator('[data-answer-choice="1"]').click();
+  await host.locator('#online-reason').fill('まずやってみたいから');
+  await host.getByRole('button', { name: '答えを送る' }).click();
+  await third.locator('[data-guess-choice="2"]').click();
+  const typing = third.getByLabel('主役の考えの予想');
+  await typing.fill('きっと');
+  const field = await typing.elementHandle();
+  await guest.locator('[data-guess-choice="1"]').click();
+  await guest.getByRole('button', { name: '予想を送る' }).click();
+  await expect(host.locator('.online-mark.is-guessed')).toHaveCount(1);
+  await expect(typing).toBeFocused();
+  expect(await field.evaluate(node => node.isConnected)).toBe(true);
+  await typing.pressSequentially('…');
+  await third.locator('[data-action="send-guess"]').click();
+  await expect(host.locator('.online-mark.is-guessed')).toHaveCount(2);
+  for (const page of [host, guest, third]) {
+    await expect(page.locator('[data-action="toggle-condition"]')).toHaveCount(0);
+    await expect(page.locator('.us-condition-copy')).toHaveCount(0);
+    await expect(page.locator('.us-revealed')).toHaveCount(0);
+  }
+  await host.getByRole('button', { name: '答えを公開' }).click();
+  await expect(host.locator('.us-score-title')).toBeFocused();
+  await expect(host.locator('.online-guess-reason')).toContainText('きっと…');
+  await expect(guest.locator('.us-score-title')).toBeFocused();
+  const toggle = page => page.locator('[data-action="toggle-condition"]');
+  await toggle(guest).click();
+  await expect(guest.locator('.us-condition-copy')).toHaveText(original.condition);
+  await expect(guest.locator('#follow-up-question')).toBeFocused();
+  await expect(guest.locator('.question-card-front')).toHaveAttribute('inert', '');
+  await expect(host.locator('.question-card-front')).toHaveAttribute('aria-hidden', 'false');
+  await expect(toggle(host)).toHaveAttribute('aria-pressed', 'false');
+  await toggle(guest).click();
+  await expect(guest.locator('.us-score-title')).toBeFocused();
+  await expect(guest.locator('.online-main-reason-text')).toHaveText('まずやってみたいから');
+  await toggle(host).click();
+  await host.getByRole('button', { name: '次の人へ' }).click();
+  await expect(guest.locator('[data-pick^="us-everyone-"]')).toHaveCount(5);
+  await expect(toggle(host)).toHaveCount(0);
+  await guest.locator('[data-pick]').first().click();
+  await expect(guest.locator('[data-answer-choice]')).toHaveCount(2);
+  expect((await guest.locator('.card-stage').boundingBox()).width).toBeLessThanOrEqual(340);
+});
+
+test('a Live voice prediction stays playable on both sides of the card until the next turn', async ({ browser, request }) => {
+  const { host, code } = await startRoom(browser);
+  const guest = await newPlayer(browser);
+  await join(guest, code);
+  await host.locator('[data-action="start"]').click();
+  await host.locator('[data-pick]').first().click();
+  await host.locator('[data-answer-choice="2"]').click();
+  await host.locator('#online-reason').fill('自分のペースがいい');
+  await host.locator('[data-action="send-answer"]').click();
+
+  // Supply a tone only to MediaRecorder. No microphone or speaker is used.
+  await guest.evaluate(() => {
+    navigator.mediaDevices.getUserMedia = async () => {
+      const ctx = new AudioContext();
+      const output = ctx.createMediaStreamDestination();
+      const tone = ctx.createOscillator();
+      tone.connect(output);
+      tone.start();
+      await ctx.resume();
+      window.testRecording = output.stream;
+      return output.stream;
+    };
+  });
+  const record = guest.locator('[data-action="toggle-record"]');
+  await guest.locator('[data-guess-choice="1"]').click();
+  await record.click();
+  await expect(guest.locator('.online-record-time')).toHaveText(/^1 \/ /);
+  const sending = guest.waitForResponse(r => r.url().endsWith('/api/voice/upload') && r.request().method() === 'POST');
+  await record.click();
+  const response = await sending;
+  expect(response.status()).toBe(200);
+  const preview = guest.locator('.online-voice-preview');
+  await expect(preview).toBeVisible();
+  const url = await preview.getAttribute('src');
+  await expect(host.locator('audio')).toHaveCount(0);
+  await guest.locator('[data-action="send-guess"]').click();
+  await expect(host.locator('.online-mark.is-guessed')).toHaveCount(1);
+  await expect(host.locator('audio')).toHaveCount(0);
+  // A reveal while re-recording stops the stream and keeps the submitted clip.
+  await record.click();
+  await expect(guest.locator('.online-record-time')).toBeVisible();
+  await host.locator('[data-action="reveal"]').click();
+  await expect(guest.locator('.us-score-title')).toBeVisible();
+  expect(await guest.evaluate(() => window.testRecording.getTracks().every(track => track.readyState === 'ended'))).toBe(true);
+  const audio = host.locator('.online-guess-audio');
+  await expect(audio).toHaveAttribute('src', url);
+  await audio.evaluate(node => node.load());
+  await expect.poll(() => audio.evaluate(node => node.readyState)).toBeGreaterThanOrEqual(1);
+  const before = await audio.elementHandle();
+  await host.locator('[data-action="toggle-condition"]').click();
+  await expect(host.locator('.us-condition-copy')).toBeVisible();
+  expect(await before.evaluate(node => node.isConnected)).toBe(true);
+  await host.locator('[data-action="advance"]').click();
+  await expect(guest.locator('[data-pick]')).toHaveCount(5);
+  expect((await request.get(url)).status()).toBe(404);
 });

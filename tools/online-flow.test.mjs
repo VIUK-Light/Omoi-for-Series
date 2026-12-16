@@ -270,3 +270,22 @@ test('a depleted pool refills the candidates from played questions', () => {
   }
   assert.ok(room.game.completedTurns.length >= familyIds.length);
 });
+
+test('voice drafts belong to the recording player and are all removed when the turn ends', () => {
+  const { room, ids } = started(3);
+  picked({ room, ids });
+  answered({ room, ids }, 0, '2', '気分で選ぶ');
+  const voiceKey = registerVoiceKey(room, ids[1]).key;
+  const replacement = registerVoiceKey(room, ids[1]).key;
+  const draft = registerVoiceKey(room, ids[2]).key;
+  const send = (playerId, key) => handleMessage(room, playerId, { type: 'guess', choice: '1', voiceKey: key }, cards);
+  assert.equal(send(ids[2], voiceKey).changed, false);
+  assert.equal(send(ids[1], voiceKey).changed, true);
+  assert.equal(send(ids[1], replacement).changed, true);
+  assert.ok(viewFor(room, ids[0], cards).guesses.every(guess => !guess.voiceKey));
+  handleMessage(room, ids[0], { type: 'reveal' }, cards);
+  assert.equal(viewFor(room, ids[0], cards).guesses[0].voiceKey, replacement);
+  const done = handleMessage(room, ids[0], { type: 'advance' }, cards);
+  assert.deepEqual(done.voiceKeys, [voiceKey, replacement, draft]);
+  assert.deepEqual(room.guesses, {});
+});

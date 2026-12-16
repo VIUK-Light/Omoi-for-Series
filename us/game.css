@@ -1,5 +1,5 @@
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-copy-20261215") format("woff2"); }
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-copy-20261215") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-games-1") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-games-1") format("woff2"); }
 :root { --us-blue: #2947ef; --us-soft: #eef1fb; --us-ink: #272622; --us-line: #dedbd5; --us-muted: #77716b; --us-font: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 html { overflow-anchor: none; }
 body { --font-sans: var(--us-font); font-family: var(--us-font); }
@@ -27,7 +27,38 @@ button, a { text-underline-offset: 4px; }
 .us-tutorial-note { text-align: left; }
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }
-.us-decks { display: grid; gap: 12px; grid-template-columns: 1fr 1fr; }
+.us-menu-title span { color: var(--us-blue); }
+.us-game-list { grid-auto-rows: 1fr; margin-top: 26px; }
+.us-game-link { display: grid; grid-template-columns: 46px minmax(0, 1fr) auto; gap: 18px; padding: 18px 22px; min-height: 98px; }
+.us-game-icon { width: 100%; color: var(--us-blue); }
+.us-game-link .choice-copy { gap: 6px; }
+.us-game-link .choice-copy small { color: var(--us-copy, #625c54); font-size: 13px; line-break: strict; }
+.us-game-link .choice-copy small span { display: inline-block; }
+.us-game-link .mode-card-arrow { color: var(--us-blue); }
+.us-game-link:hover, .us-game-link:focus-visible { border-color: var(--us-blue); }
+.us-live-entry { border-top: 1px solid var(--us-line); margin-top: 26px; padding-top: 18px; }
+.us-live-entry .us-game-link { background: var(--us-soft); border-color: transparent; min-height: 86px; }
+.us-live-entry .us-game-link:hover { border-color: var(--us-blue); }
+.us-live-entry .us-game-icon { width: 86%; justify-self: center; }
+.us-live-entry strong { color: var(--us-blue); }
+.us-theme-list { display: grid; gap: 8px; }
+.us-theme-list .us-deck { min-height: 52px; padding: 10px 16px; font-size: 16px; }
+.us-theme-prompt { font-size: 14px; color: var(--us-blue); margin: 12px 0 0; line-height: 1.7; }
+.us-decks { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
+.us-decks [data-deck="everyone"] { grid-column: 1 / -1; }
+.us-decks .us-deck { min-height: 52px; font-size: 16px; padding: 10px 4px; }
+.us-fieldset .us-rounds.us-people { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.us-fieldset .us-people .us-round { padding: 8px 2px; }
+@media (max-width: 500px) {
+  .us-game-list { gap: 10px; margin-top: 22px; }
+  .us-game-link { grid-template-columns: 38px minmax(0, 1fr) auto; gap: 12px; padding: 15px 14px; min-height: 92px; }
+  .us-game-link .choice-copy small { font-size: 12px; }
+  .us-live-entry { margin-top: 22px; padding-top: 16px; }
+}
+@media (max-width: 359px) {
+  .us-game-link { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 9px; padding: 13px 10px; }
+  .us-game-link .choice-copy strong { font-size: 16px; }
+}
 .us-rounds { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .us-rounds.us-sync-count { gap: 6px; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 12px; width: min(100%, 340px); }
 .us-sync-count .us-round.us-deck { min-height: 44px; padding: 6px 2px; }
@@ -56,8 +87,13 @@ button, a { text-underline-offset: 4px; }
 .us-progress span + span { border-left: 1px solid var(--us-line); color: var(--us-ink); overflow-wrap: anywhere; padding-left: 10px; }
 .us-session .card-stage { margin: 16px 0 22px; }
 .us-session .card-stage.is-entering { animation-name: us-card-deal; }
+.us-session > .online-guess-list, .us-session > .online-waiting { width: min(100%, 340px); }
+.us-session > .online-pick-list { width: min(100%, 560px); }
 @keyframes us-card-deal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 .us-question .question-card-face { padding: 26px 22px; }
+/* Prefer Japanese phrase boundaries on browsers that support them. */
+.us-question .question-text, .us-question .follow-up-text, .us-condition-copy,
+.us-instruction, .us-question-reference, .us-option-text { word-break: auto-phrase; }
 .us-question .question-text { font-size: 22px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
 .us-options { display: grid; gap: 7px; list-style: none; margin: 18px 0 0; padding: 0; }
 .us-option { align-items: center; background: #f7f8fc; border: 1px solid #e2e5ee; border-radius: 8px; display: flex; font-size: 16px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 10px; text-align: left; width: 100%; }
@@ -72,15 +108,25 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-instruction span { display: block; }
 .us-actions { display: grid; gap: 4px; margin: 16px auto 0; width: min(100%, 340px); }
 .us-custom-answer { display: grid; gap: 8px; margin: 0 0 4px; width: 100%; }
+.us-custom-answer.us-start { margin-top: 16px; }
 .us-custom-answer input { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
 .us-custom-answer input:focus { border-color: var(--us-blue); outline: none; }
 .us-custom-answer-text { font-size: 18px; font-weight: 700; line-height: 1.6; overflow-wrap: anywhere; }
 .us-actions .us-text-button { justify-self: center; width: fit-content; }
 .us-actions .us-helper { margin: 2px 0 0; }
+/* On the shared device the numbered list is read out loud, with no tap targets. */
+.us-sync-card .question-card-face { gap: 12px; padding-block: 18px; }
+.us-sync-card .question-text { margin-bottom: 14px; }
+.us-sync-card .us-options { gap: 5px; margin-top: 14px; }
+.us-sync-card .us-option { min-height: 36px; padding-block: 5px; text-wrap: balance; }
+.us-sync-card .follow-up-text { text-wrap: balance; }
+.us-sync-actions { grid-template-columns: 1fr 1fr; column-gap: 8px; }
+.us-sync-actions > * { grid-column: 1 / -1; }
+.us-sync-actions .us-secondary, .us-sync-actions .us-secondary + .us-primary { grid-column: auto; padding: 7px 4px; font-size: 13px; text-wrap: balance; }
 .us-score-title { font-size: 22px; font-weight: 700; letter-spacing: -.025em; line-height: 1.6; margin: 0 0 16px; overflow-wrap: anywhere; }
 .us-revealed { align-items: center; background: transparent; border: 0; display: flex; font-size: 18px; font-weight: 700; gap: 10px; line-height: 1.65; padding: 0; text-align: left; width: 100%; }
 .us-revealed .us-choice-number { flex-basis: 28px; font-size: 14px; height: 28px; }
-.us-reason { color: var(--us-muted); font-size: 12px; line-height: 1.8; margin: 16px 0; }
+.us-reason { color: var(--us-muted); font-size: 12px; line-height: 1.8; margin: 16px 0; text-wrap: balance; }
 .us-public-answer { margin: 16px 0; text-align: left; }
 .us-answer-label { color: #625c54; display: block; font-size: 12px; line-height: 1.6; margin: 0 0 6px; text-align: left; }
 .us-public-answer p { align-items: flex-start; display: flex; font-size: 14px; gap: 8px; line-height: 1.7; margin: 0; overflow-wrap: anywhere; }
@@ -109,10 +155,12 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-error { background: #fff0eb; color: #8b3017; }
 .us-session .us-notice { width: min(100%, 340px); }
 .us-prose { font-size: 14px; line-height: 1.95; }
+.us-guide-links { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.us-guide-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .us-prose h2 { font-size: 18px; line-height: 1.6; margin-top: 32px; }
 .us-prose ol, .us-prose ul { padding-left: 1.5em; }
 .us-prose li { margin-bottom: 12px; }
-.us-prose a { color: var(--us-blue); }
+:where(.us-prose) a { color: var(--us-blue); }
 .us-noscript { margin: 30px auto; max-width: 640px; padding: 20px; }
 .us-sr-only { border: 0; clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
 .us-skip-link { background: #fff; color: var(--us-blue); left: 10px; padding: 12px; position: fixed; top: -100px; z-index: 100; }
@@ -125,7 +173,12 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 @media (min-width: 641px) { #us-main:not(.us-session) { padding-top: 56px; } }
 @media (max-width: 640px) { .us-shell { padding: 24px 24px 18px; } .us-brand { font-size: 17px; } #us-main { padding-top: 32px; } .us-fieldset { margin-top: 24px; } }
 @media (max-width: 380px) { .us-shell { padding-left: 18px; padding-right: 18px; } .us-brand { font-size: 15px; } .us-question .question-card-face { padding-left: 20px; padding-right: 20px; } }
-@media (max-height: 660px) { .us-session-shell { padding-top: 16px; padding-bottom: 16px; } #us-main.us-session { padding-top: 16px; } .us-session .card-stage { margin-top: 12px; } }
+@media (max-height: 900px) {
+  .us-session-shell { padding-block: 16px; }
+  #us-main.us-session { padding-block: 12px; }
+  .us-session .card-stage { margin-block: 12px; }
+  .us-sync-actions { margin-top: 12px; }
+}
 
 @media (prefers-color-scheme: dark) {
   /* The Live client and the migration/help pages also use these components. */
@@ -135,6 +188,7 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
     --us-ink: var(--ink);
     --us-line: var(--line);
     --us-muted: var(--muted);
+    --us-copy: var(--muted);
   }
 
   .us-intro, .us-tutorial p, .us-fieldset legend, .us-section-title,

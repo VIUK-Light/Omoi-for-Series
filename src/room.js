@@ -6,8 +6,9 @@
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import usData from '../shared/questions/us.json';
+import everyoneData from '../shared/questions/us-everyone.json';
 
-const CARDS = usData.questions;
+const CARDS = [...usData.questions, ...everyoneData.questions];
 
 // Room kinds: 'us' (2〜6人, 賛成/反対予想ゲーム) and 'couples' (ふたり専用,
 // 思いと予想の比較). The kind decides which pure flow module drives the room.
@@ -69,7 +70,10 @@ export class Room {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
       const { playerId } = await request.json().catch(() => ({}));
       try {
-        const key = registerVoiceKey(this.room, playerId);
+        if (this.room.kind === 'couples' || this.room.game?.screen !== 'guess') {
+          return json({ error: '予想の受付は終了しました。' }, 409);
+        }
+        const key = usGame.registerVoiceKey(this.room, playerId);
         await this.save();
         return json(key);
       } catch (error) {

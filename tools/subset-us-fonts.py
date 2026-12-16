@@ -20,7 +20,10 @@ def main():
     source = Path(sys.argv[1])
     destination = ROOT / "us/fonts"
     destination.mkdir(exist_ok=True)
-    files = [ROOT / "shared/questions/us.json", ROOT / "howto.html"]
+    files = [
+        ROOT / "shared/questions/us.json", ROOT / "shared/questions/us-everyone.json",
+        ROOT / "shared/us-sync-cards.mjs", ROOT / "howto.html",
+    ]
     files += list((ROOT / "us").glob("*.html")) + list((ROOT / "us").glob("*.js")) + list((ROOT / "us").glob("*.mjs"))
     for series in ["family", "friends"]:
         files += list((ROOT / series).glob("*.html"))

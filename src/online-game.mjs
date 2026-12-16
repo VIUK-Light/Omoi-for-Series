@@ -8,8 +8,8 @@
 // the choice plus what the main player must be thinking. One reveal shows the
 // answer, the real reason and every prediction side by side.
 import { handleSyncMessage, syncView } from './us-sync-game.mjs';
+import { isUsDeck } from '../us/deck.mjs';
 
-const AUDIENCES = ['family', 'friends'];
 const ROUNDS = [1, 5, 10];
 const MAX_REASON = 100;
 const CANDIDATES = 5;
@@ -96,7 +96,7 @@ function newGame(room, { audience, rounds }, cards, random) {
 export function startGame(room, playerId, { audience, rounds } = {}, cards, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   if (!room || room.game || room.hostId !== playerId) return result;
-  if (!AUDIENCES.includes(audience) || !ROUNDS.includes(Number(rounds))) return result;
+  if (!isUsDeck(audience) || !ROUNDS.includes(Number(rounds))) return result;
   if (room.players.length < 2 || room.players.length > Math.min(room.maxPlayers, 6)) {
     result.error = '参加者は2〜6人で設定してください。';
     return result;
@@ -122,13 +122,10 @@ function totalTurns(room) {
 }
 
 function clearTurn(room, result, turnIndex) {
-  const turn = room.guesses[turnIndex];
-  if (turn) {
-    for (const guess of Object.values(turn)) {
-      if (guess.voiceKey) result.voiceKeys.push(guess.voiceKey);
-    }
-    delete room.guesses[turnIndex];
-  }
+  // A recording may have been replaced or never sent as a guess. The room
+  // registers every upload, including those drafts, until deletion succeeds.
+  result.voiceKeys = [...room.voiceKeys];
+  delete room.guesses[turnIndex];
 }
 
 function turnView(room) {
@@ -151,7 +148,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   if (!room || !room.players.some(player => player.id === playerId)) return result;
   const game = room.game;
   const type = msg?.type;
-  if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg);
+  if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg, random);
   if (!game) {
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
     return result;
@@ -183,7 +180,8 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       if (game.screen !== 'guess' || isMain || !['1', '2'].includes(msg.choice)) return result;
       const reason = typeof msg.reason === 'string' ? msg.reason.trim().slice(0, MAX_REASON) : '';
       if (msg.reason && msg.reason.trim().length > MAX_REASON) return result;
-      if (msg.voiceKey && !VOICE_KEY.test(msg.voiceKey)) return result;
+      if (msg.voiceKey && (typeof msg.voiceKey !== 'string' || !VOICE_KEY.test(msg.voiceKey)
+          || !msg.voiceKey.startsWith(`voice/${room.code}/${playerId}/`) || !room.voiceKeys.includes(msg.voiceKey))) return result;
       turn()[playerId] = { choice: msg.choice, reason, voiceKey: msg.voiceKey || null };
       result.changed = true;
       if (guisserIds().every(id => room.guesses[game.turnIndex][id])) {

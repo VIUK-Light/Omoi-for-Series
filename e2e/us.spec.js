@@ -38,11 +38,11 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /なんて答える？/ })).toBeVisible();
   await page.locator('[data-action="choose-offline"]').click();
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await enterSetup(page);
-  await expect(page.getByRole('heading', { name: /知っているつもり/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /なんて答える？/ })).toBeVisible();
   await expect(page.locator('[data-people]')).toHaveCount(5);
 });
 
@@ -196,6 +196,11 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await page.locator('[data-action="finish"]').click();
   await page.locator('[data-action="confirm-finish"]').click();
   await expect(page.getByRole('heading', { name: 'ここまでの結果', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'あそびかたに戻る' }).click();
+  await expect(page.locator('[data-action="choose-offline"]')).toBeFocused();
+  expect(await snapshot(page)).toBeNull();
+  await page.reload();
+  await expect(page.locator('.us-game-list button')).toHaveCount(3);
 });
 
 test('damaged saved progress recovers to setup', async ({ page }) => {
@@ -355,16 +360,16 @@ test('reloading an extended game preserves the originally chosen length for a fr
 
 test('a fresh navigation does not restore a saved play mode', async ({ page }) => {
   await page.goto('/us/');
-  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await page.getByRole('button', { name: /なんて答える？/ }).click();
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('/us/');
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /なんて答える？/ })).toBeVisible();
 });
 
 test('reloading restores the saved play mode', async ({ page }) => {
   await page.goto('/us/');
-  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await page.getByRole('button', { name: /なんて答える？/ }).click();
   await page.reload();
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
 });
@@ -393,4 +398,33 @@ test('Us follows the system palette through a turn without changing the answer',
   await expect(page.locator('.us-condition-copy')).toHaveCSS('color', ink);
   expect(await snapshot(page)).toEqual(saved);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('Us groups three single-device games separately from Live and defaults to everyone', async ({ page }) => {
+  await page.goto('/us/');
+  await expect(page.locator('.us-menu-title')).toContainText('このメンバーだと、こうなるんだ。');
+  await expect(page.locator('.us-game-list strong')).toHaveText(['せーのでそろえる', 'もしも会議', 'なんて答える？']);
+  await expect(page.locator('.us-live-entry strong')).toHaveText('Omoi Live');
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 844 });
+    const heights = await page.locator('.us-game-list button').evaluateAll(els => els.map(el => el.offsetHeight));
+    expect(new Set(heights).size).toBe(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await enterSetup(page);
+  await expect(page.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-action="start"]').click();
+  const saved = await snapshot(page);
+  expect(saved.audience).toBe('everyone');
+  expect(saved.questionId).toMatch(/^us-everyone-/);
+  await reveal(page);
+  await page.locator('[data-action="toggle-condition"]').click();
+  await page.reload();
+  await expect(page.locator('.us-condition-copy')).toHaveText(
+    require('../shared/questions/us-everyone.json').questions.find(q => q.id === saved.questionId).condition);
+  await page.goto('/us/?deck=family');
+  await expect(page.locator('.us-notice')).toContainText('だれとでも');
+  await page.locator('[data-action="resume"]').click();
+  expect((await snapshot(page)).questionId).toBe(saved.questionId);
+  expect(new URL(page.url()).searchParams.get('deck')).toBe('everyone');
 });
