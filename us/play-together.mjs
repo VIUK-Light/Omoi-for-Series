@@ -1,20 +1,21 @@
 import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=couples-live-2';
-import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { drawSyncCards } from '../shared/us-sync-cards.mjs';
 
 // Only the card and the visible instructions change. People choose out loud
 // or with their hands; the device never receives anyone's choice.
 export function createTogetherCards({ escape, primary }) {
+  let hand = drawSyncCards();
   let index = 0;
   let count = 3;
   let retry = false;
   let flipped = false;
 
   function render() {
-    const card = SYNC_CARDS[index];
+    const card = hand.questions[index];
     const options = card.options.slice(0, count).map((text, i) =>
       `<li class="us-option"><span class="us-choice-number">${i + 1}</span><span class="us-option-text">${escape(text)}</span></li>`).join('');
     const frame = questionCardFrameMarkup({
-      id: 'sync-' + card.id, target: 'Us', className: 'us-question', revealed: flipped,
+      id: 'sync-' + card.id, target: 'Us', className: 'us-question us-sync-card', revealed: flipped,
       frontLabel: 'せーのでそろえる', backLabel: 'もう少し話す',
       frontContent: `<h1 id="main-question" class="question-text" tabindex="-1"${flipped ? '' : ' aria-describedby="sync-instruction"'}>${escape(card.prompt)}</h1>
         <ol class="us-options" role="list" aria-label="選べる番号">${options}</ol>`,
@@ -24,15 +25,15 @@ export function createTogetherCards({ escape, primary }) {
     });
     const instruction = retry
       ? 'かぶった人だけ、もう一度。かぶった番号と、誰も出さなかった番号から選んで、せーの！'
-      : '相談せずに、せーので番号を指か声で。全員ちがう番号なら成功！';
+      : '<span>相談せずに番号を決めて、せーの！</span><span>指か声で出して、全員ちがえば成功！</span>';
     const sizes = [2, 3, 4, 5, 6].map(n =>
       `<button class="us-deck us-round" type="button" data-action="sync-count" data-count="${n}" aria-pressed="${n === count}">${n}人</button>`).join('');
-    const next = index === SYNC_CARDS.length - 1 ? '最初のカードへ' : '次のカードへ';
-    return `<p class="us-progress"><span>せーのでそろえる</span><span>${index + 1} / ${SYNC_CARDS.length} 枚目</span></p>
+    const next = index === hand.questions.length - 1 ? 'もう3枚' : '次のカードへ';
+    return `<p class="us-progress"><span>せーのでそろえる</span><span>${index + 1} / ${hand.questions.length} 枚目</span></p>
       ${flipped ? '' : `<div class="us-rounds us-sync-count" role="group" aria-label="遊ぶ人数">${sizes}</div>
         <p id="sync-instruction" class="us-instruction">${instruction}</p>`}
       <div class="card-stage">${frame}</div>
-      <div class="us-actions">
+      <div class="us-actions us-sync-actions">
         ${!flipped && !retry ? '<button class="us-secondary" data-action="sync-retry" type="button">かぶった人だけ、もう一度</button>' : ''}
         ${primary(flipped ? '問いに戻る' : 'もう少し話す', 'sync-flip')}
         <button class="us-text-button" data-action="sync-next" type="button">${next}</button>
@@ -51,7 +52,11 @@ export function createTogetherCards({ escape, primary }) {
       case 'sync-retry': retry = true; break;
       case 'sync-flip': flipped = !flipped; break;
       case 'sync-next':
-        index = (index + 1) % SYNC_CARDS.length;
+        index++;
+        if (index === hand.questions.length) {
+          hand = drawSyncCards(hand.usedIds);
+          index = 0;
+        }
         flipped = false;
         retry = false;
         break;

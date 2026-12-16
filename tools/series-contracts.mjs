@@ -7,6 +7,5 @@ export const SERIES_CONTRACTS = Object.freeze({
   'self-care': { total: 64 },
 });
 
-// Original datasets remain contracts of the historical editions. Us is an
-// adaptation, not another source of legacy follow-up questions.
-export const US_CONTRACT = Object.freeze({ total: 316, family: 166, friends: 150 });
+// The historical Family/Friends adaptations keep a separate source contract.
+export const US_CONTRACT = Object.freeze({ total: 380, adapted: 316, family: 166, friends: 150, everyone: 64 });

@@ -18,7 +18,7 @@ import { SERIES_CONTRACTS } from "./series-contracts.mjs";
 import { seriesFitIssues } from "./series-fit-rules.mjs";
 import { filterQuestions } from "../shared/question-engine.mjs";
 import { hasVerifiedCouplesConsultation } from "./couples-provided-content.mjs";
-import { validateUsDataset } from "./verify-us-dataset.mjs";
+import { validateUsDataset, validateEveryoneDataset, validateUsGames } from "./verify-us-dataset.mjs";
 
 const root = resolve(fileURLToPath(import.meta.url), "../..");
 const expected = Object.fromEntries(["couples", "family", "friends"].map(series => [series, SERIES_CONTRACTS[series]]));
@@ -249,7 +249,10 @@ console.log(`シリーズ間の完全一致: ${crossAudienceDuplicateGroups.leng
 try {
   const us = JSON.parse(readFileSync(resolve(root, "shared/questions/us.json"), "utf8"));
   for (const issue of validateUsDataset(us, manifest)) fail(`us: ${issue}`);
-  console.log(`us: ${us.questions?.length || 0}問 / ${manifest.series.us?.status || "状態不明"} / Family・Friendsの原文は保存`);
+  const everyone = JSON.parse(readFileSync(resolve(root, "shared/questions/us-everyone.json"), "utf8"));
+  for (const issue of validateEveryoneDataset(everyone, manifest, us)) fail(`us: ${issue}`);
+  for (const issue of validateUsGames(manifest)) fail(`us: ${issue}`);
+  console.log(`us: ${us.questions.length + everyone.questions.length}問（だれとでも${everyone.questions.length}問）・カード12枚・会議3テーマ / ${manifest.series.us?.status || "状態不明"} / Family・Friendsの原文は保存`);
 } catch (error) { fail(`us: 改稿データを検証できません: ${error.message}`); }
 
 if (failures.length) {

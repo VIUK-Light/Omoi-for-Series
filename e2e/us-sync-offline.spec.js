@@ -17,12 +17,14 @@ test('one tap opens a complete conversation card, without choices stored or sent
   page.on('request', r => requests.push(r.url()));
   await page.getByRole('button', { name: /せーのでそろえる/ }).click();
   await expect(page.locator('#main-question')).toBeFocused();
-  await expect(page.locator('#main-question')).toContainText('秘密基地');
-  await expect(options(page)).toHaveText(['ごろ寝できる部屋', '遊び放題のゲーム室', 'お菓子を作れる台所']);
+  const { SYNC_CARDS } = await import('../shared/us-sync-cards.mjs');
+  const prompt = await page.locator('#main-question').textContent();
+  const first = SYNC_CARDS.find(c => c.prompt === prompt);
+  await expect(options(page)).toHaveText(first.options.slice(0, 3));
   await expect(page.locator('#us-main input, .us-options button')).toHaveCount(0);
   await action(page, 'sync-flip').click();
   await expect(page.locator('#follow-up-question')).toBeFocused();
-  await expect(page.locator('#follow-up-question')).toContainText('つなげたい');
+  await expect(page.locator('#follow-up-question')).toHaveText(first.followup);
   await expect(page.locator('.question-card-front')).toHaveAttribute('aria-hidden', 'true');
   await action(page, 'sync-flip').click();
   await expect(page.locator('#main-question')).toBeFocused();
@@ -34,11 +36,19 @@ test('one tap opens a complete conversation card, without choices stored or sent
   await action(page, 'sync-flip').click();
   await action(page, 'sync-flip').click();
   await expect(action(page, 'sync-retry')).toHaveCount(0);
-  for (const expected of ['停電', '10年後', '秘密基地']) {
+  const seen = new Set();
+  for (let i = 0; i < 12; i++) {
+    const text = await page.locator('#main-question').textContent();
+    const current = SYNC_CARDS.find(c => c.prompt === text);
+    expect(seen.has(current.id)).toBe(false);
+    seen.add(current.id);
+    await expect(options(page)).toHaveText(current.options.slice(0, 3));
+    await expect(page.locator('.us-progress')).toContainText(`${i % 3 + 1} / 3`);
+    await expect(action(page, 'sync-next')).toHaveText(i % 3 === 2 ? 'もう3枚' : '次のカードへ');
     await action(page, 'sync-next').click();
-    await expect(page.locator('#main-question')).toContainText(expected);
     await expect(action(page, 'sync-retry')).toBeVisible();
   }
+  expect(seen.size).toBe(12);
   await action(page, 'finish').click();
   await expect(action(page, 'choose-sync')).toBeFocused();
   await expect(action(page, 'choose-offline')).toBeVisible();

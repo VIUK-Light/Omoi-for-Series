@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoom, joinRoom, handleMessage, viewFor } from '../src/online-game.mjs';
-import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { SYNC_CARDS, SYNC_HAND_SIZE, drawSyncCards } from '../shared/us-sync-cards.mjs';
 
 function lobby(n) {
   const room = createRoom({ code: 'ABC234' });
   for (let i = 1; i <= n; ++i) joinRoom(room, '参加者' + i);
   return room;
 }
-function playing(n) {
+function playing(n, random = () => 0.45) {
   const room = lobby(n);
-  assert.equal(handleMessage(room, 'p1', { type: 'sync-start' }, []).changed, true);
+  assert.equal(handleMessage(room, 'p1', { type: 'sync-start' }, [], random).changed, true);
   return room;
 }
 function view(room, playerId = 'p1') {
@@ -41,10 +41,11 @@ test('Us host can start sync only from a lobby with 2–6 players; ordinary game
     const game = playing(n);
     const v = view(game);
     assert.equal(v.mode, 'sync');
-    assert.equal(v.totalTurns, SYNC_CARDS.length);
+    assert.equal(v.totalTurns, 3);
     assert.equal(v.screen, 'sync-choose');
-    assert.equal(v.card.prompt, SYNC_CARDS[0].prompt);
-    assert.deepEqual(v.card.options.map(opt => opt.text), SYNC_CARDS[0].options.slice(0, n));
+    const card = SYNC_CARDS.find(card => card.id === game.game.cardIds[0]);
+    assert.equal(v.card.prompt, card.prompt);
+    assert.deepEqual(v.card.options.map(opt => opt.text), card.options.slice(0, n));
     assert.deepEqual(v.allowedChoices, Array.from({ length: n }, (_, i) => String(i + 1)));
     assert.equal(act(game, 'pass'), false);
     assert.equal(act(game, 'finish'), false);
@@ -119,7 +120,7 @@ test('only collisions retry once, keeping unique numbers and passes; second choi
   assert.equal(act(room, 'sync-next', 'p1', { attempt: 1 }), false);
   assert.equal(act(room, 'sync-next'), true);
   const next = view(room);
-  assert.equal(next.card.id, SYNC_CARDS[1].id);
+  assert.equal(next.card.id, room.game.cardIds[1]);
   assert.equal(next.attempt, 1);
   assert.deepEqual(next.locked, []);
   assert.deepEqual(next.submittedIds, []);
@@ -135,7 +136,7 @@ test('a full collision can retry even without locked players; all passes skip re
   assert.deepEqual(view(room).locked, []);
   chooseAll(room, ['1', '2']);
   assert.equal(act(room, 'sync-next'), true);
-  for (let turn = 1; turn < SYNC_CARDS.length; turn++) {
+  for (let turn = 1; turn < SYNC_HAND_SIZE; turn++) {
     assert.equal(view(room).turnIndex, turn);
     chooseAll(room, [null, null]);
     assert.equal(act(room, 'sync-retry'), false);
@@ -166,4 +167,60 @@ test('only the host can finish; finishing discards unfinished, locked or reveale
     assert.deepEqual(view(room).submissions, []);
     assert.deepEqual(view(room).locked, []);
   }
+});
+
+test('twelve complete cards are drawn in four different hands before cycling', () => {
+  assert.equal(SYNC_CARDS.length, 12);
+  assert.equal(SYNC_HAND_SIZE, 3);
+  for (const field of ['id', 'prompt', 'followup']) {
+    assert.equal(new Set(SYNC_CARDS.map(card => card[field].trim()).filter(Boolean)).size, 12);
+  }
+  for (const card of SYNC_CARDS) {
+    assert.equal(card.reviewStatus, 'pending');
+    assert.equal(card.options.length, 6);
+    assert.equal(new Set(card.options.map(choice => choice.trim()).filter(Boolean)).size, 6);
+  }
+  let used;
+  let previous = [];
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const seen = new Set();
+    for (let i = 0; i < 4; i++) {
+      const { questions, usedIds } = drawSyncCards(used, () => 0.25);
+      assert.equal(questions.length, 3);
+      assert.ok(questions.every(card => !previous.includes(card.id)));
+      previous = questions.map(card => card.id);
+      questions.forEach(card => seen.add(card.id));
+      assert.equal(seen.size, 3 * (i + 1));
+      used = usedIds;
+    }
+  }
+});
+
+test('only the room deals the three IDs, and retries and reconnects preserve the deal', () => {
+  const room = playing(2, () => 0);
+  assert.notDeepEqual(room.game.cardIds, playing(2, () => 0.99).game.cardIds);
+  const ids = [...room.game.cardIds];
+  assert.equal(new Set(ids).size, 3);
+  for (const id of ids) {
+    assert.equal(view(room).card.id, id);
+    assert.equal('cardIds' in view(room), false);
+    chooseAll(room, ['1', '1']);
+    assert.ok(act(room, 'sync-retry'));
+    assert.deepEqual(room.game.cardIds, ids);
+    assert.equal(view(JSON.parse(JSON.stringify(room)), 'p2').card.id, id);
+    chooseAll(room, ['1', '2']);
+    assert.ok(act(room, 'sync-next'));
+  }
+  assert.equal(view(room).screen, 'sync-results');
+});
+
+test('rooms saved before random deals finish their original three cards', () => {
+  const room = playing(2);
+  delete room.game.cardIds;
+  for (const id of ['base', 'outage', 'future']) {
+    assert.equal(view(room).card.id, id);
+    chooseAll(room, ['1', '2']);
+    assert.ok(act(room, 'sync-next'));
+  }
+  assert.equal(view(room).screen, 'sync-results');
 });

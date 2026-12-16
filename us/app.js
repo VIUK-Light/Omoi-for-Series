@@ -1,12 +1,13 @@
-import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-rounds-7';
-import { playableCards } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-rounds-7';
+import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-1';
+import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
+import { gameCardMarkup } from './card-view.mjs?v=us-games-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-sync-live-1';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { createShopMeeting } from './shop-meeting.mjs?v=shop-1';
-import { createTogetherCards } from './play-together.mjs?v=sync-1';
+import { gameMenu } from './menu.mjs';
+import { createShopMeeting } from './shop-meeting.mjs?v=us-games-1';
+import { createTogetherCards } from './play-together.mjs?v=us-games-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -14,7 +15,7 @@ const announcement = document.querySelector('#us-announcement');
 const search = new URLSearchParams(location.search);
 const queryDeck = search.get('deck');
 const roomParam = search.get('room')?.trim().toUpperCase() || '';
-let audience = queryDeck === 'friends' ? 'friends' : 'family';
+let audience = isUsDeck(queryDeck) ? queryDeck : 'everyone';
 let names = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 let rounds = DEFAULT_ROUNDS;
 const INTRO_KEY = 'omoi-for-us:intro:v1';
@@ -113,7 +114,7 @@ function readSavedGame() {
   if (!saved) return;
   const restored = restoreGame(saved, cards);
   if (restored) {
-    if (roomParam || (['family', 'friends'].includes(queryDeck) && restored.audience !== queryDeck)) {
+    if (roomParam || (isUsDeck(queryDeck) && restored.audience !== queryDeck)) {
       parkedGame = restored;
       names = restored.players.map(player => player.name);
       rounds = [1, 3, 5].includes(restored.initialRounds) ? restored.initialRounds : DEFAULT_ROUNDS;
@@ -121,8 +122,8 @@ function readSavedGame() {
       if (roomParam) return; // Let the invite open without discarding the offline game.
       // デッキが違う場合もオフラインのセットアップ画面を出すため、あそびかたをオフラインに寄せる。
       playMode = 'offline';
-      const label = restored.audience === 'family' ? '家族用' : '友人用';
-      notice = `${label}のゲームが残っています。前のゲームへ戻るか、新しいゲームをはじめられます。`;
+      const label = DECK_LABELS[restored.audience];
+      notice = `「${label}」のゲームが残っています。前のゲームへ戻るか、新しいゲームをはじめられます。`;
       return;
     }
     game = restored;
@@ -148,17 +149,12 @@ function saveGame() {
 }
 
 function modeChoice() {
-  const choiceCard = (action, title, description) =>
-    `<button class="choice-card mode-card" data-action="${action}" type="button"><span class="choice-copy"><strong>${escape(title)}</strong><small>${escape(description)}</small></span><span class="mode-card-arrow" aria-hidden="true">→</span></button>`;
-  shell(`<h1 class="us-hero-title" tabindex="-1">知っているつもりの、<br><span>あなたへ。</span></h1><p class="us-intro">あそびかたを選んでください。</p>
-    <fieldset class="us-fieldset"><legend>あそびかた</legend><div class="choice-list" role="group" aria-label="あそびかた"><div class="choice-list mode-choice-pair">${choiceCard('choose-live', 'Omoi Live', 'オンライン・それぞれの端末からみんなで')}${choiceCard('choose-offline', '通常のOmoi', 'この端末1台で・2〜6人でまわしながら')}</div>
-      ${choiceCard('choose-sync', 'せーのでそろえる', 'スマホ1台・2〜6人。相談なしで全員ちがう番号を出せる？')}
-      ${choiceCard('choose-shop', 'もしも会議', '一日だけ店を開くなら？ スマホ1台で、2〜6人の作戦会議。')}</div></fieldset>
+  shell(`${gameMenu()}
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
 }
 
 function introduction() {
-  shell(`<h1 class="us-page-title" tabindex="-1">遊び方</h1><p class="us-intro">相手の答えと理由を、みんなで予想しよう。<br>2〜6人・スマホ1台で遊べます。</p>
+  shell(`<h1 class="us-page-title" tabindex="-1">遊び方</h1><p class="us-intro">「なんて答える？」で相手の答えと理由を予想しよう。<br>2〜6人・スマホ1台で遊べます。</p>
     <ol class="us-tutorial" role="list">
       <li><h2>主役が画面で答える</h2><p>画面を見るのは主役だけ。2択から選んでください。選ぶと隠れます。</p></li>
       <li><h2>みんなで答えと理由を予想</h2><p>画面をみんなに見せて、主役以外が答えと理由を口頭で予想します。</p></li>
@@ -168,12 +164,12 @@ function introduction() {
 }
 
 function setup() {
-  const decks = [['family', '家族'], ['friends', '友人']].map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? check : ''}${label}</button>`).join('');
+  const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? check : ''}${label}</button>`).join('');
   const lengths = [1, 3, 5].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
   const people = [2, 3, 4, 5, 6].map(value => `<button class="us-deck us-round" type="button" data-people="${value}" aria-pressed="${names.length === value}">${value}人</button>`).join('');
-  shell(`<h1 class="us-hero-title" tabindex="-1">知っているつもりの、<br><span>あなたへ。</span></h1><p class="us-intro">主役が画面で答え、みんなが予想。<br>答えを公開して、理由まで話そう。順番に交代して遊ぼう。</p>
+  shell(`<h1 class="us-hero-title" tabindex="-1">なんて答える？</h1><p class="us-intro">あの人の答えと、その理由を予想しよう。<br>初めて会う人がいたら「だれとでも」がおすすめです。</p>
     <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
-    <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds" aria-describedby="us-people-help">${people}</div><p class="us-helper" id="us-people-help" aria-live="polite">${names.length}人で遊ぶ</p></fieldset>
+    <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people" aria-describedby="us-people-help">${people}</div><p class="us-helper" id="us-people-help" aria-live="polite">${names.length}人で遊ぶ</p></fieldset>
     <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${names.length * rounds}問</p></fieldset>
     <p class="us-helper">2〜6人・スマホ1台</p>${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}<div class="us-start">${primary('はじめる', 'start')}</div><div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
 }
@@ -194,12 +190,12 @@ function questionScreen() {
 function revealScreen() {
   const next = game.turnIndex + 1 === totalTurns(game) ? '結果を見る' : (game.turnIndex + 1) % game.players.length === 0 ? '次の周へ' : '次の人へ';
   shell(`${progress()}${gameCardMarkup(currentCard(game, cards), game, mainPlayer(game))}
-    <div class="us-actions">${primary(next, 'advance')}<button class="us-text-button" data-action="toggle-condition" type="button">${game.conditionOpen ? '答えと条件に戻る' : 'この条件ならどう？（おまけ）'}</button><p class="us-helper">話が落ち着いたら次へ進みます。</p><button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
+    <div class="us-actions">${primary(next, 'advance')}<button class="us-text-button" data-action="toggle-condition" type="button" aria-pressed="${game.conditionOpen}">${game.conditionOpen ? '答えに戻る' : 'この条件ならどう？（おまけ）'}</button><p class="us-helper">話が落ち着いたら次へ進みます。</p><button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
 }
 function results() {
   const questions = game.completedTurns.length ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${game.completedTurns.map(turn => `<li><strong>${escape(game.players.find(player => player.id === turn.playerId).name)}</strong><p>${escape(cards.find(card => card.id === turn.questionId).prompt)}</p></li>`).join('')}</ul></details></section>` : '';
   shell(`<h1 class="us-page-title" tabindex="-1">${game.endedEarly ? 'ここまでの結果' : '今回の結果'}</h1><p class="us-intro">${game.endedEarly ? `${game.completedTurns.length}問を終えました。` : `${game.rounds}周、全${game.completedTurns.length}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
-    ${questions}<div class="us-actions">${game.endedEarly ? primary('もう一度', 'again') : `${primary('残りの問いでもう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">最初からもう一度</button>`}<button class="us-text-button" data-action="setup" type="button">メンバー・種類・周回数を変える</button></div>`);
+    ${questions}<div class="us-actions">${game.endedEarly ? primary('もう一度', 'again') : `${primary('残りの問いでもう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">最初からもう一度</button>`}<button class="us-text-button" data-action="setup" type="button">メンバー・種類・周回数を変える</button><button class="us-text-button" data-action="exit-results" type="button">あそびかたに戻る</button></div>`);
 }
 
 function render(moveFocus = false) {
@@ -239,6 +235,7 @@ function exitMeeting() {
   if (dialog.open) dialog.close();
   meeting = null;
   render(true);
+  app.querySelector('[data-action="choose-shop"]')?.focus();
 }
 window.addEventListener('pagehide', () => {
   // A history restore must not bring back a meeting on a shared phone.
@@ -268,10 +265,7 @@ document.addEventListener('click', event => {
   }
   if (meeting && button.dataset.action?.startsWith('shop-')) {
     if (button.dataset.action === 'shop-exit') return exitMeeting();
-    if (button.dataset.action === 'shop-again') {
-      meeting = createShopMeeting({ primary, escape });
-      render(true);
-    } else if (meeting.handle(button)) render(true);
+    if (meeting.handle(button)) render(true);
     return;
   }
   if (button.dataset.deck && !game) { audience = button.dataset.deck; setupError = ''; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
@@ -344,7 +338,19 @@ document.addEventListener('click', event => {
       } catch (error) { setupError = error.message; render(); }
       break;
     case 'setup':
-      if (game?.screen === 'results') { game = null; parkedGame = null; notice = ''; saveGame(); render(true); }
+    case 'exit-results':
+      if (game?.screen === 'results') {
+        game = null;
+        parkedGame = null;
+        notice = '';
+        saveGame();
+        if (button.dataset.action === 'exit-results') {
+          playMode = null;
+          savePlayMode();
+        }
+        render(true);
+        app.querySelector('[data-action="choose-offline"]')?.focus();
+      }
       break;
     case 'resume':
       if (parkedGame && !game) {
@@ -389,16 +395,9 @@ document.addEventListener('click', event => {
 async function load() {
   loadState = 'loading'; render();
   try {
-    const [manifestResponse, dataResponse] = await Promise.all([
-      fetch('../shared/series-manifest.json', { cache: 'no-cache' }),
-      fetch('../shared/questions/us.json', { cache: 'no-cache' }),
-    ]);
-    if (!manifestResponse.ok || !dataResponse.ok) throw new Error('通信状態を確認して、もう一度お試しください。');
-    const [manifest, data] = await Promise.all([manifestResponse.json(), dataResponse.json()]);
-    const playable = playableCards(data, manifest.series?.us, location);
+    const playable = await loadUsCards();
     if (!playable.available) { loadState = 'unpublished'; render(); return; }
     cards = playable.cards;
-    if (!['family', 'friends'].every(deck => cards.some(card => card.audience === deck))) throw new Error('家族用・友人用の問いを準備しています。');
     readSavedGame();
     if (game) {
       playMode = 'offline';

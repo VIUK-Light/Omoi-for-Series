@@ -1,7 +1,7 @@
 // Standalone entry point for /online/ (Omoi for Us — Omoi Live).
 // Reuses the shared Us Omoi Live controller in ../us/us-online.mjs.
-import { playableCards } from '../us/deck.mjs';
-import { createUsOnlineController } from '../us/us-online.mjs?v=us-sync-live-1';
+import { loadUsCards } from '../us/deck.mjs';
+import { createUsOnlineController } from '../us/us-online.mjs?v=us-games-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 const app = document.querySelector('#us-app');
@@ -43,13 +43,7 @@ async function load() {
   loadState = 'loading';
   renderLoadState();
   try {
-    const [manifestResponse, dataResponse] = await Promise.all([
-      fetch('../shared/series-manifest.json', { cache: 'no-cache' }),
-      fetch('../shared/questions/us.json', { cache: 'no-cache' }),
-    ]);
-    if (!manifestResponse.ok || !dataResponse.ok) throw new Error('通信状態を確認して、もう一度お試しください。');
-    const [manifest, data] = await Promise.all([manifestResponse.json(), dataResponse.json()]);
-    const playable = playableCards(data, manifest.series?.us, location);
+    const playable = await loadUsCards();
     if (!playable.available) {
       loadState = 'unpublished';
       renderLoadState();
