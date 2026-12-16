@@ -2,8 +2,9 @@
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
+import { majority, syncExample, teamResult } from './score.mjs';
 import { DECK_LABELS } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-1';
+import { gameCardMarkup } from './card-view.mjs?v=us-games-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
@@ -50,6 +51,7 @@ export function createUsOnlineController({
   let connectionLost = false;
   let audience = 'everyone';
   let rounds = 1;
+  let preparingSync = false;
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
   let joinName = '';
   let turnstileToken = '';
@@ -161,7 +163,7 @@ export function createUsOnlineController({
       : `<a class="us-text-link" href="${escape(backHref)}">← あそびかたに戻る</a>`;
 
     if (liveAction === 'create') {
-      shell(`<h1 class="us-page-title" tabindex="-1">部屋を作る</h1><p class="us-intro">作った人が、「なんて答える？」か「せーのでそろえる」を選べます。</p>
+      shell(`<h1 class="us-page-title" tabindex="-1">部屋を作る</h1><p class="us-intro">作った人が、「なんて答える？」か「かぶらず選べ！」を選べます。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>bot 確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
@@ -182,7 +184,7 @@ export function createUsOnlineController({
       return;
     }
 
-    shell(`<h1 class="us-page-title" tabindex="-1">Omoi Live</h1><p class="us-intro">オンライン版は、みんながそれぞれの端末から参加します。<br>「せーのでそろえる」と「なんて答える？」で遊べます。</p>
+    shell(`<h1 class="us-page-title" tabindex="-1">Omoi Live</h1><p class="us-intro">オンライン版は、みんながそれぞれの端末から参加します。<br>「かぶらず選べ！」と「なんて答える？」で遊べます。</p>
       <fieldset class="us-fieldset"><legend>ルームの入り方</legend><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: 'live-create', title: '部屋を作る', description: 'ルームコードを発行してみんなを待つ' })}${modeChoiceCard({ action: 'live-join', title: '合流する', description: 'ルームコードを入力して部屋に入る' })}</div></fieldset>
       <div class="us-actions">${backToMode}</div>`, false, true);
   }
@@ -191,16 +193,27 @@ export function createUsOnlineController({
     const players = v.players.map(player => `<li><span class="us-option-text">${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
     const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}${value === 'everyone' ? '' : '用'}</button>`).join('');
     const lengths = [1, 5, 10].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
+    if (v.you.host && preparingSync) {
+      shell(`<h1 class="us-page-title" tabindex="-1">かぶらず選べ！</h1>
+        <p class="us-goal">全員ちがう番号なら1点。3問中2点で勝ち！</p>
+        <p class="us-intro">相談せずに自分の端末でひとつ選ぼう。全員が選んだら一斉に公開。パスがある回は0点です。</p>
+        ${syncExample()}
+        <ul class="online-players">${players}</ul>
+        <div class="us-actions">${primary(`${v.players.length}人ではじめる`, 'sync-start', v.players.length >= 2 ? '' : 'disabled')}
+        <button class="us-text-button" data-action="sync-cancel" type="button">ルームに戻る</button></div>`);
+      return;
+    }
     const hostControls = v.you.host
       ? `<div class="online-room-actions">
-           ${primary('せーのでそろえる', 'sync-start', v.players.length >= 2 ? '' : 'disabled')}
-           <p class="us-helper">相談せずに一つずつ。全員の答えが違えば成功！<br>全12枚からランダムに3枚。答えはみんなが選ぶかパスしたら一斉に開きます。</p>
+           ${primary('かぶらず選べ！ の遊び方', 'sync-prepare', v.players.length >= 2 ? '' : 'disabled')}
+           <p class="us-helper">全員ちがう番号なら1点。3問中2点で勝ち！</p>
          </div>
          <h2 class="online-guess-title">なんて答える？</h2>
+         <p class="us-helper">主役以外が各自で答えを予想。的中1人につき1点。全員分の予想の半分より多く当てたら勝ち！</p>
          <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
          <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
          <div class="online-room-actions">${primary(v.players.length >= 2 ? '「なんて答える？」をはじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`
-      : '<p class="us-instruction">ホストが「せーのでそろえる」か「なんて答える？」を選びます。</p>';
+      : '<p class="us-instruction">ホストが遊びを選びます。<br>「かぶらず選べ！」は相談なしで全員ちがう番号を選ぶと1点。3問中2点で勝ち！<br>「なんて答える？」は主役の答えを各自で予想。全員分の半分より多く当てたら勝ち！</p>';
     shell(`<h1 class="us-page-title" tabindex="-1">ルームに集まろう</h1><p class="online-code">${escape(session.roomId)}</p><p class="us-helper online-code-hint">このコードをみんなに伝えてください。<br>同じURLに「?room=コード」が付いた状態で開いてもらっても参加できます。</p>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
       ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
@@ -209,15 +222,18 @@ export function createUsOnlineController({
   function syncScreen(v) {
     if (v.screen === 'sync-results') {
       shell(`<h1 class="us-page-title" tabindex="-1">${v.endedEarly ? '今日はここまで' : '3枚のカードをめくりました'}</h1>
-        <p class="us-intro">もう少し聞いてみたい答えはあった？</p>
-        <div class="us-actions">${primary('ルームを出る', 'leave')}</div>`);
+        ${!v.endedEarly && v.score != null ? teamResult(v.score, v.totalTurns) : ''}
+        <div class="us-actions">${v.you.host ? primary('もう一度遊ぶ', 'sync-again') : '<p class="us-helper">ホストがもう一度始められます。</p>'}
+          <button class="us-secondary" type="button" data-action="leave">ルームを出る</button></div>`);
       return;
     }
 
-    const progress = `<p class="us-progress"><span>せーのでそろえる</span><span>${v.turnIndex + 1} / ${v.totalTurns} 枚目</span>${v.attempt === 2 ? '<span>もう一度</span>' : ''}</p>`;
+    const choices = v.submissions.map(item => item.choice).filter(Boolean);
+    const hit = new Set(choices).size === v.players.length;
+    const progress = `<p class="us-progress">${v.score != null ? `<span>${v.score + Number(hit)}点・2点で勝ち</span>` : ''}<span>${v.turnIndex + 1} / ${v.totalTurns} 枚目</span>${v.attempt === 2 ? '<span>もう一度</span>' : ''}</p>`;
     const heading = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1>`;
     const frame = body => liveFrameMarkup({
-      id: v.card.id, target: 'Us', className: 'us-question', frontLabel: 'せーのでそろえる',
+      id: v.card.id, target: 'Us', className: 'us-question', frontLabel: 'かぶらず選べ！',
       frontContent: heading + body, backContent: '',
     });
     const answers = items => `<ul class="online-guess-list" aria-label="みんなの選択">${items.map(({ playerId, choice }) =>
@@ -242,9 +258,8 @@ export function createUsOnlineController({
       return;
     }
 
-    const choices = v.submissions.map(item => item.choice).filter(Boolean);
-    const outcome = new Set(choices).size < choices.length ? '同じものを選んだ人がいるね。'
-      : choices.length === v.players.length ? '全員ちがう！ そろったね。' : 'みんなの選択';
+    const outcome = new Set(choices).size < choices.length ? (v.canRetry ? 'かぶった！ 一度だけ再挑戦できるよ。' : 'またかぶった！ 0点')
+      : hit ? '全員ちがう！ ＋1点' : 'パスがあるので0点';
     const next = v.turnIndex + 1 < v.totalTurns ? '次のカードへ' : '遊びを終える';
     const controls = v.you.host
       ? `${v.canRetry ? primary('かぶった人だけもう一度', 'sync-retry') : ''}
@@ -256,7 +271,7 @@ export function createUsOnlineController({
   }
 
   function progress(v) {
-    return `<p class="us-progress"><span>${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目</span><span>${v.turnIndex % v.players.length + 1} / ${v.players.length} 人目</span><span>${escape(v.main.name)}の番</span></p>`;
+    return `<p class="us-progress"><span>${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目</span><span>${v.turnIndex % v.players.length + 1} / ${v.players.length} 人目</span><span>${escape(v.main.name)}の番</span><span>${(v.teamPoints ?? 0) + v.correctIds.length}点・${majority(v.totalTurns * (v.players.length - 1))}点で勝ち</span></p>`;
   }
 
   function pickScreen(v) {
@@ -354,6 +369,7 @@ export function createUsOnlineController({
       ? `${v.endedEarly ? '' : primary('もう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
       : '<p class="us-helper">ホストが次を選びます。</p>';
     shell(`<h1 class="us-page-title" tabindex="-1">${v.endedEarly ? 'ここまでの結果' : '今回の結果'}</h1><p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
+      ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.totalTurns * (v.players.length - 1))}
       ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
   }
 
@@ -380,6 +396,7 @@ export function createUsOnlineController({
     // Replacing the textarea while another player submits interrupts Japanese
     // composition. Other players' markers don't change this form.
     const editing = sameScreen && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
+    if (next.screen !== 'lobby') preparingSync = false;
     view = next;
     notice = '';
     adoptDraft();
@@ -507,6 +524,7 @@ export function createUsOnlineController({
     socket = null;
     stopRecording(true);
     view = null;
+    preparingSync = false;
     connectionLost = false;
     saveSession(null);
     lastScreen = null;
@@ -679,7 +697,14 @@ export function createUsOnlineController({
         }
         break;
       }
-      case 'sync-start': send({ type: 'sync-start' }); break;
+      case 'sync-prepare':
+      case 'sync-cancel':
+        preparingSync = button.dataset.action === 'sync-prepare';
+        render();
+        app.querySelector(preparingSync ? 'main h1' : '[data-action="sync-prepare"]')?.focus();
+        break;
+      case 'sync-start':
+      case 'sync-again': send({ type: button.dataset.action }); break;
       case 'sync-submit':
       case 'sync-pass':
         send({ type: 'sync-submit', turnIndex: view.turnIndex, attempt: view.attempt, choice: button.dataset.syncChoice ?? null });

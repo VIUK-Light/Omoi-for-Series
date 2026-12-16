@@ -26,6 +26,19 @@ async function round(page, choices) {
   await expect(page.locator('#main-question')).toHaveText('何を売る？');
 }
 
+async function vote(page, ballots) {
+  for (const answer of ballots) {
+    await expect(page.locator('.us-result')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(privateText);
+    await action(page, 'shop-ballot').click();
+    await expect(page.locator('.us-result')).toHaveCount(0);
+    await fits(page);
+    await action(page, 'shop-' + answer).click();
+  }
+  await expect(page.locator('.us-result')).toHaveCount(0);
+  await action(page, 'shop-result').click();
+}
+
 async function chooseIdea(page, index) {
   await expect(action(page, 'shop-apply')).toBeDisabled();
   await action(page, 'shop-idea').nth(index).click();
@@ -72,6 +85,9 @@ test('Us meeting keeps wishes secret, reveals each kind once, and permits a sing
   await expect(action(page, 'shop-apply')).toBeDisabled();
   await page.locator('#shop-draft').fill('好きな具を語ったら、のりが二枚');
   await action(page, 'shop-apply').click();
+  await vote(page, ['yes', 'no', 'abstain', 'yes']);
+  await expect(page.locator('.us-result')).toContainText('2 / 3 票');
+  await expect(page.locator('.us-result')).toContainText('負け');
   await expect(page.locator('#question-card')).toContainText('本日限定、開店！');
   await expect(page.locator('#question-card')).toContainText('焼きたてのおにぎり');
   await expect(page.locator('#question-card')).toContainText('好きな具を語ったら、のりが二枚');
@@ -105,6 +121,8 @@ test('everyone can pass, refine the plan before reveal and open it as-is without
   await expect(page.locator('#main-question')).toHaveText('一日商店');
   await expect(page.locator('body')).not.toContainText(/パス|人目|みんなの希望/);
   await action(page, 'shop-open').click();
+  await vote(page, Array(6).fill('abstain'));
+  await expect(page.locator('body')).toContainText('勝敗なし');
   await expect(page.locator('#question-card')).toContainText('ひみつの地図');
   await expect(page.locator('#question-card')).toContainText('注文はジェスチャーだけ');
   await action(page, 'shop-exit').click();
@@ -188,6 +206,8 @@ for (const entry of [
   await expect(action(page, 'shop-apply')).toBeDisabled();
   await page.locator('#shop-draft').fill(entry.revision);
   await action(page, 'shop-apply').click();
+  await vote(page, Array(entry.n).fill('yes'));
+  await expect(page.locator('.us-result')).toContainText('勝ち');
   await expect(page.locator('#question-card')).toContainText(theme.finish);
   await expect(page.locator('#question-card')).toContainText(entry.revision);
   await expect(action(page, 'shop-revise')).toHaveCount(0);

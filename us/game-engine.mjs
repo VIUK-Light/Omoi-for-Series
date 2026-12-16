@@ -57,8 +57,8 @@ export function createGame({ names, audience, rounds = DEFAULT_ROUNDS }, cards, 
     version: GAME_VERSION, catalog: gameSignature(cards, audience), audience, players, rounds, initialRounds: rounds,
     screen: 'choose', turnIndex: 0,
     questionId: deck[0], remainingIds: deck.slice(1), usedIds: [deck[0]],
-    answer: null, correctIds: [], conditionOpen: false,
-    completedTurns: [], endedEarly: false,
+    answer: null, prediction: null, correctIds: [], conditionOpen: false,
+    completedTurns: [], endedEarly: false, teamPoints: 0, scoredTurns: 0,
   };
 }
 
@@ -78,7 +78,7 @@ function nextCard(state, cards, random) {
   const questionId = remaining.shift();
   return {
     ...state, questionId, remainingIds: remaining, usedIds: [...used, questionId],
-    screen: 'choose', answer: null, correctIds: [], conditionOpen: false,
+    screen: 'choose', answer: null, prediction: null, correctIds: [], conditionOpen: false,
   };
 }
 
@@ -107,6 +107,10 @@ export function advanceGame(state, action, cards, random = Math.random) {
       return next;
     case 'REVEAL':
       if (state.screen !== 'guess') return state;
+      if (action.prediction !== undefined) {
+        if (!['1', '2'].includes(action.prediction)) return state;
+        next.prediction = action.prediction;
+      }
       next.screen = 'score';
       return next;
     case 'TOGGLE_CORRECT':
@@ -127,8 +131,13 @@ export function advanceGame(state, action, cards, random = Math.random) {
       return next;
     case 'ADVANCE':
       if (state.screen !== 'score') return state;
+      if (state.prediction) {
+        next.scoredTurns++;
+        if (state.prediction === state.answer) next.teamPoints++;
+      }
       next.completedTurns.push({ playerId: mainPlayer(state).id, questionId: state.questionId, correctIds: [...state.correctIds] });
       next.answer = null;
+      next.prediction = null;
       next.correctIds = [];
       next.conditionOpen = false;
       if (state.turnIndex + 1 === totalTurns(state)) {
@@ -143,6 +152,7 @@ export function advanceGame(state, action, cards, random = Math.random) {
       next.screen = 'results';
       next.endedEarly = true;
       next.answer = null;
+      next.prediction = null;
       next.correctIds = [];
       next.conditionOpen = false;
       return next;
@@ -186,6 +196,14 @@ export function restoreGame(serialized, cards) {
     if (!pool.has(state.questionId) || !validCards(state.remainingIds) || !validCards(state.usedIds) || !state.usedIds.includes(state.questionId)) return null;
     if (state.remainingIds.some(id => state.usedIds.includes(id)) || state.remainingIds.length + state.usedIds.length !== pool.size) return null;
     if (!Array.isArray(state.completedTurns) || state.completedTurns.length > totalTurns(state)) return null;
+    // Older saves have no collective predictions. Only count scored turns.
+    if (!Object.hasOwn(state, 'teamPoints') && !Object.hasOwn(state, 'scoredTurns')) {
+      state.teamPoints = state.scoredTurns = 0;
+    }
+    if (!Number.isInteger(state.teamPoints) || !Number.isInteger(state.scoredTurns) ||
+        state.teamPoints < 0 || state.teamPoints > state.scoredTurns || state.scoredTurns > state.completedTurns.length) return null;
+    state.prediction ??= null;
+    if (state.prediction !== null && (state.screen !== 'score' || !['1', '2'].includes(state.prediction))) return null;
     const validPlayers = (ids, mainId) => Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => id !== mainId && state.players.some(player => player.id === id));
     if (state.completedTurns.some((turn, index) => !turn || turn.playerId !== state.players[index % state.players.length].id || !pool.has(turn.questionId) || !validPlayers(turn.correctIds, turn.playerId) || Object.keys(turn).some(key => !['playerId', 'questionId', 'correctIds'].includes(key)))) return null;
     if (!validPlayers(state.correctIds, mainPlayer(state).id)) return null;

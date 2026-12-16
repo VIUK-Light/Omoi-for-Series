@@ -1,5 +1,5 @@
 import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=couples-live-2';
-import { MEETING_THEMES } from './meeting-themes.mjs';
+import { MEETING_THEMES } from './meeting-themes.mjs?v=us-games-2';
 
 // One phone, one meeting. Never keep votes by player, or write a draft to storage.
 export function createShopMeeting({ primary, escape }) {
@@ -7,6 +7,8 @@ export function createShopMeeting({ primary, escape }) {
   let theme = MEETING_THEMES[0];
   let count = 4;
   let turn = 0;
+  let yes = 0;
+  let votes = 0;
   const picks = new Set();
   let plan = {};
   let field;
@@ -49,12 +51,23 @@ export function createShopMeeting({ primary, escape }) {
          ${theme.wishes.filter(wish => picks.has(wish)).map(wish => `<p>・${escape(wish)}</p>`).join('')}</div>`
       : '';
   }
+  function example() {
+    return `<strong>例　${theme.example[0]}</strong><p>${theme.example[1]}</p>`;
+  }
+  function verdict() {
+    if (!votes) return '<p class="us-goal">投票がなかったので勝敗なし</p>';
+    return `<div class="us-result"><strong>${yes === votes ? '全員賛成！ みんなの勝ち！' : '今回は負け…'}</strong>
+      <p>賛成　${yes} / ${votes} 票</p>
+      <span>${yes === votes ? 'この案に決定！' : `あと${votes - yes}票で全員賛成！`}</span></div>`;
+  }
   function render() {
     const [first, second, name] = theme.fields;
     switch (screen) {
       case 'setup':
         return `<h1 class="us-page-title" tabindex="-1">もしも会議</h1>
-          <p class="us-intro">まずは一人ずつ、希望をこっそり選ぼう。みんなで案を作ったら、希望を見て一か所だけ変えられます。</p>
+          <p class="us-goal">秘密の希望を叶えて、全員が賛成したら勝ち！</p>
+          <p class="us-intro">一人ずつこっそり希望を選び、みんなで案を作ろう。希望を公開したあと、直せるのは1か所だけ。最後は一人ずつ投票！ パスは票に数えません。</p>
+          <div class="us-example">${example()}</div>
           <fieldset class="us-fieldset"><legend>何を考える？</legend><div class="us-theme-list">
             ${MEETING_THEMES.map(item => button(item.title, 'shop-theme', `data-theme="${item.id}" aria-pressed="${theme === item}"`, 'us-deck')).join('')}
           </div><p class="us-theme-prompt" aria-live="polite">${theme.prompt}</p></fieldset>
@@ -73,9 +86,9 @@ export function createShopMeeting({ primary, escape }) {
       case 'edit': {
         const revising = returnTo === 'reveal';
         const hint = revising ? `今の${field.label}：${escape(plan[field.key])}`
-          : field === second ? `${first.label}：${escape(plan[first.key])}` : 'ここからはみんなで画面を見て、相談しよう。';
+          : field === second ? `${first.label}：${escape(plan[first.key])}` : 'ここからはみんなで相談。自分の希望はまだ秘密だよ。';
         return card(field.title, `<p class="us-question-reference">${hint}</p>${editor('選んだ案を直すか、自分たちで書こう')}`,
-          primary(revising ? 'これに変えて完成' : 'これに決める', 'shop-apply', validDraft() ? '' : 'disabled') +
+          primary(revising ? 'これに変えて投票へ' : 'これに決める', 'shop-apply', validDraft() ? '' : 'disabled') +
           (returnTo ? button('変更をやめる', 'shop-cancel', '', 'us-text-button') : ''),
           revising ? 'ひとつだけ変更' : 'みんなで相談');
       }
@@ -87,13 +100,24 @@ export function createShopMeeting({ primary, escape }) {
       case 'reveal':
         return card(plan.name, summary() + priorities() +
           `<p class="us-reason">${picks.size ? 'まだ叶っていない希望はある？' : 'もっと面白くするなら、どこを変える？'}<br>ひとつだけ変えられます。</p>`,
-          primary('ひとつ変える', 'shop-revise') + button(theme.accept, 'shop-open'), '希望を公開');
+          primary('1か所変える', 'shop-revise') + button('この案で投票へ', 'shop-open'), '希望を公開');
       case 'revise':
         return card('どこを変える？', theme.fields.map(({ key, label }) =>
           `<div class="us-start">${button(`${label}：${escape(plan[key])}`, 'shop-edit', `data-field="${key}"`, 'us-option')}</div>`).join(''),
           button('希望に戻る', 'shop-cancel'), 'ひとつだけ変更');
+      case 'ballot':
+        return card(`${turn + 1}人目の人へ`, '<p class="us-question-reference">自分だけが画面を見て、完成した案に投票しよう。最後に賛成の票数を発表します。</p>',
+          primary('案を見て投票する', 'shop-ballot'), `投票　${turn + 1} / ${count} 人目`);
+      case 'vote':
+        return card(plan.name, summary() + '<p class="us-reason">自分の希望は叶った？ この案に賛成か反対か、選ぶと票が隠れます。</p>',
+          `<div class="us-predictions">${primary('賛成', 'shop-yes')}${primary('反対', 'shop-no')}</div>` + button('パスする', 'shop-abstain', '', 'us-text-button'),
+          `投票　${turn + 1} / ${count} 人目`);
+      case 'tally':
+        return card('投票終了！', '<p class="us-question-reference">画面をみんなに見せよう。投票した人が全員賛成なら勝ち！</p>',
+          primary('結果を見る', 'shop-result'), '開票前');
       case 'open':
-        return card(plan.name, `<p class="question-category">${theme.finish}</p>${summary()}`,
+        return card(plan.name, `${verdict()}
+          <p class="question-category">${theme.finish}</p>${summary()}`,
           primary('もう一度会議する', 'shop-again') + button('あそびかたに戻る', 'shop-exit'), '完成');
     }
   }
@@ -108,10 +132,11 @@ export function createShopMeeting({ primary, escape }) {
     draft = plan.name || '';
     screen = 'review';
   }
-  function open() {
+  function beginVoting() {
     picks.clear();
     draft = '';
-    screen = 'open';
+    turn = 0;
+    screen = 'ballot';
   }
   function handle(button) {
     const { action, index } = button.dataset;
@@ -119,6 +144,7 @@ export function createShopMeeting({ primary, escape }) {
     switch (action) {
       case 'shop-theme':
         theme = MEETING_THEMES.find(item => item.id === button.dataset.theme);
+        button.closest('main').querySelector('.us-example').innerHTML = example();
         button.closest('fieldset').querySelector('.us-theme-prompt').textContent = theme.prompt;
         for (const option of button.closest('fieldset').querySelectorAll('[data-theme]')) {
           option.setAttribute('aria-pressed', String(button === option));
@@ -148,7 +174,7 @@ export function createShopMeeting({ primary, escape }) {
       case 'shop-apply':
         if (!validDraft()) return false;
         plan[field.key] = draft.trim();
-        if (returnTo === 'reveal') open();
+        if (returnTo === 'reveal') beginVoting();
         else if (!returnTo && field === first) edit(second);
         else review();
         break;
@@ -166,9 +192,19 @@ export function createShopMeeting({ primary, escape }) {
         screen = 'reveal';
         break;
       case 'shop-revise': screen = 'revise'; break;
-      case 'shop-open': open(); break;
+      case 'shop-open': beginVoting(); break;
+      case 'shop-ballot': screen = 'vote'; break;
+      case 'shop-yes':
+      case 'shop-no':
+      case 'shop-abstain':
+        if (action === 'shop-yes') yes++;
+        if (action !== 'shop-abstain') votes++;
+        turn++;
+        screen = turn < count ? 'ballot' : 'tally';
+        break;
+      case 'shop-result': screen = 'open'; break;
       case 'shop-again':
-        // open() already discarded the wishes. Keep only the theme and group size.
+        yes = votes = 0;
         plan = {};
         field = returnTo = undefined;
         turn = 0;

@@ -5,9 +5,9 @@ import { SYNC_CARDS, SYNC_HAND_SIZE, drawSyncCards } from '../shared/us-sync-car
 // Rooms created before the first random deal used these three cards in order.
 const legacyCardIds = ['base', 'outage', 'future'];
 
-function startTurn(cardIds, turnIndex, locked = null) {
+function startTurn(cardIds, turnIndex, score, locked = null) {
   return {
-    mode: 'sync', screen: 'sync-choose', cardIds, turnIndex,
+    mode: 'sync', screen: 'sync-choose', cardIds, turnIndex, score,
     attempt: locked === null ? 1 : 2,
     locked: locked ?? [], picks: {},
   };
@@ -44,16 +44,18 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   const game = room.game;
   const isHost = room.hostId === playerId;
-  if (!game) {
-    if (!isHost || msg?.type !== 'sync-start') return result;
+  if (!game || (game.screen === 'sync-results' && msg?.type === 'sync-again')) {
+    if (!isHost || (!game && msg?.type !== 'sync-start')) return result;
     if (room.players.length < 2 || room.players.length > Math.min(room.maxPlayers, 6)) {
       result.error = '参加者は2〜6人で設定してください。';
       return result;
     }
     const { questions } = drawSyncCards(new Set(), random);
-    room.game = startTurn(questions.map(card => card.id), 0);
+    room.game = startTurn(questions.map(card => card.id), 0, 0);
   } else {
     const cardIds = game.cardIds ?? legacyCardIds;
+    // Pre-scoring rooms may already have discarded one or more rounds.
+    let score = game.score ?? (game.turnIndex === 0 ? 0 : null);
     if (game.screen === 'sync-results' || msg?.turnIndex !== game.turnIndex || msg.attempt !== game.attempt) return result;
     if (msg.type === 'sync-submit' && game.screen === 'sync-choose') {
       const { eligibleIds, allowedChoices } = choices(room);
@@ -67,12 +69,16 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
     } else if (isHost && msg.type === 'sync-retry' && game.screen === 'sync-reveal' && game.attempt === 1) {
       const locked = undisputed(revealed(room));
       if (locked.length === room.players.length) return result;
-      room.game = startTurn(cardIds, game.turnIndex, locked);
+      room.game = startTurn(cardIds, game.turnIndex, score, locked);
     } else if (isHost && (msg.type === 'sync-finish' || (msg.type === 'sync-next' && game.screen === 'sync-reveal'))) {
       const endedEarly = msg.type === 'sync-finish';
+      if (!endedEarly && score !== null) {
+        const numbers = revealed(room).map(entry => entry.choice);
+        if (!numbers.includes(null) && new Set(numbers).size === numbers.length) score++;
+      }
       room.game = !endedEarly && game.turnIndex + 1 < cardIds.length
-        ? startTurn(cardIds, game.turnIndex + 1)
-        : { mode: 'sync', screen: 'sync-results', turnIndex: game.turnIndex, attempt: game.attempt, endedEarly };
+        ? startTurn(cardIds, game.turnIndex + 1, score)
+        : { mode: 'sync', screen: 'sync-results', score, turnIndex: game.turnIndex, attempt: game.attempt, endedEarly };
     } else return result;
   }
   result.changed = true;
@@ -90,7 +96,7 @@ export function syncView(room) {
   const submissions = game.screen === 'sync-reveal' ? revealed(room) : [];
   return {
     mode: 'sync', turnIndex: game.turnIndex, attempt: game.attempt,
-    totalTurns: SYNC_HAND_SIZE, endedEarly: Boolean(game.endedEarly),
+    score: game.score ?? null, totalTurns: SYNC_HAND_SIZE, endedEarly: Boolean(game.endedEarly),
     card, eligibleIds, allowedChoices,
     submittedIds: eligibleIds.filter(id => Object.hasOwn(game.picks, id)),
     submissions,

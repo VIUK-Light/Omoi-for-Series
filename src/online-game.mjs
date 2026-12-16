@@ -133,6 +133,7 @@ function turnView(room) {
     screen: room.game.screen,
     turnIndex: room.game.turnIndex,
     completedCount: room.game.completedTurns.length,
+    teamPoints: room.game.completedTurns.reduce((sum, turn) => sum + (turn.correctIds?.length ?? 0), 0),
     totalTurns: totalTurns(room),
     endedEarly: room.game.endedEarly,
     main: { id: room.players[room.game.turnIndex % room.players.length].id, name: room.players[room.game.turnIndex % room.players.length].name },

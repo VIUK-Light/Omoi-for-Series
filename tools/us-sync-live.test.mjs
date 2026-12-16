@@ -144,6 +144,7 @@ test('a full collision can retry even without locked players; all passes skip re
   }
   assert.equal(view(room).screen, 'sync-results');
   assert.equal(view(room).endedEarly, false);
+  assert.equal(view(room).score, 1);
   assert.equal(view(room).card, null);
   assert.equal(act(room, 'sync-next'), false);
   assert.equal(act(room, 'sync-finish'), false);
@@ -223,4 +224,24 @@ test('rooms saved before random deals finish their original three cards', () => 
     assert.ok(act(room, 'sync-next'));
   }
   assert.equal(view(room).screen, 'sync-results');
+});
+
+test('Us Live totals only completed successes, including retries, then host replay resets the score', () => {
+  const room = playing(3);
+  chooseAll(room, ['1', '2', '3']);
+  assert.equal(act(room, 'sync-next'), true);
+  assert.equal(view(room).score, 1);
+  chooseAll(room, ['2', '2', '2']);
+  assert.equal(act(room, 'sync-retry'), true);
+  assert.equal(view(room).score, 1);
+  chooseAll(room, ['2', '1', '3']);
+  assert.equal(act(room, 'sync-next'), true);
+  chooseAll(room, ['1', '1', '2']);
+  assert.equal(act(room, 'sync-next'), true);
+  assert.equal(view(structuredClone(room), 'p2').score, 2);
+  assert.equal(act(room, 'sync-again', 'p2'), false);
+  assert.equal(act(room, 'sync-again'), true);
+  assert.equal(view(room).turnIndex, 0);
+  assert.equal(view(room).score, 0);
+  assert.equal(act(room, 'sync-again'), false);
 });
