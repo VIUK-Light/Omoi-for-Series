@@ -13,6 +13,8 @@ function revealedAnswer(card, game) {
 
 function revealFace(card, game, person) {
   return `<h1 id="main-question" class="us-score-title" tabindex="-1">${escape(person.name)}の答え</h1>
+    ${game.prediction ? `<p class="us-goal">${game.prediction === game.answer ? '的中！ ＋1点' : 'はずれ！ 0点'}</p>
+      <p class="us-question-reference">みんなの予想は「${escape(card.options[Number(game.prediction) - 1].text)}」</p>` : ''}
     <div class="us-revealed">${revealedAnswer(card, game)}</div>
     <p class="us-question-reference">問い：${escape(card.prompt)}</p><p class="us-reason">みんなが予想した理由と比べながら、そう答えた理由を話してみよう。</p>`;
 }
@@ -31,7 +33,7 @@ export function gameCardMarkup(card, game, person, brandSuffix = '') {
   const revealed = game.screen === 'score';
   const choosing = !revealed && game.screen === 'choose';
   const hint = game.screen === 'guess'
-    ? '<p class="us-reason">主役の答えと、その理由を予想してみよう。</p>'
+    ? '<p class="us-reason">主役の答えと理由を予想してみよう。<br>下の予想を押すと答えが出ます。</p>'
     : '';
   const front = revealed
     ? revealFace(card, game, person)

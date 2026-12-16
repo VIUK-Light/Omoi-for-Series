@@ -70,3 +70,30 @@ test('a completed turn keeps no answer text', () => {
   assert.equal(state.answer, null);
   assert.deepEqual(restoreGame(JSON.stringify(state), deck), state);
 });
+
+test('group guesses score exactly once and leave only totals after moving on', () => {
+  const guess = advanceGame(begin(), { type: 'ANSWER', choice: '2' }, deck);
+  assert.equal(advanceGame(guess, { type: 'REVEAL', prediction: '3' }, deck), guess);
+  const reveal = advanceGame(guess, { type: 'REVEAL', prediction: '2' }, deck);
+  assert.deepEqual(restoreGame(JSON.stringify(reveal), deck), reveal);
+  for (const type of ['FINISH', 'PASS']) {
+    const discarded = advanceGame(reveal, { type }, deck);
+    assert.equal(discarded.prediction, null);
+    assert.equal(discarded.teamPoints, 0);
+  }
+  const next = advanceGame(reveal, { type: 'ADVANCE' }, deck);
+  assert.equal(next.teamPoints, 1);
+  assert.equal(next.scoredTurns, 1);
+  assert.equal(next.prediction, null);
+  assert.equal(next.answer, null);
+  assert.equal(advanceGame(next, { type: 'ADVANCE' }, deck), next);
+  assert.deepEqual(Object.keys(next.completedTurns[0]).sort(), ['correctIds', 'playerId', 'questionId']);
+  for (const invalid of [{teamPoints: 2}, {teamPoints: -1}, {scoredTurns: 0}, {scoredTurns: 2}, {prediction: '1'}]) {
+    assert.equal(restoreGame(JSON.stringify({ ...next, ...invalid }), deck), null);
+  }
+  const legacy = { ...next };
+  delete legacy.prediction;
+  delete legacy.teamPoints;
+  delete legacy.scoredTurns;
+  assert.deepEqual(restoreGame(JSON.stringify(legacy), deck), { ...next, teamPoints: 0, scoredTurns: 0 });
+});

@@ -96,7 +96,7 @@ export function validateUsGames(manifest, cards = SYNC_CARDS, themes = MEETING_T
   }
   if (SYNC_HAND_SIZE !== 3 || ['id', 'prompt', 'followup'].some(key => !distinct(cards.map(card => card[key]), 12))
       || cards.some(card => !distinct(card.options, 6))) {
-    issues.push('せーのでそろえるは裏面と6候補がある12枚から3枚ずつ引きます。');
+    issues.push('かぶらず選べ！は裏面と6候補がある12枚から3枚ずつ引きます。');
   }
   if (!distinct(themes.map(theme => theme.id), 3) || !distinct(themes.map(theme => theme.title), 3)) {
     issues.push('もしも会議には3テーマが必要です。');

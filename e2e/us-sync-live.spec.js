@@ -18,7 +18,7 @@ async function syncRoom(browser, baseURL, count) {
   await host.getByPlaceholder('あなたの名前').fill('そら');
   await action(host, 'create-room').click();
   const room = await host.locator('.online-code').innerText();
-  await expect(action(host, 'sync-start')).toBeDisabled();
+  await expect(action(host, 'sync-prepare')).toBeDisabled();
   const join = async (name, path) => {
     const page = await player(browser, `${baseURL}/${path}/?room=${room}`);
     await page.getByPlaceholder('あなたの名前').fill(name);
@@ -33,6 +33,11 @@ async function syncRoom(browser, baseURL, count) {
   }
   await expect(host.locator('.online-players li')).toHaveCount(count);
   await expect(action(players[1], 'sync-start')).toHaveCount(0);
+  await action(host, 'sync-prepare').click();
+  await expect(host.locator('.us-example')).toBeVisible();
+  await expect(players[1].locator('.online-code')).toBeVisible();
+  await action(host, 'sync-cancel').click();
+  await action(host, 'sync-prepare').click();
   await action(host, 'sync-start').click();
   await expect(action(players[1], 'sync-submit')).toHaveCount(count);
   return players;
@@ -135,6 +140,7 @@ for (const count of [2, 4, 6]) test(`Us Live completes one shared three-card dea
   }
   await Promise.all(players.map(async page => {
     await expect(page.locator('#us-main h1')).toHaveText('3枚のカードをめくりました');
+    await expect(page.locator('.us-result')).toContainText('3 / 3 点');
     await expect(page.locator('.online-guess-list')).toHaveCount(0);
     await page.close();
   }));
