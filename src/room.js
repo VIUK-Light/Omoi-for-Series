@@ -33,11 +33,11 @@ export class Room {
 
     if (url.pathname === '/internal/create' && request.method === 'POST') {
       if (!this.room) {
-        const { code, maxPlayers, kind } = await request.json().catch(() => ({}));
+        const { code, maxPlayers, kind, category } = await request.json().catch(() => ({}));
         const couples = kind === 'couples';
         this.room = couples
           ? couplesGame.createRoom({ code, maxPlayers: 2 })
-          : usGame.createRoom({ code, maxPlayers: Number(maxPlayers) || 6 });
+          : usGame.createRoom({ code, category, maxPlayers: Number(maxPlayers) || 6 });
         await this.save();
       }
       return json({ ok: true });

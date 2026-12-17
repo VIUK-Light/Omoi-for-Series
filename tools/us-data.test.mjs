@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildUsDataset, readEdits } from './build-us-dataset.mjs';
 import { validateUsDataset, validateUsGames } from './verify-us-dataset.mjs';
-import { MEETING_THEMES } from '../us/meeting-themes.mjs';
 import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
 import { playableCards } from '../us/deck.mjs';
 
@@ -78,23 +77,21 @@ test('retired routes keep explicit matching Us links without loading the old que
   }
 });
 
-test('the card and meeting sets are complete and cannot be released while pending', () => {
+test('the prize and split sets are complete and cannot be released while pending', () => {
   assert.deepEqual(validateUsGames(manifest), []);
-  assert.deepEqual(MEETING_THEMES.map(theme => theme.id), ['shop', 'trip', 'holiday']);
-  assert.ok(MEETING_THEMES.every(theme => theme.reviewStatus === 'pending'));
+  assert.ok(SYNC_CARDS.every(card => card.reviewStatus === 'pending'));
   const approved = structuredClone(manifest);
   approved.series.us.status = 'published';
   assert.ok(validateUsGames(approved).some(message => message.includes('未承認')));
   assert.ok(validateUsGames(manifest, SYNC_CARDS.slice(1)).length);
   for (const mutate of [
-    theme => { theme.wishes[1] = theme.wishes[0]; },
-    theme => { theme.fields.pop(); },
-    theme => { theme.fields[2].key = 'other'; },
-    theme => { theme.fields[1].ideas.pop(); },
-    theme => { theme.fields[0].ideas[0] = '案'.repeat(33); },
+    card => { card.solo[1] = card.solo[0]; },
+    card => { card.split.pop(); },
+    card => { card.prompt = ''; },
+    card => { card.reviewStatus = 'invalid'; },
   ]) {
-    const themes = structuredClone(MEETING_THEMES);
-    mutate(themes[1]);
-    assert.ok(validateUsGames(manifest, SYNC_CARDS, themes).length);
+    const cards = structuredClone(SYNC_CARDS);
+    mutate(cards[1]);
+    assert.ok(validateUsGames(manifest, cards).length);
   }
 });

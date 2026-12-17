@@ -1,14 +1,13 @@
-import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-2';
+import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-3';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-2';
+import { gameCardMarkup } from './card-view.mjs?v=us-games-3';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-2';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-3';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { gameMenu } from './menu.mjs?v=us-games-2';
-import { majority, teamResult } from './score.mjs';
-import { createShopMeeting } from './shop-meeting.mjs?v=us-games-2';
-import { createTogetherCards } from './play-together.mjs?v=us-games-2';
+import { gameMenu } from './menu.mjs?v=us-games-3';
+import { majority, teamResult } from './score.mjs?v=us-games-3';
+import { createTogetherCards } from './play-together.mjs?v=us-games-3';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -34,7 +33,6 @@ if (!playMode && isReloadNavigation()) {
 let cards = [];
 let game = null;
 let parkedGame = null;
-let meeting = null;
 let together = null;
 const defaultFinishCopy = dialog.querySelector('p').textContent;
 let loadState = 'loading';
@@ -78,7 +76,7 @@ function header(active = false) {
     ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button><button class="us-text-button" data-action="finish" type="button">ここで終える</button></div>`
     : help}</header>`;
 }
-function notices() { return !meeting && !together && notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
+function notices() { return !together && notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
   const previous = app.querySelector('#question-card');
   const template = document.createElement('template');
@@ -163,7 +161,7 @@ function introduction() {
   shell(`<h1 class="us-page-title" tabindex="-1">遊び方</h1><p class="us-goal">主役の答えを当てて、半分より多く正解したら勝ち！</p>
     <ol class="us-tutorial" role="list">
       <li><h2>主役がこっそり答える</h2><p>例「好きなおかずは最後に食べたい」。主役だけが画面を見て、賛成か反対を選びます。</p></li>
-      <li><h2>ほかの人にスマホを渡す</h2><p>「いつも唐揚げを残すから賛成かな？」と相談して、予想をひとつ選ぼう。</p></li>
+      <li><h2>ほかの人にスマホを渡す</h2><p>受け取った人が「予想をはじめる」を押したら、主役の答えは変えられません。みんなで相談して予想をひとつ決めよう。</p></li>
       <li><h2>当たればチームに1点</h2><p>予想を押すと答えが出ます。理由も当たっていたか、主役に聞いてみよう。</p></li>
       <li><h2>次の人が主役に</h2><p>全員が主役になったら1周。たとえば4人で1周なら、4問中3点で勝ち！</p></li>
     </ol><div class="us-start">${primary('メンバーを決める', 'intro-next')}</div><div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
@@ -188,11 +186,19 @@ function progress() {
 function questionScreen() {
   const choosing = game.screen === 'choose';
   const card = currentCard(game, cards);
+  if (game.screen === 'handoff') {
+    shell(`${progress()}<h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
+      <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、予想を始めてください。</p>
+      <div class="us-actions">${primary('予想をはじめる', 'receive')}
+        <button class="us-text-button" data-action="reselect" type="button">渡す前に答え直す</button>
+        <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
+    return;
+  }
   const instruction = choosing
     ? `<span>${escape(mainPlayer(game).name)}さんだけが画面を見て、</span><span>2択から選んでください。選ぶと隠れます。</span>`
-    : '<span>答えを隠しました。主役はスマホを渡してね。</span><span>ほかの人で相談して、答えを当てよう！</span>';
+    : '<span>主役はヒントを出さずに待ってね。</span><span>ほかの人で相談して、予想をひとつ選ぼう！</span>';
   shell(`${progress()}<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
-    <div class="us-actions">${choosing ? '' : `<div class="us-predictions">${card.options.map((option, i) => primary(`${escape(option.text)}と予想`, 'reveal', `data-prediction="${i + 1}"`)).join('')}</div><button class="us-text-button" data-action="reselect" type="button">予想の前に答え直す</button>`}
+    <div class="us-actions">${choosing ? '' : `<div class="us-predictions">${card.options.map((option, i) => primary(`${escape(option.text)}と予想`, 'reveal', `data-prediction="${i + 1}"`)).join('')}</div>`}
     <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
 }
 function revealScreen() {
@@ -214,7 +220,6 @@ function render(moveFocus = false) {
   else if (loadState === 'unpublished') shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div>');
   else if (loadState === 'error') shell(`<h1 class="us-page-title" tabindex="-1">問いを読み込めませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions">${primary('もう一度読み込む', 'retry')}</div>`);
   else if (together) shell(together.render(), together.active);
-  else if (meeting) shell(meeting.render(), meeting.active);
   else if (!game) {
     if (playMode === null) modeChoice();
     else if (showIntro) introduction();
@@ -226,8 +231,8 @@ function render(moveFocus = false) {
   if (moveFocus) {
     window.scrollTo({ top: 0, behavior: 'instant' });
     const card = app.querySelector('#question-card');
-    if (card && (game?.screen !== 'score' || game.conditionOpen)) focusQuestionCard(card, together?.flipped ?? game?.conditionOpen);
-    else app.querySelector('.question-card-face[aria-hidden="false"] .us-score-title, main > h1')?.focus({ preventScroll: true });
+    if (card && (game?.screen !== 'score' || game.conditionOpen)) focusQuestionCard(card, game?.conditionOpen);
+    else app.querySelector('.question-card-face[aria-hidden="false"] .us-score-title, main h1')?.focus({ preventScroll: true });
   }
 }
 
@@ -240,23 +245,23 @@ function act(action) {
   render(true);
   if (action.type === 'PASS') announcement.textContent = '同じ主役で、新しい問いを引きました。';
 }
-function exitMeeting() {
+function exitTogether() {
+  const category = together.category;
+  together = null;
   if (dialog.open) dialog.close();
-  meeting = null;
   render(true);
-  app.querySelector('[data-action="choose-shop"]')?.focus();
+  app.querySelector(`[data-action="choose-sync"][data-category="${category}"]`)?.focus();
 }
 window.addEventListener('pagehide', () => {
-  // A history restore must not bring back a meeting on a shared phone.
-  if (meeting) exitMeeting();
+  // Do not restore a private vote from the back/forward cache.
+  if (together) {
+    together = null;
+    render();
+  }
 });
 dialog.addEventListener('close', () => { dialog.querySelector('p').textContent = defaultFinishCopy; });
 
 app.addEventListener('input', event => {
-  if (meeting && event.target.id === 'shop-draft') {
-    meeting.updateDraft(event.target);
-    return;
-  }
   const input = event.target.closest('[data-name-index]');
   if (input && !game) names[Number(input.dataset.nameIndex)] = input.value;
 });
@@ -265,22 +270,12 @@ document.addEventListener('click', event => {
   if (online.isActive()) return;
   const button = event.target.closest('button');
   if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
+  if (event.detail > 1 && (together || game)) return;
   if (together && button.dataset.action?.startsWith('sync-')) {
-    together.handle(button);
+    if (!together.handle(button)) return;
     const count = button.dataset.count;
-    const number = button.dataset.number;
-    render(!count && !number);
-    if (number) {
-      const pick = app.querySelector(`[data-number="${number}"]:enabled`);
-      if (pick) pick.focus({ preventScroll: true });
-      else app.querySelector('#main-question')?.focus();
-    }
+    render(!count);
     if (count) app.querySelector(`[data-action="sync-count"][data-count="${count}"]`)?.focus({ preventScroll: true });
-    return;
-  }
-  if (meeting && button.dataset.action?.startsWith('shop-')) {
-    if (button.dataset.action === 'shop-exit') return exitMeeting();
-    if (meeting.handle(button)) render(true);
     return;
   }
   if (button.dataset.deck && !game) { audience = button.dataset.deck; setupError = ''; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
@@ -290,15 +285,7 @@ document.addEventListener('click', event => {
   switch (button.dataset.action) {
     case 'choose-sync':
       if (!game && loadState === 'ready') {
-        together = createTogetherCards({ primary, escape });
-        announcement.textContent = '';
-        savePlayMode();
-        render(true);
-      }
-      break;
-    case 'choose-shop':
-      if (!game && loadState === 'ready') {
-        meeting = createShopMeeting({ primary, escape });
+        together = createTogetherCards(button.dataset.category, { primary, escape });
         announcement.textContent = '';
         savePlayMode();
         render(true);
@@ -308,7 +295,7 @@ document.addEventListener('click', event => {
       if (!game) {
         playMode = 'live';
         savePlayMode();
-        online.enter();
+        online.enter({ category: button.dataset.category });
       }
       break;
     case 'choose-offline':
@@ -383,6 +370,7 @@ document.addEventListener('click', event => {
       try { sessionStorage.setItem('omoi-for-us:large-text', String(largeText)); } catch { /* The display still changes in memory. */ }
       render(); app.querySelector('[data-action="toggle-large-text"]')?.focus({ preventScroll: true });
       break;
+    case 'receive': act({ type: 'RECEIVE' }); break;
     case 'reselect': act({ type: 'RESELECT' }); break;
     case 'reveal': act({ type: 'REVEAL', prediction: button.dataset.prediction }); break;
     case 'toggle-condition': act({ type: 'TOGGLE_CONDITION' }); break;
@@ -391,16 +379,13 @@ document.addEventListener('click', event => {
     case 'pass': act({ type: 'PASS' }); break;
     case 'finish':
       if (together) {
-        together = null;
-        render(true);
-        app.querySelector('[data-action="choose-sync"]')?.focus();
-      } else if (meeting) {
-        dialog.querySelector('p').textContent = '会議の内容を消して、あそびかたの選択に戻ります。';
+        if (!together.active) return exitTogether();
+        dialog.querySelector('p').textContent = '選択と得点を消して、ゲーム一覧に戻ります。';
         dialog.showModal();
       } else if (game && game.screen !== 'results') dialog.showModal();
       break;
     case 'confirm-finish':
-      if (meeting) return exitMeeting();
+      if (together) return exitTogether();
       dialog.close(); act({ type: 'FINISH' }); break;
     case 'cancel-finish': dialog.close(); break;
     case 'retry': load(); break;

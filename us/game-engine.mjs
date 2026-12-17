@@ -4,7 +4,7 @@ import { isUsDeck } from './deck.mjs';
 export const STORAGE_KEY = 'omoi-for-us:game:v1';
 export const GAME_VERSION = 4;
 export const DEFAULT_ROUNDS = 3;
-const SCREENS = ['choose', 'guess', 'score', 'results'];
+const SCREENS = ['choose', 'handoff', 'guess', 'score', 'results'];
 export function catalogSignature(cards) {
   const text = JSON.stringify(cards.map(({ id, audience, prompt, options, condition }) => ({ id, audience, prompt, options, condition })));
   let hash = 2166136261;
@@ -97,20 +97,23 @@ export function advanceGame(state, action, cards, random = Math.random) {
       if (state.screen !== 'choose') return state;
       if (!['1', '2'].includes(action.choice)) return state;
       next.answer = action.choice;
+      next.screen = 'handoff';
+      return next;
+    }
+    case 'RECEIVE': {
+      if (state.screen !== 'handoff') return state;
       next.screen = 'guess';
       return next;
     }
     case 'RESELECT':
-      if (state.screen !== 'guess') return state;
+      if (state.screen !== 'handoff') return state;
       next.answer = null;
       next.screen = 'choose';
       return next;
     case 'REVEAL':
       if (state.screen !== 'guess') return state;
-      if (action.prediction !== undefined) {
-        if (!['1', '2'].includes(action.prediction)) return state;
-        next.prediction = action.prediction;
-      }
+      if (!['1', '2'].includes(action.prediction)) return state;
+      next.prediction = action.prediction;
       next.screen = 'score';
       return next;
     case 'TOGGLE_CORRECT':
@@ -147,6 +150,7 @@ export function advanceGame(state, action, cards, random = Math.random) {
       next.turnIndex++;
       return nextCard(next, cards, random);
     case 'PASS':
+      if (state.screen === 'score') return state;
       return nextCard(next, cards, random);
     case 'FINISH':
       next.screen = 'results';
@@ -207,7 +211,7 @@ export function restoreGame(serialized, cards) {
     const validPlayers = (ids, mainId) => Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => id !== mainId && state.players.some(player => player.id === id));
     if (state.completedTurns.some((turn, index) => !turn || turn.playerId !== state.players[index % state.players.length].id || !pool.has(turn.questionId) || !validPlayers(turn.correctIds, turn.playerId) || Object.keys(turn).some(key => !['playerId', 'questionId', 'correctIds'].includes(key)))) return null;
     if (!validPlayers(state.correctIds, mainPlayer(state).id)) return null;
-    const needsAnswer = ['guess', 'score'].includes(state.screen);
+    const needsAnswer = ['handoff', 'guess', 'score'].includes(state.screen);
     if (needsAnswer) {
       if (!['1', '2'].includes(state.answer)) return null;
     } else {

@@ -1,100 +1,132 @@
-import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=couples-live-2';
-import { drawSyncCards } from '../shared/us-sync-cards.mjs';
-import { syncExample, teamResult } from './score.mjs';
+import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
+import { shuffle } from '../shared/question-engine.mjs';
+import { games, gameIntro } from './menu.mjs?v=us-games-3';
+import { teamResult } from './score.mjs?v=us-games-3';
 
-// One player enters the numbers everyone showed. No names or saved picks.
-export function createTogetherCards({ escape, primary }) {
-  let hand;
-  let count = 3;
-  let index = 0;
-  let score = 0;
-  let retry = false;
-  let locked = [];
-  let picks = [];
-  let flipped = false;
+// Both modes render the same per-player view. Only a revealed view has picks.
+export function roundMarkup(v, { primary, escape }, local = false, choiceOrder) {
+  const solo = v.category === 'solo';
+  const name = id => escape(v.players.find(p => p.id === id).name);
+  const title = games[v.category].title;
+  const points = solo ? '合計' + v.totals[v.you.id] + '点' : v.score + '点・3点で勝ち';
+  const progress = `<p class="us-progress"><span>${title}</span><span>${v.turnIndex + 1} / ${v.totalTurns} 回目</span>
+    ${local && solo ? '' : `<span>${points}</span>`}</p>`;
+  const heading = text => `<h1 class="us-page-title" tabindex="-1">${text}</h1>`;
+  const actions = body => `<div class="us-actions">${body}</div>`;
+  const wait = '<p class="us-helper">ホストが進めるまで待ってね。</p>';
 
-  function setup() {
-    const sizes = [2, 3, 4, 5, 6].map(n =>
-      `<button class="us-deck us-round" type="button" data-action="sync-count" data-count="${n}" aria-pressed="${n === count}">${n}人</button>`).join('');
-    return `<h1 class="us-page-title" tabindex="-1">かぶらず選べ！</h1>
-      <p class="us-goal">全員ちがう番号なら1点。3問中2点で勝ち！</p>
-      <p class="us-intro">相談せずにひとつ選んで、せーので指か声で番号を出そう。代表が全員分の番号をタップ。かぶった人だけ一度やり直せます。</p>
-      ${syncExample()}
-      <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people">${sizes}</div></fieldset>
-      <div class="us-start">${primary(`${count}人ではじめる`, 'sync-start')}</div>
-      <div class="us-actions"><button class="us-text-button" data-action="finish" type="button">← あそびかたを選び直す</button></div>`;
+  if (v.screen === 'sync-results') {
+    let results;
+    if (v.endedEarly) results = '<p class="us-intro">途中で終了しました。今回は勝敗なしです。</p>';
+    else if (solo) {
+      const sorted = [...v.players].sort((a, b) => v.totals[b.id] - v.totals[a.id]);
+      const best = v.totals[sorted[0].id];
+      const winners = sorted.filter(p => v.totals[p.id] === best);
+      const label = winners.length === sorted.length ? '全員引き分け！' : winners.map(p => name(p.id)).join('・') + 'の勝ち！';
+      results = `<p class="us-goal">${label}</p>
+        <ol class="us-tally">${sorted.map(p => `<li><b>${name(p.id)}</b><strong>${v.totals[p.id]}点</strong></li>`).join('')}</ol>`;
+    } else results = teamResult(v.score, v.totalTurns);
+    return heading(title + 'の結果') + results + actions(
+      (v.you.host ? primary('もう一度遊ぶ', 'sync-again') : wait) +
+      `<button type="button" class="us-text-button" data-action="${local ? 'finish' : 'leave'}">${local ? 'ゲームを選び直す' : 'ルームを出る'}</button>`);
+  }
+
+  const { options, prompt } = v.card;
+  const target = v.target == null ? '' : options.map((s, i) => `${escape(s)} ${i ? v.players.length - v.target : v.target}人`).join('・');
+  let body;
+  if (v.screen === 'sync-choose') {
+    const blind = v.lead === v.you.id;
+    const instruction = solo ? 'ひとりじめできそうなものを選ぼう。'
+      : blind ? 'あなたは本音役。好きな方を選んでね。'
+      : `本音役は${name(v.lead)}。どちらを選びそう？`;
+    const waiting = v.submittedIds.includes(v.you.id);
+    const order = choiceOrder ?? options.map((_, i) => i);
+    const choices = order.map(index => `<li><button type="button" class="us-option" data-action="sync-submit" data-sync-choice="${index}">
+      <span>${escape(options[index])}</span>${solo ? `<strong>${3 - index}点</strong>` : ''}</button></li>`);
+    const owner = local ? `<p class="us-turn">${name(v.you.id)}の番</p>` : '';
+    body = owner + heading(escape(prompt)) + (waiting
+      ? `<p id="sync-instruction" tabindex="-1" role="status">選択を受け付けました。<br>全員が選ぶまで待ってね。<br>${v.submittedIds.length} / ${v.players.length} 人が選択済み</p>`
+      : `<p id="sync-instruction">${instruction}</p>${target ? `<p class="us-goal">目標　${target}</p>` : ''}
+        <ul class="us-options">${choices.join('')}</ul>
+        <p class="us-helper">ひとつ選ぶと確定します。</p>`);
+  } else {
+    const counts = options.map((_, i) => Object.values(v.picks).filter(n => n === i).length);
+    const rows = v.players.map(({ id }) => {
+      const i = v.picks[id];
+      const gain = counts[i] === 1 ? `＋${3 - i}点` : 'かぶり 0点';
+      return `<li><b>${name(id)}${id === v.lead ? '（本音役）' : ''}</b><span>${escape(options[i])}</span>
+        ${solo ? `<strong>${gain}<small>計${v.totals[id]}点</small></strong>` : ''}</li>`;
+    }).join('');
+    const diff = solo ? 0 : Math.abs(counts[0] - v.target);
+    const verdict = solo ? (counts.includes(1) ? 'ひとりじめ成功！' : '全員かぶった！')
+      : diff ? `あと${diff}人！ 今回は0点` : 'ぴったり！ ＋1点';
+    const next = v.turnIndex + 1 === v.totalTurns ? '結果を見る' : '次のお題へ';
+    body = heading(verdict) + `<p>${escape(prompt)}</p>` +
+      (solo ? '' : `<p class="us-goal">目標　${target}</p><p>結果　${options.map((s,i) => escape(s) + ' ' + counts[i] + '人').join('・')}</p>`) +
+      `<ul class="us-tally">${rows}</ul>` + actions(v.you.host ? primary(next, 'sync-next') : wait);
+  }
+  return progress + `<div class="us-play">${body}</div>`;
+}
+
+export function createTogetherCards(category, ui) {
+  let count = 4;
+  let game;
+  let players;
+  let phase = 'setup';
+  let pending;
+  let choiceOrder;
+  function handoff() {
+    // The blind player goes first, before the target has appeared on the phone.
+    const first = Math.max(0, players.findIndex(p => p.id === game.lead));
+    pending = [...players.slice(first), ...players.slice(0, first)];
+    phase = 'handoff';
   }
 
   function render() {
-    if (!hand) return setup();
-    if (index === hand.questions.length) {
-      return `<h1 class="us-page-title" tabindex="-1">かぶらず選べ！</h1>${teamResult(score, index)}
-        <div class="us-actions">${primary('新しい3問でもう一度', 'sync-start')}
-          <button class="us-text-button" data-action="finish" type="button">あそびかたに戻る</button></div>`;
+    if (phase === 'setup') {
+      const sizes = [2, 3, 4, 5, 6].map(n =>
+        `<button class="us-deck us-round" type="button" data-action="sync-count" data-count="${n}" aria-pressed="${n === count}">${n}人</button>`).join('');
+      return `${gameIntro(category)}
+        <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people">${sizes}</div></fieldset>
+        <p class="us-intro">今スマホを持っている人が1番。時計回りに自分の番号を覚えてね。</p>
+        <div class="us-start">${ui.primary(`${count}人ではじめる`, 'sync-start')}</div>
+        <div class="us-actions"><button class="us-text-button" data-action="finish" type="button">ゲームを選び直す</button></div>`;
     }
-    const card = hand.questions[index];
-    const shown = [...locked, ...picks];
-    const done = shown.length === count;
-    const hit = done && new Set(shown).size === count;
-    const collision = done && !hit && !retry;
-    const options = card.options.slice(0, count).map((text, i) => {
-      const n = i + 1;
-      const votes = shown.filter(pick => pick === n).length;
-      const label = locked.includes(n) ? '確定' : votes ? `${votes}人` : '';
-      return `<li><button type="button" class="us-option" data-action="sync-pick" data-number="${n}" ${done || locked.includes(n) ? 'disabled' : ''}>
-        <span class="us-choice-number">${n}</span><span class="us-option-text">${escape(text)}</span>
-        <strong class="us-pick-count">${label}</strong></button></li>`;
-    }).join('');
-    const frame = questionCardFrameMarkup({
-      id: 'sync-' + card.id, target: 'Us', className: 'us-question us-sync-card', revealed: flipped,
-      frontLabel: 'かぶらず選べ！', backLabel: 'もう少し話す',
-      frontContent: `<h1 id="main-question" class="question-text" tabindex="-1"${flipped ? '' : ' aria-describedby="sync-instruction"'}>${escape(card.prompt)}</h1>
-        <ol class="us-options" role="list" aria-label="出た番号を人数分タップ">${options}</ol>`,
-      backContent: `<p class="question-category">もう少し話す</p>
-        <h2 id="follow-up-question" class="follow-up-text" tabindex="-1">${escape(card.followup)}</h2>
-        <p class="us-question-reference">${escape(card.prompt)}</p>`,
-    });
-    const instruction = done
-      ? hit ? '全員ちがう！ ＋1点' : collision ? 'かぶった！ 同じ番号の人だけ、もう一度。' : 'またかぶった！ この問は0点。'
-      : retry ? `かぶった${count - locked.length}人だけ、残った番号でせーの！`
-        : '<span>相談せずに選んで、せーので指か声で出そう！</span><span>出た番号をタップ。1が2人なら、1を2回。</span>';
-    const next = index === hand.questions.length - 1 ? '結果を見る' : '次のカードへ';
-    return `<p class="us-progress"><span>${index + 1} / ${hand.questions.length} 問目</span><span>${score + Number(hit)}点・2点で勝ち</span></p>
-      ${flipped ? '' : `<p id="sync-instruction" class="us-instruction">${instruction}</p>`}
-      <div class="card-stage">${frame}</div>
-      <div class="us-actions us-sync-actions">
-        ${flipped ? primary('問いに戻る', 'sync-flip') : `
-          ${done ? collision ? primary('かぶった人だけ選び直す', 'sync-retry') : primary(next, 'sync-next')
-            : `<p class="us-helper" role="status">入力済み　${picks.length} / ${count - locked.length} 人</p>`}
-          ${picks.length ? '<button class="us-text-button" data-action="sync-undo" type="button">ひとつ戻す</button>' : ''}
-          ${done ? '<button class="us-text-button" data-action="sync-flip" type="button">もう少し話す</button>' : ''}
-          ${!done || collision ? '<button class="us-text-button" data-action="sync-next" type="button">パス（0点）</button>' : ''}`}
-      </div>`;
+    const player = pending[0];
+    if (phase === 'handoff' || phase === 'sealed') {
+      const pass = phase === 'handoff';
+      return `<p class="us-progress"><span>${games[category].title}</span><span>${game.turnIndex + 1} / ${game.hand.length} 回目</span></p>
+        <img class="us-turn-art" src="art/${games[category].art}.webp" alt="" width="108" height="108">
+        <h1 class="us-page-title" tabindex="-1">${pass ? player.name + 'の人に渡してね' : '全員が選びました'}</h1>
+        <p class="us-instruction">${pass ? '自分だけが画面を見てから、下のボタンを押してください。' : '画面をみんなに見せてね。'}</p>
+        <div class="us-actions">${pass ? ui.primary(player.name + 'が受け取った', 'sync-ready') : ui.primary('せーので公開！', 'sync-reveal')}</div>`;
+    }
+    const you = { id: player?.id ?? players[0].id, host: true };
+    return roundMarkup({ ...syncView(game, you.id), players, you }, ui, true, choiceOrder);
   }
 
-  function handle(button) {
-    switch (button.dataset.action) {
-      case 'sync-count': count = Number(button.dataset.count); break;
-      case 'sync-start':
-        hand = drawSyncCards(hand?.usedIds);
-        index = score = 0;
-        break;
-      case 'sync-pick': picks.push(Number(button.dataset.number)); break;
-      case 'sync-undo': picks.pop(); break;
-      case 'sync-retry':
-        locked = picks.filter(n => picks.indexOf(n) === picks.lastIndexOf(n));
-        picks = [];
-        retry = true;
-        break;
-      case 'sync-flip': flipped = !flipped; break;
-      case 'sync-next':
-        if (new Set([...locked, ...picks]).size === count) score++;
-        index++;
-        picks = [];
-        locked = [];
-        retry = false;
-        break;
-    }
+  function handle({ dataset: { action, count: size, syncChoice } }) {
+    if (phase === 'setup' && action === 'sync-count' && [2, 3, 4, 5, 6].includes(Number(size))) {
+      count = Number(size);
+    } else if ((phase === 'setup' && action === 'sync-start') || (phase === 'results' && action === 'sync-again')) {
+      players = Array.from({ length: count }, (_, i) => ({ id: 'p' + (i + 1), name: (i + 1) + '番' }));
+      game = deal(category, players, game);
+      handoff();
+    } else if (phase === 'handoff' && action === 'sync-ready') {
+      choiceOrder = shuffle(game.card.options.map((_, i) => i));
+      phase = 'pick';
+    } else if (phase === 'pick' && action === 'sync-submit') {
+      if (!submit(game, pending[0].id, Number(syncChoice))) return false;
+      pending.shift();
+      phase = pending.length ? 'handoff' : 'sealed';
+    } else if (phase === 'sealed' && action === 'sync-reveal') {
+      phase = 'reveal';
+    } else if (phase === 'reveal' && action === 'sync-next' && advance(game)) {
+      if (game.screen === 'sync-results') phase = 'results';
+      else handoff();
+    } else return false;
+    return true;
   }
-  return { render, handle, get active() { return Boolean(hand && index < hand.questions.length); }, get flipped() { return flipped; } };
+
+  return { render, handle, category, get active() { return !['setup', 'results'].includes(phase); } };
 }

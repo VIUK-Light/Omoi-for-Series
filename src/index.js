@@ -108,7 +108,7 @@ async function handleApi(request, env, url) {
     const roomId = generateRoomCode();
     await roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
       method: 'POST',
-      body: JSON.stringify({ code: roomId, kind, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
+      body: JSON.stringify({ code: roomId, kind, category: body.category, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
     }));
     return jsonResponse({ roomId });
   }
