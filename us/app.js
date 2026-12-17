@@ -15,7 +15,8 @@ const announcement = document.querySelector('#us-announcement');
 const search = new URLSearchParams(location.search);
 const queryDeck = search.get('deck');
 const roomParam = search.get('room')?.trim().toUpperCase() || '';
-let audience = isUsDeck(queryDeck) ? queryDeck : 'everyone';
+let audience = isUsDeck(queryDeck) ? queryDeck : null;
+let setupStep = 'deck';
 let names = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 let rounds = DEFAULT_ROUNDS;
 const INTRO_KEY = 'omoi-for-us:intro:v1';
@@ -172,13 +173,44 @@ function introduction() {
 
 function setup() {
   const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? check : ''}${label}</button>`).join('');
-  const lengths = [1, 3, 5].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
-  const people = [2, 3, 4, 5, 6].map(value => `<button class="us-deck us-round" type="button" data-people="${value}" aria-pressed="${names.length === value}">${value}人</button>`).join('');
+  const peopleChosen = setupStep === 'rounds' || setupStep === 'ready';
+  const ready = setupStep === 'ready';
+  const people = [2, 3, 4, 5, 6].map(value => `<button class="us-deck us-round" type="button" data-people="${value}" aria-pressed="${peopleChosen && names.length === value}">${value}人</button>`).join('');
+  const lengths = [1, 3, 5].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${ready && rounds === value}">${value}周</button>`).join('');
+  const total = names.length * rounds;
   shell(`<h1 class="us-hero-title" tabindex="-1">なんて答える？</h1><p class="us-intro">スマホを持っている人から時計回りに主役を交代。ほかの人で相談して、主役の答えを当てたら1点！</p>
     <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
-    <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people" aria-describedby="us-people-help">${people}</div><p class="us-helper" id="us-people-help" aria-live="polite">${names.length}人で遊ぶ</p></fieldset>
-    <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${names.length * rounds}問</p></fieldset>
-    <p class="us-goal" aria-live="polite">全${names.length * rounds}問中、${majority(names.length * rounds)}点で勝ち！</p>${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}<div class="us-start">${primary('はじめる', 'start')}</div><div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
+    ${setupStep !== 'deck' ? `<fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend>
+      <div class="us-rounds us-people">${people}</div>
+      ${peopleChosen ? `<p class="us-helper" id="us-people-help" aria-live="polite">${names.length}人で遊ぶ</p>` : ''}
+    </fieldset>` : ''}
+    ${peopleChosen ? `<fieldset class="us-fieldset"><legend>何周遊ぶ？</legend>
+      <div class="us-rounds">${lengths}</div>
+      ${ready ? `<p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${total}問</p>` : ''}
+    </fieldset>` : ''}
+    ${ready ? `<p class="us-goal" aria-live="polite">全${total}問中、${majority(total)}点で勝ち！</p>
+      ${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}
+      <div class="us-start">${primary('はじめる', 'start')}</div>` : ''}
+    <div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
+}
+
+function chooseSetting(key, value) {
+  if (key === 'deck') audience = value;
+  if (key === 'people') names = Array.from({ length: Number(value) }, (_, index) => `プレイヤー${index + 1}`);
+  if (key === 'rounds') rounds = Number(value);
+
+  // Editing an earlier answer keeps the remaining choices intact.
+  const advance = setupStep === key;
+  if (advance) setupStep = { deck: 'people', people: 'rounds', rounds: 'ready' }[key];
+  setupError = '';
+  render();
+  const selected = app.querySelector(`[data-${key}="${value}"]`);
+  selected.focus({ preventScroll: true });
+  if (advance) {
+    const next = setupStep === 'ready' ? app.querySelector('.us-start') : selected.closest('fieldset').nextElementSibling;
+    next.scrollIntoView({ block: 'nearest' });
+    announcement.textContent = next.querySelector('legend')?.textContent || app.querySelector('.us-goal').textContent;
+  }
 }
 
 function progress() {
@@ -281,9 +313,11 @@ document.addEventListener('click', event => {
     if (count) app.querySelector(`[data-action="sync-count"][data-count="${count}"]`)?.focus({ preventScroll: true });
     return;
   }
-  if (button.dataset.deck && !game) { audience = button.dataset.deck; setupError = ''; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
-  if (button.dataset.rounds && !game) { rounds = Number(button.dataset.rounds); render(); app.querySelector(`[data-rounds="${rounds}"]`)?.focus({ preventScroll: true }); return; }
-  if (button.dataset.people && !game) { const count = Number(button.dataset.people); names = Array.from({ length: count }, (_, index) => `プレイヤー${index + 1}`); render(); app.querySelector(`[data-people="${count}"]`)?.focus({ preventScroll: true }); return; }
+  if (!game && playMode === 'offline') {
+    for (const key of ['deck', 'people', 'rounds']) {
+      if (button.dataset[key]) return chooseSetting(key, button.dataset[key]);
+    }
+  }
   if (button.dataset.choice && game) { act({ type: 'ANSWER', choice: button.dataset.choice }); return; }
   switch (button.dataset.action) {
     case 'choose-game': {
@@ -320,6 +354,8 @@ document.addEventListener('click', event => {
     case 'back-to-mode':
       if (!game) {
         selectedGame = 'predict';
+        setupStep = 'deck';
+        audience = isUsDeck(queryDeck) ? queryDeck : null;
         playMode = null;
         savePlayMode();
         render(true);
@@ -344,6 +380,7 @@ document.addEventListener('click', event => {
       break;
     case 'start':
     case 'again':
+      if (button.dataset.action === 'start' && setupStep !== 'ready') break;
       if (loadState !== 'ready' || (game && game.screen !== 'results')) break;
       try {
         game = createGame({ names, audience, rounds }, cards);
@@ -358,6 +395,8 @@ document.addEventListener('click', event => {
       if (game?.screen === 'results') {
         game = null;
         parkedGame = null;
+        setupStep = 'deck';
+        audience = isUsDeck(queryDeck) ? queryDeck : null;
         notice = '';
         saveGame();
         if (button.dataset.action === 'exit-results') {
