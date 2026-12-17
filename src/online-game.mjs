@@ -7,7 +7,8 @@
 // answers 賛成/反対 with a brief reason (hidden), and everyone else predicts
 // the choice plus what the main player must be thinking. One reveal shows the
 // answer, the real reason and every prediction side by side.
-import { handleSyncMessage, syncView } from './us-sync-game.mjs';
+import { syncView, isSyncGame } from '../shared/us-sync-round.mjs';
+import { handleSyncMessage } from './us-sync-game.mjs';
 import { isUsDeck } from '../us/deck.mjs';
 
 const ROUNDS = [1, 5, 10];
@@ -15,9 +16,10 @@ const MAX_REASON = 100;
 const CANDIDATES = 5;
 const VOICE_KEY = /^voice\/[A-Z2-9]{6}\/p\d+\/[\w-]+\.webm$/;
 
-export function createRoom({ code, maxPlayers = 6 } = {}) {
+export function createRoom({ code, category, maxPlayers = 6 } = {}) {
   return {
     code,
+    category: isSyncGame(category) ? category : 'predict',
     maxPlayers,
     hostId: null,
     players: [],
@@ -95,7 +97,7 @@ function newGame(room, { audience, rounds }, cards, random) {
 
 export function startGame(room, playerId, { audience, rounds } = {}, cards, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
-  if (!room || room.game || room.hostId !== playerId) return result;
+  if (!room || room.game || isSyncGame(room.category) || room.hostId !== playerId) return result;
   if (!isUsDeck(audience) || !ROUNDS.includes(Number(rounds))) return result;
   if (room.players.length < 2 || room.players.length > Math.min(room.maxPlayers, 6)) {
     result.error = '参加者は2〜6人で設定してください。';
@@ -149,6 +151,8 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   if (!room || !room.players.some(player => player.id === playerId)) return result;
   const game = room.game;
   const type = msg?.type;
+  // Rooms saved with the old retry rules cannot accept the new scoring protocol.
+  if (game?.mode === 'sync' && !isSyncGame(game.category)) return result;
   if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg, random);
   if (!game) {
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
@@ -156,8 +160,8 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   }
   const main = mainOf(room);
   const isMain = main.id === playerId;
-  const turn = () => room.guesses[game.turnIndex] ??= {};
-  const guisserIds = () => room.players.filter(player => player.id !== main.id).map(player => player.id);
+  const turn = room.guesses[game.turnIndex] ?? {};
+  const guesserIds = () => room.players.filter(player => player.id !== main.id).map(player => player.id);
 
   switch (type) {
     case 'pick': {
@@ -177,30 +181,34 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       result.changed = true;
       return result;
     }
+    case 'guess-pass':
     case 'guess': {
-      if (game.screen !== 'guess' || isMain || !['1', '2'].includes(msg.choice)) return result;
-      const reason = typeof msg.reason === 'string' ? msg.reason.trim().slice(0, MAX_REASON) : '';
-      if (msg.reason && msg.reason.trim().length > MAX_REASON) return result;
-      if (msg.voiceKey && (typeof msg.voiceKey !== 'string' || !VOICE_KEY.test(msg.voiceKey)
-          || !msg.voiceKey.startsWith(`voice/${room.code}/${playerId}/`) || !room.voiceKeys.includes(msg.voiceKey))) return result;
-      turn()[playerId] = { choice: msg.choice, reason, voiceKey: msg.voiceKey || null };
+      if (game.screen !== 'guess' || isMain || Object.hasOwn(turn, playerId)) return result;
+      const pass = type === 'guess-pass';
+      if (!pass && !['1', '2'].includes(msg.choice)) return result;
+      if (!pass && msg.reason != null && typeof msg.reason !== 'string') return result;
+      const reason = pass ? '' : (msg.reason ?? '').trim();
+      if (reason.length > MAX_REASON) return result;
+      const voiceKey = pass ? null : msg.voiceKey ?? null;
+      if (voiceKey !== null && (typeof voiceKey !== 'string' || !VOICE_KEY.test(voiceKey)
+          || !voiceKey.startsWith(`voice/${room.code}/${playerId}/`) || !room.voiceKeys.includes(voiceKey))) return result;
+      turn[playerId] = { choice: pass ? null : msg.choice, reason, voiceKey };
+      room.guesses[game.turnIndex] = turn;
       result.changed = true;
-      if (guisserIds().every(id => room.guesses[game.turnIndex][id])) {
+      if (guesserIds().every(id => Object.hasOwn(turn, id))) {
         result.announce = '全員の予想がそろいました。主役が答えを公開します。';
       }
       return result;
     }
     case 'reveal': {
-      if (game.screen !== 'guess' || !isMain) return result;
+      if (game.screen !== 'guess' || !isMain || !guesserIds().every(id => Object.hasOwn(turn, id))) return result;
       game.screen = 'score';
-      // The main may reveal before anyone has guessed.
-      const turnGuesses = room.guesses[game.turnIndex] ?? {};
-      game.correctIds = guisserIds().filter(id => turnGuesses[id]?.choice === game.answer);
+      game.correctIds = guesserIds().filter(id => turn[id].choice === game.answer);
       result.changed = true;
       return result;
     }
     case 'advance': {
-      if (game.screen !== 'score') return result;
+      if (game.screen !== 'score' || !isMain) return result;
       game.completedTurns.push({
         playerId: main.id,
         questionId: game.questionId,
@@ -224,7 +232,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     }
     case 'pass': {
       // パスは主役の権限。他の人が予想や回答の途中でターンを潰せないようにする。
-      if (game.screen === 'results' || !isMain) return result;
+      if (!isMain || !['pick', 'answer', 'guess'].includes(game.screen)) return result;
       clearTurn(room, result, game.turnIndex);
       game.screen = 'pick';
       game.questionId = null;
@@ -283,13 +291,17 @@ export function viewFor(room, playerId, cards) {
   const game = room.game;
   const view = {
     screen: game ? game.screen : 'lobby',
+    category: room.category ?? 'predict',
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
     audience: room.audience,
     rounds: game ? game.rounds : room.rounds,
   };
   if (!game) return view;
-  if (game.mode === 'sync') return { ...view, ...syncView(room) };
+  if (game.mode === 'sync') {
+    if (!isSyncGame(game.category)) return { ...view, screen: 'retired' };
+    return { ...view, ...syncView(game, playerId) };
+  }
   const main = room.players[game.turnIndex % room.players.length];
   const turn = room.guesses[game.turnIndex] || {};
   const guesserIds = room.players.filter(player => player.id !== main.id).map(player => player.id);

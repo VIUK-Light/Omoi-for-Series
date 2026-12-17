@@ -32,7 +32,7 @@ test('the dataset requires 2 or 3 options', () => {
 test('a two-choice card commits only 1 or 2 and survives reload', () => {
   let state = begin();
   state = advanceGame(state, { type: 'ANSWER', choice: '2' }, deck);
-  assert.equal(state.screen, 'guess');
+  assert.equal(state.screen, 'handoff');
   assert.equal(state.answer, '2');
   assert.deepEqual(restoreGame(JSON.stringify(state), deck), state);
   assert.equal(advanceGame(state, { type: 'ANSWER', choice: '3' }, deck), state);
@@ -64,7 +64,8 @@ test('the catalog signature changes when a choice label changes', () => {
 
 test('a completed turn keeps no answer text', () => {
   let state = advanceGame(begin(), { type: 'ANSWER', choice: '1' }, deck);
-  state = advanceGame(state, { type: 'REVEAL' }, deck);
+  state = advanceGame(state, { type: 'RECEIVE' }, deck);
+  state = advanceGame(state, { type: 'REVEAL', prediction: '1' }, deck);
   state = advanceGame(state, { type: 'ADVANCE' }, deck, fixed);
   assert.equal(state.completedTurns.length, 1);
   assert.equal(state.answer, null);
@@ -72,15 +73,18 @@ test('a completed turn keeps no answer text', () => {
 });
 
 test('group guesses score exactly once and leave only totals after moving on', () => {
-  const guess = advanceGame(begin(), { type: 'ANSWER', choice: '2' }, deck);
+  const handoff = advanceGame(begin(), { type: 'ANSWER', choice: '2' }, deck);
+  assert.equal(advanceGame(handoff, { type: 'REVEAL', prediction: '2' }, deck), handoff);
+  const guess = advanceGame(handoff, { type: 'RECEIVE' }, deck);
+  assert.equal(advanceGame(guess, { type: 'RESELECT' }, deck), guess);
+  assert.equal(advanceGame(guess, { type: 'REVEAL' }, deck), guess);
   assert.equal(advanceGame(guess, { type: 'REVEAL', prediction: '3' }, deck), guess);
   const reveal = advanceGame(guess, { type: 'REVEAL', prediction: '2' }, deck);
   assert.deepEqual(restoreGame(JSON.stringify(reveal), deck), reveal);
-  for (const type of ['FINISH', 'PASS']) {
-    const discarded = advanceGame(reveal, { type }, deck);
-    assert.equal(discarded.prediction, null);
-    assert.equal(discarded.teamPoints, 0);
-  }
+  assert.equal(advanceGame(reveal, { type: 'PASS' }, deck), reveal);
+  const discarded = advanceGame(reveal, { type: 'FINISH' }, deck);
+  assert.equal(discarded.prediction, null);
+  assert.equal(discarded.teamPoints, 0);
   const next = advanceGame(reveal, { type: 'ADVANCE' }, deck);
   assert.equal(next.teamPoints, 1);
   assert.equal(next.scoredTurns, 1);

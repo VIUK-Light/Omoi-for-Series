@@ -71,7 +71,7 @@ test('everyone rotates fairly across a complete deck and resumes independently',
     if (game.screen === 'results') game = advanceGame(game, { type: 'CONTINUE' }, all);
     assert.match(game.questionId, /^us-everyone-/);
     used.add(game.questionId);
-    for (const action of [{ type: 'ANSWER', choice: '2' }, { type: 'REVEAL' }, { type: 'TOGGLE_CONDITION' }, { type: 'ADVANCE' }]) {
+    for (const action of [{ type: 'ANSWER', choice: '2' }, { type: 'RECEIVE' }, { type: 'REVEAL', prediction: '1' }, { type: 'TOGGLE_CONDITION' }, { type: 'ADVANCE' }]) {
       game = advanceGame(game, action, all);
     }
     assert.equal(game.completedTurns[i].playerId, 'p' + (i % 4 + 1));

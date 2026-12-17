@@ -9,7 +9,8 @@ const cards = ['family', 'friends'].flatMap(audience => Array.from({ length: 8 }
 const fixed = () => .99;
 const begin = (count = 4, audience = 'family', deck = cards, rounds = 1) => createGame({ names: Array.from({ length: count }, (_, i) => `人${i + 1}`), audience, rounds }, deck, fixed);
 function reveal(state, deck = cards) {
-  return advanceGame(advanceGame(state, { type: 'ANSWER', choice: '2' }, deck), { type: 'REVEAL' }, deck);
+  const handoff = advanceGame(state, { type: 'ANSWER', choice: '2' }, deck);
+  return advanceGame(advanceGame(handoff, { type: 'RECEIVE' }, deck), { type: 'REVEAL', prediction: '1' }, deck);
 }
 function complete(state, selected = [], deck = cards) {
   let next = reveal(state, deck);
@@ -38,7 +39,7 @@ for (const count of [2, 4, 6]) {
 
 test('the committed answer survives reload and can only be reselected before reveal', () => {
   let state = advanceGame(begin(), { type: 'ANSWER', choice: '1' }, cards);
-  assert.equal(state.screen, 'guess');
+  assert.equal(state.screen, 'handoff');
   assert.equal(state.answer, '1');
   assert.deepEqual(restoreGame(JSON.stringify(state), cards), state);
   assert.equal(advanceGame(state, { type: 'ANSWER', choice: '3' }, cards), state);
@@ -46,7 +47,8 @@ test('the committed answer survives reload and can only be reselected before rev
   assert.equal(state.screen, 'choose');
   assert.equal(state.answer, null);
   state = advanceGame(state, { type: 'ANSWER', choice: '2' }, cards);
-  state = advanceGame(state, { type: 'REVEAL' }, cards);
+  state = advanceGame(state, { type: 'RECEIVE' }, cards);
+  state = advanceGame(state, { type: 'REVEAL', prediction: '1' }, cards);
   assert.equal(state.answer, '2');
   assert.equal(advanceGame(state, { type: 'RESELECT' }, cards), state);
   assert.equal(advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), state);
@@ -59,7 +61,7 @@ test('points and conversation are unavailable before reveal, and repeated next n
   const guess = advanceGame(initial, { type: 'ANSWER', choice: '1' }, cards);
   assert.equal(advanceGame(guess, { type: 'ADVANCE' }, cards), guess);
   assert.equal(advanceGame(guess, { type: 'TOGGLE_CORRECT', playerId: 'p2' }, cards), guess);
-  let state = advanceGame(guess, { type: 'REVEAL' }, cards);
+  let state = advanceGame(advanceGame(guess, { type: 'RECEIVE' }, cards), { type: 'REVEAL', prediction: '1' }, cards);
   assert.equal(advanceGame(state, { type: 'REVEAL' }, cards), state);
   state = advanceGame(state, { type: 'TOGGLE_CORRECT', playerId: 'p2' }, cards);
   state = advanceGame(state, { type: 'ADVANCE' }, cards, fixed);
@@ -97,9 +99,9 @@ test('scorers exclude the main player and all-correct supports both selection an
   assert.deepEqual(state.correctIds, []);
 });
 
-test('passing in private choice, prediction or score discards only the current turn', () => {
+test('passing in private choice, handoff or prediction discards only the current turn', () => {
   const first = complete(begin(3), ['p2']);
-  for (const prepare of [state => state, state => advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), state => reveal(state)]) {
+  for (const prepare of [state => state, state => advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), state => advanceGame(advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), { type: 'RECEIVE' }, cards)]) {
     let state = prepare(first);
     const oldId = state.questionId;
     state = advanceGame(state, { type: 'PASS' }, cards, fixed);
@@ -146,15 +148,15 @@ test('completed turns retain only player, question and scorer IDs, never the sel
   assert.deepEqual(restoreGame(JSON.stringify(state), cards), state);
 });
 
-test('six people finish in 24 clicks with all-correct or 18 with nobody scoring', () => {
+test('six people finish in 30 steps with all-correct or 24 with nobody scoring', () => {
   for (const correct of [false, true]) {
     let state = begin(6), actions = 0;
     while (state.screen !== 'results') {
-      for (const action of [{ type: 'ANSWER', choice: '1' }, { type: 'REVEAL' }, ...(correct ? [{ type: 'TOGGLE_ALL_CORRECT' }] : []), { type: 'ADVANCE' }]) {
+      for (const action of [{ type: 'ANSWER', choice: '1' }, { type: 'RECEIVE' }, { type: 'REVEAL', prediction: '1' }, ...(correct ? [{ type: 'TOGGLE_ALL_CORRECT' }] : []), { type: 'ADVANCE' }]) {
         state = advanceGame(state, action, cards, fixed); actions++;
       }
     }
-    assert.equal(actions, correct ? 24 : 18);
+    assert.equal(actions, correct ? 30 : 24);
     assert.ok(scoreTotals(state).every(player => player.score === (correct ? 5 : 0)));
   }
 });

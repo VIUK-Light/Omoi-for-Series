@@ -6,7 +6,6 @@ import { fileURLToPath } from 'node:url';
 import { assertGameDataset } from '../us/deck.mjs';
 import { US_CONTRACT } from './series-contracts.mjs';
 import { SYNC_CARDS, SYNC_HAND_SIZE } from '../shared/us-sync-cards.mjs';
-import { MEETING_THEMES } from '../us/meeting-themes.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
 const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
@@ -84,29 +83,18 @@ export function validateEveryoneDataset(data, manifest, adapted) {
   return issues;
 }
 
-export function validateUsGames(manifest, cards = SYNC_CARDS, themes = MEETING_THEMES) {
+export function validateUsGames(manifest, cards = SYNC_CARDS) {
   const issues = [];
   const distinct = (items, count) => Array.isArray(items) && items.length === count
     && items.every(value => typeof value === 'string' && normalize(value))
     && new Set(items.map(normalize)).size === count;
-  const games = [...cards, ...themes];
-  if (games.some(game => !['pending', 'approved'].includes(game.reviewStatus))) issues.push('カードと会議テーマにレビュー状態が必要です。');
-  if (manifest?.series?.us?.status === 'published' && games.some(game => game.reviewStatus !== 'approved')) {
-    issues.push('未承認のカード・会議テーマを公開できません。');
+  if (cards.some(card => !['pending', 'approved'].includes(card.reviewStatus))) issues.push('カードにレビュー状態が必要です。');
+  if (manifest?.series?.us?.status === 'published' && cards.some(card => card.reviewStatus !== 'approved')) {
+    issues.push('未承認のカードを公開できません。');
   }
-  if (SYNC_HAND_SIZE !== 3 || ['id', 'prompt', 'followup'].some(key => !distinct(cards.map(card => card[key]), 12))
-      || cards.some(card => !distinct(card.options, 6))) {
-    issues.push('かぶらず選べ！は裏面と6候補がある12枚から3枚ずつ引きます。');
-  }
-  if (!distinct(themes.map(theme => theme.id), 3) || !distinct(themes.map(theme => theme.title), 3)) {
-    issues.push('もしも会議には3テーマが必要です。');
-  }
-  for (const theme of themes) {
-    if (!distinct(theme.wishes, 4) || !Array.isArray(theme.fields) || !distinct(theme.fields.map(field => field?.key), 3)
-        || theme.fields[2]?.key !== 'name' || theme.fields.some(field =>
-          !distinct(field.ideas, 3) || field.ideas.some(idea => idea.length > 32))) {
-      issues.push(`${theme.id}: 4つの希望と、名前を含む3項目それぞれに32文字以内の3候補が必要です。`);
-    }
+  if (SYNC_HAND_SIZE !== 5 || ['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 12))
+      || cards.some(card => !distinct(card.solo, 3) || !distinct(card.split, 2))) {
+    issues.push('12枚それぞれに、ひとりじめの3候補とぴったり半分の2候補が必要です。');
   }
   return issues;
 }
@@ -120,5 +108,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...validateUsGames(manifest),
   ];
   if (issues.length) { issues.forEach(issue => console.error(`FAIL: ${issue}`)); process.exitCode = 1; }
-  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、同時選択12枚、会議3テーマ、公開ゲート');
+  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦12枚、公開ゲート');
 }

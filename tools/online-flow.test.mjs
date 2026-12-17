@@ -221,7 +221,12 @@ test('views restore a returning player mid-turn and results carry the review dat
   const guesserRestored = viewFor(room, ids[2], cards);
   assert.equal(guesserRestored.ownGuess, null);
   assert.deepEqual(guesserRestored.guesses.map(entry => entry.guessed), [true, false]);
-  revealed({ room, ids }, 0);
+  assert.equal(revealed({ room, ids }).changed, false);
+  assert.equal(guessed({ room, ids }, 1, '2').changed, false);
+  assert.equal(handleMessage(room, ids[2], { type: 'guess-pass' }, cards).changed, true);
+  assert.equal(guessed({ room, ids }, 2, '1').changed, false);
+  assert.equal(revealed({ room, ids }, 0).changed, true);
+  assert.equal(advanced({ room, ids }, 2).changed, false);
   advanced({ room, ids }, 0);
   // Turn 2: the second player mains, everyone answers and reveals.
   picked({ room, ids }, 1);
@@ -281,10 +286,11 @@ test('voice drafts belong to the recording player and are all removed when the t
   const send = (playerId, key) => handleMessage(room, playerId, { type: 'guess', choice: '1', voiceKey: key }, cards);
   assert.equal(send(ids[2], voiceKey).changed, false);
   assert.equal(send(ids[1], voiceKey).changed, true);
-  assert.equal(send(ids[1], replacement).changed, true);
+  assert.equal(send(ids[1], replacement).changed, false);
+  guessed({ room, ids }, 2);
   assert.ok(viewFor(room, ids[0], cards).guesses.every(guess => !guess.voiceKey));
   handleMessage(room, ids[0], { type: 'reveal' }, cards);
-  assert.equal(viewFor(room, ids[0], cards).guesses[0].voiceKey, replacement);
+  assert.equal(viewFor(room, ids[0], cards).guesses[0].voiceKey, voiceKey);
   const done = handleMessage(room, ids[0], { type: 'advance' }, cards);
   assert.deepEqual(done.voiceKeys, [voiceKey, replacement, draft]);
   assert.deepEqual(room.guesses, {});
