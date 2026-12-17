@@ -2,11 +2,11 @@
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
-import { majority, teamResult } from './score.mjs?v=us-games-3';
-import { roundMarkup } from './play-together.mjs?v=us-games-3';
-import { games, gameIntro } from './menu.mjs?v=us-games-3';
+import { majority, teamResult } from './score.mjs?v=us-games-4';
+import { roundMarkup } from './play-together.mjs?v=us-games-4';
+import { games, gameIntro } from './menu.mjs?v=us-games-4';
 import { DECK_LABELS } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-3';
+import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
@@ -636,7 +636,7 @@ export function createUsOnlineController({
           active = false;
           liveAction = null;
           notice = '';
-          onExit();
+          onExit(category);
         }
         break;
       case 'create-room':

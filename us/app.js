@@ -1,13 +1,13 @@
-import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-3';
+import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-3';
+import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-3';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-4';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { gameMenu } from './menu.mjs?v=us-games-3';
-import { majority, teamResult } from './score.mjs?v=us-games-3';
-import { createTogetherCards } from './play-together.mjs?v=us-games-3';
+import { gameMenu } from './menu.mjs?v=us-games-4';
+import { majority, teamResult } from './score.mjs?v=us-games-4';
+import { createTogetherCards } from './play-together.mjs?v=us-games-4';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -34,6 +34,7 @@ let cards = [];
 let game = null;
 let parkedGame = null;
 let together = null;
+let selectedGame = null;
 const defaultFinishCopy = dialog.querySelector('p').textContent;
 let loadState = 'loading';
 let loadError = '';
@@ -55,10 +56,12 @@ const online = createUsOnlineController({
   dialog,
   announcement,
   getCards: () => cards,
-  onExit: () => {
+  onExit: category => {
+    selectedGame = category;
     playMode = null;
     savePlayMode();
     render(true);
+    app.querySelector('[data-action="choose-live"]')?.focus();
   },
   howtoHref: 'howto.html',
 });
@@ -153,7 +156,7 @@ function saveGame() {
 }
 
 function modeChoice() {
-  shell(`${gameMenu()}
+  shell(`${gameMenu(selectedGame)}
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
 }
 
@@ -283,6 +286,15 @@ document.addEventListener('click', event => {
   if (button.dataset.people && !game) { const count = Number(button.dataset.people); names = Array.from({ length: count }, (_, index) => `プレイヤー${index + 1}`); render(); app.querySelector(`[data-people="${count}"]`)?.focus({ preventScroll: true }); return; }
   if (button.dataset.choice && game) { act({ type: 'ANSWER', choice: button.dataset.choice }); return; }
   switch (button.dataset.action) {
+    case 'choose-game': {
+      const key = button.dataset.category;
+      selectedGame = selectedGame === key ? null : key;
+      modeChoice();
+      const toggle = app.querySelector(`[data-action="choose-game"][data-category="${key}"]`);
+      toggle.focus({ preventScroll: true });
+      toggle.closest('.us-game-item').scrollIntoView({ block: 'nearest' });
+      break;
+    }
     case 'choose-sync':
       if (!game && loadState === 'ready') {
         together = createTogetherCards(button.dataset.category, { primary, escape });
@@ -307,9 +319,11 @@ document.addEventListener('click', event => {
       break;
     case 'back-to-mode':
       if (!game) {
+        selectedGame = 'predict';
         playMode = null;
         savePlayMode();
         render(true);
+        app.querySelector('[data-action="choose-offline"]')?.focus();
       }
       break;
     case 'intro-next':
@@ -347,6 +361,7 @@ document.addEventListener('click', event => {
         notice = '';
         saveGame();
         if (button.dataset.action === 'exit-results') {
+          selectedGame = 'predict';
           playMode = null;
           savePlayMode();
         }

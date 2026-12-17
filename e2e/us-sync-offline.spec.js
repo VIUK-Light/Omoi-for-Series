@@ -7,6 +7,7 @@ for (const category of ['solo', 'split']) {
   test(`${category}: hand off privately, lock one pick, reveal, score and replay`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/us/');
+    await page.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
     await page.locator(`[data-action="choose-sync"][data-category="${category}"]`).click();
     await expect(page.locator('.us-example')).toBeVisible();
     await expect(action(page, 'sync-submit')).toHaveCount(0);
@@ -47,6 +48,7 @@ for (const category of ['solo', 'split']) {
 
 test('six people can tie, and shared-device votes never survive a reload', async ({ page }) => {
   await page.goto('/us/');
+  await page.locator('[data-action="choose-game"][data-category="solo"]').click();
   await page.locator('[data-action="choose-sync"][data-category="solo"]').click();
   await page.locator('[data-count="6"]').click();
   await action(page, 'sync-start').click();

@@ -1,9 +1,14 @@
 const { test, expect } = require('@playwright/test');
 const STORAGE = 'omoi-for-us:game:v1';
 const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), STORAGE);
+async function choosePredict(page) {
+  const toggle = page.locator('[data-action="choose-game"][data-category="predict"]');
+  if (await toggle.getAttribute('aria-expanded') !== 'true') await toggle.click();
+  await page.locator('[data-action="choose-offline"]').click();
+}
 async function enterSetup(page) {
-  await expect(page.locator('[data-action="choose-offline"], [data-action="intro-next"], [data-action="start"]')).toBeVisible();
-  if (await page.locator('[data-action="choose-offline"]').count()) await page.locator('[data-action="choose-offline"]').click();
+  await expect(page.locator('.us-game-list, [data-action="intro-next"], [data-action="start"]')).toBeVisible();
+  if (await page.locator('.us-game-list').count()) await choosePredict(page);
   await expect(page.locator('[data-action="intro-next"], [data-action="start"]')).toBeVisible();
   if (await page.locator('[data-action="intro-next"]').count()) await page.locator('[data-action="intro-next"]').click();
   await expect(page.locator('[data-action="start"]')).toBeVisible();
@@ -38,9 +43,9 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await page.goto('/');
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(3);
-  await expect(page.getByRole('button', { name: /なんて答える？をスマホ1台/ })).toBeVisible();
-  await page.locator('[data-action="choose-offline"]').click();
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
+  await choosePredict(page);
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await enterSetup(page);
   await expect(page.getByRole('heading', { name: /なんて答える？/ })).toBeVisible();
@@ -207,7 +212,7 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await expect(page.locator('[data-action="choose-offline"]')).toBeFocused();
   expect(await snapshot(page)).toBeNull();
   await page.reload();
-  await expect(page.locator('.us-game-list button')).toHaveCount(6);
+  await expect(page.locator('.us-game-list button')).toHaveCount(3);
 });
 
 test('damaged saved progress recovers to setup', async ({ page }) => {
@@ -286,7 +291,7 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
 
 test('first entry shows four rules before setup and remembers dismissal in the same tab', async ({ page }) => {
   await page.goto('/us/?deck=friends');
-  await page.locator('[data-action="choose-offline"]').click();
+  await choosePredict(page);
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await expect(page.locator('.us-tutorial li')).toHaveCount(4);
   await expect(page.locator('[data-name-index], [data-action="start"]')).toHaveCount(0);
@@ -372,18 +377,19 @@ test('reloading an extended game preserves the originally chosen length for a fr
 
 test('a fresh navigation does not restore a saved play mode', async ({ page }) => {
   await page.goto('/us/');
-  await page.getByRole('button', { name: /なんて答える？をスマホ1台/ }).click();
+  await choosePredict(page);
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('/us/');
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(3);
-  await expect(page.getByRole('button', { name: /なんて答える？をスマホ1台/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('reloading restores the saved play mode', async ({ page }) => {
   await page.goto('/us/');
-  await page.getByRole('button', { name: /なんて答える？をスマホ1台/ }).click();
+  await choosePredict(page);
   await page.reload();
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(page.locator('.us-tutorial')).toBeVisible();
+  await expect(page.locator('.us-game-list')).toHaveCount(0);
 });
 
 test('Us follows the system palette through a turn without changing the answer', async ({ page }) => {
@@ -415,14 +421,28 @@ test('Us follows the system palette through a turn without changing the answer',
 test('Us offers both modes inside each game and defaults to everyone', async ({ page }) => {
   await page.goto('/us/');
   await expect(page.locator('.us-menu-title')).toContainText('どれで遊ぶ？');
-  await expect(page.locator('.us-game-list h2')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
-  for (const section of await page.locator('.us-game-item').all()) {
-    await expect(section.getByRole('button')).toHaveText(['スマホ1台', 'Omoi Live']);
+  await expect(page.locator('.us-game-copy strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
+  const menu = page.locator('.us-game-list');
+  await expect(page.locator('body')).not.toContainText('Omoi Live');
+  for (const section of await menu.locator('.us-game-item').all()) {
+    const toggle = section.locator('.us-game-toggle');
+    await toggle.press('Enter');
+    await expect(toggle).toBeFocused();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+    await expect(menu.locator('[aria-expanded="true"]')).toHaveCount(1);
+    await expect(menu.locator('.us-modes')).toHaveCount(1);
+    expect((await page.locator('body').innerText()).match(/Omoi Live/g)).toHaveLength(1);
+    await page.keyboard.press('Tab');
+    await expect(section.getByRole('button', { name: /スマホ1台/ })).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(section.getByRole('button', { name: /Omoi Live/ })).toBeFocused();
   }
+  await menu.locator('.us-game-toggle').last().press('Space');
+  await expect(menu.locator('.us-modes')).toHaveCount(0);
   for (const width of [320, 390, 768, 1280]) {
     await page.setViewportSize({ width, height: 844 });
     const heights = await page.locator('.us-game-list button').evaluateAll(els => els.map(el => el.offsetHeight));
-    expect(new Set(heights).size).toBe(1);
+    expect(heights).toHaveLength(3);
     expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
@@ -456,7 +476,7 @@ test('coming back to Us leaves the previous answer hidden until explicit resume'
   await expect(page.locator('[data-action="resume"]')).toBeVisible();
   await expect(page.locator('#question-card')).toHaveCount(0);
   expect(await snapshot(page)).toEqual(saved);
-  await page.locator('[data-action="choose-offline"]').click();
+  await choosePredict(page);
   await page.reload();
   await expect(page.locator('#question-card')).toHaveCount(0);
   await page.locator('[data-action="resume"]').click();
