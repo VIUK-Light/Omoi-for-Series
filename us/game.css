@@ -28,9 +28,9 @@ button, a { text-underline-offset: 4px; }
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }
 #us-main:not(.us-session):has(.us-menu-title) { padding-block: 22px 10px; }
-.us-shell:has(.us-menu-title) .us-header { max-width: 560px; margin-inline: auto; }
+#us-app:not(.us-session-shell) .us-brand { line-height: normal; }
+.us-shell:has(.us-menu-title) .us-header { margin-block: -2px 2px; }
 .us-shell:has(.us-menu-title) .us-text-link { font-size: 14px; min-height: 44px; color: var(--us-copy, #625c54); }
-.us-shell:has(.us-menu-title) .us-brand { font-size: 19px; }
 .us-menu-title { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px, 8.4vw, 36px); }
 .us-menu-title span { font-size: 14px; letter-spacing: 0; color: var(--us-copy, #625c54); }
 .us-game-heading { display: flex; gap: clamp(14px, 4.5vw, 28px); align-items: center; }
@@ -92,8 +92,13 @@ button, a { text-underline-offset: 4px; }
 .us-modes [data-action="choose-live"]::before { mask-image: url("../shared/icons/broadcast.svg"); }
 .us-modes button:is(:hover, :focus-visible, :active) { border-color: currentColor; }
 @media (max-width: 640px) {
-  .us-shell:has(.us-menu-title) { padding: 14px clamp(16px, 5vw, 24px); }
+  #us-app:not(.us-session-shell) { padding-top: 20px; }
+  #us-app:not(.us-session-shell) .us-header { margin-inline: calc(22px - var(--us-gutter, 24px)); }
+  .us-shell:has(.us-menu-title) { --us-gutter: clamp(16px, 5vw, 24px); padding: 20px var(--us-gutter) 14px; }
   #us-main:not(.us-session):has(.us-menu-title) { padding-top: 20px; }
+}
+@media (max-width: 380px) {
+  #us-app:not(.us-session-shell) .us-header { margin-inline: calc(18px - var(--us-gutter, 18px)); }
 }
 @media (max-width: 365px) {
   .us-game-toggle { column-gap: 9px; }
@@ -104,6 +109,7 @@ button, a { text-underline-offset: 4px; }
 .us-decks { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
 .us-decks [data-deck="everyone"] { grid-column: 1 / -1; }
 .us-decks .us-deck { min-height: 52px; font-size: 16px; padding: 10px 4px; }
+#us-main:has(.us-people) :is(.us-fieldset, .us-start) { scroll-margin-bottom: 16px; }
 .us-fieldset .us-rounds.us-people { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .us-fieldset .us-people .us-round { padding: 8px 2px; }
 .us-rounds { display: grid; gap: 10px; grid-template-columns: repeat(3, minmax(0, 1fr)); }

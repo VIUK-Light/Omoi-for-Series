@@ -7,20 +7,24 @@ async function choosePredict(page) {
   await page.locator('[data-action="choose-offline"]').click();
 }
 async function enterSetup(page) {
-  await expect(page.locator('.us-game-list, [data-action="intro-next"], [data-action="start"]')).toBeVisible();
+  await expect(page.locator('.us-game-list, [data-action="intro-next"], [data-deck="everyone"]')).toBeVisible();
   if (await page.locator('.us-game-list').count()) await choosePredict(page);
-  await expect(page.locator('[data-action="intro-next"], [data-action="start"]')).toBeVisible();
+  await expect(page.locator('[data-action="intro-next"], [data-deck="everyone"]')).toBeVisible();
   if (await page.locator('[data-action="intro-next"]').count()) await page.locator('[data-action="intro-next"]').click();
-  await expect(page.locator('[data-action="start"]')).toBeVisible();
+  await expect(page.locator('[data-deck="everyone"]')).toBeVisible();
 }
 async function openSetup(page, path = '/us/') {
   await page.goto(path);
   await enterSetup(page);
 }
-async function configureAndStart(page, count = 2, deck = 'family', rounds = 1) {
-  await openSetup(page, `/us/?deck=${deck}`);
+async function chooseSettings(page, deck, count, rounds) {
+  await page.locator(`[data-deck="${deck}"]`).click();
   await page.locator(`[data-people="${count}"]`).click();
   await page.locator(`[data-rounds="${rounds}"]`).click();
+}
+async function configureAndStart(page, count = 2, deck = 'family', rounds = 1) {
+  await openSetup(page, `/us/?deck=${deck}`);
+  await chooseSettings(page, deck, count, rounds);
   await page.locator('[data-action="start"]').click();
 }
 async function start(page, count = 2, deck = 'family', rounds = 1) {
@@ -49,7 +53,8 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await expect(page.getByRole('heading', { name: '遊び方', exact: true })).toBeVisible();
   await enterSetup(page);
   await expect(page.getByRole('heading', { name: /なんて答える？/ })).toBeVisible();
-  await expect(page.locator('[data-people]')).toHaveCount(5);
+  await expect(page.locator('[data-deck]')).toHaveCount(3);
+  await expect(page.locator('[data-people]')).toHaveCount(0);
 });
 
 test('Us loads both bundled font weights without external requests or console errors', async ({ page }) => {
@@ -144,7 +149,7 @@ test('larger display persists and every state fits narrow screens', async ({ pag
 for (const version of [1, 2]) test(`old format ${version} recovers with an update notice`, async ({ page }) => {
   await start(page);
   await page.evaluate(({ key, version }) => { const game = JSON.parse(sessionStorage.getItem(key)); game.version = version; sessionStorage.setItem(key, JSON.stringify(game)); }, { key: STORAGE, version });
-  await page.reload(); await expect(page.locator('[data-action="start"]')).toBeVisible();
+  await page.reload(); await expect(page.locator('[data-deck="everyone"]')).toBeVisible();
   await expect(page.locator('.us-notice')).toContainText('更新'); expect(await snapshot(page)).toBeNull();
 });
 
@@ -232,6 +237,7 @@ test('a different-deck link parks the previous answer until the user chooses a g
   await expect(page.locator('.us-revealed')).toHaveCount(0);
   expect((await snapshot(page)).answer).toBe('2');
   await page.goto('/us/?deck=friends');
+  await chooseSettings(page, 'friends', 2, 1);
   await page.locator('[data-action="start"]').click();
   expect((await snapshot(page)).audience).toBe('friends');
 });
@@ -297,11 +303,36 @@ test('first entry shows four rules before setup and remembers dismissal in the s
   await expect(page.locator('[data-name-index], [data-action="start"]')).toHaveCount(0);
   await page.locator('[data-action="intro-next"]').click();
   await expect(page.locator('[data-deck="friends"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-rounds="3"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全12問');
+  await expect(page.locator('[data-people], [data-rounds], [data-action="start"]')).toHaveCount(0);
   await page.reload();
-  await expect(page.locator('[data-action="start"]')).toBeVisible();
+  await expect(page.locator('[data-deck="friends"]')).toBeVisible();
   await expect(page.locator('.us-tutorial')).toHaveCount(0);
+});
+
+test('each setup choice reveals only the next question and never starts the game', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await openSetup(page);
+  const startButton = page.locator('[data-action="start"]');
+  await expect(page.locator('.us-fieldset legend')).toHaveText(['誰と遊ぶ？']);
+  await expect(page.locator('[aria-pressed="true"], .us-goal, [data-action="start"]')).toHaveCount(0);
+  await page.locator('[data-deck="everyone"]').press('Enter');
+  await expect(page.locator('[data-people]')).toHaveCount(5);
+  await expect(page.locator('[data-rounds], .us-goal, [data-action="start"]')).toHaveCount(0);
+  await page.locator('[data-deck="friends"]').click();
+  await expect(page.locator('[data-rounds]')).toHaveCount(0);
+  await page.locator('[data-people="4"]').click();
+  await expect(page.locator('[data-rounds]')).toHaveCount(3);
+  await expect(page.locator('.us-goal, [data-action="start"]')).toHaveCount(0);
+  await page.locator('[data-rounds="3"]').click();
+  await expect(startButton).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全12問');
+  await expect(page.locator('.us-goal')).toHaveText('全12問中、7点で勝ち！');
+  await page.locator('[data-people="2"]').click();
+  await expect(page.locator('.us-goal')).toHaveText('全6問中、4点で勝ち！');
+  expect(await snapshot(page)).toBeNull();
+  await page.locator('[data-action="back-to-mode"]').click();
+  await choosePredict(page);
+  await expect(page.locator('.us-fieldset legend')).toHaveText(['誰と遊ぶ？']);
 });
 
 test('reviewing the rules preserves deck and chosen length', async ({ page }) => {
@@ -323,7 +354,7 @@ test('reviewing the rules preserves deck and chosen length', async ({ page }) =>
 
 test('three rounds rotate fairly and another round keeps draws', async ({ page }) => {
   await openSetup(page);
-  await page.locator('[data-people="2"]').click();
+  await chooseSettings(page, 'everyone', 2, 3);
   await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全6問');
   await page.locator('[data-action="start"]').click();
   const seen = new Set();
@@ -400,6 +431,7 @@ test('Us follows the system palette through a turn without changing the answer',
   const ink = 'rgb(240, 240, 238)';
   await expect(page.locator('[data-deck="friends"]')).toHaveCSS('background-color', paper);
   await expect(page.locator('[data-deck="family"]')).not.toHaveCSS('background-color', paper);
+  await chooseSettings(page, 'family', 4, 3);
   await page.locator('[data-action="start"]').click();
   await expect(page.locator('.question-card-front')).toHaveCSS('background-color', paper);
   await expect(page.locator('[data-choice="2"]')).toHaveCSS('color', ink);
@@ -418,7 +450,7 @@ test('Us follows the system palette through a turn without changing the answer',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('Us offers both modes inside each game and defaults to everyone', async ({ page }) => {
+test('Us offers both modes inside each game and uses the chosen deck', async ({ page }) => {
   await page.goto('/us/');
   await expect(page.locator('.us-menu-title')).toContainText('どれで遊ぶ？');
   await expect(page.locator('.us-game-copy strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
@@ -447,6 +479,7 @@ test('Us offers both modes inside each game and defaults to everyone', async ({ 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
   await enterSetup(page);
+  await chooseSettings(page, 'everyone', 4, 3);
   await expect(page.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="start"]').click();
   const saved = await snapshot(page);
