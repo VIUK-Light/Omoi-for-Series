@@ -13,10 +13,15 @@ async function player(browser, path) {
 
 async function syncRoom(browser, baseURL, count, category) {
   const host = await player(browser, `${baseURL}/us/`);
+  await host.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
   await host.locator(`[data-action="choose-live"][data-category="${category}"]`).click();
   await expect(host.locator('.us-example')).toBeVisible();
   await host.reload();
   await expect(host.locator('h1')).toHaveText(category === 'solo' ? 'ひとりじめ' : 'ぴったり半分');
+  await action(host, 'back-to-mode').click();
+  const live = host.locator(`[data-action="choose-live"][data-category="${category}"]`);
+  await expect(live).toBeFocused();
+  await live.click();
   await action(host, 'live-create').click();
   await host.getByPlaceholder('あなたの名前').fill('そら');
   await action(host, 'create-room').click();

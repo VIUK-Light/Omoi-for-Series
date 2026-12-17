@@ -14,8 +14,8 @@ test('hub, guides and retired Family/Friends links follow the device theme', asy
   await page.goto('/');
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('.sheet')).toHaveCSS('background-color', pageDark);
-  await expect(page.locator('.hub-lead').first()).toHaveCSS('color', muted);
-  const colors = await page.locator('.hub-links .card-bar').evaluateAll(links =>
+  await expect(page.locator('.hub-links a').first()).toHaveCSS('color', muted);
+  const colors = await page.locator('.hub-links .series-icon').evaluateAll(links =>
     links.map(link => getComputedStyle(link).backgroundColor));
   expect(new Set(colors).size).toBe(4);
 
@@ -80,16 +80,19 @@ test('Couples and Us Live invitation forms keep text and keyboard focus visible'
   }
 });
 
-test('home theme switches from both controls and persists on reload', async ({ page }) => {
+test('the single theme button follows the device until a preference is saved', async ({ page }) => {
   await page.goto('/');
-  const mode = page.getByRole('switch');
-  await expect(mode).not.toBeChecked();
+  const mode = page.getByRole('button');
+  await expect(mode).toHaveAccessibleName('ライトモードに切り替え');
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(mode).toHaveAccessibleName('ダークモードに切り替え');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(mode).toHaveAccessibleName('ライトモードに切り替え');
   await mode.click();
-  await expect(mode).toBeChecked();
   await page.reload();
-  await expect(mode).toBeChecked();
+  await expect(mode).toHaveAccessibleName('ダークモードに切り替え');
   await expect(page.locator('.sheet')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
-  await page.getByRole('button', { name: 'ダークモードに切り替え' }).click();
-  await expect(mode).not.toBeChecked();
+  await mode.click();
+  await expect(mode).toHaveAccessibleName('ライトモードに切り替え');
   await expect(page.locator('.sheet')).toHaveCSS('background-color', pageDark);
 });

@@ -1,7 +1,7 @@
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
 import { shuffle } from '../shared/question-engine.mjs';
-import { games, gameIntro } from './menu.mjs?v=us-games-3';
-import { teamResult } from './score.mjs?v=us-games-3';
+import { games, gameIcon, gameIntro } from './menu.mjs?v=us-games-4';
+import { teamResult } from './score.mjs?v=us-games-4';
 
 // Both modes render the same per-player view. Only a revealed view has picks.
 export function roundMarkup(v, { primary, escape }, local = false, choiceOrder) {
@@ -96,7 +96,7 @@ export function createTogetherCards(category, ui) {
     if (phase === 'handoff' || phase === 'sealed') {
       const pass = phase === 'handoff';
       return `<p class="us-progress"><span>${games[category].title}</span><span>${game.turnIndex + 1} / ${game.hand.length} 回目</span></p>
-        <img class="us-turn-art" src="art/${games[category].art}.webp" alt="" width="108" height="108">
+        <div class="us-turn-art">${gameIcon(category)}</div>
         <h1 class="us-page-title" tabindex="-1">${pass ? player.name + 'の人に渡してね' : '全員が選びました'}</h1>
         <p class="us-instruction">${pass ? '自分だけが画面を見てから、下のボタンを押してください。' : '画面をみんなに見せてね。'}</p>
         <div class="us-actions">${pass ? ui.primary(player.name + 'が受け取った', 'sync-ready') : ui.primary('せーので公開！', 'sync-reveal')}</div>`;

@@ -1,5 +1,5 @@
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-games-3") format("woff2"); }
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-games-3") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=us-games-4") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=us-games-4") format("woff2"); }
 :root { --us-blue: #2947ef; --us-soft: #eef1fb; --us-ink: #272622; --us-line: #dedbd5; --us-muted: #77716b; --us-font: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 html { overflow-anchor: none; }
 body { --font-sans: var(--us-font); font-family: var(--us-font); }
@@ -33,38 +33,72 @@ button, a { text-underline-offset: 4px; }
 .us-shell:has(.us-menu-title) .us-brand { font-size: 19px; }
 .us-menu-title { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px, 8.4vw, 36px); }
 .us-menu-title span { font-size: 14px; letter-spacing: 0; color: var(--us-copy, #625c54); }
-.us-menu-title + .us-intro { font-size: clamp(14px, 3.9vw, 16px); margin: 5px 0 4px; color: var(--us-copy, #625c54); }
-.us-game-item { padding: 18px 0 20px; }
-@media (min-width: 641px) { .us-game-item { padding-block: 13px; } }
-.us-game-item + .us-game-item { border-top: 1px solid var(--us-line); }
 .us-game-heading { display: flex; gap: clamp(14px, 4.5vw, 28px); align-items: center; }
-.us-game-heading img { width: clamp(80px, 28vw, 116px); height: auto; }
+.us-game-icon {
+  display: block;
+  width: 60px;
+  aspect-ratio: 1;
+  flex: none;
+  background: var(--us-blue);
+  mask: var(--symbol) center / contain no-repeat;
+}
+.us-game-icon--solo { --symbol: url("../shared/icons/crown-duotone.svg"); }
+.us-game-icon--split { --symbol: url("../shared/icons/scales-duotone.svg"); }
+.us-game-icon--predict { --symbol: url("../shared/icons/chat-circle-dots-duotone.svg"); }
 .us-game-heading span { color: var(--us-blue); font-size: 14px; font-weight: 700; }
-.us-game-heading :is(h1,h2) { font-size: clamp(21px, 6.35vw, 27px); margin: 5px 0; line-height: 1.4; letter-spacing: -.04em; }
-.us-game-heading p { margin: 0; font-size: clamp(14px, 3.85vw, 16px); line-height: 1.6; color: var(--us-copy, #625c54); word-break: auto-phrase; text-wrap: balance; }
-.us-modes { margin-top: 12px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.us-game-heading h1 { font-size: clamp(21px, 6.35vw, 27px); margin: 5px 0; line-height: 1.4; letter-spacing: -.04em; }
+.us-game-list { margin-top: clamp(18px, 3vh, 32px); }
+.us-game-item { border-top: 1px solid var(--us-line); }
+.us-game-item:last-child { border-bottom: 1px solid var(--us-line); }
+.us-game-item h2 { margin: 0; }
+.us-game-toggle {
+  display: grid;
+  grid-template-columns: clamp(38px, 11vw, 50px) minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: clamp(10px, 4vw, 26px);
+  width: 100%;
+  padding: clamp(16px, 2.8svh, 26px) 0;
+  border: none;
+  background: none;
+  color: var(--us-ink);
+  text-align: left;
+  font-weight: 400;
+}
+.us-game-toggle .us-game-icon { width: 100%; }
+.us-game-copy { display: grid; gap: 5px; }
+.us-game-copy small { color: var(--us-blue); font-size: 13px; font-weight: 700; }
+.us-game-copy strong { font-size: clamp(19px, 5.8vw, 25px); line-height: 1.4; letter-spacing: -.03em; }
+.us-game-copy > span { color: var(--us-copy, #625c54); font-size: clamp(13px, 3.6vw, 15px); line-height: 1.6; text-wrap: balance; word-break: auto-phrase; }
+.us-game-toggle::after {
+  content: ""; width: 20px; height: 20px; background: var(--us-muted);
+  mask: url("../shared/icons/caret-down.svg") center / contain no-repeat;
+}
+.us-game-toggle[aria-expanded="true"]::after { transform: rotate(180deg); background: var(--us-blue); }
+.us-game-toggle:is(:focus-visible, [aria-expanded="true"]) strong { color: var(--us-blue); }
+@media (hover: hover) { .us-game-toggle:hover strong { color: var(--us-blue); } }
+.us-modes { margin-bottom: 22px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 .us-modes button {
-  background: color-mix(in srgb, var(--us-ink) 5%, var(--paper));
-  border: 1px solid transparent; border-radius: 12px; color: var(--us-ink);
-  min-height: 50px; padding: 9px 4px; font-size: clamp(14px, 4.2vw, 17px);
-  font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px;
+  display: grid; grid-template-columns: auto auto; align-items: center; justify-content: center; gap: 4px 9px;
+  padding: 14px 4px; border-radius: 12px; border: 1px solid var(--us-line);
+  background: transparent; color: var(--us-ink); text-align: left;
 }
+.us-modes strong { font-size: clamp(15px, 4vw, 17px); }
+.us-modes small { color: var(--us-copy, #625c54); font-size: 12px; }
 .us-modes button::before {
-  content: ""; width: 25px; height: 25px; background: currentColor;
-  mask: url("art/device-mobile.svg") center / contain no-repeat;
+  content: ""; grid-row: span 2; width: 26px; height: 26px; background: currentColor;
+  mask: url("../shared/icons/device-mobile.svg") center / contain no-repeat;
 }
-.us-modes [data-action="choose-live"] { color: var(--us-blue); background: var(--us-soft); }
-.us-modes [data-action="choose-live"]::before { mask-image: url("art/broadcast.svg"); }
-.us-modes button:is(:hover, :focus-visible) { border-color: currentColor; }
-.us-modes button:active { background: var(--us-ink); color: var(--paper); }
+.us-modes [data-action="choose-live"] { color: var(--us-blue); background: var(--us-soft); border-color: transparent; }
+.us-modes [data-action="choose-live"]::before { mask-image: url("../shared/icons/broadcast.svg"); }
+.us-modes button:is(:hover, :focus-visible, :active) { border-color: currentColor; }
 @media (max-width: 640px) {
   .us-shell:has(.us-menu-title) { padding: 14px clamp(16px, 5vw, 24px); }
   #us-main:not(.us-session):has(.us-menu-title) { padding-top: 20px; }
 }
 @media (max-width: 365px) {
-  .us-game-heading img { width: 76px; }
-  .us-game-heading p { font-size: 13px; }
-  .us-modes { gap: 7px; }
+  .us-game-toggle { column-gap: 9px; }
+  .us-modes button { column-gap: 5px; }
+  .us-modes small { font-size: 11px; }
 }
 
 .us-decks { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; }
