@@ -1,3 +1,11 @@
+/* The bundled BIZ UDPGothic subset includes the full wordmark. */
+@font-face {
+  font-family: "BIZ UDPGothic";
+  src: url("../us/fonts/omoi-us-ui-bold.woff2?v=us-games-4") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
 :root {
   color-scheme: light;
   --paper: #fff;
@@ -38,7 +46,17 @@ body {
 a, button { color: inherit; text-decoration: none; touch-action: manipulation; }
 :is(a, button):focus-visible { outline: 2px solid var(--chats); outline-offset: 4px; }
 header { display: flex; align-items: center; gap: 12px; }
-h1 { margin: 0 auto 0 0; font-weight: 500; font-size: 20px; letter-spacing: -.035em; }
+h1 {
+  margin: 0 auto 0 0;
+  font-family: "BIZ UDPGothic", "BIZ UDGothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 640px) { h1 { font-size: 17px; } }
+@media (max-width: 380px) { h1 { font-size: 15px; } }
 header a, footer a {
   display: inline-flex;
   align-items: center;
