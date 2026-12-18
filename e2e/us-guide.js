@@ -1,6 +1,7 @@
 const { expect } = require('@playwright/test');
 
 async function readGuide(page) {
+  await expect(page.locator('main')).not.toContainText(/(心理戦|協力戦|理解度)・(スマホ1台|各自のスマホ)/);
   const card = page.locator('.us-rule-card');
   const next = page.locator('[data-action="intro-next"]');
   const titles = new Set();

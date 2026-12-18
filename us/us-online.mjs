@@ -3,9 +3,9 @@
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup } from './play-together.mjs?v=us-games-6';
-import { createGuide } from './rules.mjs?v=us-games-6';
-import { games, gameHeading } from './menu.mjs?v=us-games-6';
+import { roundMarkup } from './play-together.mjs?v=us-games-7';
+import { createGuide } from './rules.mjs?v=us-games-7';
+import { games, gameHeading } from './menu.mjs?v=us-games-7';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
@@ -200,7 +200,7 @@ export function createUsOnlineController({
     const categories = onExit ? '' : `<fieldset class="us-fieldset"><legend>ゲームを選ぶ</legend>
       <div class="us-rounds">${Object.entries(games).map(([key, game]) =>
         `<button type="button" class="us-deck us-round" data-action="live-category" data-category="${key}" aria-pressed="${category === key}">${game.genre}</button>`).join('')}</div></fieldset>`;
-    const heading = gameHeading(category, true) + categories;
+    const heading = gameHeading(category) + categories;
     if (guide.visible) {
       shell(`${heading}${guide.markup('ルームの選択へ')}<div class="us-actions">${backToMode}</div>`, false, true);
       return;

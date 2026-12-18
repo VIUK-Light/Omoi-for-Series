@@ -2,13 +2,13 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-6';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-7';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { createGuide } from './rules.mjs?v=us-games-6';
-import { gameHeading, gameMenu } from './menu.mjs?v=us-games-6';
+import { createGuide } from './rules.mjs?v=us-games-7';
+import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-games-6';
+import { createTogetherCards } from './play-together.mjs?v=us-games-7';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -178,7 +178,7 @@ function setup() {
   const people = [2, 3, 4, 5, 6].map(value => `<button class="us-deck us-round" type="button" data-people="${value}" aria-pressed="${peopleChosen && names.length === value}">${value}人</button>`).join('');
   const lengths = [1, 3, 5].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${ready && rounds === value}">${value}周</button>`).join('');
   const total = names.length * rounds;
-  shell(`<h1 class="us-hero-title" tabindex="-1">なんて答える？</h1><p class="us-intro">スマホを持っている人から時計回りに主役を交代。ほかの人で相談して、主役の答えを当てたら1点！</p>
+  shell(`${gameHeading('predict')}
     <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
     ${setupStep !== 'deck' ? `<fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend>
       <div class="us-rounds us-people">${people}</div>
