@@ -20,13 +20,13 @@ async function newPage(browser, { published = false } = {}) {
     }));
   }
   await page.goto(COUPLES);
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
   return page;
 }
 
 async function openLiveChoice(page) {
-  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await page.getByRole('button', { name: /各自の端末/ }).click();
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
   await expect(page.locator('.wordmark .brand-live')).toHaveText('Live');
@@ -164,9 +164,9 @@ test('a partner who leaves mid-session can rejoin by name and continue', async (
   await expect(host.getByText('戻ってきた考え')).toBeVisible();
 });
 
-test('the offline Couples flow keeps working after choosing 通常のOmoi', async ({ browser }) => {
+test('the offline Couples flow keeps working after choosing 一つの端末', async ({ browser }) => {
   const page = await newPage(browser);
-  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await page.getByRole('button', { name: /一つの端末/ }).click();
   await expect(page.getByRole('button', { name: 'はじめる' })).toBeEnabled({ timeout: 15000 });
   await page.getByRole('button', { name: 'はじめる' }).click();
   await expect(page.locator('#question-card')).toBeVisible();
@@ -277,14 +277,14 @@ test('今日はここまで warns first, shows the round recap, then resets both
 
   // Returning to the start clears the saved mode and shows the chooser.
   await host.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
   await partner.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(partner.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(partner.getByRole('button', { name: /一つの端末/ })).toBeVisible();
   await host.reload();
-  await expect(host.getByRole('button', { name: /通常のOmoi/ })).toBeVisible({ timeout: 15000 });
+  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible({ timeout: 15000 });
 });
 
-test('Couples Omoi Live validates errors on join and supports back navigation', async ({ browser }) => {
+test('Couples 各自の端末 validates errors on join and supports back navigation', async ({ browser }) => {
   const page = await newPage(browser);
   await openJoinRoom(page);
   await page.locator('#couples-online-name').fill('ユウ');
@@ -295,12 +295,12 @@ test('Couples Omoi Live validates errors on join and supports back navigation', 
   await page.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await page.getByRole('button', { name: /あそびかたに戻る/ }).click();
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
 });
 
-test('Omoi Live prompt appears only on Couples and Us, not Adults', async ({ browser }) => {
+test('各自の端末 prompt appears only on Couples and Us, not Adults', async ({ browser }) => {
   const couples = await newPage(browser);
-  await expect(couples.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
+  await expect(couples.getByRole('button', { name: /各自の端末/ })).toBeVisible();
   const adults = await browser.newContext().then(async context => {
     const page = await context.newPage();
     await page.setViewportSize({ width: 390, height: 844 });
@@ -308,25 +308,25 @@ test('Omoi Live prompt appears only on Couples and Us, not Adults', async ({ bro
     await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible({ timeout: 15000 });
     return page;
   });
-  await expect(adults.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(adults.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
 });
 
 
 test('a fresh navigation does not restore a saved Couples play mode', async ({ page }) => {
   await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: /各自の端末/ }).click();
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
 });
 
 test('reloading restores the saved Couples play mode', async ({ page }) => {
   await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
+  await page.getByRole('button', { name: /各自の端末/ }).click();
   await page.reload();
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 15000 });
 });

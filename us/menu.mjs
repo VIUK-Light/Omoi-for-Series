@@ -23,11 +23,11 @@ export function gameHeading(key) {
 
 function modes(key, title) {
   return `<div class="us-modes" role="group" aria-label="${title}の遊び方">
-    <button type="button" data-action="${key === 'predict' ? 'choose-offline' : 'choose-sync'}" data-category="${key}">
-      <strong>スマホ1台</strong><small>順番に回す</small>
-    </button>
     <button type="button" data-action="choose-live" data-category="${key}">
-      <strong>Omoi Live</strong><small>各自のスマホで遊ぶ</small>
+      <strong>各自の端末</strong><small>部屋に集まる</small>
+    </button>
+    <button type="button" data-action="${key === 'predict' ? 'choose-offline' : 'choose-sync'}" data-category="${key}">
+      <strong>一つの端末</strong><small>順番に回す</small>
     </button>
   </div>`;
 }

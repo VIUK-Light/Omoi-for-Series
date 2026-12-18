@@ -8,9 +8,9 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.getByRole('link', { name: /Couples/ }).click();
 
   await expect(page).toHaveURL(/\/couples\/$/);
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
-  await page.getByRole('button', { name: /通常のOmoi/ }).click();
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await page.getByRole('button', { name: /一つの端末/ }).click();
   await expect(page.getByRole('heading', { name: 'カップルのための質問カード' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lite' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deep' })).toBeVisible();
@@ -56,3 +56,30 @@ test('all four series and the age notice fit on the home screen', async ({ page 
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
 });
+
+for (const reducedMotion of ['no-preference', 'reduce']) {
+  test(`series and Us navigation respect reduced motion (${reducedMotion})`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion });
+    const motion = reducedMotion === 'no-preference';
+    const animation = (selector, name) => expect(page.locator(selector).first()).toHaveCSS('animation-name', motion ? name : 'none');
+    await page.goto('/');
+    await animation('.hub-links a', 'series-in');
+    await page.locator('a[href="us/"]').click();
+    await page.locator('[data-action="choose-game"][data-category="predict"]').click();
+    await animation('.us-modes', 'content-in');
+    await expect(page.locator('.us-modes strong')).toHaveText(['各自の端末', '一つの端末']);
+    await page.locator('[data-action="choose-offline"]').click();
+    for (const action of ['intro-next', 'intro-prev']) {
+      await page.locator(`[data-action="${action}"]`).click();
+      await animation('.us-rule-card', 'content-in');
+      if (motion) {
+        const offset = await page.locator('.us-rule-card').evaluate(el => getComputedStyle(el).getPropertyValue('--enter-x'));
+        expect(Math.sign(parseFloat(offset))).toBe(action === 'intro-next' ? 1 : -1);
+      }
+    }
+    await page.locator('[data-action="intro-skip"]').click();
+    await page.locator('[data-deck="everyone"]').click();
+    await animation('fieldset:has([data-people])', 'content-in');
+    await expect(page.locator('fieldset:has([data-deck])')).toHaveCSS('animation-name', 'none');
+  });
+}

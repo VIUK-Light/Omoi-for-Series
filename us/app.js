@@ -5,7 +5,7 @@ import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-ca
 import { createUsOnlineController } from './us-online.mjs?v=us-games-7';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { createGuide } from './rules.mjs?v=us-games-7';
+import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-7';
 import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { createTogetherCards } from './play-together.mjs?v=us-games-7';
@@ -205,10 +205,12 @@ function chooseSetting(key, value) {
   setupError = '';
   render();
   const selected = app.querySelector(`[data-${key}="${value}"]`);
+  selected.classList.add('is-picked');
   selected.focus({ preventScroll: true });
   if (advance) {
     const next = setupStep === 'ready' ? app.querySelector('.us-start') : selected.closest('fieldset').nextElementSibling;
     next.scrollIntoView({ block: 'nearest' });
+    next.classList.add('is-arriving');
     announcement.textContent = next.querySelector('legend')?.textContent || app.querySelector('.us-goal').textContent;
   }
 }
@@ -264,6 +266,10 @@ function render(moveFocus = false) {
   else if (game.screen === 'score') revealScreen();
   else questionScreen();
   if (moveFocus) {
+    // The question card has its own flip. Handoffs must hide the answer immediately.
+    if (!app.querySelector('#question-card, .us-turn-art, .us-menu-title') && game?.screen !== 'handoff') {
+      app.querySelector('main')?.classList.add('is-arriving');
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
     const card = app.querySelector('#question-card');
     if (card && (game?.screen !== 'score' || game.conditionOpen)) focusQuestionCard(card, game?.conditionOpen);
@@ -308,6 +314,7 @@ document.addEventListener('click', event => {
   if (event.detail > 1 && (together || game)) return;
   if (currentGuide()?.handle(button.dataset.action)) {
     render();
+    enterGuideStep(app, button.dataset.action);
     window.scrollTo({ top: 0, behavior: 'instant' });
     (app.querySelector('.us-rule-card h2') || app.querySelector('main h1'))?.focus({ preventScroll: true });
     return;
@@ -483,6 +490,7 @@ async function load() {
       return;
     }
     loadState = 'ready'; render();
+    app.querySelector('main')?.classList.add('is-arriving');
   } catch (error) {
     loadState = 'error';
     loadError = error instanceof SyntaxError ? '質問データの形式を確認してください。' : error.message;

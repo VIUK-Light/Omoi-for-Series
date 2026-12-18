@@ -48,7 +48,7 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await page.goto('/');
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
   await choosePredict(page);
   await expect(page.getByRole('region', { name: '遊び方' })).toBeVisible();
@@ -413,7 +413,7 @@ test('a fresh navigation does not restore a saved play mode', async ({ page }) =
   await choosePredict(page);
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('/us/');
-  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -457,7 +457,7 @@ test('Us offers both modes inside each game and uses the chosen deck', async ({ 
   await expect(page.locator('.us-menu-title')).toContainText('どれで遊ぶ？');
   await expect(page.locator('.us-game-copy strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
   const menu = page.locator('.us-game-list');
-  await expect(page.locator('body')).not.toContainText('Omoi Live');
+  await expect(page.locator('body')).not.toContainText('各自の端末');
   for (const section of await menu.locator('.us-game-item').all()) {
     const toggle = section.locator('.us-game-toggle');
     await toggle.press('Enter');
@@ -465,11 +465,11 @@ test('Us offers both modes inside each game and uses the chosen deck', async ({ 
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(menu.locator('[aria-expanded="true"]')).toHaveCount(1);
     await expect(menu.locator('.us-modes')).toHaveCount(1);
-    expect((await page.locator('body').innerText()).match(/Omoi Live/g)).toHaveLength(1);
+    expect((await page.locator('body').innerText()).match(/各自の端末/g)).toHaveLength(1);
     await page.keyboard.press('Tab');
-    await expect(section.getByRole('button', { name: /スマホ1台/ })).toBeFocused();
+    await expect(section.getByRole('button', { name: /各自の端末/ })).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(section.getByRole('button', { name: /Omoi Live/ })).toBeFocused();
+    await expect(section.getByRole('button', { name: /一つの端末/ })).toBeFocused();
   }
   await menu.locator('.us-game-toggle').last().press('Space');
   await expect(menu.locator('.us-modes')).toHaveCount(0);

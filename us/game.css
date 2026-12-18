@@ -301,3 +301,14 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-predictions .us-primary { padding-inline: 6px; }
 .us-question .us-result { margin: 0; padding: 10px; }
 .us-question .us-result p { font-size: 24px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .us-rule-card.is-arriving { --enter-x: 14px; --enter-y: 0; }
+  .us-rule-card.is-arriving.from-previous { --enter-x: -14px; }
+  .us-modes { --enter-y: -6px; animation: content-in 180ms ease-out; }
+  .us-game-toggle .us-game-icon { transition: transform 150ms ease; }
+  .us-game-toggle:active .us-game-icon { transform: scale(.94); }
+  @keyframes open-caret { from { transform: rotate(0); } }
+  .us-game-toggle[aria-expanded="true"]::after { animation: open-caret 180ms ease-out; }
+  #us-dialog[open] { animation: content-in 160ms ease-out; }
+}

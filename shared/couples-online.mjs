@@ -1,5 +1,5 @@
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
-// 「Omoi Live」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
+// 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // 問いの本文は各端末が自分の couples.json のコピーから描画する(サーバーはIDだけ扱う)。
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
@@ -441,6 +441,7 @@ function renderView(next, announce) {
   render();
   if (announce) announceOnline(announce);
   if (changed) {
+    app.querySelector("main")?.classList.add("is-arriving");
     window.scrollTo({ top: 0, behavior: 'instant' });
     if (next.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
     else if (next.screen === 'predicting') app.querySelector('#couples-prediction')?.focus({ preventScroll: true });

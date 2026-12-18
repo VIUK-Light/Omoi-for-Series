@@ -8,7 +8,7 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-4";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-5";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -225,7 +225,7 @@ function loadingNoticeMarkup(pool) {
 }
 
 function renderPlayModeChoice() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><p class="page-intro">あそびかたを選んでください。</p><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "Omoi Live", description: "オンライン・それぞれの端末からふたりで" })}${modeChoiceCard({ action: "choose-offline", title: "通常のOmoi", description: "この端末1台で・ふたりで画面を見ながら" })}</div></section></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: "オンラインで部屋に集まる" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
 }
 
 function renderLiveActionChoice() {
@@ -233,7 +233,7 @@ function renderLiveActionChoice() {
   const resume = onlineRoomCode
     ? `<p class="selection-note" role="status">前回のルーム <strong>${escapeHtml(onlineRoomCode)}</strong> があります。同じ名前で「合流する」を選ぶと、続きから再開できます。</p>`
     : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">Omoi Live</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "ルームコードを発行して相手を待つ" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">各自の端末</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "ルームコードを発行して相手を待つ" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
 }
 
 async function mountTurnstileSlots(action) {
@@ -427,13 +427,24 @@ function renderAfterChoice(button) {
   const restoreFocus = document.activeElement === button;
   const group = button.dataset.intensity ? "intensity" : "style";
   render();
-  if (restoreFocus) {
-    app.querySelector(`[data-${group}][aria-pressed="true"]`)?.focus({ preventScroll: true });
-  }
+  const picked = app.querySelector(`[data-${group}][aria-pressed="true"]`);
+  picked?.classList.add("is-picked");
+  if (restoreFocus) picked?.focus({ preventScroll: true });
 }
 
 function render() {
-  if (isCouplesOnlineActive()) return; // Couplesオンラインは couples-online.mjs がDOMを持つ
+  if (isCouplesOnlineActive()) return;
+  const previous = app.querySelector("main")?.dataset.screen;
+  renderScreen();
+  const main = app.querySelector("main");
+  if (!main || loadState !== "ready" || sessionActive) return;
+  // Settings can re-render on every choice. Only enter when changing screens.
+  const screen = sessionFinished ? "finish" : deepWarningVisible ? "warning" : liveAction || playMode || "initial";
+  main.dataset.screen = screen;
+  if (previous !== screen) main.classList.add("is-arriving");
+}
+
+function renderScreen() {
   if (loadState === "unpublished") {
     renderUnpublished();
     return;
