@@ -354,7 +354,7 @@ test('the direct Live page lets a host switch games before creating a room', asy
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
   await host.locator('[data-action="live-create"]').click();
   await host.locator('#online-name').fill('そら');
-  await host.locator('[data-action="create-room"]').click();
+  await host.getByRole('button', { name: '部屋を作る', exact: true }).click();
   await expect(host.locator('[data-action="sync-start"]')).toBeDisabled();
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
 });
