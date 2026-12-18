@@ -26,7 +26,7 @@ function emptyRound(questionId, deep) {
   };
 }
 
-export function createRoom({ code, maxPlayers = 2 } = {}) {
+export function createRoom({ code, category, maxPlayers = 2 } = {}) {
   return {
     code,
     kind: 'couples',
@@ -35,6 +35,7 @@ export function createRoom({ code, maxPlayers = 2 } = {}) {
     players: [],
     history: [],
     game: {
+      quizSelected: category === 'quiz',
       screen: 'waiting', // waiting | writing | predicting | revealed | deep-writing | deep-revealed | ended
       questionId: null,
       deep: false,
@@ -286,7 +287,11 @@ export function viewFor(room, playerId) {
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
   };
   if (game.screen.startsWith('quiz-') && you) return { ...view, ...quizView(room, playerId) };
-  if (game.screen === 'waiting') return view;
+  if (game.screen === 'waiting') {
+    // Use the upcoming match number so entering the lobby and pressing start
+    // do not cause two tutorials for the same game.
+    return game.quizSelected ? { ...view, quizSelected: true, match: (room.quizMatch ?? 0) + 1 } : view;
+  }
   if (game.screen === 'ended') {
     const current = roundSummary(room);
     return {

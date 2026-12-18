@@ -1,27 +1,10 @@
 // Couples Live only. Store the shuffled choices once, including across reconnects.
-const QUESTIONS = [
-  ['休みの日、起きて最初にしたいことは？', '二度寝', 'コーヒーをいれる', 'スマホを見る', '散歩', '朝ごはんを作る'],
-  ['旅行先でつい長居するのは？', 'お土産屋さん', '地元のスーパー', '喫茶店', '美術館', '海辺'],
-  ['落ち込んだ日に、してほしいことは？', '話を聞いてほしい', 'そっとしてほしい', '笑わせてほしい', 'ぎゅっとしてほしい', '一緒に考えてほしい'],
-  ['夜中に小腹がすいたら、何を食べたい？', 'ラーメン', 'おにぎり', 'アイス', 'ポテトチップス', '何も食べずに寝る'],
-  ['ふたりで新しく始めるなら？', '料理', 'ダンス', 'キャンプ', '楽器', '筋トレ'],
-  ['待ち合わせに30分早く着いたら？', '本屋をのぞく', 'カフェで待つ', '近くを歩く', 'お店を下見する', 'その場で動画を見る'],
-  ['記念日にいちばんうれしいのは？', '手書きの手紙', '花束', 'ちょっと豪華な食事', '小旅行', 'ふたりの写真'],
-  ['一日だけ動物になれるなら？', '猫', '犬', 'イルカ', 'タカ', 'パンダ'],
-  ['家で映画を観るなら、今の気分は？', 'コメディ', '恋愛', 'ホラー', 'ミステリー', 'アクション'],
-  ['ふたりの家にひと部屋足せるなら？', '書斎', '映画を観る部屋', '広いキッチン', '防音の趣味部屋', '衣装部屋'],
-  ['旅行の前夜、いちばん気になるのは？', '天気', '忘れ物', '朝起きられるか', '食事の予定', '移動時間'],
-  ['一緒に行くなら、どんなお祭り？', '花火大会', '音楽フェス', '雪まつり', '屋台が並ぶ縁日', 'グルメフェス'],
-  ['コンビニでつい買ってしまうのは？', '新作スイーツ', 'ホットスナック', 'グミ', 'カフェラテ', 'パン'],
-  ['もらってうれしい褒め言葉は？', '面白いね', '頼りになるね', '優しいね', 'センスいいね', '頑張ってるね'],
-  ['子どもの頃に好きだった遊びは？', 'お絵描き', '鬼ごっこ', 'ゲーム', 'かくれんぼ', 'ごっこ遊び'],
-  ['急に明日が休みになったら？', '日帰り旅行', '家でのんびり', '友達に会う', '部屋を片づける', '買い物'],
-  ['一度だけ時間を戻せたら、ふたりで何をやり直したい？', '初めてのデート', '初めての旅行', '初めての食事', '初めての記念日', '今のままでいい'],
-  ['雨の日のデートで行きたいのは？', '水族館', '映画館', '温泉', 'ショッピングモール', '家で過ごす'],
-  ['家事をひとつ任せられるなら？', '洗濯', '掃除', '料理', '食器洗い', 'ごみ出し'],
-  ['写真フォルダにいちばん多いのは？', '食べ物', '景色', 'ふたりの写真', '動物', 'スクリーンショット'],
-];
-const LENGTH = 5;
+import { THEMES } from './couples-quiz-deck.mjs';
+
+const LENGTH = THEMES.length;
+const CARDS = THEMES.flatMap(([theme, cards]) =>
+  cards.map(([prompt, followUp, ...suggestions]) => ({ theme, prompt, followUp, suggestions })));
+
 const shuffle = values => {
   const items = [...values];
   for (let i = items.length - 1; i > 0; i--) {
@@ -33,13 +16,21 @@ const shuffle = values => {
 
 function newQuestion(game) {
   game.screen = 'quiz-writing';
+  // Deal once: partners can't identify typed answers by comparing with their own list.
+  game.suggestions = shuffle(CARDS[game.deck[game.turn]].suggestions);
   game.answers = {};
   game.guesses = {};
 }
 
 function startQuiz(room) {
-  const previous = room.game.deck ?? [];
-  const deck = shuffle(QUESTIONS.map((_, i) => i).filter(i => !previous.includes(i))).slice(0, LENGTH);
+  // Cycle through the whole pool for each theme before repeating a prompt.
+  const deck = THEMES.map(([theme, cards]) => {
+    const pool = CARDS.filter(card => card.theme === theme);
+    const recent = room.history.filter(round => pool.some(card => card.prompt === round.quizPrompt))
+      .slice(1 - cards.length).map(round => round.quizPrompt);
+    const next = shuffle(pool).find(card => !recent.includes(card.prompt));
+    return CARDS.indexOf(next);
+  });
   room.quizMatch = (room.quizMatch ?? 0) + 1;
   room.game = {
     screen: 'quiz-ready', deck, turn: 0, ready: {},
@@ -53,10 +44,12 @@ function scoreRound(room) {
     const other = room.players.find(p => p.id !== id);
     const guess = g.answers[other.id].options[g.guesses[id]];
     const correct = guess === g.answers[other.id].truth;
-    if (correct) g.points[id]++;
-    return { playerId: id, name, thought: g.answers[id].truth, guess, correct };
+    const pickedDecoy = guess === g.answers[other.id].decoy;
+    if (correct) g.points[id] += 2;
+    else if (pickedDecoy) g.points[other.id]++;
+    return { playerId: id, name, thought: g.answers[id].truth, guess, correct, pickedDecoy };
   });
-  room.history.push({ quizPrompt: QUESTIONS[g.deck[g.turn]][0], entries });
+  room.history.push({ quizPrompt: CARDS[g.deck[g.turn]].prompt, entries });
   g.screen = 'quiz-revealed';
 }
 
@@ -64,6 +57,11 @@ export function playQuiz(room, id, msg) {
   const g = room.game;
   const host = room.hostId === id;
   const all = obj => room.players.every(p => Object.hasOwn(obj, p.id));
+  if (msg.type === 'quiz-select' && host && g.screen === 'waiting') {
+    if (typeof msg.selected !== 'boolean' || !!g.quizSelected === msg.selected) return false;
+    g.quizSelected = msg.selected;
+    return true;
+  }
   if (msg.type === 'quiz-start' && g.screen === 'waiting' && host && room.players.length === 2) {
     startQuiz(room);
     return true;
@@ -80,7 +78,8 @@ export function playQuiz(room, id, msg) {
       const choices = msg.choices.map(s => typeof s === 'string' ? s.trim() : '');
       if (choices.some(s => !s || s.length > 40 || /[\r\n]/u.test(s))) return false;
       if (new Set(choices.map(s => s.normalize('NFKC').toLowerCase().replace(/\s/g, ''))).size !== 3) return false;
-      g.answers[id] = { truth: choices[0], options: shuffle(choices) };
+      // Only the author chooses the roles. Their partner only sees the shuffle.
+      g.answers[id] = { truth: choices[0], decoy: choices[1], options: shuffle(choices) };
       if (all(g.answers)) g.screen = 'quiz-guess';
       return true;
     }
@@ -107,13 +106,17 @@ export function playQuiz(room, id, msg) {
 export function quizView(room, id) {
   const g = room.game;
   const partner = room.players.find(p => p.id !== id);
-  const common = { match: room.quizMatch, turn: g.turn, total: LENGTH, partnerName: partner.name };
-  if (g.screen === 'quiz-ready') return { ...common, ready: !!g.ready[id] };
-  if (g.screen === 'quiz-results') return { ...common, points: g.points, rounds: room.history.slice(-LENGTH) };
-  const [prompt, ...suggestions] = QUESTIONS[g.deck[g.turn]];
-  if (g.screen === 'quiz-writing') return { ...common, prompt, suggestions, submitted: !!g.answers[id] };
+  const { theme, prompt, followUp, suggestions } = CARDS[g.deck[g.turn]];
+  const common = { match: room.quizMatch, turn: g.turn, total: LENGTH, partnerName: partner.name, points: g.points };
+  if (g.screen === 'quiz-ready') return { ...common, prompt, ready: !!g.ready[id] };
+  if (g.screen === 'quiz-results') return { ...common, rounds: room.history.slice(-LENGTH) };
+  if (g.screen === 'quiz-writing') {
+    const offset = id === room.hostId ? 0 : 5;
+    const hand = (g.suggestions ?? suggestions).slice(offset, offset + 5);
+    return { ...common, theme, prompt, suggestions: hand, submitted: !!g.answers[id] };
+  }
   if (g.screen === 'quiz-guess') return {
-    ...common, prompt, options: g.answers[partner.id].options, guess: g.guesses[id] ?? null,
+    ...common, theme, prompt, options: g.answers[partner.id].options, guess: g.guesses[id] ?? null,
   };
-  return { ...common, prompt, points: g.points, entries: room.history.at(-1).entries };
+  return { ...common, theme, prompt, followUp, entries: room.history.at(-1).entries };
 }
