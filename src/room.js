@@ -36,7 +36,7 @@ export class Room {
         const { code, maxPlayers, kind, category } = await request.json().catch(() => ({}));
         const couples = kind === 'couples';
         this.room = couples
-          ? couplesGame.createRoom({ code, maxPlayers: 2 })
+          ? couplesGame.createRoom({ code, category, maxPlayers: 2 })
           : usGame.createRoom({ code, category, maxPlayers: Number(maxPlayers) || 6 });
         await this.save();
       }

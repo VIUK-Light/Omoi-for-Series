@@ -2,7 +2,8 @@
 // 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
-import { createQuizUI } from './couples-quiz.mjs?v=1';
+import { closeQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=2';
+import { createQuizUI } from './couples-quiz.mjs?v=2';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
@@ -54,8 +55,10 @@ function shell(content, { canFinish = true } = {}) {
   app.replaceChildren(template.content);
 }
 function header({ canFinish = true } = {}) {
-  const finish = canFinish ? '<button class="text-button" data-action="online-finish" type="button">今日はここまでにする</button>' : '';
-  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions">${finish}</span></header>`;
+  const playingQuiz = canFinish && view?.screen.startsWith('quiz-');
+  const help = playingQuiz ? '<button class="text-button" data-quiz="help" type="button" aria-haspopup="dialog">遊び方</button>' : '';
+  const finish = canFinish ? `<button class="text-button" data-action="online-finish" type="button">${playingQuiz ? '終了' : '今日はここまでにする'}</button>` : '';
+  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions">${help}${finish}</span></header>`;
 }
 function notices() {
   return notice ? `<p class="selection-note" role="status">${escapeHtml(notice)}</p>` : '';
@@ -94,7 +97,11 @@ function render() {
   if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   if (ending) return shell('<h1 class="page-title">今日はここまで</h1><p class="page-intro" role="status">ルームを終了しています…</p>', { canFinish: false });
   if (confirmingFinish) return finishWarningScreen();
-  if (view.screen.startsWith('quiz-')) return shell(quiz.markup(view) + partnerConnectionNote(view));
+  if (view.screen.startsWith('quiz-')) {
+    shell(quiz.markup(view) + `<div class="online-partner-status">${partnerConnectionNote(view)}</div>`);
+    quiz.showIntro(view);
+    return;
+  }
   switch (view.screen) {
     case 'waiting': return waitingScreen(view);
     case 'writing': return writingScreen(view);
@@ -124,15 +131,17 @@ function waitingScreen(v) {
     ? `<section class="selection-section" aria-labelledby="online-intensity-heading"><h2 id="online-intensity-heading">質問の種類</h2><div class="choice-list choice-pair" role="group" aria-label="質問の種類">${[
         ['lite', 'Lite', '二人のことを話す'],
         ['deep', 'Deep', '第三者の出来事を考える'],
-        ['quiz', 'ふたりクイズ', '相手の本当の答えを三択で当てる'],
+        ['quiz', 'ふたりクイズ', '本音を当てて、おとりで引っかける。全5問'],
       ].map(([value, label, desc]) => `<button class="choice-card${intensity === value ? ' is-selected' : ''}" data-online-intensity="${value}" type="button" aria-pressed="${intensity === value}"><span class="choice-copy"><strong>${label}</strong><small>${desc}</small></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div></section>`
     : '';
   shell(`<h1 class="page-title">ふたりのルーム</h1><p class="online-code">${escape(session.roomId)}</p><p class="selection-note">${joined ? 'ふたりそろいました。' : 'このコードを相手に伝えて、同じページから合流してもらってください。'}</p>
     <ul class="couples-players"><li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${v.you.host ? '<span class="online-tag host">ホスト</span>' : ''}</li>${partnerRow}</ul>
     ${modePicker}
+    ${v.quizSelected ? quizHelp : ''}
     ${partnerConnectionNote(v)}
-    ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'クイズの遊び方へ' : '問いを選ぶ'}</button></div>` : ''}
+    ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>` : ''}
     ${joined && !v.you.host ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>' : ''}`);
+  quiz.showIntro(v);
 }
 
 function stanceButtons(group, selected) {
@@ -416,9 +425,13 @@ function refreshStatus(next) {
       submit.classList.toggle('is-sent', Boolean(next.deepOwnAnswer));
     }
   }
+  refreshPartnerStatus(next);
+  syncSubmitState();
+}
+
+function refreshPartnerStatus(next) {
   const partnerStatus = app.querySelector('.online-partner-status');
   if (partnerStatus) partnerStatus.innerHTML = partnerConnectionNote(next);
-  syncSubmitState();
 }
 
 function renderView(next, announce) {
@@ -429,11 +442,18 @@ function renderView(next, announce) {
   // A partner submitting must not replace an input during IME composition.
   const keepQuiz = sameTurn && next.screen.startsWith('quiz-') && next.turn === view.turn
     && next.match === view.match && next.ready === view.ready && next.submitted === view.submitted
-    && next.guess === view.guess && partnerOf(next)?.online === partnerOf(view)?.online && !notice;
+    && next.guess === view.guess && !notice;
+  if (!next.screen.startsWith('quiz-') && !next.quizSelected) {
+    closeQuizGuide();
+    quiz.reset();
+  }
+  if (view?.screen === 'quiz-results' && next.screen === 'waiting' && next.you.host) {
+    intensity = 'lite';
+    saveSession({ ...session, intensity });
+  }
   view = next;
   notice = '';
-  if (keepQuiz) return;
-  if (!next.screen.startsWith('quiz-')) quiz.reset();
+  if (keepQuiz) return refreshPartnerStatus(next);
   adoptDraft(next);
   if (next.screen === 'ended') {
     clearEndFallback();
@@ -543,7 +563,7 @@ function forgetRoomInUrl() {
 async function createOrJoin(code, name, turnstileToken = '') {
   try {
     if (!code) {
-      const res = await fetch(`${apiBase}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'couples', turnstileToken }) });
+      const res = await fetch(`${apiBase}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'couples', category: intensity, turnstileToken }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) { notice = data.error || 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。'; return null; }
       code = data.roomId;
@@ -579,7 +599,11 @@ function attachSocket() {
 function bindInputs() {
   if (!viewportBound) {
     viewportBound = true;
-    copyViewport.addEventListener('change', () => { if (view) render(); });
+    // Only question cards use alternative copy on mobile. Leave the live
+    // quiz form, focus and open recap alone when a device rotates.
+    copyViewport.addEventListener('change', () => {
+      if (view && !view.screen.startsWith('quiz-')) render();
+    });
   }
   if (inputBound) return;
   inputBound = true;
@@ -590,7 +614,7 @@ function bindInputs() {
   });
   app.addEventListener('input', event => {
     if (!active) return;
-    if (event.target.closest('.quiz-custom')) quiz.setInput(event.target.value);
+    if (event.target.closest('.quiz-custom')) quiz.setInput(Number(event.target.dataset.index), event.target.value);
     if (event.target.id === 'couples-thought') {
       draft.thought = event.target.value;
       const status = app.querySelector('.couples-writing-status');
@@ -617,7 +641,9 @@ function bindInputs() {
       return;
     }
     if (button.dataset.onlineIntensity) {
+      const wasQuiz = intensity === 'quiz';
       intensity = button.dataset.onlineIntensity;
+      if (wasQuiz !== (intensity === 'quiz')) send({ type: 'quiz-select', selected: intensity === 'quiz' });
       if (session) saveSession({ ...session, intensity });
       render();
       app.querySelector(`[data-online-intensity="${intensity}"]`)?.focus({ preventScroll: true });
@@ -779,6 +805,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     onStop?.('ルームに接続できませんでした。');
     return false;
   }
+  if (view.you.host && view.quizSelected) intensity = 'quiz';
   attachSocket();
   render();
   return true;
@@ -814,12 +841,14 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
     return false;
   }
   adoptDraft(view);
+  if (view.you.host && view.quizSelected) intensity = 'quiz';
   attachSocket();
   render();
   return true;
 }
 
 export function stopCouplesOnline() {
+  closeQuizGuide();
   quiz.reset();
   const roomId = session?.roomId ?? '';
   socket?.close();
