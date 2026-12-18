@@ -19,12 +19,40 @@ button, a { text-underline-offset: 4px; }
 #us-main { margin: 0 auto; padding: 44px 0 36px; width: min(100%, 560px); }
 .us-page-title, .us-hero-title { font-size: clamp(28px, 5vw, 36px); font-weight: 700; letter-spacing: -.045em; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
 .us-intro { color: #716b64; font-size: 14px; line-height: 1.85; margin: 12px 0 0; }
-.us-tutorial { counter-reset: us-step; display: grid; gap: 20px; list-style: none; margin: 28px 0 20px; padding: 0; }
-.us-tutorial li { border-bottom: 1px solid var(--us-line); counter-increment: us-step; padding: 0 0 18px 34px; position: relative; }
-.us-tutorial li::before { align-items: center; background: var(--us-soft); border-radius: 50%; color: var(--us-blue); content: counter(us-step); display: flex; font-size: 12px; font-weight: 700; height: 24px; justify-content: center; left: 0; position: absolute; top: 0; width: 24px; }
-.us-tutorial h2 { font-size: 16px; line-height: 1.65; margin: 0; }
-.us-tutorial p { color: #716b64; font-size: 14px; line-height: 1.85; margin: 6px 0 0; }
-.us-tutorial-note { text-align: left; }
+.us-guide { margin-top: 24px; }
+.us-rule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 320px;
+  padding: clamp(18px, 5vw, 30px);
+  border: 1px solid var(--us-line);
+  border-radius: 18px;
+  background: var(--surface, #fff);
+  color: var(--us-ink);
+  word-break: auto-phrase;
+}
+.us-rule-meta, .us-rule-meter, .us-rule-nav { align-items: center; display: flex; }
+.us-rule-meta { color: var(--us-blue); font-size: 13px; font-weight: 700; justify-content: space-between; }
+.us-rule-meter { gap: 5px; }
+.us-rule-meter i { background: var(--us-line); width: 22px; height: 4px; border-radius: 2px; }
+.us-rule-meter .filled { background: currentColor; }
+.us-rule-card h2 { font-size: clamp(21px, 5.5vw, 26px); line-height: 1.5; letter-spacing: -.035em; margin: 4px 0 0; text-wrap: balance; }
+.us-rule-card p { margin: 0; line-height: 1.8; font-size: 16px; }
+.us-rule-example { margin-top: auto; background: var(--us-soft); border-radius: 12px; padding: 14px 16px; line-height: 1.6; font-size: 14px; }
+.us-rule-example strong { color: var(--us-blue); }
+.us-rule-example p { font-size: 14px; margin-top: 4px; }
+.us-rule-example ul { display: flex; gap: 4px 12px; flex-wrap: wrap; list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; }
+.us-rule-nav { gap: 10px; margin-top: 18px; }
+.us-rule-nav .us-secondary { width: 30%; flex: none; }
+.us-guide .us-text-button { display: block; margin: 6px auto 0; color: var(--us-copy, #625c54); font-size: 13px; }
+.us-guide + .us-actions { margin-top: 4px; }
+@media (max-height: 720px) {
+  #us-main:not(.us-session):has(.us-guide) { padding-top: 14px; }
+  .us-guide { margin-top: 14px; }
+  .us-rule-card { min-height: 260px; gap: 10px; padding: 16px; }
+  .us-rule-nav { margin-top: 12px; }
+}
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }
 #us-main:not(.us-session):has(.us-menu-title) { padding-block: 22px 10px; }
@@ -246,7 +274,7 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
     --us-copy: var(--muted);
   }
 
-  .us-intro, .us-tutorial p, .us-fieldset legend, .us-section-title,
+  .us-intro, .us-fieldset legend, .us-section-title,
   .us-question-reference, .us-instruction, .us-answer-label, .us-discoveries li p {
     color: var(--us-muted);
   }
@@ -271,9 +299,8 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 }
 
 .us-goal { overflow-wrap: anywhere; color: var(--us-blue); font-size: 16px; font-weight: 700; line-height: 1.7; margin: 10px 0 0; text-wrap: balance; }
-.us-example, .us-result { background: var(--us-soft); border-radius: 14px; font-size: 14px; line-height: 1.8; margin: 20px 0 0; padding: 16px; }
-.us-example strong, .us-result strong { color: var(--us-blue); }
-.us-example p { margin: 4px 0 0; }
+.us-result { background: var(--us-soft); border-radius: 14px; font-size: 14px; line-height: 1.8; margin: 20px 0 0; padding: 16px; }
+.us-result strong { color: var(--us-blue); }
 .us-result { text-align: center; width: 100%; }
 .us-result strong { font-size: 20px; }
 .us-result p { font-size: 30px; font-weight: 700; margin: 4px 0; }

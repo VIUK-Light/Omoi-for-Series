@@ -2,12 +2,13 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-4';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-6';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { gameMenu } from './menu.mjs?v=us-games-4';
+import { createGuide } from './rules.mjs?v=us-games-6';
+import { gameHeading, gameMenu } from './menu.mjs?v=us-games-6';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-games-4';
+import { createTogetherCards } from './play-together.mjs?v=us-games-6';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -19,10 +20,8 @@ let audience = isUsDeck(queryDeck) ? queryDeck : null;
 let setupStep = 'deck';
 let names = ['プレイヤー1', 'プレイヤー2', 'プレイヤー3', 'プレイヤー4'];
 let rounds = DEFAULT_ROUNDS;
-const INTRO_KEY = 'omoi-for-us:intro:v1';
+const predictGuide = createGuide('predict');
 const MODE_KEY = 'omoi-for-us:play-mode:v1';
-let showIntro = true;
-try { showIntro = sessionStorage.getItem(INTRO_KEY) !== 'true'; } catch { /* Show the introduction when storage is unavailable. */ }
 let playMode = roomParam ? 'live' : null;
 if (!playMode && isReloadNavigation()) {
   // 再読み込みのときだけ保存済みのあそびかたに戻る。普通の移動では最初から選ぶ。
@@ -73,9 +72,10 @@ const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12
 const minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 function header(active = false) {
-  const help = !game && playMode === 'offline' && !showIntro
+  const guide = currentGuide();
+  const help = guide && !guide.visible
     ? '<button class="us-text-button" data-action="show-intro" type="button">遊び方</button>'
-    : `<a class="us-text-link" href="howto.html">${!game && playMode === 'offline' && showIntro ? '詳しい遊び方' : '遊び方'}</a>`;
+    : `<a class="us-text-link" href="howto.html">${guide?.visible ? '詳しい遊び方' : '遊び方'}</a>`;
   return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span>${playMode === 'live' ? ' <span class="brand-live">Live</span>' : ''}</a>${active
     ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button><button class="us-text-button" data-action="finish" type="button">ここで終える</button></div>`
     : help}</header>`;
@@ -123,7 +123,7 @@ function readSavedGame() {
       parkedGame = restored;
       names = restored.players.map(player => player.name);
       rounds = [1, 3, 5].includes(restored.initialRounds) ? restored.initialRounds : DEFAULT_ROUNDS;
-      showIntro = false;
+      predictGuide.handle('intro-skip');
       if (roomParam || playMode === 'live') return;
       if (!otherDeck) {
         savePlayMode();
@@ -138,7 +138,7 @@ function readSavedGame() {
     audience = game.audience;
     names = game.players.map(player => player.name);
     rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
-    showIntro = false;
+    predictGuide.handle('intro-skip');
     // Persist migrated saves (e.g. version 3) so a reload does not repeat it.
     saveGame();
   } else {
@@ -161,14 +161,14 @@ function modeChoice() {
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
 }
 
+function currentGuide() {
+  if (together) return together.guide;
+  return !game && playMode === 'offline' ? predictGuide : null;
+}
+
 function introduction() {
-  shell(`<h1 class="us-page-title" tabindex="-1">遊び方</h1><p class="us-goal">主役の答えを当てて、半分より多く正解したら勝ち！</p>
-    <ol class="us-tutorial" role="list">
-      <li><h2>主役がこっそり答える</h2><p>例「好きなおかずは最後に食べたい」。主役だけが画面を見て、賛成か反対を選びます。</p></li>
-      <li><h2>ほかの人にスマホを渡す</h2><p>受け取った人が「予想をはじめる」を押したら、主役の答えは変えられません。みんなで相談して予想をひとつ決めよう。</p></li>
-      <li><h2>当たればチームに1点</h2><p>予想を押すと答えが出ます。理由も当たっていたか、主役に聞いてみよう。</p></li>
-      <li><h2>次の人が主役に</h2><p>全員が主役になったら1周。たとえば4人で1周なら、4問中3点で勝ち！</p></li>
-    </ol><div class="us-start">${primary('メンバーを決める', 'intro-next')}</div><div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
+  shell(`${gameHeading('predict')}${predictGuide.markup('メンバーを決める')}
+    <div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
 }
 
 function setup() {
@@ -257,7 +257,7 @@ function render(moveFocus = false) {
   else if (together) shell(together.render(), together.active);
   else if (!game) {
     if (playMode === null) modeChoice();
-    else if (showIntro) introduction();
+    else if (predictGuide.visible) introduction();
     else setup();
   }
   else if (game.screen === 'results') results();
@@ -306,6 +306,12 @@ document.addEventListener('click', event => {
   const button = event.target.closest('button');
   if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
   if (event.detail > 1 && (together || game)) return;
+  if (currentGuide()?.handle(button.dataset.action)) {
+    render();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    (app.querySelector('.us-rule-card h2') || app.querySelector('main h1'))?.focus({ preventScroll: true });
+    return;
+  }
   if (together && button.dataset.action?.startsWith('sync-')) {
     if (!together.handle(button)) return;
     const count = button.dataset.count;
@@ -361,16 +367,6 @@ document.addEventListener('click', event => {
         render(true);
         app.querySelector('[data-action="choose-offline"]')?.focus();
       }
-      break;
-    case 'intro-next':
-      if (!game) {
-        showIntro = false;
-        try { sessionStorage.setItem(INTRO_KEY, 'true'); } catch { /* The introduction still closes in memory. */ }
-        render(true);
-      }
-      break;
-    case 'show-intro':
-      if (!game) { showIntro = true; render(true); }
       break;
     case 'add-player':
       if (!game && names.length < 6) { names.push(nextPlayerName(names)); render(); app.querySelector(`[data-name-index="${names.length - 1}"]`)?.focus(); }
