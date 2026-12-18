@@ -2,8 +2,8 @@
 // 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
-import { closeQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=2';
-import { createQuizUI } from './couples-quiz.mjs?v=2';
+import { closeQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=3';
+import { createQuizUI } from './couples-quiz.mjs?v=3';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
@@ -121,6 +121,17 @@ function finishWarningScreen() {
   app.querySelector('[data-action="online-cancel-finish"]')?.focus({ preventScroll: true });
 }
 
+function quizSettings(v) {
+  if (!v.quizSelected) return '';
+  if (!v.lengths) return quizHelp;
+  const controls = v.you.host ? `<div class="quiz-lengths" role="group" aria-labelledby="quiz-length-label">
+    ${v.lengths.map(n => `<button class="secondary-button" type="button" data-quiz="length" data-index="${n}" aria-pressed="${v.total === n}">${n}問</button>`).join('')}
+  </div>` : '';
+  return `<div class="quiz-settings">
+    <div><span id="quiz-length-label" role="status">${v.you.host ? '何問遊ぶ？' : `全${v.total}問で勝負`}</span>${quizHelp}</div>
+    ${controls}</div>`;
+}
+
 function waitingScreen(v) {
   const partner = partnerOf(v);
   const joined = v.players.length >= 2;
@@ -131,13 +142,13 @@ function waitingScreen(v) {
     ? `<section class="selection-section" aria-labelledby="online-intensity-heading"><h2 id="online-intensity-heading">質問の種類</h2><div class="choice-list choice-pair" role="group" aria-label="質問の種類">${[
         ['lite', 'Lite', '二人のことを話す'],
         ['deep', 'Deep', '第三者の出来事を考える'],
-        ['quiz', 'ふたりクイズ', '本音を当てて、おとりで引っかける。全5問'],
+        ['quiz', 'ふたりクイズ', '本音を当てて、おとりで引っかける'],
       ].map(([value, label, desc]) => `<button class="choice-card${intensity === value ? ' is-selected' : ''}" data-online-intensity="${value}" type="button" aria-pressed="${intensity === value}"><span class="choice-copy"><strong>${label}</strong><small>${desc}</small></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div></section>`
     : '';
   shell(`<h1 class="page-title">ふたりのルーム</h1><p class="online-code">${escape(session.roomId)}</p><p class="selection-note">${joined ? 'ふたりそろいました。' : 'このコードを相手に伝えて、同じページから合流してもらってください。'}</p>
     <ul class="couples-players"><li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${v.you.host ? '<span class="online-tag host">ホスト</span>' : ''}</li>${partnerRow}</ul>
     ${modePicker}
-    ${v.quizSelected ? quizHelp : ''}
+    ${quizSettings(v)}
     ${partnerConnectionNote(v)}
     ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>` : ''}
     ${joined && !v.you.host ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>' : ''}`);
@@ -448,7 +459,7 @@ function renderView(next, announce) {
     quiz.reset();
   }
   if (view?.screen === 'quiz-results' && next.screen === 'waiting' && next.you.host) {
-    intensity = 'lite';
+    intensity = next.quizSelected ? 'quiz' : 'lite';
     saveSession({ ...session, intensity });
   }
   view = next;
@@ -468,7 +479,9 @@ function renderView(next, announce) {
   }
   const changed = next.screen !== lastScreen;
   lastScreen = next.screen;
+  const focusedLength = app.querySelector('[data-quiz="length"]:focus')?.dataset.index;
   render();
+  if (focusedLength) app.querySelector(`[data-quiz="length"][data-index="${focusedLength}"]`)?.focus({ preventScroll: true });
   if (announce) announceOnline(announce);
   if (changed) {
     app.querySelector("main")?.classList.add("is-arriving");
@@ -602,7 +615,7 @@ function bindInputs() {
     // Only question cards use alternative copy on mobile. Leave the live
     // quiz form, focus and open recap alone when a device rotates.
     copyViewport.addEventListener('change', () => {
-      if (view && !view.screen.startsWith('quiz-')) render();
+      if (view && !view.quizSelected && !view.screen.startsWith('quiz-')) render();
     });
   }
   if (inputBound) return;

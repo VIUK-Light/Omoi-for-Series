@@ -374,7 +374,7 @@ test('quiz practice is available before creating the room and is local to the pl
   for (const [answer, points] of [['肉まん', 'ふたりとも0点'], ['たこ焼き', '相手に＋1点'], ['プリン', 'あなたに＋2点']]) {
     await example.getByRole('button', { name: answer }).click();
     await expect(example.getByRole('heading')).toContainText(points);
-    await expect(example).toContainText('全5問');
+    await expect(example).toContainText('5問・10問・20問');
     await expect(example).toContainText('おとり「ラーメン」');
     await example.getByRole('button', { name: '戻る' }).click();
   }
@@ -406,6 +406,37 @@ test('switching a waiting room to quiz opens both guides, and leaving quiz close
   await expect(partner.locator('h1')).toHaveText('今日はここまで');
 });
 
+test('quiz length is shared with the guest, survives reloading and stays locked after start', async ({ browser }) => {
+  const { host, partner } = await quizPair(browser);
+  await skipGuide(host);
+  await skipGuide(partner);
+  const picker = host.getByRole('group', { name: '何問遊ぶ？' });
+  await expect(picker.getByRole('button', { pressed: true })).toHaveText('10問');
+  await expect(partner.locator('.quiz-lengths')).toHaveCount(0);
+  await expect(partner.locator('.quiz-settings')).toContainText('全10問');
+  const twenty = picker.getByRole('button', { name: '20問' });
+  await twenty.focus();
+  await host.setViewportSize({ width: 844, height: 390 });
+  await host.keyboard.press('Space');
+  await expect(partner.locator('.quiz-settings')).toContainText('全20問');
+  await expect(twenty).toBeFocused();
+  await host.reload();
+  await skipGuide(host);
+  await expect(picker.getByRole('button', { pressed: true })).toHaveText('20問');
+  await host.getByRole('button', { name: 'ふたりでクイズへ' }).click();
+  for (const page of [host, partner]) {
+    await expect(page.locator('.quiz-count')).toContainText('全20問');
+    await expect(page.locator('.quiz-lengths')).toHaveCount(0);
+    await quizAction(page, 'ready');
+  }
+  await expect(host.locator('.quiz-count')).toContainText('1 / 20');
+  await expect(partner.locator('.quiz-count')).toContainText('1 / 20');
+  await expect(host.locator('h1')).toHaveText(await partner.locator('h1').innerText());
+  await host.locator('[data-action="online-finish"]').click();
+  await host.locator('[data-action="online-confirm-finish"]').click();
+  await expect(partner.locator('h1')).toHaveText('今日はここまで');
+});
+
 test('Live quiz opens on entry, hides answer sources, scores both roles and replays', async ({ browser }) => {
   test.setTimeout(90000);
   const { host, partner } = await quizPair(browser);
@@ -415,8 +446,11 @@ test('Live quiz opens on entry, hides answer sources, scores both roles and repl
     await expect(guide(page)).toContainText('遊び方　1 / 3');
     await skipGuide(page);
   }
+  await host.getByRole('button', { name: '5問', exact: true }).click();
+  await expect(partner.locator('.quiz-settings')).toContainText('全5問');
   await host.getByRole('button', { name: 'ふたりでクイズへ' }).click();
   for (const page of [host, partner]) {
+    await expect(page.locator('.quiz-count')).toContainText('全5問');
     await expect(page.locator('.quiz-preview')).toBeVisible();
     await expect(guide(page)).toHaveCount(0);
     await expect(page.locator('.quiz-points')).toContainText('＋2点');

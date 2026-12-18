@@ -13,7 +13,7 @@ export function closeQuizGuide() {
   document.querySelector('dialog.quiz-guide[open]')?.close();
 }
 
-export function openQuizGuide() {
+export function openQuizGuide(total) {
   if (document.querySelector('dialog[open]')) return;
   const dialog = document.createElement('dialog');
   dialog.className = 'quiz-guide';
@@ -48,7 +48,7 @@ export function openQuizGuide() {
       instructions = `「${answer}」を選びました。相手があなたのおとり「${foods[decoy]}」を選んだら、あなたに＋1点です。`;
       content = `<ul class="quiz-example-result">${sample.map(([s, role, score], i) =>
         `<li${i === guess ? ' class="is-picked"' : ''}><span>${s}</span><span>${role}</span><span>${score}</span></li>`).join('')}</ul>
-        <p>本番は全5問。合計点の高い人の勝ち！</p>`;
+        <p>${total ? `本番は全${total}問。` : 'ホストが5問・10問・20問から選びます。'}合計点の高い人の勝ち！</p>`;
     }
     dialog.innerHTML = `<div class="quiz-lesson">
       <div class="quiz-lesson-nav">

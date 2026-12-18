@@ -6,7 +6,7 @@
 // No Workers or DOM APIs live here, so node --test and the Durable Object run
 // the exact same code. Lite and Deep clients look up question IDs locally.
 // The separate quiz flow deals a shared prompt and scores the pair on the server.
-import { playQuiz, quizView } from './couples-quiz.mjs';
+import { playQuiz, quizLobbyView, quizView } from './couples-quiz.mjs';
 
 const MAX_ENTRIES = 200;
 const STANCES = ['賛成', '反対'];
@@ -290,7 +290,7 @@ export function viewFor(room, playerId) {
   if (game.screen === 'waiting') {
     // Use the upcoming match number so entering the lobby and pressing start
     // do not cause two tutorials for the same game.
-    return game.quizSelected ? { ...view, quizSelected: true, match: (room.quizMatch ?? 0) + 1 } : view;
+    return game.quizSelected ? { ...view, ...quizLobbyView(room) } : view;
   }
   if (game.screen === 'ended') {
     const current = roundSummary(room);

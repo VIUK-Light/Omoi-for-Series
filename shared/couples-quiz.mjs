@@ -1,4 +1,4 @@
-import { openQuizGuide } from './couples-quiz-guide.mjs?v=2';
+import { openQuizGuide } from './couples-quiz-guide.mjs?v=3';
 
 const roles = ['本音', 'おとり', 'はずれ'];
 const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s/g, '');
@@ -124,7 +124,7 @@ export function createQuizUI({ escape, send, render }) {
       const winners = v.players.filter(p => v.points[p.id] === best);
       return `<p class="quiz-count">ふたりクイズ　全${v.total}問の結果</p>
         ${title(winners.length === 2 ? '引き分け！' : winners[0].name + 'さんの勝ち！')}${scores(v, true)}
-        ${v.you.host ? button('again', 'もう一度遊ぶ') + button('lobby', '質問の種類を変える', false, true) : wait('ホストが選ぶまで待ってね。')}
+        ${v.you.host ? button('again', 'もう一度遊ぶ') + button('lobby', '問題数や種類を変える', false, true) : wait('ホストが選ぶまで待ってね。')}
         <details><summary>全${v.total}問を振り返る</summary>${v.rounds.map(round =>
           `<h2>${escape(round.quizPrompt)}</h2>${reveal(v, round)}`).join('')}</details>`;
     }
@@ -153,15 +153,19 @@ export function createQuizUI({ escape, send, render }) {
   }
 
   function showIntro(v) {
+    // Going back to change the length should show the controls immediately.
+    // The next match still gets its tutorial when both enter the ready screen.
+    if (v.quizSelected && guidedMatch != null) return;
     if ((v.quizSelected || (v.screen === 'quiz-ready' && !v.ready)) && guidedMatch !== v.match) {
       guidedMatch = v.match;
-      openQuizGuide();
+      openQuizGuide(v.screen === 'quiz-ready' ? v.total : undefined);
     }
   }
 
   function handle(v, action, index) {
     const transmit = (type, fields = {}) => send({ type: 'quiz-' + type, match: v.match, turn: v.turn, ...fields });
-    if (action === 'help') return openQuizGuide();
+    if (action === 'help') return openQuizGuide(v.screen === 'waiting' ? undefined : v.total);
+    if (action === 'length') return transmit('length', { total: index });
     if (action === 'guess' && guess !== null) return transmit(action, { index: guess });
     if (['ready', 'again', 'lobby', 'next'].includes(action)) return transmit(action);
     error = '';

@@ -8,8 +8,8 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
-import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=2";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-2";
+import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=3";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-3";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -204,7 +204,7 @@ function renderEmptyPreview() {
 }
 
 function modeControls({ includeStyle = true, live = false } = {}) {
-  const modes = live ? [...intensities, { value: "quiz", name: "ふたりクイズ", description: "本音を当てて、おとりで引っかける。全5問" }] : intensities;
+  const modes = live ? [...intensities, { value: "quiz", name: "ふたりクイズ", description: "本音を当てて、おとりで引っかける" }] : intensities;
   const heading = audience === "couples" ? "質問の種類" : "質問の踏み込み度";
   const styles = !includeStyle || isEpisodeSession() ? "" : `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">会話のスタイル</h2><div class="choice-list choice-pair" role="group" aria-label="会話方式">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
   return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${modes.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${live && selectedIntensity === "quiz" ? quizHelp : ""}${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}`;
