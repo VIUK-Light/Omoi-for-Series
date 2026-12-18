@@ -67,6 +67,17 @@ function stepsFor(key, live) {
   ];
 }
 
+// Apply only on local navigation. Room updates can redraw the same step.
+export function enterGuideStep(app, action) {
+  const card = app.querySelector('.us-rule-card');
+  if (card) {
+    card.classList.add('is-arriving');
+    card.classList.toggle('from-previous', action === 'intro-prev');
+  } else if (!app.querySelector('.online-players')) {
+    app.querySelector('main')?.classList.add('is-arriving');
+  }
+}
+
 export function createGuide(key, live = false) {
   const steps = stepsFor(key, live);
   const storageKey = `omoi-for-us:guide:v2:${key}:${live ? 'live' : 'local'}`;

@@ -4,7 +4,7 @@
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { roundMarkup } from './play-together.mjs?v=us-games-7';
-import { createGuide } from './rules.mjs?v=us-games-7';
+import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-7';
 import { games, gameHeading } from './menu.mjs?v=us-games-7';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
@@ -168,6 +168,11 @@ export function createUsOnlineController({
       };
       tryMount();
     }).catch(() => { turnstileToken = 'XXXX.DUMMY.TOKEN.XXXX'; if (btn) btn.disabled = false; });
+  }
+
+  function renderEntry() {
+    render();
+    app.querySelector('main')?.classList.add('is-arriving');
   }
 
   function startLobby() {
@@ -387,6 +392,7 @@ export function createUsOnlineController({
       lastTurnIndex = view.turnIndex;
       window.scrollTo({ top: 0, behavior: 'instant' });
       const card = app.querySelector('#question-card');
+      if (!card) app.querySelector('main')?.classList.add('is-arriving');
       if (view.screen === 'score') app.querySelector('.us-score-title')?.focus({ preventScroll: true });
       else if (card) focusQuestionCard(card, false);
       else app.querySelector('#us-main h1')?.focus({ preventScroll: true });
@@ -618,6 +624,7 @@ export function createUsOnlineController({
     if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
     if (guide?.handle(button.dataset.action)) {
       render();
+      enterGuideStep(app, button.dataset.action);
       const target = app.querySelector('.us-rule-card h2') || app.querySelector('main h1');
       target?.focus({ preventScroll: true });
       if (view?.screen === 'lobby' && guide.visible) app.querySelector('.us-guide')?.scrollIntoView({ block: 'nearest' });
@@ -632,27 +639,27 @@ export function createUsOnlineController({
     switch (button.dataset.action) {
       case 'live-category':
         selectCategory(button.dataset.category);
-        render();
+        renderEntry();
         app.querySelector(`[data-category="${category}"]`)?.focus({ preventScroll: true });
         break;
       case 'live-create':
         liveAction = 'create';
         notice = '';
         turnstileToken = '';
-        render();
+        renderEntry();
         app.querySelector('#online-name')?.focus({ preventScroll: true });
         break;
       case 'live-join':
         liveAction = 'join';
         notice = '';
         turnstileToken = '';
-        render();
+        renderEntry();
         app.querySelector('#online-name')?.focus({ preventScroll: true });
         break;
       case 'back-to-live-action':
         liveAction = null;
         notice = '';
-        render();
+        renderEntry();
         break;
       case 'back-to-mode':
         if (onExit) {
@@ -759,7 +766,7 @@ export function createUsOnlineController({
       if (roomCode) joinCode = roomCode.trim().toUpperCase();
       if (!keepNotice) notice = '';
       ensureConfig();
-      render();
+      renderEntry();
       if (!roomCode) {
         window.scrollTo({ top: 0, behavior: 'instant' });
         app.querySelector('main h1')?.focus({ preventScroll: true });
