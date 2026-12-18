@@ -2,13 +2,13 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-7';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-8';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-7';
+import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-8';
 import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-games-7';
+import { createTogetherCards } from './play-together.mjs?v=us-games-8';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
