@@ -62,6 +62,12 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(guest.locator('.us-instruction')).toContainText('答えを書いています');
   await host.locator('[data-answer-choice="2"]').click();
   await host.locator('#online-reason').fill('そうは思わないから');
+  await host.locator('[data-size="large"]').click();
+  await expect(host.locator('#main-question')).toHaveCSS('font-size', '26px');
+  await expect(guest.locator('#main-question')).toHaveCSS('font-size', '22px');
+  await host.locator('[data-size="standard"]').click();
+  await expect(host.locator('#main-question')).toHaveCSS('font-size', '22px');
+  await expect(host.locator('#online-reason')).toHaveValue('そうは思わないから');
   await host.getByRole('button', { name: '答えを送る' }).click();
   // The main moves to the waiting screen; their committed answer is not shown.
   await expect(host.locator('[data-action="reveal"]')).toBeVisible();

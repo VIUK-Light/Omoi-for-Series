@@ -1,11 +1,12 @@
+import { sessionTools, largeText, setTextSize } from './display.mjs?v=1';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=us-games-9';
+import { createUsOnlineController } from './us-online.mjs?v=us-games-10';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { openGuide, closeGuide, guideButton, sessionTools } from './rules.mjs?v=us-games-9';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
 import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { createTogetherCards } from './play-together.mjs?v=us-games-9';
@@ -40,9 +41,6 @@ let loadError = '';
 let setupError = '';
 let notice = '';
 let storageAvailable = true;
-let largeText = false;
-try { largeText = sessionStorage.getItem('omoi-for-us:large-text') === 'true'; } catch { /* Use the default display when storage is unavailable. */ }
-
 function savePlayMode() {
   try {
     if (playMode && !(playMode === 'offline' && parkedGame)) sessionStorage.setItem(MODE_KEY, playMode);
@@ -78,7 +76,7 @@ function notices() { return !together && notice ? `<p class="us-notice" role="st
 function shell(content, active = false) {
   const previous = app.querySelector('#question-card');
   const template = document.createElement('template');
-  template.innerHTML = `${header()}<main id="us-main"${active ? ' class="us-session"' : ''}>${content}${notices()}</main>${active ? sessionTools(largeText, true) : ''}`;
+  template.innerHTML = `${header()}<main id="us-main"${active ? ' class="us-session"' : ''}>${content}${notices()}</main>${active ? sessionTools(true) : ''}`;
   const next = template.content.querySelector('#question-card');
   const sameCard = previous && next && previous.dataset.questionId === next.dataset.questionId;
   const wasRevealed = previous?.classList.contains('is-revealed');
@@ -403,11 +401,7 @@ document.addEventListener('click', event => {
         notice = ''; saveGame(); render(true);
       }
       break;
-    case 'toggle-large-text':
-      largeText = !largeText;
-      try { sessionStorage.setItem('omoi-for-us:large-text', String(largeText)); } catch { /* The display still changes in memory. */ }
-      render(); app.querySelector('[data-action="toggle-large-text"]')?.focus({ preventScroll: true });
-      break;
+    case 'set-text-size': setTextSize(app, button.dataset.size); break;
     case 'receive': act({ type: 'RECEIVE' }); break;
     case 'reselect': act({ type: 'RESELECT' }); break;
     case 'reveal': act({ type: 'REVEAL', prediction: button.dataset.prediction }); break;
