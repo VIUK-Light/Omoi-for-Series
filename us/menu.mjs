@@ -17,12 +17,8 @@ export function gameIcon(key) {
   return `<span class="us-game-icon us-game-icon--${key}" aria-hidden="true"></span>`;
 }
 
-export function gameHeading(key, live = false) {
-  const { genre, title } = games[key];
-  return `<div class="us-game-heading">
-    ${gameIcon(key)}
-    <div><span>${genre}・${live ? '各自のスマホ' : 'スマホ1台'}</span>
-    <h1 tabindex="-1">${title}</h1></div></div>`;
+export function gameHeading(key) {
+  return `<h1 class="us-hero-title" tabindex="-1">${games[key].title}</h1>`;
 }
 
 function modes(key, title) {

@@ -24,7 +24,7 @@ button, a { text-underline-offset: 4px; }
   display: flex;
   flex-direction: column;
   gap: 14px;
-  min-height: 320px;
+  min-height: 284px;
   padding: clamp(18px, 5vw, 30px);
   border: 1px solid var(--us-line);
   border-radius: 18px;
@@ -32,18 +32,13 @@ button, a { text-underline-offset: 4px; }
   color: var(--us-ink);
   word-break: auto-phrase;
 }
-.us-rule-meta, .us-rule-meter, .us-rule-nav { align-items: center; display: flex; }
-.us-rule-meta { color: var(--us-blue); font-size: 13px; font-weight: 700; justify-content: space-between; }
-.us-rule-meter { gap: 5px; }
-.us-rule-meter i { background: var(--us-line); width: 22px; height: 4px; border-radius: 2px; }
-.us-rule-meter .filled { background: currentColor; }
-.us-rule-card h2 { font-size: clamp(21px, 5.5vw, 26px); line-height: 1.5; letter-spacing: -.035em; margin: 4px 0 0; text-wrap: balance; }
+.us-rule-meta { color: var(--us-copy, #625c54); font-size: 13px; }
+.us-rule-card h2 { font-size: clamp(21px, 5.5vw, 26px); line-height: 1.5; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
 .us-rule-card p { margin: 0; line-height: 1.8; font-size: 16px; }
-.us-rule-example { margin-top: auto; background: var(--us-soft); border-radius: 12px; padding: 14px 16px; line-height: 1.6; font-size: 14px; }
-.us-rule-example strong { color: var(--us-blue); }
+.us-rule-example { margin-top: auto; border-top: 1px solid var(--us-line); padding-top: 16px; color: var(--us-copy, #625c54); line-height: 1.6; font-size: 14px; }
 .us-rule-example p { font-size: 14px; margin-top: 4px; }
 .us-rule-example ul { display: flex; gap: 4px 12px; flex-wrap: wrap; list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; }
-.us-rule-nav { gap: 10px; margin-top: 18px; }
+.us-rule-nav { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
 .us-rule-nav .us-secondary { width: 30%; flex: none; }
 .us-guide .us-text-button { display: block; margin: 6px auto 0; color: var(--us-copy, #625c54); font-size: 13px; }
 .us-guide + .us-actions { margin-top: 4px; }
@@ -61,7 +56,6 @@ button, a { text-underline-offset: 4px; }
 .us-shell:has(.us-menu-title) .us-text-link { font-size: 14px; min-height: 44px; color: var(--us-copy, #625c54); }
 .us-menu-title { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px, 8.4vw, 36px); }
 .us-menu-title span { font-size: 14px; letter-spacing: 0; color: var(--us-copy, #625c54); }
-.us-game-heading { display: flex; gap: clamp(14px, 4.5vw, 28px); align-items: center; }
 .us-game-icon {
   display: block;
   width: 60px;
@@ -73,8 +67,6 @@ button, a { text-underline-offset: 4px; }
 .us-game-icon--solo { --symbol: url("../shared/icons/crown-duotone.svg"); }
 .us-game-icon--split { --symbol: url("../shared/icons/scales-duotone.svg"); }
 .us-game-icon--predict { --symbol: url("../shared/icons/chat-circle-dots-duotone.svg"); }
-.us-game-heading span { color: var(--us-blue); font-size: 14px; font-weight: 700; }
-.us-game-heading h1 { font-size: clamp(21px, 6.35vw, 27px); margin: 5px 0; line-height: 1.4; letter-spacing: -.04em; }
 .us-game-list { margin-top: clamp(18px, 3vh, 32px); }
 .us-game-item { border-top: 1px solid var(--us-line); }
 .us-game-item:last-child { border-bottom: 1px solid var(--us-line); }

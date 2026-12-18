@@ -1,6 +1,6 @@
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
-import { createGuide } from './rules.mjs?v=us-games-6';
-import { games, gameIcon, gameHeading } from './menu.mjs?v=us-games-6';
+import { createGuide } from './rules.mjs?v=us-games-7';
+import { games, gameIcon, gameHeading } from './menu.mjs?v=us-games-7';
 import { teamResult } from './score.mjs?v=us-games-4';
 
 // Both modes render the same per-player view. Only a revealed view has picks.
