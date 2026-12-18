@@ -1,5 +1,4 @@
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
-import { createGuide } from './rules.mjs?v=us-games-8';
 import { games, gameIcon, gameHeading } from './menu.mjs?v=us-games-7';
 import { teamResult } from './score.mjs?v=us-games-4';
 
@@ -73,7 +72,6 @@ export function createTogetherCards(category, ui) {
   let players;
   let phase = 'setup';
   let pending;
-  const guide = createGuide(category);
   function handoff() {
     // The blind player goes first, before the target has appeared on the phone.
     const first = Math.max(0, players.findIndex(p => p.id === game.lead));
@@ -83,8 +81,6 @@ export function createTogetherCards(category, ui) {
 
   function render() {
     if (phase === 'setup') {
-      if (guide.visible) return `${gameHeading(category)}${guide.markup('人数を決める')}
-        <div class="us-actions"><button class="us-text-button" data-action="finish" type="button">ゲームを選び直す</button></div>`;
       const sizes = [2, 3, 4, 5, 6].map(n =>
         `<button class="us-deck us-round" type="button" data-action="sync-count" data-count="${n}" aria-pressed="${n === count}">${n}人</button>`).join('');
       return `${gameHeading(category)}
@@ -128,5 +124,5 @@ export function createTogetherCards(category, ui) {
     return true;
   }
 
-  return { render, handle, category, get guide() { return phase === 'setup' ? guide : null; }, get active() { return !['setup', 'results'].includes(phase); } };
+  return { render, handle, category, get firstPick() { return phase === 'pick' && game.turnIndex === 0 && pending.length === players.length; }, get active() { return !['setup', 'results'].includes(phase); } };
 }

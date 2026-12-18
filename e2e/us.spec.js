@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { readGuide } = require('./us-guide');
+const { readGuide, skipGuide } = require('./us-guide');
 const STORAGE = 'omoi-for-us:game:v1';
 const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), STORAGE);
 async function choosePredict(page) {
@@ -8,10 +8,8 @@ async function choosePredict(page) {
   await page.locator('[data-action="choose-offline"]').click();
 }
 async function enterSetup(page) {
-  await expect(page.locator('.us-game-list, [data-action="intro-next"], [data-deck="everyone"]')).toBeVisible();
+  await expect(page.locator('.us-game-list, [data-deck="everyone"]')).toBeVisible();
   if (await page.locator('.us-game-list').count()) await choosePredict(page);
-  await expect(page.locator('[data-action="intro-next"], [data-deck="everyone"]')).toBeVisible();
-  if (await page.locator('[data-action="intro-skip"]').count()) await page.locator('[data-action="intro-skip"]').click();
   await expect(page.locator('[data-deck="everyone"]')).toBeVisible();
 }
 async function openSetup(page, path = '/us/') {
@@ -27,6 +25,7 @@ async function configureAndStart(page, count = 2, deck = 'family', rounds = 1) {
   await openSetup(page, `/us/?deck=${deck}`);
   await chooseSettings(page, deck, count, rounds);
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
 }
 async function start(page, count = 2, deck = 'family', rounds = 1) {
   await configureAndStart(page, count, deck, rounds);
@@ -51,7 +50,7 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
   await choosePredict(page);
-  await expect(page.getByRole('region', { name: '遊び方' })).toBeVisible();
+  await expect(page.getByRole('button', { name: '遊び方' })).toBeVisible();
   await enterSetup(page);
   await expect(page.getByRole('heading', { name: /なんて答える？/ })).toBeVisible();
   await expect(page.locator('[data-deck]')).toHaveCount(3);
@@ -194,6 +193,7 @@ test('two players can resume a revealed answer and replay', async ({ page }) => 
   await complete(page);
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
   await page.locator('[data-action="again"]').click();
+  await skipGuide(page);
   await expect(page.locator('[data-choice]')).toHaveCount(2);
 });
 
@@ -243,6 +243,7 @@ test('a different-deck link parks the previous answer until the user chooses a g
   await page.goto('/us/?deck=friends');
   await chooseSettings(page, 'friends', 2, 1);
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
   expect((await snapshot(page)).audience).toBe('friends');
 });
 
@@ -299,17 +300,39 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
   }
 });
 
-test('first entry shows three rule cards before setup and remembers dismissal in the same tab', async ({ page }) => {
+test('the three steps overlay the real first question on every new game and can reopen during play', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/us/?deck=friends');
   await choosePredict(page);
-  await expect(page.getByRole('region', { name: '遊び方' })).toBeVisible();
-  await expect(page.locator('[data-name-index], [data-action="start"]')).toHaveCount(0);
-  await readGuide(page);
   await expect(page.locator('[data-deck="friends"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-people], [data-rounds], [data-action="start"]')).toHaveCount(0);
+  await chooseSettings(page, 'friends', 2, 1);
+  await page.locator('[data-action="start"]').click();
+  const before = await snapshot(page);
+  const card = page.locator('#question-card');
+  await expect(card).toHaveAttribute('data-question-id', before.questionId);
+  await expect(page.locator('.us-header button')).toHaveText(['遊び方']);
+  await expect(page.locator('.us-instruction')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.us-progress')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.us-header button')).toHaveCSS('opacity', '0');
+  await page.locator('[data-choice="1"]').evaluate(el => el.focus());
+  expect(await page.evaluate(() => document.activeElement.closest('dialog') !== null)).toBe(true);
+  await readGuide(page);
+  await expect(page.locator('.us-instruction')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.us-progress')).toHaveCSS('opacity', '1');
+  await expect(page.locator('.us-session-tools button')).toHaveText(['大きく表示', 'ここで終える']);
+  expect((await page.locator('.us-progress').boundingBox()).y).toBeGreaterThan((await card.boundingBox()).y);
+  await page.locator('[data-action="show-intro"]').click();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-action="show-intro"]')).toBeFocused();
+  expect(await snapshot(page)).toEqual(before);
+  await complete(page);
+  await complete(page);
+  await page.locator('[data-action="again"]').click();
+  await readGuide(page);
   await page.reload();
-  await expect(page.locator('[data-deck="friends"]')).toBeVisible();
-  await expect(page.locator('.us-rule-card')).toHaveCount(0);
+  await expect(page.locator('[data-choice]')).toHaveCount(2);
+  await expect(page.locator('dialog.us-guide')).toHaveCount(0);
 });
 
 test('each setup choice reveals only the next question and never starts the game', async ({ page }) => {
@@ -350,6 +373,7 @@ test('reviewing the rules preserves deck and chosen length', async ({ page }) =>
   await expect(page.locator('[data-people="5"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-rounds="5"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
   expect((await snapshot(page)).rounds).toBe(5);
   await expect(page.locator('.us-progress')).toContainText('1 / 5 周目');
 });
@@ -359,6 +383,7 @@ test('three rounds rotate fairly and another round keeps draws', async ({ page }
   await chooseSettings(page, 'everyone', 2, 3);
   await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全6問');
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
   const seen = new Set();
   for (let turn = 0; turn < 6; turn++) {
     await expect(page.locator('.us-progress')).toContainText(`${Math.floor(turn / 2) + 1} / 3 周目`);
@@ -377,6 +402,7 @@ test('three rounds rotate fairly and another round keeps draws', async ({ page }
   await expect(page.locator('.us-progress')).toContainText('4 / 4 周目');
   await complete(page); await complete(page);
   await page.locator('[data-action="again"]').click();
+  await skipGuide(page);
   expect((await snapshot(page)).rounds).toBe(3);
 });
 
@@ -403,6 +429,7 @@ test('reloading an extended game preserves the originally chosen length for a fr
   await page.reload();
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
   await page.locator('[data-action="again"]').click();
+  await skipGuide(page);
   expect((await snapshot(page)).rounds).toBe(1);
   await expect(page.locator('.us-progress')).toContainText('1 / 1 周目');
 });
@@ -421,7 +448,7 @@ test('reloading restores the saved play mode', async ({ page }) => {
   await page.goto('/us/');
   await choosePredict(page);
   await page.reload();
-  await expect(page.locator('.us-rule-card')).toBeVisible();
+  await expect(page.locator('[data-action="show-intro"]')).toBeVisible();
   await expect(page.locator('.us-game-list')).toHaveCount(0);
 });
 
@@ -435,6 +462,7 @@ test('Us follows the system palette through a turn without changing the answer',
   await expect(page.locator('[data-deck="family"]')).not.toHaveCSS('background-color', paper);
   await chooseSettings(page, 'family', 4, 3);
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
   await expect(page.locator('.question-card-front')).toHaveCSS('background-color', paper);
   await expect(page.locator('[data-choice="2"]')).toHaveCSS('color', ink);
   await reveal(page);
@@ -484,6 +512,7 @@ test('Us offers both modes inside each game and uses the chosen deck', async ({ 
   await chooseSettings(page, 'everyone', 4, 3);
   await expect(page.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="start"]').click();
+  await skipGuide(page);
   const saved = await snapshot(page);
   expect(saved.audience).toBe('everyone');
   expect(saved.questionId).toMatch(/^us-everyone-/);
@@ -533,6 +562,7 @@ test('group predictions earn one point each, survive reload, and reset on replay
   await expect(page.locator('.us-result')).toContainText('負け');
   await expect(page.locator('.us-result')).toContainText('1 / 2 点');
   await page.locator('[data-action="again"]').click();
+  await skipGuide(page);
   await expect(page.locator('.us-progress')).toContainText('0点・2点で勝ち');
   await complete(page, '1');
   await page.locator('[data-choice="2"]').click();
@@ -546,6 +576,7 @@ test('the guide tints only the background and respects reduced transparency', as
   test.skip(browserName !== 'chromium', 'Emulates the transparency preference through CDP');
   await page.goto('/us/');
   await choosePredict(page);
+  await page.locator('[data-action="show-intro"]').click();
   const card = page.locator('.us-rule-card');
   const client = await page.context().newCDPSession(page);
   for (const colorScheme of ['light', 'dark']) {
