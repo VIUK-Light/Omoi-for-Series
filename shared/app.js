@@ -21,7 +21,7 @@ const series = {
   couples: {
     target: "Couples",
     title: "Omoi for Couples",
-    setupHeading: "ふたりを、もう少し知る",
+    setupHeading: "カップルのための質問カード",
     setupCopy: "",
     solo: false,
   },
@@ -50,7 +50,7 @@ const series = {
   "self-care": {
     target: "Self-Care",
     title: "Omoi for Self-Care",
-    setupHeading: "自分の声に、耳を傾ける",
+    setupHeading: "セルフケア向けの質問カード",
     setupCopy: "ひとりで考える質問カード。回答の入力は不要です。",
     solo: true,
   },
@@ -119,6 +119,7 @@ function savePlayMode() {
 const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
   "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
 }[character]));
+const setupHeading = escapeHtml(series.setupHeading).replace(/質問カード$/, "<wbr>質問カード");
 const brandMarkup = ({ live = false } = {}) => `<span class="brand-prefix">Omoi for</span> <span class="brand-target">${escapeHtml(series.target)}</span>${live ? ' <span class="brand-live">Live</span>' : ''}`;
 const selectedPool = () => filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => audience === "couples" && selectedIntensity === "deep";
@@ -198,7 +199,7 @@ function renderUnpublished() {
 }
 
 function renderEmptyPreview() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${escapeHtml(series.setupHeading)}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p></main>${footer()}</div>`;
 }
 
 function modeControls({ includeStyle = true } = {}) {
@@ -224,7 +225,7 @@ function loadingNoticeMarkup(pool) {
 }
 
 function renderPlayModeChoice() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${escapeHtml(series.setupHeading)}</h1><p class="page-intro">あそびかたを選んでください。</p><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "Omoi Live", description: "オンライン・それぞれの端末からふたりで" })}${modeChoiceCard({ action: "choose-offline", title: "通常のOmoi", description: "この端末1台で・ふたりで画面を見ながら" })}</div></section></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><p class="page-intro">あそびかたを選んでください。</p><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "Omoi Live", description: "オンライン・それぞれの端末からふたりで" })}${modeChoiceCard({ action: "choose-offline", title: "通常のOmoi", description: "この端末1台で・ふたりで画面を見ながら" })}</div></section></main>${footer()}</div>`;
 }
 
 function renderLiveActionChoice() {
@@ -285,7 +286,7 @@ function renderSelection() {
   const backLink = audience === "couples"
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
     : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${escapeHtml(series.setupHeading)}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${backLink}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${backLink}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
 }
 
 function renderDeepWarning() {

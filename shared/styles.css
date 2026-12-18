@@ -49,6 +49,7 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .section-label { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .06em; margin: 0 0 8px; }
 
 /* Two independent choices: question intensity and conversation style. */
+.page-title:has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
 .selection-content { padding: 62px 0 72px; }
 .selection-section { margin-top: 34px; }
 .selection-section h2 { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 0 0 12px; }

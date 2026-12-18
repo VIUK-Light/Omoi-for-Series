@@ -11,9 +11,14 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
   await expect(page.getByRole('button', { name: /通常のOmoi/ })).toBeVisible();
   await page.getByRole('button', { name: /通常のOmoi/ }).click();
-  await expect(page.getByRole('heading', { name: 'ふたりを、もう少し知る' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'カップルのための質問カード' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Lite' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Deep' })).toBeVisible();
+});
+
+test('Self-Care shows its question card heading', async ({ page }) => {
+  await page.goto('/self-care/');
+  await expect(page.getByRole('heading', { level: 1, name: 'セルフケア向けの質問カード', exact: true })).toBeVisible();
 });
 
 for (const series of ['adults', 'self-care', 'couples']) {
