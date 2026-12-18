@@ -71,6 +71,10 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
     ws.onmessage = event => {
       let msg;
       try { msg = JSON.parse(event.data); } catch { return; }
+      if (msg?.type === 'pong') {
+        awaitingPong = false;
+        return;
+      }
       onMessage?.(msg);
     };
     ws.onclose = () => {

@@ -69,12 +69,6 @@ function stepsFor(key, live) {
 
 export const guideButton = '<button class="us-text-button" data-action="show-intro" aria-haspopup="dialog" type="button">遊び方</button>';
 
-export function sessionTools(largeText, canFinish) {
-  return `<footer class="us-session-tools">
-    <button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button>
-    ${canFinish ? '<button class="us-text-button" data-action="finish" type="button">ここで終える</button>' : ''}</footer>`;
-}
-
 // Keep the dialog outside the app root. Live updates can replace the game
 // underneath it without resetting the reader's step or recreating their form.
 export function closeGuide() {

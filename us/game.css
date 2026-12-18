@@ -349,3 +349,11 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
   .us-game-toggle[aria-expanded="true"]::after { animation: open-caret 180ms ease-out; }
   .us-guide[open], #us-dialog[open] { animation: content-in 160ms ease-out; }
 }
+
+.us-text-size { display: inline-flex; border-radius: 12px; background: var(--us-soft); padding: 3px; }
+.us-text-size button { border: 0; color: var(--us-ink); border-radius: 9px; background: transparent; min-width: 68px; min-height: 40px; font-size: 13px; }
+.us-text-size button[data-size="large"] { font-size: 15px; }
+.us-text-size button[aria-pressed="true"] { color: var(--us-blue); background: var(--paper); font-weight: 700; box-shadow: 0 1px 4px #1422451a; }
+.us-large-text .us-session .us-page-title { font-size: clamp(32px, 6vw, 42px); }
+.us-large-text .us-session :is(.us-instruction, .us-primary, .us-helper) { font-size: 18px; }
+.us-large-text .us-progress { font-size: 15px; }

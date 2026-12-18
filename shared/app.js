@@ -8,7 +8,7 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-live-5";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-1";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -202,10 +202,11 @@ function renderEmptyPreview() {
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p></main>${footer()}</div>`;
 }
 
-function modeControls({ includeStyle = true } = {}) {
+function modeControls({ includeStyle = true, live = false } = {}) {
+  const modes = live ? [...intensities, { value: "quiz", name: "ふたりクイズ", description: "相手の本当の答えを三択で当てる" }] : intensities;
   const heading = audience === "couples" ? "質問の種類" : "質問の踏み込み度";
   const styles = !includeStyle || isEpisodeSession() ? "" : `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">会話のスタイル</h2><div class="choice-list choice-pair" role="group" aria-label="会話方式">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
-  return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${intensities.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}`;
+  return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${modes.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}`;
 }
 
 function modeChoiceCard({ action, title, description }) {
@@ -225,7 +226,7 @@ function loadingNoticeMarkup(pool) {
 }
 
 function renderPlayModeChoice() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: "オンラインで部屋に集まる" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: "質問カード・ふたりクイズ" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
 }
 
 function renderLiveActionChoice() {
@@ -269,7 +270,7 @@ async function mountTurnstileSlots(action) {
 function renderLiveCreate() {
   const canCreate = loadState === "ready" && questions.length > 0;
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋を作る</h1><p class="page-intro">ルームを作って、発行されたコードを相手に伝えます。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend>${turnstileToken ? '<p class="selection-note" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p>'}</div></div>${modeControls({ includeStyle: false })}${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-create" type="button" ${turnstileToken ? "" : "disabled"}>部屋を作る <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(selectedPool())}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋を作る</h1><p class="page-intro">ルームを作って、発行されたコードを相手に伝えます。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend>${turnstileToken ? '<p class="selection-note" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p>'}</div></div>${modeControls({ includeStyle: false, live: true })}${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-create" type="button" ${turnstileToken ? "" : "disabled"}>部屋を作る <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(questions)}</main>${footer()}</div>`;
   mountTurnstileSlots("create-room");
 }
 
@@ -598,6 +599,7 @@ app.addEventListener("click", (event) => {
       break;
     case "choose-offline":
       if (audience === "couples") {
+        if (selectedIntensity === "quiz") selectedIntensity = "lite";
         playMode = "offline";
         liveAction = null;
         onlineError = "";

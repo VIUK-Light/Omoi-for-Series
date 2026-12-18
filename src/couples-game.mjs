@@ -4,8 +4,10 @@
 // revealed when both predictions are in. Deep (episode) questions then continue
 // with up to three follow-up questions, each written and revealed one at a time.
 // No Workers or DOM APIs live here, so node --test and the Durable Object run
-// the exact same code. The question text itself never passes through this
-// module — clients render it from their own couples.json copy.
+// the exact same code. Lite and Deep clients look up question IDs locally.
+// The separate quiz flow deals a shared prompt and scores the pair on the server.
+import { playQuiz, quizView } from './couples-quiz.mjs';
+
 const MAX_ENTRIES = 200;
 const STANCES = ['賛成', '反対'];
 const MAX_DEEP_QUESTIONS = 3;
@@ -117,7 +119,7 @@ function archiveCurrentRound(room) {
 export function setQuestion(room, playerId, { questionId, deep } = {}) {
   const result = { changed: false, announce: '' };
   if (!room || room.hostId !== playerId) return result;
-  if (room.game?.screen === 'ended') return result;
+  if (room.game?.screen === 'ended' || room.game?.screen.startsWith('quiz-')) return result;
   if (typeof questionId !== 'string' || !questionId.trim()) return result;
   normalize(room);
   archiveCurrentRound(room);
@@ -155,6 +157,10 @@ export function handleMessage(room, playerId, msg) {
   normalize(room);
   const game = room.game;
   const type = msg?.type;
+  if (typeof type === 'string' && type.startsWith('quiz-')) {
+    result.changed = playQuiz(room, playerId, msg);
+    return result;
+  }
   switch (type) {
     case 'set-question': {
       Object.assign(result, setQuestion(room, playerId, msg));
@@ -248,8 +254,10 @@ export function handleMessage(room, playerId, msg) {
     }
     case 'end': {
       if (game.screen === 'ended') return result;
-      game.screen = 'ended';
-      game.endedBy = playerId;
+      // Only completed quiz rounds are archived. Discard private drafts on exit.
+      if (game.screen.startsWith('quiz-')) room.game = {};
+      room.game.screen = 'ended';
+      room.game.endedBy = playerId;
       result.changed = true;
       result.announce = '今日はここまでにしました。';
       return result;
@@ -272,11 +280,12 @@ export function viewFor(room, playerId) {
   const view = {
     screen: game.screen,
     kind: 'couples',
-    questionId: ['waiting', 'ended'].includes(game.screen) ? null : game.questionId,
+    questionId: ['waiting', 'ended'].includes(game.screen) ? null : game.questionId ?? null,
     deep: game.deep === true,
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
   };
+  if (game.screen.startsWith('quiz-') && you) return { ...view, ...quizView(room, playerId) };
   if (game.screen === 'waiting') return view;
   if (game.screen === 'ended') {
     const current = roundSummary(room);

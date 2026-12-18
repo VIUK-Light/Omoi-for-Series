@@ -138,10 +138,19 @@ test('the optional condition flips the same card and adds neither a second guess
 
 test('larger display persists and every state fits narrow screens', async ({ page }) => {
   await start(page);
-  await page.locator('[data-action="toggle-large-text"]').click();
+  const standard = page.locator('[data-size="standard"]');
+  const large = page.locator('[data-size="large"]');
+  const question = page.locator('.us-question .question-text');
+  await expect(standard).toHaveAttribute('aria-pressed', 'true');
+  await expect(question).toHaveCSS('font-size', '22px');
+  await large.click();
+  await expect(question).toHaveCSS('font-size', '26px');
+  await standard.click();
+  await expect(question).toHaveCSS('font-size', '22px');
+  await large.click();
   expect((await page.locator('.card-stage').boundingBox()).width).toBeGreaterThan(340);
   expect(await page.locator('.us-question .us-option').first().evaluate(button => parseFloat(getComputedStyle(button).fontSize))).toBeGreaterThanOrEqual(16);
-  await page.reload(); await expect(page.locator('[data-action="toggle-large-text"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.reload(); await expect(large).toHaveAttribute('aria-pressed', 'true');
   await page.setViewportSize({ width: 320, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await reveal(page); await page.locator('[data-action="toggle-condition"]').click();
@@ -320,7 +329,7 @@ test('the three steps overlay the real first question on every new game and can 
   await readGuide(page);
   await expect(page.locator('.us-instruction')).toHaveCSS('opacity', '1');
   await expect(page.locator('.us-progress')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.us-session-tools button')).toHaveText(['大きく表示', 'ここで終える']);
+  await expect(page.locator('.us-session-tools button')).toHaveText(['標準', '大きめ', 'ここで終える']);
   expect((await page.locator('.us-progress').boundingBox()).y).toBeGreaterThan((await card.boundingBox()).y);
   await page.locator('[data-action="show-intro"]').click();
   await page.keyboard.press('Escape');

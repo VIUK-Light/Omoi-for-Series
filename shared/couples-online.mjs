@@ -1,16 +1,18 @@
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
-// 問いの本文は各端末が自分の couples.json のコピーから描画する(サーバーはIDだけ扱う)。
+// Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
+import { createQuizUI } from './couples-quiz.mjs?v=1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
-import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs';
+import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=heartbeat-2';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
 const MAX_DEEP_QUESTIONS = 3;
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const escapeHtml = escape;
+const quiz = createQuizUI({ escape, send, render });
 
 // Couplesページは静的サーバー(またはhttps)で配信される。2サーバー構成の開発では
 // 同一ホストの8790番(Worker)を、それ以外では同一オリジンを見に行く。Usと同じ規約。
@@ -92,6 +94,7 @@ function render() {
   if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   if (ending) return shell('<h1 class="page-title">今日はここまで</h1><p class="page-intro" role="status">ルームを終了しています…</p>', { canFinish: false });
   if (confirmingFinish) return finishWarningScreen();
+  if (view.screen.startsWith('quiz-')) return shell(quiz.markup(view) + partnerConnectionNote(view));
   switch (view.screen) {
     case 'waiting': return waitingScreen(view);
     case 'writing': return writingScreen(view);
@@ -121,14 +124,15 @@ function waitingScreen(v) {
     ? `<section class="selection-section" aria-labelledby="online-intensity-heading"><h2 id="online-intensity-heading">質問の種類</h2><div class="choice-list choice-pair" role="group" aria-label="質問の種類">${[
         ['lite', 'Lite', '二人のことを話す'],
         ['deep', 'Deep', '第三者の出来事を考える'],
+        ['quiz', 'ふたりクイズ', '相手の本当の答えを三択で当てる'],
       ].map(([value, label, desc]) => `<button class="choice-card${intensity === value ? ' is-selected' : ''}" data-online-intensity="${value}" type="button" aria-pressed="${intensity === value}"><span class="choice-copy"><strong>${label}</strong><small>${desc}</small></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div></section>`
     : '';
   shell(`<h1 class="page-title">ふたりのルーム</h1><p class="online-code">${escape(session.roomId)}</p><p class="selection-note">${joined ? 'ふたりそろいました。' : 'このコードを相手に伝えて、同じページから合流してもらってください。'}</p>
     <ul class="couples-players"><li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${v.you.host ? '<span class="online-tag host">ホスト</span>' : ''}</li>${partnerRow}</ul>
     ${modePicker}
     ${partnerConnectionNote(v)}
-    ${joined && v.you.host ? '<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">問いを選ぶ</button></div>' : ''}
-    ${joined && !v.you.host ? '<p class="selection-note">ホストが問いを選ぶと始まります。</p>' : ''}`);
+    ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'クイズの遊び方へ' : '問いを選ぶ'}</button></div>` : ''}
+    ${joined && !v.you.host ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>' : ''}`);
 }
 
 function stanceButtons(group, selected) {
@@ -329,7 +333,7 @@ function recapMarkup(rounds) {
   if (!rounds.length) return '';
   return `<section class="us-discoveries couples-recap-section" aria-labelledby="recap-title"><h2 id="recap-title">今日の問い</h2><ul class="couples-recap">${rounds.map(round => {
     const card = cardById(round.questionId);
-    const text = card ? (displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches) ?? card.text) : '';
+    const text = card ? (displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches) ?? card.text) : round.quizPrompt ?? '';
     const prompts = card && round.deep ? deepPromptsFor(card) : [];
     const entries = (round.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${round.deep && entry.stance ? `<span class="online-tag ${entry.stance === '賛成' ? 'stance-pro' : 'stance-con'}">${escape(entry.stance)}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
     const deep = (round.deepAnswers ?? []).map((answers, index) => {
@@ -422,8 +426,14 @@ function renderView(next, announce) {
     && next.screen === view.screen
     && next.questionId === view.questionId
     && (next.deepIndex ?? null) === (view.deepIndex ?? null);
+  // A partner submitting must not replace an input during IME composition.
+  const keepQuiz = sameTurn && next.screen.startsWith('quiz-') && next.turn === view.turn
+    && next.match === view.match && next.ready === view.ready && next.submitted === view.submitted
+    && next.guess === view.guess && partnerOf(next)?.online === partnerOf(view)?.online && !notice;
   view = next;
   notice = '';
+  if (keepQuiz) return;
+  if (!next.screen.startsWith('quiz-')) quiz.reset();
   adoptDraft(next);
   if (next.screen === 'ended') {
     clearEndFallback();
@@ -443,7 +453,8 @@ function renderView(next, announce) {
   if (changed) {
     app.querySelector("main")?.classList.add("is-arriving");
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (next.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
+    if (next.screen.startsWith('quiz-')) app.querySelector('.couples-quiz h1')?.focus({ preventScroll: true });
+    else if (next.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
     else if (next.screen === 'predicting') app.querySelector('#couples-prediction')?.focus({ preventScroll: true });
     else if (next.screen === 'deep-writing') app.querySelector('#couples-deep')?.focus({ preventScroll: true });
     else if (next.screen === 'deep-revealed') app.querySelector('.deep-question-text')?.focus?.({ preventScroll: true });
@@ -483,8 +494,18 @@ function clearEndFallback() {
   }
 }
 
-function startEndFallback() {
+function startEndFallback(retryQuiz = view?.screen.startsWith('quiz-')) {
   clearEndFallback();
+  // A dropped finish message must not leave the partner in a new round.
+  // The room ignores a repeated end. Cancel this retry on acknowledgement.
+  if (retryQuiz) {
+    endTimer = setTimeout(() => {
+      if (!ending) return;
+      send({ type: 'end' });
+      startEndFallback(false);
+    }, 1000);
+    return;
+  }
   endTimer = setTimeout(() => {
     endTimer = null;
     if (!ending) return;
@@ -562,8 +583,14 @@ function bindInputs() {
   }
   if (inputBound) return;
   inputBound = true;
+  app.addEventListener('submit', event => {
+    if (!active || !event.target.matches('.quiz-custom')) return;
+    event.preventDefault();
+    quiz.handle(view, 'custom');
+  });
   app.addEventListener('input', event => {
     if (!active) return;
+    if (event.target.closest('.quiz-custom')) quiz.setInput(event.target.value);
     if (event.target.id === 'couples-thought') {
       draft.thought = event.target.value;
       const status = app.querySelector('.couples-writing-status');
@@ -585,8 +612,12 @@ function bindInputs() {
     if (!active) return;
     const button = event.target.closest('button');
     if (!button || button.disabled || !app.contains(button)) return;
+    if (button.dataset.quiz) {
+      quiz.handle(view, button.dataset.quiz, Number(button.dataset.index));
+      return;
+    }
     if (button.dataset.onlineIntensity) {
-      intensity = button.dataset.onlineIntensity === 'deep' ? 'deep' : 'lite';
+      intensity = button.dataset.onlineIntensity;
       if (session) saveSession({ ...session, intensity });
       render();
       app.querySelector(`[data-online-intensity="${intensity}"]`)?.focus({ preventScroll: true });
@@ -606,7 +637,10 @@ function bindInputs() {
     }
     switch (button.dataset.action) {
       case 'online-draw':
-        if (view?.players.length >= 2 && view.you.host) drawQuestion();
+        if (view?.players.length >= 2 && view.you.host) {
+          if (intensity === 'quiz') send({ type: 'quiz-start' });
+          else drawQuestion();
+        }
         return;
       case 'online-submit-entry': {
         if (view?.screen !== 'writing') return;
@@ -786,6 +820,7 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
 }
 
 export function stopCouplesOnline() {
+  quiz.reset();
   const roomId = session?.roomId ?? '';
   socket?.close();
   socket = null;

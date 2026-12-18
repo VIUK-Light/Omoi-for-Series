@@ -1,19 +1,19 @@
+import { sessionTools, largeText, setTextSize } from './display.mjs?v=1';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { roundMarkup } from './play-together.mjs?v=us-games-9';
-import { openGuide, closeGuide, guideButton, sessionTools } from './rules.mjs?v=us-games-9';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
 import { games, gameHeading } from './menu.mjs?v=us-games-7';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
-import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs';
+import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
-const LARGE_TEXT_KEY = 'omoi-for-us:large-text';
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const mic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>';
 const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -70,9 +70,6 @@ export function createUsOnlineController({
   let lastCardId = null;
   let conditionOpen = false;
 
-  function isLargeText() {
-    try { return sessionStorage.getItem(LARGE_TEXT_KEY) === 'true'; } catch { return false; }
-  }
   function cardById(id) {
     return getCards().find(card => card.id === id);
   }
@@ -93,12 +90,12 @@ export function createUsOnlineController({
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
     const noticeHtml = notices();
-    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>${inSession ? sessionTools(isLargeText(), view.you.host) : ''}`;
+    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>${inSession ? sessionTools(view.you.host) : ''}`;
     const card = template.content.querySelector('#question-card');
     if (card && card.dataset.questionId !== lastCardId) card.closest('.card-stage')?.classList.add('is-entering');
     lastCardId = card?.dataset.questionId || null;
     app.classList.toggle('us-session-shell', inSession);
-    app.classList.toggle('us-large-text', isLargeText());
+    app.classList.toggle('us-large-text', largeText);
     app.setAttribute('aria-busy', 'false');
     app.replaceChildren(template.content);
   }
@@ -722,13 +719,7 @@ export function createUsOnlineController({
         send(view.mode === 'sync' ? { type: 'sync-finish', turnIndex: view.turnIndex, match: view.match } : { type: 'finish' });
         break;
       case 'cancel-finish': dialog.close(); break;
-      case 'toggle-large-text': {
-        const nextLarge = !isLargeText();
-        try { sessionStorage.setItem(LARGE_TEXT_KEY, String(nextLarge)); } catch { /* The display still changes in memory. */ }
-        render();
-        app.querySelector('[data-action="toggle-large-text"]')?.focus({ preventScroll: true });
-        break;
-      }
+      case 'set-text-size': setTextSize(app, button.dataset.size); break;
       case 'leave': leave(); break;
     }
   });
