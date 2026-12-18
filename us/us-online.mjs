@@ -3,8 +3,8 @@
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup } from './play-together.mjs?v=us-games-7';
-import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-7';
+import { roundMarkup } from './play-together.mjs?v=us-games-8';
+import { createGuide, enterGuideStep } from './rules.mjs?v=us-games-8';
 import { games, gameHeading } from './menu.mjs?v=us-games-7';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';

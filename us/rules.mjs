@@ -102,9 +102,14 @@ export function createGuide(key, live = false) {
     const sample = Array.isArray(detail)
       ? `<ul>${detail.map(item => `<li>${item}</li>`).join('')}</ul>`
       : `<p>${detail}</p>`;
-    return `<section class="us-guide" aria-label="遊び方">
+    return `<section class="us-guide" aria-label="遊び方" data-remaining="${steps.length - step - 1}">
       <div class="us-rule-card">
-        <span class="us-rule-meta">遊び方　${step + 1} / ${steps.length}</span>
+        <div class="us-rule-meta">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
+          </svg>
+          遊び方 <span>${step + 1} / ${steps.length}</span>
+        </div>
         <h2 tabindex="-1">${title}</h2>
         <p>${text}</p>
         <div class="us-rule-example"><strong>${example}</strong>${sample}</div>

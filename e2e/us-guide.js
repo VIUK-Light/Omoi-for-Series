@@ -7,7 +7,8 @@ async function readGuide(page) {
   const titles = new Set();
   for (const step of [1, 2, 3]) {
     await expect(card).toHaveCount(1);
-    await expect(card.locator('.us-rule-meta')).toContainText(`${step} / 3`);
+    await expect(page.locator('.us-guide')).toHaveAttribute('data-remaining', String(3 - step));
+    await expect(card.locator('.us-rule-meta')).toHaveText(`遊び方 ${step} / 3`);
     await expect(card.locator('.us-rule-example')).toBeVisible();
     await expect(page.locator('[data-action="start"], [data-action="sync-start"], [data-action="live-create"], [data-deck]')).toHaveCount(0);
     titles.add(await card.locator('h2').innerText());

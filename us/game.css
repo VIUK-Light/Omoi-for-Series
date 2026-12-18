@@ -19,23 +19,56 @@ button, a { text-underline-offset: 4px; }
 #us-main { margin: 0 auto; padding: 44px 0 36px; width: min(100%, 560px); }
 .us-page-title, .us-hero-title { font-size: clamp(28px, 5vw, 36px); font-weight: 700; letter-spacing: -.045em; line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
 .us-intro { color: #716b64; font-size: 14px; line-height: 1.85; margin: 12px 0 0; }
-.us-guide { margin-top: 24px; }
+/* The sheets behind the guide are decorative. No game answers sit under it. */
+.us-guide {
+  --guide-line: rgb(58 88 190 / 20%);
+  --guide-tint: rgb(72 110 235 / 7%);
+  position: relative;
+  isolation: isolate;
+  margin-top: 32px;
+}
+.us-guide[data-remaining="2"]::before,
+.us-guide:not([data-remaining="0"])::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px 12px auto;
+  height: 32px;
+  border-radius: 16px 16px 0 0;
+  border-top: 1px solid var(--guide-line);
+  background: linear-gradient(var(--guide-tint), transparent);
+  pointer-events: none;
+}
+.us-guide[data-remaining="2"]::before { inset: -12px 24px auto; }
 .us-rule-card {
   display: flex;
   flex-direction: column;
   gap: 14px;
   min-height: 284px;
   padding: clamp(18px, 5vw, 30px);
-  border: 1px solid var(--us-line);
+  border: 1px solid var(--guide-line);
   border-radius: 18px;
-  background: var(--surface, #fff);
+  background: var(--guide-tint);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--us-ink);
   word-break: auto-phrase;
 }
-.us-rule-meta { color: var(--us-copy, #625c54); font-size: 13px; }
+.us-rule-meta { display: flex; align-items: center; gap: 8px; color: var(--us-blue); font-size: 14px; font-weight: 700; }
+.us-rule-meta span { margin-left: auto; font-size: 13px; }
+@media (prefers-color-scheme: dark) {
+  .us-guide {
+    --guide-line: rgb(164 188 255 / 24%);
+    --guide-tint: rgb(127 159 255 / 12%);
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  .us-rule-card { background: var(--us-soft); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .us-guide::before, .us-guide::after { display: none; }
+}
 .us-rule-card h2 { font-size: clamp(21px, 5.5vw, 26px); line-height: 1.5; letter-spacing: -.035em; margin: 0; text-wrap: balance; }
 .us-rule-card p { margin: 0; line-height: 1.8; font-size: 16px; }
-.us-rule-example { margin-top: auto; border-top: 1px solid var(--us-line); padding-top: 16px; color: var(--us-copy, #625c54); line-height: 1.6; font-size: 14px; }
+.us-rule-example { margin-top: auto; border-top: 1px solid var(--guide-line); padding-top: 16px; color: var(--us-copy, #625c54); line-height: 1.6; font-size: 14px; }
 .us-rule-example p { font-size: 14px; margin-top: 4px; }
 .us-rule-example ul { display: flex; gap: 4px 12px; flex-wrap: wrap; list-style: none; margin: 6px 0 0; padding: 0; font-size: 13px; }
 .us-rule-nav { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
@@ -44,9 +77,15 @@ button, a { text-underline-offset: 4px; }
 .us-guide + .us-actions { margin-top: 4px; }
 @media (max-height: 720px) {
   #us-main:not(.us-session):has(.us-guide) { padding-top: 14px; }
-  .us-guide { margin-top: 14px; }
+  .us-guide { margin-top: 21px; }
   .us-rule-card { min-height: 260px; gap: 10px; padding: 16px; }
   .us-rule-nav { margin-top: 12px; }
+}
+@media (max-height: 600px) {
+  .us-rule-card { gap: 8px; padding: 14px 16px; }
+  .us-rule-card > p { font-size: 15px; line-height: 1.65; }
+  .us-rule-example { padding-top: 10px; }
+  .us-guide + .us-actions { margin-top: 0; }
 }
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }

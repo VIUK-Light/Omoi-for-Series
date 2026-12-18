@@ -541,3 +541,22 @@ test('group predictions earn one point each, survive reload, and reset on replay
   await page.locator('[data-action="advance"]').click();
   await expect(page.locator('.us-result')).toContainText('満点');
 });
+
+test('the guide tints only the background and respects reduced transparency', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Emulates the transparency preference through CDP');
+  await page.goto('/us/');
+  await choosePredict(page);
+  const card = page.locator('.us-rule-card');
+  const client = await page.context().newCDPSession(page);
+  for (const colorScheme of ['light', 'dark']) {
+    for (const preference of ['no-preference', 'reduce']) {
+      await client.send('Emulation.setEmulatedMedia', { features: [
+        { name: 'prefers-color-scheme', value: colorScheme },
+        { name: 'prefers-reduced-transparency', value: preference },
+      ] });
+      await expect(card).toHaveCSS('opacity', '1');
+      await expect(card).toHaveCSS('background-color', preference === 'reduce' ? /^rgb\(/ : /^rgba\(.+, 0\.\d+\)$/);
+      if (preference === 'reduce') await expect(card).toHaveCSS('backdrop-filter', 'none');
+    }
+  }
+});
