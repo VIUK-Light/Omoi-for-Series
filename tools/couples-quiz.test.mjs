@@ -11,7 +11,7 @@ function pair() {
   const partner = joinRoom(room, 'ゆう').playerId;
   const view = id => viewFor(room, id);
   const send = (id, type, fields = {}) => handleMessage(room, id, {
-    type: 'quiz-' + type, match: room.quizMatch, turn: room.game.turn, ...fields,
+    type: 'quiz-' + type, match: view(id).match, turn: room.game.turn, ...fields,
   }).changed;
   function ready() {
     assert.ok(send(host, 'ready'));
@@ -67,7 +67,8 @@ test('earn both bonuses, then rematch with fresh prompts, clean scores and no st
   send(host, 'start');
   ready();
   const prompts = new Set();
-  for (let i = 0; i < 5; i++) {
+  assert.equal(view(host).total, 10);
+  for (let i = 0; i < 10; i++) {
     const { prompt, suggestions, turn } = view(host);
     assert.equal(turn, i);
     assert.equal(new Set(suggestions).size, 5);
@@ -84,9 +85,9 @@ test('earn both bonuses, then rematch with fresh prompts, clean scores and no st
     assert.ok(!send(partner, 'next'));
     assert.ok(send(host, 'next'));
   }
-  assert.equal(prompts.size, 5);
+  assert.equal(prompts.size, 10);
   assert.equal(view(host).screen, 'quiz-results');
-  assert.equal(view(partner).rounds.length, 5);
+  assert.equal(view(partner).rounds.length, 10);
   assert.ok(!send(partner, 'again'));
   assert.ok(send(host, 'again'));
   ready();
@@ -101,6 +102,8 @@ test('earn both bonuses, then rematch with fresh prompts, clean scores and no st
 
 test('quiz results can return to Lite, keep the revealed recap, and end only once', () => {
   const { room, host, partner, view, send, ready } = pair();
+  send(host, 'select', { selected: true });
+  assert.ok(send(host, 'length', { total: 5 }));
   send(host, 'start');
   ready();
   for (let i = 0; i < 5; i++) {
@@ -114,6 +117,9 @@ test('quiz results can return to Lite, keep the revealed recap, and end only onc
   assert.ok(!send(partner, 'lobby'));
   assert.ok(send(host, 'lobby'));
   assert.equal(view(partner).screen, 'waiting');
+  assert.ok(view(host).quizSelected);
+  assert.equal(view(partner).total, 5);
+  assert.ok(send(host, 'select', { selected: false }));
   assert.ok(handleMessage(room, host, { type: 'set-question', questionId: 'lite' }).changed);
   assert.equal(view(partner).screen, 'writing');
   assert.ok(handleMessage(room, host, { type: 'end' }).changed);
@@ -146,36 +152,113 @@ test('all nine guess combinations score once, with the decoy point going to its 
   }
 });
 
-test('each game moves through five themes, exhausting every card before reuse', () => {
-  const { host, partner, view, send, ready } = pair();
-  const seen = new Set();
-  assert.equal(THEMES.length, 5);
-  for (let game = 0; game < 6; game++) {
-    assert.ok(send(host, game ? 'again' : 'start'));
-    ready();
-    for (const [theme] of THEMES) {
-      const { prompt, suggestions } = view(host);
-      assert.equal(view(partner).theme, theme);
-      assert.equal(view(partner).prompt, prompt);
-      assert.ok(prompt && !seen.has(prompt));
-      seen.add(prompt);
-      assert.equal(suggestions.length, 5);
-      const others = view(partner).suggestions;
-      assert.equal(others.length, 5);
-      assert.equal(new Set([...suggestions, ...others]).size, 10);
-      assert.ok(suggestions.every(s => s && s.length <= 40));
-      assert.ok(send(host, 'submit', { choices: suggestions.slice(0, 3) }));
-      assert.ok(send(partner, 'submit', { choices: others.slice(2) }));
-      send(host, 'guess', { index: 0 });
-      send(partner, 'guess', { index: 2 });
-      assert.ok(view(host).followUp);
-      send(host, 'next');
-    }
-    assert.equal(view(partner).rounds.length, 5);
+test('the quiz covers 100 prompts with individual follow-ups and ten distinct suggestions', () => {
+  const cards = THEMES.flatMap(([, items]) => items);
+  assert.equal(THEMES.length, 10);
+  assert.equal(new Set(THEMES.map(([theme]) => theme)).size, 10);
+  assert.ok(THEMES.every(([, items]) => items.length === 10));
+  assert.equal(new Set(cards.map(([prompt]) => prompt)).size, 100);
+  assert.equal(new Set(cards.map(([, followUp]) => followUp)).size, 100);
+  for (const [prompt, followUp, ...options] of cards) {
+    assert.ok(prompt.endsWith('？') && followUp.endsWith('？'), prompt);
+    assert.equal(options.length, 10);
+    assert.ok(options.every(s => s.trim() && s === s.trim() && s.length <= 40));
+    assert.equal(new Set(options.map(s => s.normalize('NFKC').toLowerCase().replace(/\s/g, ''))).size, 10);
   }
-  assert.equal(seen.size, 30);
+});
+
+test('only the host can change the shared length in a quiz lobby, never after starting', () => {
+  const { room, host, partner, view, send } = pair();
+  assert.ok(!send(host, 'length', { total: 5 }));
+  send(host, 'select', { selected: true });
+  assert.deepEqual(view(host).lengths, [5, 10, 20]);
+  assert.equal(view(partner).total, 10);
+  for (const total of [0, 1, 6, 21, 1e6, '20', [5], null, false, 10]) {
+    assert.ok(!send(host, 'length', { total }));
+  }
+  assert.ok(!send(partner, 'length', { total: 5 }));
+  assert.ok(!send(host, 'length', { total: 5, match: 0 }));
+  assert.ok(send(host, 'length', { total: 20 }));
+  assert.equal(viewFor(structuredClone(room), partner).total, 20);
+  assert.ok(send(host, 'start'));
+  assert.ok(!send(host, 'length', { total: 5 }));
+  assert.equal(view(host).total, 20);
+  assert.equal(view(partner).total, 20);
+});
+
+test('mixed match lengths exhaust every card before reuse, even when a match crosses the boundary', () => {
+  const { room, host, partner, view, send, ready } = pair();
+  const seen = new Set();
+  let previous = [];
+  for (const total of [5, 10, 20, 20, 20, 10, 10, 20]) {
+    if (previous.length !== total) {
+      if (previous.length) {
+        assert.ok(send(host, 'lobby'));
+        assert.equal(view(host).total, previous.length);
+      } else assert.ok(send(host, 'select', { selected: true }));
+      if (view(host).total !== total) assert.ok(send(host, 'length', { total }));
+      assert.ok(send(host, 'start'));
+    } else {
+      assert.ok(send(host, 'again'));
+    }
+    assert.equal(view(partner).total, total);
+    assert.deepEqual(view(host).points, { [host]: 0, [partner]: 0 });
+    ready();
+    const prompts = [], themes = [];
+    for (let i = 0; i < total; i++) {
+      const { theme, prompt, suggestions, turn } = view(host);
+      const other = view(partner);
+      assert.equal(turn, i);
+      assert.equal(other.turn, i);
+      assert.equal(other.theme, theme);
+      assert.equal(other.prompt, prompt);
+      assert.ok(!previous.includes(prompt) && !prompts.includes(prompt));
+      if (seen.size < 100) assert.ok(!seen.has(prompt));
+      seen.add(prompt);
+      prompts.push(prompt);
+      themes.push(theme);
+      assert.equal(suggestions.length, 5);
+      assert.equal(other.suggestions.length, 5);
+      assert.equal(new Set([...suggestions, ...other.suggestions]).size, 10);
+      assert.ok(send(host, 'submit', { choices: suggestions.slice(0, 3) }));
+      assert.ok(send(partner, 'submit', { choices: other.suggestions.slice(2) }));
+      if (i === 9) assert.deepEqual(viewFor(structuredClone(room), partner), view(partner));
+      assert.ok(send(host, 'guess', { index: view(host).options.indexOf(other.suggestions[2]) }));
+      assert.ok(send(partner, 'guess', { index: view(partner).options.indexOf(suggestions[1]) }));
+      assert.ok(view(host).followUp);
+      assert.equal(view(host).screen, 'quiz-revealed');
+      assert.ok(send(host, 'next'));
+    }
+    assert.equal(new Set(themes.slice(0, 10)).size, Math.min(total, 10));
+    if (total === 20) assert.equal(new Set(themes.slice(10)).size, 10);
+    for (const id of [host, partner]) {
+      assert.equal(view(id).screen, 'quiz-results');
+      assert.deepEqual(view(id).rounds.map(r => r.quizPrompt), prompts);
+      assert.deepEqual(view(id).points, { [host]: total * 3, [partner]: 0 });
+    }
+    previous = prompts;
+  }
+  assert.equal(seen.size, 100);
+});
+
+test('an existing five-question room keeps its original cards and end point', () => {
+  const { room, host, partner, view, send, ready } = pair();
+  send(host, 'start');
+  room.game.deck = [0, 6, 12, 18, 24];
+  ready();
+  for (let i = 0; i < 5; i++) {
+    assert.equal(view(host).prompt, THEMES[i][1][0][0]);
+    assert.equal(view(partner).total, 5);
+    send(host, 'submit', { choices: a });
+    send(partner, 'submit', { choices: b });
+    send(host, 'guess', { index: 0 });
+    send(partner, 'guess', { index: 0 });
+    send(host, 'next');
+  }
+  assert.equal(view(partner).screen, 'quiz-results');
+  assert.equal(view(host).rounds.length, 5);
   assert.ok(send(host, 'again'));
-  assert.ok(seen.has(view(host).prompt));
+  assert.equal(view(partner).total, 5);
 });
 
 test('both partners can practice as soon as they join a quiz room, only the host can switch modes', () => {
