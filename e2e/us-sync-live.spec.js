@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { readGuide } = require('./us-guide');
+const { readGuide, skipGuide } = require('./us-guide');
 
 const action = (page, name) => page.locator(`button[data-action="${name}"]`);
 const option = (page, index) => page.locator(`[data-sync-choice="${index}"]`);
@@ -16,13 +16,14 @@ async function syncRoom(browser, baseURL, count, category) {
   const host = await player(browser, `${baseURL}/us/`);
   await host.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
   await host.locator(`[data-action="choose-live"][data-category="${category}"]`).click();
-  await expect(host.locator('.us-rule-card')).toBeVisible();
+  await expect(action(host, 'show-intro')).toBeVisible();
   await host.reload();
   await expect(host.locator('h1')).toHaveText(category === 'solo' ? 'ひとりじめ' : 'ぴったり半分');
   await action(host, 'back-to-mode').click();
   const live = host.locator(`[data-action="choose-live"][data-category="${category}"]`);
   await expect(live).toBeFocused();
   await live.click();
+  await action(host, 'show-intro').click();
   await readGuide(host);
   await action(host, 'live-create').click();
   await host.getByPlaceholder('あなたの名前').fill('そら');
@@ -34,8 +35,7 @@ async function syncRoom(browser, baseURL, count, category) {
     await page.getByPlaceholder('あなたの名前').fill(name);
     await action(page, 'join-room').click();
     await expect(page.locator('.online-code')).toHaveText(room);
-    await expect(page.locator('.us-rule-card')).toBeVisible();
-    await action(page, 'intro-skip').click();
+    await expect(action(page, 'show-intro')).toBeVisible();
     return page;
   };
   const players = [host];
@@ -51,12 +51,15 @@ async function syncRoom(browser, baseURL, count, category) {
   }
   await action(host, 'sync-start').click();
   await expect(action(players[1], 'sync-submit')).toHaveCount(category === 'solo' ? 3 : 2);
+  await Promise.all([readGuide(host), skipGuide(...players.slice(1))]);
   return players;
 }
 
 test('solo keeps a submitted choice private through reload and scores a collision once', async ({ browser, baseURL }) => {
   const [host, guest, third] = await syncRoom(browser, baseURL, 3, 'solo');
   const order = await action(guest, 'sync-submit').allTextContents();
+  await action(third, 'show-intro').click();
+  await action(third, 'intro-next').click();
   await option(guest, 0).focus();
   await option(host, 0).click();
   await expect(host.locator('#sync-instruction')).toContainText('1 / 3');
@@ -68,6 +71,8 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await expect(guest.locator('#sync-instruction')).toContainText('2 / 3');
   await expect(action(guest, 'sync-submit')).toHaveCount(0);
   await expect(third.locator('.us-tally')).toHaveCount(0);
+  await expect(third.locator('.us-rule-meta span')).toContainText('2 / 3');
+  await skipGuide(third);
   await option(third, 1).click();
   for (const page of [host, guest, third]) {
     await expect(page.locator('.us-tally strong')).toHaveText(['かぶり 0点計0点', 'かぶり 0点計0点', '＋2点計2点']);
@@ -82,6 +87,7 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await expect(third.locator('.us-intro')).toContainText('勝敗なし');
   await expect(third.locator('.us-tally')).toHaveCount(0);
   await action(host, 'sync-again').click();
+  await skipGuide(host, guest);
   await expect(third.locator('.us-progress')).toContainText('合計0点');
 });
 
@@ -98,5 +104,6 @@ test('split shows exactly one player no target and awards a team win after five 
   await expect(guest.locator('.us-result')).toContainText('満点');
   await expect(action(guest, 'sync-again')).toHaveCount(0);
   await action(host, 'sync-again').click();
+  await skipGuide(host, guest);
   await expect(guest.locator('.us-progress')).toContainText('0点');
 });

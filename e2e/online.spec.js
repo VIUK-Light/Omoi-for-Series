@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { readGuide } = require('./us-guide');
+const { readGuide, skipGuide } = require('./us-guide');
 
 // Static files come from the shared node server (port 4174); the online
 // preview talks to the Worker on port 8790 via ?api= (two-server development).
@@ -10,7 +10,6 @@ async function newPlayer(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(ONLINE);
-  await page.locator('[data-action="intro-skip"]').click();
   // First load fetches the whole question dataset, so allow more than the default.
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
@@ -46,6 +45,7 @@ test('two players complete one round and the answer stays hidden until the revea
   await host.getByRole('button', { name: '家族用' }).click();
   await host.getByRole('button', { name: '1周' }).click();
   await host.getByRole('button', { name: 'はじめる' }).click();
+  await skipGuide(host, guest);
 
   // Turn 1: the main player alone sees the five candidates and picks one.
   await expect(host.locator('.us-progress')).toContainText('ホストの番');
@@ -126,6 +126,7 @@ test('a reloaded player rejoins the same room and keeps their view', async ({ br
   await host.getByRole('button', { name: '家族用' }).click();
   await host.getByRole('button', { name: '1周' }).click();
   await host.getByRole('button', { name: 'はじめる' }).click();
+  await skipGuide(host, guest);
   await expect(host.locator('[data-pick]')).toHaveCount(5);
   await host.locator('[data-pick]').first().click();
   await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
@@ -160,6 +161,7 @@ test('passing is the main player’s call and redraws the candidates without rec
   await host.getByRole('button', { name: '家族用' }).click();
   await host.getByRole('button', { name: '1周' }).click();
   await host.getByRole('button', { name: 'はじめる' }).click();
+  await skipGuide(host, guest);
   await expect(host.locator('[data-pick]')).toHaveCount(5);
   await host.locator('[data-pick]').first().click();
   await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
@@ -191,6 +193,7 @@ test('entering /us/ lists three games with one expandable 各自の端末 entry,
   await expect(host.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
   await host.getByRole('button', { name: /各自の端末/ }).click();
+  await host.locator('[data-action="show-intro"]').click();
   await readGuide(host);
   await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await expect(host.getByRole('button', { name: /合流する/ })).toBeVisible();
@@ -211,7 +214,6 @@ test('entering /us/ lists three games with one expandable 各自の端末 entry,
   await guest.goto(US);
   await guest.getByRole('button', { name: /なんて答える？/ }).click();
   await guest.getByRole('button', { name: /各自の端末/ }).click();
-  await guest.locator('[data-action="intro-skip"]').click();
   await guest.getByRole('button', { name: /合流する/ }).click();
   await guest.getByPlaceholder('あなたの名前').fill('はなこ');
   await guest.getByPlaceholder('ルームコード').fill(code);
@@ -232,6 +234,7 @@ test('everyone is the Live default and opening a condition is private to that de
   await expect(host.getByRole('heading', { name: 'なんて答える？' })).toBeVisible();
   await expect(host.locator('[data-action="sync-start"]')).toHaveCount(0);
   await host.getByRole('button', { name: 'はじめる' }).click();
+  await skipGuide(host, guest, third);
   await expect(host.locator('[data-pick^="us-everyone-"]')).toHaveCount(5);
   const first = host.locator('[data-pick]').first();
   const id = await first.getAttribute('data-pick');
@@ -285,6 +288,7 @@ test('a Live voice prediction stays playable on both sides of the card until the
   const guest = await newPlayer(browser);
   await join(guest, code);
   await host.locator('[data-action="start"]').click();
+  await skipGuide(host, guest);
   await host.locator('[data-pick]').first().click();
   await host.locator('[data-answer-choice="2"]').click();
   await host.locator('#online-reason').fill('自分のペースがいい');
@@ -339,6 +343,7 @@ test('a Live voice prediction stays playable on both sides of the card until the
 test('the direct Live page lets a host switch games before creating a room', async ({ browser }) => {
   const host = await newPlayer(browser);
   await host.getByRole('button', { name: '協力戦' }).click();
+  await host.locator('[data-action="show-intro"]').click();
   await readGuide(host);
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
   await host.locator('[data-action="live-create"]').click();

@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { readGuide } = require('./us-guide');
+const { readGuide, skipGuide } = require('./us-guide');
 
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 const pick = (page, choice) => page.locator(`[data-sync-choice="${choice}"]`);
@@ -10,7 +10,6 @@ for (const category of ['solo', 'split']) {
     await page.goto('/us/');
     await page.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
     await page.locator(`[data-action="choose-sync"][data-category="${category}"]`).click();
-    await readGuide(page);
     await expect(action(page, 'sync-submit')).toHaveCount(0);
     await page.locator('[data-count="2"]').click();
     await action(page, 'sync-start').click();
@@ -19,6 +18,7 @@ for (const category of ['solo', 'split']) {
       for (let player = 0; player < 2; player++) {
         await expect(action(page, 'sync-submit')).toHaveCount(0);
         await action(page, 'sync-ready').click();
+        if (!round && !player) await readGuide(page);
         const options = action(page, 'sync-submit');
         if (!player) firstOrder = await options.allTextContents();
         else await expect(options).toHaveText(firstOrder);
@@ -42,6 +42,9 @@ for (const category of ['solo', 'split']) {
       await expect(page.locator('.us-tally strong')).toHaveText(['15点', '10点']);
     } else await expect(page.locator('.us-result')).toContainText('満点');
     await action(page, 'sync-again').click();
+    await action(page, 'sync-ready').click();
+    await skipGuide(page);
+    await pick(page, 0).click();
     await expect(page.locator('.us-progress')).toContainText('1 / 5');
     await action(page, 'finish').click();
     await action(page, 'cancel-finish').click();
@@ -56,12 +59,12 @@ test('six people can tie, and shared-device votes never survive a reload', async
   await page.goto('/us/');
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
   await page.locator('[data-action="choose-sync"][data-category="solo"]').click();
-  await action(page, 'intro-skip').click();
   await page.locator('[data-count="6"]').click();
   await action(page, 'sync-start').click();
   for (let i = 0; i < 6; i++) {
     await expect(action(page, 'sync-ready')).toContainText(`${i + 1}番`);
     await action(page, 'sync-ready').click();
+    if (i === 0) await skipGuide(page);
     await expect(action(page, 'sync-submit').nth(1)).toHaveAttribute('data-sync-choice', '1');
     await pick(page, 1).click();
   }
