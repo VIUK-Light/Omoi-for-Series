@@ -3,8 +3,9 @@
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup } from './play-together.mjs?v=us-games-4';
-import { games, gameIntro } from './menu.mjs?v=us-games-4';
+import { roundMarkup } from './play-together.mjs?v=us-games-6';
+import { createGuide } from './rules.mjs?v=us-games-6';
+import { games, gameHeading } from './menu.mjs?v=us-games-6';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
@@ -53,7 +54,13 @@ export function createUsOnlineController({
   let connectionLost = false;
   let audience = 'everyone';
   let rounds = 1;
-  let category = 'predict';
+  let category;
+  let guide;
+  function selectCategory(key) {
+    if (category === key) return;
+    category = key;
+    guide = createGuide(key, true);
+  }
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
   let joinName = '';
   let turnstileToken = '';
@@ -89,9 +96,12 @@ export function createUsOnlineController({
     const finish = inSession && view?.you?.host && !['lobby', 'results'].includes(view.screen)
       ? '<button class="us-text-button" data-action="finish" type="button">ここで終える</button>' : '';
     const largeText = isLargeText();
+    const canReview = view?.screen === 'lobby' || (!session && !liveAction);
     return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${inSession
       ? `<div class="us-header-actions"><button class="us-text-button" data-action="toggle-large-text" type="button" aria-pressed="${largeText}">${largeText ? '標準に戻す' : '大きく表示'}</button>${finish}</div>`
-      : `<a class="us-text-link" href="${escape(howtoHref)}">遊び方</a>`}</header>`;
+      : canReview && !guide?.visible
+        ? '<button class="us-text-button" data-action="show-intro">遊び方</button>'
+        : `<a class="us-text-link" href="${escape(howtoHref)}">${canReview ? '詳しい遊び方' : '遊び方'}</a>`}</header>`;
   }
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
@@ -190,7 +200,12 @@ export function createUsOnlineController({
     const categories = onExit ? '' : `<fieldset class="us-fieldset"><legend>ゲームを選ぶ</legend>
       <div class="us-rounds">${Object.entries(games).map(([key, game]) =>
         `<button type="button" class="us-deck us-round" data-action="live-category" data-category="${key}" aria-pressed="${category === key}">${game.genre}</button>`).join('')}</div></fieldset>`;
-    shell(`${gameIntro(category, true)}${categories}
+    const heading = gameHeading(category, true) + categories;
+    if (guide.visible) {
+      shell(`${heading}${guide.markup('ルームの選択へ')}<div class="us-actions">${backToMode}</div>`, false, true);
+      return;
+    }
+    shell(`${heading}
       <fieldset class="us-fieldset"><legend>ルームの入り方</legend><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: 'live-create', title: '部屋を作る', description: 'ルームコードを発行してみんなを待つ' })}${modeChoiceCard({ action: 'live-join', title: '合流する', description: 'ルームコードを入力して部屋に入る' })}</div></fieldset>
       <div class="us-actions">${backToMode}</div>`, false, true);
   }
@@ -210,7 +225,7 @@ export function createUsOnlineController({
          <div class="online-room-actions">${primary(v.players.length >= 2 ? '「なんて答える？」をはじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`;
     shell(`<h1 class="us-page-title" tabindex="-1">${selected.title}</h1><p class="online-code">${escape(session.roomId)}</p><p class="us-helper online-code-hint">このコードをみんなに伝えてください。<br>このページのURLを送っても参加できます。</p>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
-      <p class="us-goal">${selected.goal}</p><p class="us-intro">${selected.rules}</p>
+      ${guide.visible ? guide.markup('説明を閉じる') : ''}
       ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
   }
 
@@ -352,7 +367,7 @@ export function createUsOnlineController({
     // Replacing the textarea while another player submits interrupts Japanese
     // composition. Other players' markers don't change this form.
     const editing = sameScreen && !next.ownGuess && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
-    category = next.category;
+    selectCategory(next.category);
     view = next;
     notice = '';
     adoptDraft();
@@ -468,7 +483,7 @@ export function createUsOnlineController({
     saveSession({ roomId, playerId: data.playerId, name: joinName.trim() });
     lastScreen = null;
     view = await fetchView();
-    if (view) category = view.category;
+    if (view) selectCategory(view.category);
     const url = new URL(location.href);
     url.searchParams.set('room', roomId);
     history.replaceState(null, '', url);
@@ -601,6 +616,14 @@ export function createUsOnlineController({
     if (!active) return;
     const button = event.target.closest('button');
     if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
+    if (guide?.handle(button.dataset.action)) {
+      render();
+      const target = app.querySelector('.us-rule-card h2') || app.querySelector('main h1');
+      target?.focus({ preventScroll: true });
+      if (view?.screen === 'lobby' && guide.visible) app.querySelector('.us-guide')?.scrollIntoView({ block: 'nearest' });
+      else window.scrollTo({ top: 0, behavior: 'instant' });
+      return;
+    }
     if (button.dataset.deck && view?.screen === 'lobby') { audience = button.dataset.deck; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.rounds && view?.screen === 'lobby') { rounds = Number(button.dataset.rounds); render(); app.querySelector(`[data-rounds="${rounds}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.pick) { send({ type: 'pick', questionId: button.dataset.pick }); return; }
@@ -608,7 +631,7 @@ export function createUsOnlineController({
     if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     switch (button.dataset.action) {
       case 'live-category':
-        category = button.dataset.category;
+        selectCategory(button.dataset.category);
         render();
         app.querySelector(`[data-category="${category}"]`)?.focus({ preventScroll: true });
         break;
@@ -730,7 +753,7 @@ export function createUsOnlineController({
         if (!selected && onExit && !roomCode) selected = sessionStorage.getItem('omoi-for-us:live-category');
         if (selected) sessionStorage.setItem('omoi-for-us:live-category', selected);
       } catch { /* Keep the choice in memory. */ }
-      category = Object.hasOwn(games, selected) ? selected : 'predict';
+      selectCategory(Object.hasOwn(games, selected) ? selected : 'predict');
       active = true;
       liveAction = action;
       if (roomCode) joinCode = roomCode.trim().toUpperCase();
@@ -751,7 +774,7 @@ export function createUsOnlineController({
       view = await fetchView();
       if (view) {
         active = true;
-        category = view.category;
+        selectCategory(view.category);
         joinName = view.you?.name || saved.name || '';
         adoptDraft();
         connect();

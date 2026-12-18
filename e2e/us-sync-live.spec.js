@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { readGuide } = require('./us-guide');
 
 const action = (page, name) => page.locator(`button[data-action="${name}"]`);
 const option = (page, index) => page.locator(`[data-sync-choice="${index}"]`);
@@ -15,13 +16,14 @@ async function syncRoom(browser, baseURL, count, category) {
   const host = await player(browser, `${baseURL}/us/`);
   await host.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
   await host.locator(`[data-action="choose-live"][data-category="${category}"]`).click();
-  await expect(host.locator('.us-example')).toBeVisible();
+  await expect(host.locator('.us-rule-card')).toBeVisible();
   await host.reload();
   await expect(host.locator('h1')).toHaveText(category === 'solo' ? 'ひとりじめ' : 'ぴったり半分');
   await action(host, 'back-to-mode').click();
   const live = host.locator(`[data-action="choose-live"][data-category="${category}"]`);
   await expect(live).toBeFocused();
   await live.click();
+  await readGuide(host);
   await action(host, 'live-create').click();
   await host.getByPlaceholder('あなたの名前').fill('そら');
   await action(host, 'create-room').click();
@@ -32,6 +34,8 @@ async function syncRoom(browser, baseURL, count, category) {
     await page.getByPlaceholder('あなたの名前').fill(name);
     await action(page, 'join-room').click();
     await expect(page.locator('.online-code')).toHaveText(room);
+    await expect(page.locator('.us-rule-card')).toBeVisible();
+    await action(page, 'intro-skip').click();
     return page;
   };
   const players = [host];
@@ -52,9 +56,11 @@ async function syncRoom(browser, baseURL, count, category) {
 
 test('solo keeps a submitted choice private through reload and scores a collision once', async ({ browser, baseURL }) => {
   const [host, guest, third] = await syncRoom(browser, baseURL, 3, 'solo');
+  const order = await action(guest, 'sync-submit').allTextContents();
   await option(guest, 0).focus();
   await option(host, 0).click();
   await expect(host.locator('#sync-instruction')).toContainText('1 / 3');
+  await expect(action(guest, 'sync-submit')).toHaveText(order);
   await expect(option(guest, 0)).toBeFocused();
   await guest.keyboard.press('Enter');
   await expect(action(guest, 'sync-submit')).toHaveCount(0);

@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { readGuide } = require('./us-guide');
 
 // Static files come from the shared node server (port 4174); the online
 // preview talks to the Worker on port 8790 via ?api= (two-server development).
@@ -9,6 +10,7 @@ async function newPlayer(browser) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.goto(ONLINE);
+  await page.locator('[data-action="intro-skip"]').click();
   // First load fetches the whole question dataset, so allow more than the default.
   await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
@@ -189,6 +191,7 @@ test('entering /us/ lists three games with one expandable Omoi Live entry, then 
   await expect(host.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(host.getByRole('button', { name: /スマホ1台/ })).toBeVisible();
   await host.getByRole('button', { name: /Omoi Live/ }).click();
+  await readGuide(host);
   await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await expect(host.getByRole('button', { name: /合流する/ })).toBeVisible();
 
@@ -208,6 +211,7 @@ test('entering /us/ lists three games with one expandable Omoi Live entry, then 
   await guest.goto(US);
   await guest.getByRole('button', { name: /なんて答える？/ }).click();
   await guest.getByRole('button', { name: /Omoi Live/ }).click();
+  await guest.locator('[data-action="intro-skip"]').click();
   await guest.getByRole('button', { name: /合流する/ }).click();
   await guest.getByPlaceholder('あなたの名前').fill('はなこ');
   await guest.getByPlaceholder('ルームコード').fill(code);
@@ -335,6 +339,7 @@ test('a Live voice prediction stays playable on both sides of the card until the
 test('the direct Live page lets a host switch games before creating a room', async ({ browser }) => {
   const host = await newPlayer(browser);
   await host.getByRole('button', { name: '協力戦' }).click();
+  await readGuide(host);
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
   await host.locator('[data-action="live-create"]').click();
   await host.locator('#online-name').fill('そら');

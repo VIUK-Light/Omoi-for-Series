@@ -1,10 +1,10 @@
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
-import { shuffle } from '../shared/question-engine.mjs';
-import { games, gameIcon, gameIntro } from './menu.mjs?v=us-games-4';
+import { createGuide } from './rules.mjs?v=us-games-6';
+import { games, gameIcon, gameHeading } from './menu.mjs?v=us-games-6';
 import { teamResult } from './score.mjs?v=us-games-4';
 
 // Both modes render the same per-player view. Only a revealed view has picks.
-export function roundMarkup(v, { primary, escape }, local = false, choiceOrder) {
+export function roundMarkup(v, { primary, escape }, local = false) {
   const solo = v.category === 'solo';
   const name = id => escape(v.players.find(p => p.id === id).name);
   const title = games[v.category].title;
@@ -40,9 +40,8 @@ export function roundMarkup(v, { primary, escape }, local = false, choiceOrder) 
       : blind ? 'あなたは本音役。好きな方を選んでね。'
       : `本音役は${name(v.lead)}。どちらを選びそう？`;
     const waiting = v.submittedIds.includes(v.you.id);
-    const order = choiceOrder ?? options.map((_, i) => i);
-    const choices = order.map(index => `<li><button type="button" class="us-option" data-action="sync-submit" data-sync-choice="${index}">
-      <span>${escape(options[index])}</span>${solo ? `<strong>${3 - index}点</strong>` : ''}</button></li>`);
+    const choices = options.map((option, index) => `<li><button type="button" class="us-option" data-action="sync-submit" data-sync-choice="${index}">
+      <span>${escape(option)}</span>${solo ? `<strong>${3 - index}点</strong>` : ''}</button></li>`);
     const owner = local ? `<p class="us-turn">${name(v.you.id)}の番</p>` : '';
     body = owner + heading(escape(prompt)) + (waiting
       ? `<p id="sync-instruction" tabindex="-1" role="status">選択を受け付けました。<br>全員が選ぶまで待ってね。<br>${v.submittedIds.length} / ${v.players.length} 人が選択済み</p>`
@@ -74,7 +73,7 @@ export function createTogetherCards(category, ui) {
   let players;
   let phase = 'setup';
   let pending;
-  let choiceOrder;
+  const guide = createGuide(category);
   function handoff() {
     // The blind player goes first, before the target has appeared on the phone.
     const first = Math.max(0, players.findIndex(p => p.id === game.lead));
@@ -84,9 +83,11 @@ export function createTogetherCards(category, ui) {
 
   function render() {
     if (phase === 'setup') {
+      if (guide.visible) return `${gameHeading(category)}${guide.markup('人数を決める')}
+        <div class="us-actions"><button class="us-text-button" data-action="finish" type="button">ゲームを選び直す</button></div>`;
       const sizes = [2, 3, 4, 5, 6].map(n =>
         `<button class="us-deck us-round" type="button" data-action="sync-count" data-count="${n}" aria-pressed="${n === count}">${n}人</button>`).join('');
-      return `${gameIntro(category)}
+      return `${gameHeading(category)}
         <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people">${sizes}</div></fieldset>
         <p class="us-intro">今スマホを持っている人が1番。時計回りに自分の番号を覚えてね。</p>
         <div class="us-start">${ui.primary(`${count}人ではじめる`, 'sync-start')}</div>
@@ -102,7 +103,7 @@ export function createTogetherCards(category, ui) {
         <div class="us-actions">${pass ? ui.primary(player.name + 'が受け取った', 'sync-ready') : ui.primary('せーので公開！', 'sync-reveal')}</div>`;
     }
     const you = { id: player?.id ?? players[0].id, host: true };
-    return roundMarkup({ ...syncView(game, you.id), players, you }, ui, true, choiceOrder);
+    return roundMarkup({ ...syncView(game, you.id), players, you }, ui, true);
   }
 
   function handle({ dataset: { action, count: size, syncChoice } }) {
@@ -113,7 +114,6 @@ export function createTogetherCards(category, ui) {
       game = deal(category, players, game);
       handoff();
     } else if (phase === 'handoff' && action === 'sync-ready') {
-      choiceOrder = shuffle(game.card.options.map((_, i) => i));
       phase = 'pick';
     } else if (phase === 'pick' && action === 'sync-submit') {
       if (!submit(game, pending[0].id, Number(syncChoice))) return false;
@@ -128,5 +128,5 @@ export function createTogetherCards(category, ui) {
     return true;
   }
 
-  return { render, handle, category, get active() { return !['setup', 'results'].includes(phase); } };
+  return { render, handle, category, get guide() { return phase === 'setup' ? guide : null; }, get active() { return !['setup', 'results'].includes(phase); } };
 }
