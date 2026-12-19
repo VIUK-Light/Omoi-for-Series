@@ -5,11 +5,11 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-2';
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
-import { games, gameHeading } from './menu.mjs?v=us-menu-2';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=us-art-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-art-1';
+import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=us-art-1';
 import { DECK_LABELS } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
+import { gameCardMarkup } from './card-view.mjs?v=us-art-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
 import { mountRoomInvite } from '../shared/room-invite.mjs';
@@ -92,6 +92,9 @@ export function createUsOnlineController({
   }
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
+    // An invitation code doesn't identify a game until the room responds.
+    if (!view && liveAction === 'join') delete app.dataset.game;
+    else app.dataset.game = category;
     const noticeHtml = notices();
     template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
     const card = template.content.querySelector('#question-card');
@@ -176,7 +179,7 @@ export function createUsOnlineController({
       : `<a class="us-text-link" href="${escape(backHref)}">← あそびかたに戻る</a>`;
 
     if (liveAction === 'create') {
-      shell(`<h1 class="us-page-title" tabindex="-1">部屋を作る</h1><p class="us-intro">「${games[category].title}」のルームを作ります。</p>
+      shell(`${gameHeading(category, '部屋を作る')}
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
@@ -186,7 +189,8 @@ export function createUsOnlineController({
     }
 
     if (liveAction === 'join') {
-      shell(`<h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">${joinCode ? '名前を入力して参加します。' : 'ホストから共有されたルームコードを入力して参加します。'}</p>
+      shell(`<div class="us-group-art">${Object.keys(games).map(key => gameArt(key)).join('')}</div>
+        <h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">${joinCode ? '名前を入力して参加します。' : 'ホストから共有されたルームコードを入力して参加します。'}</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div>'}</fieldset>
@@ -210,7 +214,6 @@ export function createUsOnlineController({
     const players = v.players.map(player => `<li><span class="us-option-text">${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
     const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}${value === 'everyone' ? '' : '用'}</button>`).join('');
     const lengths = [1, 5, 10].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
-    const selected = games[v.category];
     const hostControls = !v.you.host
       ? '<p class="us-instruction">ホストが始めるまで待ってね。</p>'
       : v.category !== 'predict'
@@ -219,7 +222,11 @@ export function createUsOnlineController({
          <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
          <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
          <div class="online-room-actions">${primary(v.players.length >= 2 ? '「なんて答える？」をはじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`;
-    shell(`<h1 class="us-page-title" tabindex="-1">${selected.title}</h1><p class="online-code" aria-label="ルームコード">${escape(session.roomId)}</p>
+    shell(`<div class="us-game-heading online-lobby">
+        ${gameArt(v.category)}
+        <h1 class="us-hero-title" tabindex="-1">${games[v.category].title}</h1>
+        <p class="online-code" aria-label="ルームコード">${escape(session.roomId)}</p>
+      </div>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
       ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
     if (v.players.length < cfg.maxPlayers) mountRoomInvite(app, session.roomId);
@@ -240,7 +247,7 @@ export function createUsOnlineController({
       : `<span>${escape(v.main.name)}さんが問いを選んでいます。</span>`;
     if (isMain) {
       const list = v.candidates.map((candidate, index) => `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${usQuestionMarkup(candidate.prompt)}</span></button></li>`).join('');
-      shell(`<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
+      shell(`${gameArt(v.category)}<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
         <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
       return;
     }
@@ -334,7 +341,7 @@ export function createUsOnlineController({
     const hostActions = v.you.host
       ? `${v.endedEarly ? '' : primary('もう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
       : '<p class="us-helper">ホストが次を選びます。</p>';
-    shell(`<h1 class="us-page-title" tabindex="-1">${v.endedEarly ? 'ここまでの結果' : '今回の結果'}</h1><p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
+    shell(`${resultHeading(v.category, v.endedEarly)}<p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
       ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.totalTurns * (v.players.length - 1))}
       ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
   }

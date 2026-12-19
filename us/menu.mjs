@@ -13,12 +13,23 @@ export const games = {
   },
 };
 
-export function gameIcon(key) {
-  return `<span class="us-game-icon us-game-icon--${key}" aria-hidden="true"></span>`;
+// SVG fragments change the expression without duplicating the drawing.
+export function gameArt(key, expression = '') {
+  const src = new URL(`./art/${key}.svg?v=2`, import.meta.url);
+  src.hash = expression;
+  return `<img class="us-game-art" src="${src}" alt="" width="200" height="160">`;
 }
 
-export function gameHeading(key) {
-  return `<h1 class="us-hero-title" tabindex="-1">${games[key].title}</h1>`;
+export function gameHeading(key, heading) {
+  const { title, genre } = games[key];
+  return `<div class="us-game-heading">
+    ${gameArt(key)}
+    <div><small>${heading ? title : genre}</small><h1 class="us-hero-title" tabindex="-1">${heading || title}</h1></div>
+  </div>`;
+}
+
+export function resultHeading(key, endedEarly) {
+  return gameHeading(key, endedEarly ? 'ここまでの結果' : '今回の結果');
 }
 
 function modes(key) {
@@ -34,11 +45,10 @@ function modes(key) {
 
 export function gameMenu() {
   const items = Object.entries(games).map(([key, { title, genre, summary }]) => {
-    const art = new URL(`./art/${key}.svg`, import.meta.url);
-    return `<section class="us-game-item us-game-item--${key}">
+    return `<section class="us-game-item" data-game="${key}">
       <h2><button type="button" class="us-game-toggle" data-action="choose-game" data-category="${key}"
           aria-expanded="false" aria-controls="modes-${key}">
-        <img class="us-game-art" src="${art}" alt="" width="200" height="160">
+        ${gameArt(key)}
         <span class="us-game-copy">
           <small>${genre}</small>
           <strong>${title}</strong>

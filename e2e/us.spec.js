@@ -200,7 +200,11 @@ test('larger display persists and every state fits narrow screens', async ({ pag
   await expect(question).toHaveCSS('font-size', '22px');
   await settings.click();
   await large.click();
-  expect((await page.locator('.card-stage').boundingBox()).width).toBeGreaterThan(340);
+  const stage = page.locator('.card-stage');
+  expect((await stage.boundingBox()).width).toBeGreaterThan(340);
+  await page.setViewportSize({ width: 375, height: 667 });
+  expect((await stage.boundingBox()).width).toBeGreaterThan(340);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(await page.locator('.us-question .us-option').first().evaluate(button => parseFloat(getComputedStyle(button).fontSize))).toBeGreaterThanOrEqual(16);
   await page.reload();
   await expect(settings).toBeVisible();
@@ -529,6 +533,24 @@ test('reloading restores the saved play mode', async ({ page }) => {
   await expect(page.locator('.us-game-list')).toHaveCount(0);
 });
 
+test('the prediction card keeps its cover art and both choices within reach on a small phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.addInitScript(() => { Math.random = () => 0.99999; });
+  await start(page, 2, 'everyone');
+  const art = page.locator('.question-card-front .card-series-name');
+  await expect(art).toHaveCSS('background-image', /predict[.]svg/);
+  await page.locator('[data-choice="2"]').click();
+  await expect(page.locator('.us-turn-art img')).toHaveAttribute('src', /predict[.]svg.*#private$/);
+  await page.locator('[data-action="receive"]').click();
+  await expect(page.locator('.question-card-front [data-prediction]')).toHaveCount(2);
+  await expect(page.locator('[data-action="pass"]')).toBeInViewport({ ratio: 1 });
+  await page.locator('[data-prediction="1"]').click();
+  await expect(art).toHaveCSS('background-image', /predict[.]svg.*#reveal/);
+  await expect(page.locator('.us-revealed')).toContainText('反対');
+  await expect(page.locator('.us-goal')).toContainText('はずれ');
+});
+
 test('Us follows the system palette through a turn without changing the answer', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 844 });
   await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
@@ -540,7 +562,7 @@ test('Us follows the system palette through a turn without changing the answer',
   await chooseSettings(page, 'family', 4, 3);
   await page.locator('[data-action="start"]').click();
   await skipGuide(page);
-  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', paper);
+  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', 'rgb(41, 40, 66)');
   await expect(page.locator('[data-choice="2"]')).toHaveCSS('color', ink);
   await reveal(page);
   await page.locator('[data-action="toggle-condition"]').click();
@@ -551,7 +573,7 @@ test('Us follows the system palette through a turn without changing the answer',
   await page.locator('[data-action="cancel-finish"]').click();
   const saved = await snapshot(page);
   await page.emulateMedia({ colorScheme: 'light' });
-  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
+  await expect(page.locator('.question-card-front')).toHaveCSS('background-color', 'rgb(230, 229, 255)');
   await page.emulateMedia({ colorScheme: 'dark' });
   await expect(page.locator('.us-condition-copy')).toHaveCSS('color', ink);
   expect(await snapshot(page)).toEqual(saved);

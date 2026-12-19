@@ -32,6 +32,7 @@ async function syncRoom(browser, baseURL, count, category) {
   await expect(action(host, 'sync-start')).toBeDisabled();
   const join = async (name, path) => {
     const page = await player(browser, `${baseURL}/${path}/?room=${room}`);
+    await expect(page.locator('.us-group-art img')).toHaveCount(3);
     await page.getByPlaceholder('あなたの名前').fill(name);
     await action(page, 'join-room').click();
     await expect(page.locator('.online-code')).toHaveText(room);
@@ -52,6 +53,9 @@ async function syncRoom(browser, baseURL, count, category) {
   await action(host, 'sync-start').click();
   await expect(action(players[1], 'sync-submit')).toHaveCount(category === 'solo' ? 3 : 2);
   await Promise.all([readGuide(host), skipGuide(...players.slice(1))]);
+  for (const page of players) {
+    await expect(page.locator('.us-play img')).toHaveAttribute('src', new RegExp(`/art/${category}[.]svg`));
+  }
   return players;
 }
 
@@ -69,6 +73,7 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await expect(action(guest, 'sync-submit')).toHaveCount(0);
   await guest.reload();
   await expect(guest.locator('#sync-instruction')).toContainText('2 / 3');
+  await expect(guest.locator('.us-play img')).toHaveAttribute('src', /solo\.svg.*#private$/);
   await expect(action(guest, 'sync-submit')).toHaveCount(0);
   await expect(third.locator('.us-tally')).toHaveCount(0);
   await expect(third.locator('.us-rule-meta span')).toContainText('2 / 3');

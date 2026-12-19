@@ -8,9 +8,13 @@ for (const category of ['solo', 'split']) {
   test(`${category}: hand off privately, lock one pick, reveal, score and replay`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 740 });
     await page.goto('/us/');
-    await page.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
+    const cover = page.locator(`[data-action="choose-game"][data-category="${category}"]`);
+    const color = await cover.evaluate(button => getComputedStyle(button.closest('.us-game-item')).backgroundColor);
+    const art = await cover.locator('img').getAttribute('src');
+    await cover.click();
     await page.locator(`[data-action="choose-sync"][data-category="${category}"]`).click();
     await expect(action(page, 'sync-submit')).toHaveCount(0);
+    await expect(page.locator('.us-game-heading img')).toHaveAttribute('src', art);
     await page.locator('[data-count="2"]').click();
     await action(page, 'sync-start').click();
     for (let round = 0; round < 5; round++) {
@@ -18,7 +22,12 @@ for (const category of ['solo', 'split']) {
       for (let player = 0; player < 2; player++) {
         await expect(action(page, 'sync-submit')).toHaveCount(0);
         await action(page, 'sync-ready').click();
-        if (!round && !player) await readGuide(page);
+        if (!round && !player) {
+          await readGuide(page);
+          await expect(page.locator('.us-play')).toHaveCSS('background-color', color);
+          await expect(page.locator('.us-play img')).toHaveAttribute('src', art);
+          await expect(action(page, 'sync-submit').last()).toBeInViewport({ ratio: 1 });
+        }
         const options = action(page, 'sync-submit');
         if (!player) firstOrder = await options.allTextContents();
         else await expect(options).toHaveText(firstOrder);
@@ -30,6 +39,7 @@ for (const category of ['solo', 'split']) {
         await pick(page, player).evaluate(button => { button.click(); button.click(); });
         await expect(action(page, 'sync-submit')).toHaveCount(0);
         await expect(page.locator('.us-tally')).toHaveCount(0);
+        if (!round && !player) await expect(page.locator('.us-turn-art img')).toHaveAttribute('src', art + '#private');
       }
       if (!round) {
         await page.getByRole('button', { name: 'ゲームメニュー' }).click();
@@ -39,6 +49,7 @@ for (const category of ['solo', 'split']) {
       }
       await action(page, 'sync-reveal').click();
       await expect(page.locator('.us-tally li')).toHaveCount(2);
+      if (!round) await expect(page.locator('.us-play img')).toHaveAttribute('src', art + '#reveal');
       if (category === 'solo') await expect(page.locator('.us-tally strong').first()).toContainText(`計${3 * (round + 1)}点`);
       else await expect(page.locator('h1')).toContainText('ぴったり');
       await action(page, 'sync-next').click();

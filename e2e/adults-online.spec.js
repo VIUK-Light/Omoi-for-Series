@@ -396,6 +396,7 @@ test('The static public site keeps Adults offline, including the Deep warning', 
   await page.goto('https://adults.example/adults/');
   await expect(action(page, 'start')).toBeEnabled();
   await expect(action(page, 'choose-live')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'シリーズ選択へ戻る' })).toBeVisible();
   await page.locator('[data-intensity="deep"]').click();
   await action(page, 'start').click();
   await expect(page.locator('.deep-warning-card')).toBeVisible();
