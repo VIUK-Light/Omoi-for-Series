@@ -35,7 +35,7 @@ export function openQuizGuide(total) {
       instructions = '相手が選びそうな答えを「おとり」にしよう。相手が引っかかれば、あなたに＋1点。';
       content = `<p>あなたの本音は「${foods[truth]}」</p>
         <div class="quiz-sample-options">${foods.map((s, i) => i === truth ? '' : example(s, i)).join('')}</div>
-        <small>残りは「はずれ」で0点。本番では3つとも自分で書けます。</small>`;
+        <small>残りは「はずれ」で0点。本番では候補と自分で書いた答えを混ぜて遊べます。</small>`;
     } else if (guess === undefined) {
       title = '今度は相手の本音を当てよう';
       instructions = '相手が作った3択が、順番を混ぜて届きます。本音を当てればあなたに＋2点。おとりだと相手に＋1点。';

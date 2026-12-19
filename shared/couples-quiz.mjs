@@ -1,23 +1,24 @@
-import { openQuizGuide } from './couples-quiz-guide.mjs?v=3';
-
 const roles = ['本音', 'おとり', 'はずれ'];
 const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+const sameAnswer = (a, b) => normalize(a) === normalize(b);
+const duplicateError = '同じ答えがあります。別の答えを入力してね。';
 
 // Drafts stay on this device until all three choices are confirmed.
 export function createQuizUI({ escape, send, render }) {
-  let key, picks, editing, custom, inputs, error, guess, guidedMatch;
+  let key, picks, editing, bulk, inputs, autoMiss, error, guess;
 
   function clearDraft() {
-    picks = [];
+    picks = ['', '', ''];
     editing = 0;
-    custom = false;
-    inputs = ['', '', ''];
+    bulk = false;
+    inputs = [...picks];
+    autoMiss = false;
     error = '';
     guess = null;
   }
 
   function reset() {
-    key = guidedMatch = null;
+    key = null;
     clearDraft();
   }
   reset();
@@ -32,42 +33,99 @@ export function createQuizUI({ escape, send, render }) {
     `<button type="button" class="quiz-option" data-quiz="pick" data-index="${i}" aria-pressed="${selected}">
       <span>${escape(label)}</span>${hint ? `<small>${hint}</small>` : `<span aria-hidden="true">${selected ? '✓' : ''}</span>`}</button>`;
 
-  function customForm() {
+  const errorMessage = () => error ? `<p class="error-message" role="alert">${error}</p>` : '';
+
+  function inputAction() {
+    if (!bulk) return { label: '決定', disabled: !inputs[editing].trim() };
+    const [truth, decoy, miss] = inputs.map(s => s.trim());
+    if (!truth || !decoy) return { label: '残りを選ぶ', disabled: !truth && !decoy && !miss };
+    return { label: miss ? 'この3つで出題する' : 'はずれを自動で入れる', disabled: false };
+  }
+
+  function inputButton() {
+    const { label, disabled } = inputAction();
+    return `<button type="submit" class="primary-button" ${disabled ? 'disabled' : ''}>${label}</button>`;
+  }
+
+  function bulkForm() {
     const tips = ['本当の答え', '相手が選びそうな答え', 'もうひとつの答え'];
-    return `${prompt('3つとも自分で書く')}
-      <p class="quiz-hint">同じ口調で、長さもそろえてみよう。各40文字まで。</p>
+    return `${prompt(editing === null ? 'まとめて編集' : 'まとめて入力')}
+      <p class="quiz-hint">書きたいところだけでOK。各40文字まで。</p>
       <form class="quiz-custom">
-        ${roles.map((role, i) => `<label>${role}<input class="online-join-input" type="text" data-index="${i}" required
+        ${roles.map((role, i) => `<label>${role}<input class="online-join-input" type="text" data-index="${i}"
           maxlength="40" autocomplete="off" placeholder="${tips[i]}" value="${escape(inputs[i])}"></label>`).join('')}
-        ${error ? `<p class="error-message" role="alert">${error}</p>` : ''}
-        <button type="submit" class="primary-button">この3つで出題する</button>
-      </form>${button('presets', '候補に戻る', false, true)}`;
+        ${errorMessage()}
+        ${inputButton()}
+      </form>${button('presets', editing === null ? '確認に戻る' : '候補に戻る', false, true)}`;
+  }
+
+  function singleForm() {
+    return `<form class="quiz-free">
+      <input class="online-join-input" data-index="${editing}" required maxlength="40" autocomplete="off"
+        aria-label="${roles[editing]}を自分で書く" placeholder="自分で書く（40文字まで）" value="${escape(inputs[editing])}">
+      ${inputButton()}
+      ${errorMessage()}
+    </form>`;
+  }
+
+  function candidates(v) {
+    if (!picks.every(Boolean)) return v.suggestions;
+    // 自分で入力した答えも、他の役割と交換できるようにする。
+    const extra = picks.filter((s, i) => i !== editing && !v.suggestions.some(t => sameAnswer(s, t)));
+    return [...v.suggestions, ...extra];
+  }
+
+  function advance(v) {
+    // 本音とおとりは本人が決める。はずれだけ、空欄なら候補から補う。
+    if (picks[0] && picks[1] && !picks[2]) {
+      const remaining = v.suggestions.filter(s => !picks.some(t => sameAnswer(s, t)));
+      picks[2] = remaining[Math.floor(Math.random() * remaining.length)];
+      autoMiss = true;
+    }
+    inputs = [...picks];
+    editing = !picks[0] ? 0 : !picks[1] ? 1 : null;
+    bulk = false;
+  }
+
+  function choose(v, value) {
+    const taken = picks.findIndex(s => sameAnswer(s, value));
+    if (editing === 2 || taken === 2) autoMiss = false;
+    if (taken >= 0 && taken !== editing) {
+      [picks[taken], picks[editing]] = [picks[editing], picks[taken]];
+    } else picks[editing] = value;
+    advance(v);
   }
 
   function writing(v) {
     if (v.submitted) return wait('3択を送りました。相手が作り終わるまで待ってね。');
-    if (custom) return customForm();
-    const write = button('write', '3つとも自分で書く', false, true);
+    if (bulk) return bulkForm();
+    const write = button('write', editing === null ? 'まとめて編集' : 'まとめて入力', false, true);
     if (editing === null) {
       return `${prompt('送る前に確認')}
-        <p class="quiz-hint">「はずれ」は自動で入ります。送るときに順番を混ぜます。</p>
+        ${autoMiss ? '<p class="quiz-hint">「はずれ」は自動で入ります。</p>' : ''}
         <div class="quiz-options">${picks.map((s, i) =>
           `<button type="button" data-quiz="edit" data-index="${i}" class="quiz-edit">
             <small>${roles[i]}</small><strong>${escape(s)}</strong><span>変更</span></button>`).join('')}</div>
         ${button('submit', 'この3つで出題する')}${write}`;
     }
-    const complete = picks.length === 3;
-    const options = v.suggestions.map((s, i) => {
-      const taken = picks.indexOf(s);
-      if (!complete && taken === 0 && editing === 1) return '';
+    const complete = picks.every(Boolean);
+    const options = candidates(v).map((s, i) => {
+      const taken = picks.findIndex(t => sameAnswer(s, t));
+      if (!complete && taken >= 0 && taken !== editing) return '';
       return option(s, i, taken === editing, taken >= 0 && taken !== editing ? roles[taken] + 'と交換' : '');
     });
-    const headings = ['自分の本音をひとつ選ぼう', '相手が選びそうなおとりは？', 'はずれを選ぼう'];
-    const hints = ['ふたりの候補は別々です。', '相手がこれを選ぶと、あなたに＋1点。', '相手が選んでも、どちらにも点は入りません。'];
-    return `${!complete && editing === 1 ? `<div class="quiz-truth">本音　<strong>${escape(picks[0])}</strong>
-        <button class="text-button" type="button" data-quiz="edit" data-index="0">変更</button></div>` : ''}
-      ${prompt(headings[editing])}<p class="quiz-hint">${hints[editing]}</p>
+    const [heading, hint] = [
+      ['自分の本音は？'],
+      ['相手が選びそうなおとりは？', '相手がこれを選ぶと、あなたに＋1点。'],
+      ['はずれを選ぼう', '相手が選んでも、どちらにも点は入りません。'],
+    ][editing];
+    const chosen = complete ? '' : picks.map((s, i) => !s || i === editing ? '' :
+      `<div class="quiz-truth">${roles[i]}　<strong>${escape(s)}</strong>
+        <button class="text-button" type="button" data-quiz="edit" data-index="${i}" aria-label="${roles[i]}を変更">変更</button></div>`).join('');
+    return `${chosen}
+      ${prompt(heading)}${hint ? `<p class="quiz-hint">${hint}</p>` : ''}
       <div class="quiz-options">${options.join('')}</div>
+      ${singleForm()}
       ${complete ? button('cancel', '変更しない', false, true) : write}`;
   }
 
@@ -152,19 +210,8 @@ export function createQuizUI({ escape, send, render }) {
     return `<section class="couples-quiz">${content(v)}</section>`;
   }
 
-  function showIntro(v) {
-    // Going back to change the length should show the controls immediately.
-    // The next match still gets its tutorial when both enter the ready screen.
-    if (v.quizSelected && guidedMatch != null) return;
-    if ((v.quizSelected || (v.screen === 'quiz-ready' && !v.ready)) && guidedMatch !== v.match) {
-      guidedMatch = v.match;
-      openQuizGuide(v.screen === 'quiz-ready' ? v.total : undefined);
-    }
-  }
-
   function handle(v, action, index) {
     const transmit = (type, fields = {}) => send({ type: 'quiz-' + type, match: v.match, turn: v.turn, ...fields });
-    if (action === 'help') return openQuizGuide(v.screen === 'waiting' ? undefined : v.total);
     if (action === 'length') return transmit('length', { total: index });
     if (action === 'guess' && guess !== null) return transmit(action, { index: guess });
     if (['ready', 'again', 'lobby', 'next'].includes(action)) return transmit(action);
@@ -174,27 +221,35 @@ export function createQuizUI({ escape, send, render }) {
       guess = index;
       focus = `[data-index="${index}"]`;
     } else if (v.screen === 'quiz-writing' && !v.submitted) {
-      if (action === 'write') custom = true;
-      else if (action === 'presets') custom = false;
-      else if (action === 'edit') editing = index;
-      else if (action === 'cancel') editing = null;
-      else if (action === 'pick') {
-        const value = v.suggestions[index];
-        const taken = picks.indexOf(value);
-        if (taken >= 0) picks[taken] = picks[editing];
-        picks[editing] = value;
-        if (picks.length === 2) {
-          const remaining = v.suggestions.filter(s => !picks.includes(s));
-          picks.push(remaining[Math.floor(Math.random() * remaining.length)]);
-        }
-        editing = picks.length === 3 ? null : 1;
+      if (action === 'write') bulk = true;
+      else if (action === 'presets') bulk = false;
+      else if (action === 'edit') {
+        editing = index;
+        inputs[editing] = v.suggestions.includes(picks[editing]) ? '' : picks[editing];
+      } else if (action === 'cancel') {
+        inputs[editing] = picks[editing];
+        editing = null;
+      } else if (action === 'pick') {
+        choose(v, candidates(v)[index]);
+      } else if (action === 'enter') {
+        const value = inputs[editing].trim();
+        if (!normalize(value)) error = '答えを入力してね。';
+        else if (picks.some((s, i) => i !== editing && sameAnswer(s, value))) error = duplicateError;
+        if (error) focus = '.quiz-free input';
+        else choose(v, value);
       } else if (action === 'custom') {
         const choices = inputs.map(s => s.trim());
         const normalized = choices.map(normalize);
-        const invalid = normalized.findIndex((s, i) => !s || normalized.indexOf(s) !== i);
-        if (invalid < 0) return transmit('submit', { choices });
-        error = normalized[invalid] ? '同じ答えがあります。別の答えを入力してね。' : '答えを入力してね。';
-        focus = `input[data-index="${invalid}"]`;
+        const invalid = normalized.findIndex((s, i) => s && normalized.indexOf(s) !== i);
+        if (invalid >= 0) {
+          error = duplicateError;
+          focus = `.quiz-custom input[data-index="${invalid}"]`;
+        } else if (choices.every(Boolean)) return transmit('submit', { choices });
+        else {
+          if (choices[2] !== picks[2]) autoMiss = false;
+          picks = choices;
+          advance(v);
+        }
       } else if (action === 'submit' && editing === null) return transmit('submit', { choices: picks });
       else return;
     } else return;
@@ -203,7 +258,17 @@ export function createQuizUI({ escape, send, render }) {
       window.scrollTo({ top: 0, behavior: 'instant' });
       document.querySelector('.couples-quiz .quiz-options')?.classList.add('is-arriving');
     }
-    document.querySelector('.couples-quiz ' + focus)?.focus({ preventScroll: !focus.startsWith('input') });
+    document.querySelector('.couples-quiz ' + focus)?.focus({ preventScroll: !error });
   }
-  return { markup, showIntro, handle, reset, setInput(index, value) { inputs[index] = value; } };
+  function setInput(input) {
+    inputs[Number(input.dataset.index)] = input.value;
+    error = '';
+    input.form.querySelector('[role="alert"]')?.remove();
+    const submit = input.form.querySelector('[type="submit"]');
+    const { disabled, label } = inputAction();
+    submit.disabled = disabled;
+    if (submit.textContent !== label) submit.textContent = label;
+  }
+
+  return { markup, handle, reset, setInput };
 }

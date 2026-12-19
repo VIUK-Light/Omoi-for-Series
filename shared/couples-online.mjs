@@ -2,8 +2,8 @@
 // 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
-import { closeQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=3';
-import { createQuizUI } from './couples-quiz.mjs?v=3';
+import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
+import { createQuizUI } from './couples-quiz.mjs?v=4';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
@@ -23,7 +23,7 @@ const apiBase = location.port && location.port !== '8790'
 
 let app = null;
 let socket = null;
-let session = null; // { roomId, playerId, name }
+let session = null; // { roomId, playerId, name, intensity, quizGuideShown? }
 let view = null;
 let questions = []; // 選択対象のプール(app.jsが選択UIで絞り込んだもの)
 let displayCopies = {};
@@ -93,13 +93,23 @@ function deepPromptsFor(card) {
 
 // --- 画面 -------------------------------------------------------------------
 
+function showQuizGuide({ automatic = false } = {}) {
+  if (!session || (automatic && session.quizGuideShown)) return;
+  // 表示済みの記録はこの端末の座席に残す。再戦やモード変更で消さない。
+  if (!session.quizGuideShown) {
+    session.quizGuideShown = true;
+    saveSession({ ...session, intensity });
+  }
+  openQuizGuide(view.screen === 'waiting' ? undefined : view.total);
+}
+
 function render() {
   if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   if (ending) return shell('<h1 class="page-title">今日はここまで</h1><p class="page-intro" role="status">ルームを終了しています…</p>', { canFinish: false });
   if (confirmingFinish) return finishWarningScreen();
   if (view.screen.startsWith('quiz-')) {
     shell(quiz.markup(view) + `<div class="online-partner-status">${partnerConnectionNote(view)}</div>`);
-    quiz.showIntro(view);
+    if (view.screen === 'quiz-ready' && !view.ready) showQuizGuide({ automatic: true });
     return;
   }
   switch (view.screen) {
@@ -152,7 +162,7 @@ function waitingScreen(v) {
     ${partnerConnectionNote(v)}
     ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>` : ''}
     ${joined && !v.you.host ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>' : ''}`);
-  quiz.showIntro(v);
+  if (v.quizSelected) showQuizGuide({ automatic: true });
 }
 
 function stanceButtons(group, selected) {
@@ -621,13 +631,13 @@ function bindInputs() {
   if (inputBound) return;
   inputBound = true;
   app.addEventListener('submit', event => {
-    if (!active || !event.target.matches('.quiz-custom')) return;
+    if (!active || !event.target.matches('.quiz-custom, .quiz-free')) return;
     event.preventDefault();
-    quiz.handle(view, 'custom');
+    quiz.handle(view, event.target.matches('.quiz-free') ? 'enter' : 'custom');
   });
   app.addEventListener('input', event => {
     if (!active) return;
-    if (event.target.closest('.quiz-custom')) quiz.setInput(Number(event.target.dataset.index), event.target.value);
+    if (event.target.matches('.quiz-custom input, .quiz-free input')) return quiz.setInput(event.target);
     if (event.target.id === 'couples-thought') {
       draft.thought = event.target.value;
       const status = app.querySelector('.couples-writing-status');
@@ -649,6 +659,7 @@ function bindInputs() {
     if (!active) return;
     const button = event.target.closest('button');
     if (!button || button.disabled || !app.contains(button)) return;
+    if (button.dataset.quiz === 'help') return showQuizGuide();
     if (button.dataset.quiz) {
       quiz.handle(view, button.dataset.quiz, Number(button.dataset.index));
       return;
@@ -785,7 +796,7 @@ function syncSubmitState() {
 
 // オンラインセッションを開始する。code が空ならホストとして部屋を作り、
 // 入力されていればその部屋に参加する。questions/copies/intensity は選択UIの状態。
-export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded, turnstileToken = '' }) {
+export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', quizPreviewed = false, appElement, onStopped, onEnded, turnstileToken = '' }) {
   onStop = onStopped ?? null;
   onEnd = onEnded ?? null;
   app = appElement;
@@ -810,6 +821,9 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     onStop?.(err);
     return false;
   }
+  const previous = readSavedSession();
+  const sameSeat = previous?.roomId === session.roomId && previous.playerId === session.playerId;
+  if (quizPreviewed || (sameSeat && previous.quizGuideShown)) session.quizGuideShown = true;
   saveSession(session);
   rememberRoomInUrl(session.roomId);
   view = await fetchOnlineView({ apiBase, roomId: session.roomId, playerId: session.playerId });

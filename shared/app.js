@@ -8,8 +8,8 @@ import {
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
-import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=3";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-3";
+import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-4";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -93,6 +93,7 @@ let liveAction = null;
 let onlineRoomCode = roomParam ? roomParam.trim().toUpperCase() : "";
 let onlineName = "";
 let onlineError = "";
+let quizPreviewed = false;
 let turnstileSiteKey = "1x00000000000000000000AA";
 let turnstileToken = "";
 
@@ -575,7 +576,10 @@ app.addEventListener("click", (event) => {
   if (!button || button.disabled) return;
   if (cardTransitionActive && ["reveal", "revisit", "advance-discussion", "previous-discussion", "next"].includes(button.dataset.action)) return;
 
-  if (button.dataset.quiz === "help") return openQuizGuide();
+  if (button.dataset.quiz === "help") {
+    quizPreviewed = true;
+    return openQuizGuide();
+  }
   if (button.dataset.intensity) {
     selectedIntensity = button.dataset.intensity;
     resetSession(true);
@@ -621,6 +625,7 @@ app.addEventListener("click", (event) => {
     case "live-create":
       if (audience === "couples") {
         liveAction = "create";
+        quizPreviewed = false;
         onlineError = "";
         turnstileToken = "";
         render();
@@ -654,7 +659,7 @@ app.addEventListener("click", (event) => {
       }
       if (!turnstileToken) { onlineError = "bot 確認を完了してください。"; render(); break; }
       onlineError = "";
-      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
+      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, quizPreviewed, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
       resetAllSlots();
       break;
     }
