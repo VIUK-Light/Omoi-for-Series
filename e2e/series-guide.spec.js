@@ -33,6 +33,7 @@ for (const series of ['adults', 'couples', 'self-care']) {
       if (method === 'back') await page.goBack();
       if (method === 'escape') await page.keyboard.press('Escape');
       await expect(guide(page)).toHaveCount(0);
+      expect(await page.evaluate(() => Boolean(history.state?.seriesGuide))).toBe(false);
       await expect(help(page)).toBeFocused();
       await expect(page.locator('.progress')).toHaveText('質問 2');
       await expect(card).toHaveAttribute('data-question-id', id);
@@ -53,6 +54,27 @@ for (const series of ['adults', 'couples', 'self-care']) {
     await expect(card).toHaveCount(0);
   });
 }
+
+test('Reloading with the guide open returns to the card and the guide can be reopened', async ({ page }) => {
+  await page.goto('/adults/');
+  await action(page, 'choose-offline').click();
+  await action(page, 'start').click();
+  await action(page, 'reveal').click();
+  const card = page.locator('#question-card');
+  const first = await card.getAttribute('data-question-id');
+  await openGuide(page);
+  await page.reload();
+  await expect(card).toHaveAttribute('data-question-id', first);
+  await expect(card).toHaveAttribute('aria-labelledby', 'follow-up-question');
+  await action(page, 'next').click();
+  const second = await card.getAttribute('data-question-id');
+  await openGuide(page);
+  await guide(page).getByRole('button', { name: '戻る' }).click();
+  await expect(guide(page)).toHaveCount(0);
+  await page.reload();
+  await expect(card).toHaveAttribute('data-question-id', second);
+  await expect(page.locator('.progress')).toHaveText('質問 2');
+});
 
 test('Closing the Adults guide does not cancel the Deep warning or change settings', async ({ page }) => {
   await page.goto('/adults/');
