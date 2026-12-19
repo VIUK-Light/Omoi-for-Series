@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>@media (prefers-color-scheme:dark) { svg { color:#e5e7ff } }</style>
+  <g stroke="currentColor" stroke-width="6" fill="none">
+    <path d="M75 104q-1 16 6 30m18-32q14 9 13 29"/>
+  </g>
+  <path fill="currentColor" d="M77 133q8-10 16-4c6 5-3 10-15 10zm32-5q13-6 18 2c4 7-15 6-19 6z"/>
+  <g transform="rotate(10 142 47)">
+    <path fill="#ff8468" d="M142 15c25 0 41 13 41 31q0 15-17 25l6 14q1 4-4 2l-22-11c-26 2-45-11-45-30 0-17 15-31 41-31Z"/>
+    <path fill="none" stroke="#21202b" stroke-width="6.5" stroke-linecap="round" d="M134 37c1-10 18-10 18 0 0 9-10 7-10 14"/>
+    <circle fill="#21202b" cx="142" cy="61" r="3.7"/>
+  </g>
+  <g transform="rotate(-9 80 79)">
+    <path fill="#8063e5" d="M80 36c34 0 55 17 55 42s-26 43-61 40l-26 13q-5 2-4-3l5-16Q24 101 24 78c0-24 22-42 56-42Z"/>
+    <g fill="#fffdf4">
+      <ellipse cx="87" cy="75" rx="11" ry="15"/>
+      <ellipse cx="109" cy="75" rx="11" ry="15"/>
+    </g>
+    <g fill="#21202b">
+      <ellipse cx="90.5" cy="70" rx="5.6" ry="8"/>
+      <ellipse cx="112.5" cy="70" rx="5.6" ry="8"/>
+    </g>
+  </g>
+  <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="M44 40 34 29m21 5-3-10"/>
+</svg>

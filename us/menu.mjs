@@ -1,15 +1,15 @@
 export const games = {
   solo: {
     genre: '心理戦', title: 'ひとりじめ',
-    summary: '自分だけなら得点。かぶると0点！',
+    summary: '自分だけなら得点。\nかぶると0点！',
   },
   split: {
     genre: '協力戦', title: 'ぴったり半分',
-    summary: '相談せずに目標の人数に分かれよう。',
+    summary: '相談はなし！\nお題の人数に分かれよう。',
   },
   predict: {
     genre: '理解度', title: 'なんて答える？',
-    summary: 'あの人の答えを2択で当てよう。',
+    summary: 'あの人の答えを\n2択で当てよう。',
   },
 };
 
@@ -21,33 +21,44 @@ export function gameHeading(key) {
   return `<h1 class="us-hero-title" tabindex="-1">${games[key].title}</h1>`;
 }
 
-function modes(key, title) {
-  return `<div class="us-modes" role="group" aria-label="${title}の遊び方">
-    <button type="button" data-action="choose-live" data-category="${key}">
-      <strong>各自の端末</strong><small>部屋に集まる</small>
+function modes(key) {
+  return `<div class="us-modes" role="group" aria-label="${games[key].title}の遊び方">
+    <button type="button" data-action="choose-live" data-category="${key}" aria-description="それぞれのスマホで参加">
+      <strong>Omoi Live</strong>
     </button>
-    <button type="button" data-action="${key === 'predict' ? 'choose-offline' : 'choose-sync'}" data-category="${key}">
-      <strong>一つの端末</strong><small>順番に回す</small>
+    <button type="button" data-action="${key === 'predict' ? 'choose-offline' : 'choose-sync'}" data-category="${key}" aria-description="順番に回して遊ぶ">
+      <strong>一つの端末</strong>
     </button>
   </div>`;
 }
 
-export function gameMenu(selected) {
+export function gameMenu() {
   const items = Object.entries(games).map(([key, { title, genre, summary }]) => {
-    const open = key === selected;
-    return `<section class="us-game-item">
+    const art = new URL(`./art/${key}.svg`, import.meta.url);
+    return `<section class="us-game-item us-game-item--${key}">
       <h2><button type="button" class="us-game-toggle" data-action="choose-game" data-category="${key}"
-          aria-expanded="${open}" aria-controls="modes-${key}">
-        ${gameIcon(key)}
+          aria-expanded="false" aria-controls="modes-${key}">
+        <img class="us-game-art" src="${art}" alt="" width="200" height="160">
         <span class="us-game-copy">
           <small>${genre}</small>
           <strong>${title}</strong>
           <span>${summary}</span>
         </span>
       </button></h2>
-      <div id="modes-${key}">${open ? modes(key, title) : ''}</div>
+      <div id="modes-${key}"></div>
     </section>`;
   });
   return `<h1 class="us-hero-title us-menu-title" tabindex="-1">どれで遊ぶ？<span>2〜6人</span></h1>
     <div class="us-game-list">${items.join('')}</div>`;
+}
+
+// Keep the focused cover and its artwork mounted when switching games.
+export function showGameModes(root, selected) {
+  for (const toggle of root.querySelectorAll('.us-game-toggle')) {
+    const key = toggle.dataset.category;
+    const open = key === selected;
+    if (toggle.getAttribute('aria-expanded') === String(open)) continue;
+    toggle.setAttribute('aria-expanded', String(open));
+    root.querySelector(`#modes-${key}`).innerHTML = open ? modes(key) : '';
+  }
 }

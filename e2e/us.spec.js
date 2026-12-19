@@ -48,7 +48,7 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await page.goto('/');
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
   await choosePredict(page);
   await expect(page.getByRole('button', { name: '遊び方' })).toBeVisible();
@@ -517,7 +517,7 @@ test('a fresh navigation does not restore a saved play mode', async ({ page }) =
   await choosePredict(page);
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('/us/');
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: /なんて答える？/ })).toHaveAttribute('aria-expanded', 'false');
 });
 
@@ -558,12 +558,45 @@ test('Us follows the system palette through a turn without changing the answer',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
+test('Us covers fit phones and tablets and link back to the series selection', async ({ page }) => {
+  await page.goto('/us/');
+  const covers = page.locator('.us-game-toggle');
+  const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
+  await expect(covers).toHaveCount(3);
+  await expect(covers.locator('img[alt=""]')).toHaveCount(3);
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(Array.from(document.images, img => img.decode()));
+  });
+  for (const [width, height] of [[320, 568], [390, 844], [768, 844], [834, 700], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    await expect(back).toBeInViewport({ ratio: 1 });
+    const rects = await covers.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+    const [first, second, third] = rects;
+    if (width < 640) {
+      expect(first.bottom).toBeLessThan(second.top);
+      expect(second.bottom).toBeLessThan(third.top);
+    } else {
+      expect(first.right).toBeLessThan(second.left);
+      expect(second.right).toBeLessThan(third.left);
+    }
+    expect(Math.min(...rects.map(r => r.height))).toBeGreaterThanOrEqual(44);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await page.setViewportSize({ width: 812, height: 375 });
+  await covers.last().click();
+  await expect(page.locator('.us-modes')).toBeInViewport({ ratio: 1 });
+  await back.click();
+  await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
+});
+
 test('Us offers both modes inside each game and uses the chosen deck', async ({ page }) => {
   await page.goto('/us/');
   await expect(page.locator('.us-menu-title')).toContainText('どれで遊ぶ？');
   await expect(page.locator('.us-game-copy strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
   const menu = page.locator('.us-game-list');
-  await expect(page.locator('body')).not.toContainText('各自の端末');
+  await expect(menu.locator('.us-modes')).toHaveCount(0);
+  await expect(page.locator('body')).not.toContainText('Omoi Live');
   for (const section of await menu.locator('.us-game-item').all()) {
     const toggle = section.locator('.us-game-toggle');
     await toggle.press('Enter');
@@ -571,21 +604,15 @@ test('Us offers both modes inside each game and uses the chosen deck', async ({ 
     await expect(toggle).toHaveAttribute('aria-expanded', 'true');
     await expect(menu.locator('[aria-expanded="true"]')).toHaveCount(1);
     await expect(menu.locator('.us-modes')).toHaveCount(1);
-    expect((await page.locator('body').innerText()).match(/各自の端末/g)).toHaveLength(1);
+    await expect(section.locator('.us-modes button')).toHaveText(['Omoi Live', '一つの端末']);
+    expect((await page.locator('body').innerText()).match(/Omoi Live/g)).toHaveLength(1);
     await page.keyboard.press('Tab');
-    await expect(section.getByRole('button', { name: /各自の端末/ })).toBeFocused();
+    await expect(section.getByRole('button', { name: /Omoi Live/ })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(section.getByRole('button', { name: /一つの端末/ })).toBeFocused();
   }
   await menu.locator('.us-game-toggle').last().press('Space');
   await expect(menu.locator('.us-modes')).toHaveCount(0);
-  for (const width of [320, 390, 768, 1280]) {
-    await page.setViewportSize({ width, height: 844 });
-    const heights = await page.locator('.us-game-list button').evaluateAll(els => els.map(el => el.offsetHeight));
-    expect(heights).toHaveLength(3);
-    expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
-  }
   await enterSetup(page);
   await chooseSettings(page, 'everyone', 4, 3);
   await expect(page.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');

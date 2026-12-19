@@ -5,9 +5,9 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-1';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-2';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
-import { games, gameHeading } from './menu.mjs?v=us-games-7';
+import { games, gameHeading } from './menu.mjs?v=us-menu-2';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
