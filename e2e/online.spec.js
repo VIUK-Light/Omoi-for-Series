@@ -17,6 +17,12 @@ async function newPlayer(browser) {
   return page;
 }
 
+async function chooseGame(host, category) {
+  const game = host.locator(`[data-action="choose-game"][data-category="${category}"]`);
+  await game.click();
+  await expect(game).toHaveAttribute('aria-pressed', 'true');
+}
+
 async function startRoom(browser, hostName = 'ホスト') {
   const host = await newPlayer(browser);
   await host.getByRole('button', { name: /部屋を作る/ }).click();
@@ -24,6 +30,7 @@ async function startRoom(browser, hostName = 'ホスト') {
   await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
   expect(code).toMatch(/^[A-Z2-9]{6}$/u);
+  await chooseGame(host, 'predict');
   return { host, code };
 }
 
@@ -139,6 +146,19 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(host.getByRole('button', { name: '同じメンバーで最初から' })).toBeVisible();
   await expect(guest.getByText('ホストが次を選びます。')).toBeVisible();
   expect(prompt).toBeTruthy();
+
+  await expect(guest.locator('[data-action="lobby"]')).toHaveCount(0);
+  await host.getByRole('button', { name: '次のゲームを選ぶ' }).click();
+  for (const page of [host, guest]) {
+    await expect(page.locator('.online-code')).toHaveText(code);
+    await expect(page.locator('.online-players .us-option-text')).toHaveText(['ホスト', 'ゲスト']);
+    await expect(page.locator('main')).not.toContainText('そうは思わないから');
+  }
+  await chooseGame(host, 'solo');
+  await expect(guest.locator('h1')).toHaveText('ひとりじめ');
+  await host.locator('[data-action="sync-start"]').click();
+  await skipGuide(host, guest);
+  for (const page of [host, guest]) await expect(page.locator('[data-sync-choice]')).toHaveCount(3);
 });
 
 test('a reloaded player rejoins the same room and keeps their view', async ({ browser }) => {
@@ -210,22 +230,20 @@ test('the lobby validates a duplicate name and reports a wrong room code', async
   await expect(guest.locator('.us-notice')).toContainText('使われています');
 });
 
-test('entering /us/ lists three games with one expandable Omoi Live entry, then 部屋を作る or 合流する', async ({ browser }) => {
+test('entering /us/ lets players create and join a room before choosing a game', async ({ browser }) => {
   const host = await (await browser.newContext()).newPage();
   await host.goto(US);
-  await host.getByRole('button', { name: /なんて答える？/ }).click();
   await expect(host.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 20 * 1000 });
-  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await expect(host.locator('[data-action="choose-game"]')).toHaveCount(0);
+  await expect(host.getByRole('button', { name: /この端末/ })).toBeVisible();
   await host.getByRole('button', { name: /Omoi Live/ }).click();
-  await host.locator('[data-action="show-intro"]').click();
-  await readGuide(host);
   await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
   await expect(host.getByRole('button', { name: /合流する/ })).toBeVisible();
 
   await host.getByRole('button', { name: /部屋を作る/ }).click();
   await host.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
-  await host.getByRole('button', { name: /あそびかたに戻る/ }).click();
-  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await host.getByRole('button', { name: /端末を選び直す/ }).click();
+  await expect(host.getByRole('button', { name: /この端末/ })).toBeVisible();
 
   await host.getByRole('button', { name: /Omoi Live/ }).click();
   await host.getByRole('button', { name: /部屋を作る/ }).click();
@@ -236,7 +254,6 @@ test('entering /us/ lists three games with one expandable Omoi Live entry, then 
 
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(US);
-  await guest.getByRole('button', { name: /なんて答える？/ }).click();
   await guest.getByRole('button', { name: /Omoi Live/ }).click();
   await guest.getByRole('button', { name: /合流する/ }).click();
   await guest.getByPlaceholder('あなたの名前').fill('はなこ');
@@ -245,6 +262,27 @@ test('entering /us/ lists three games with one expandable Omoi Live entry, then 
 
   await expect(host.locator('.online-players li')).toHaveCount(2);
   await expect(guest.locator('.online-players li')).toHaveCount(2);
+  await expect(host.locator('[data-action="choose-game"][aria-pressed="true"]')).toHaveCount(0);
+  await expect(host.locator('[data-action="sync-start"], [data-action="start"]')).toHaveCount(0);
+  await expect(guest.locator('[data-action="choose-game"]')).toHaveCount(0);
+
+  await chooseGame(host, 'predict');
+  await expect(guest.locator('h1')).toHaveText('なんて答える？');
+  await host.locator('[data-action="show-intro"]').click();
+  await readGuide(host);
+  await guest.locator('[data-action="show-intro"]').click();
+  await expect(guest.locator('.us-guide[open]')).toHaveAttribute('data-game', 'predict');
+  await chooseGame(host, 'split');
+  await expect(guest.locator('h1')).toHaveText('ぴったり半分');
+  await expect(guest.locator('.us-guide[open]')).toHaveCount(0);
+  await guest.reload();
+  await expect(guest.locator('.online-code')).toHaveText(code);
+  await expect(guest.locator('h1')).toHaveText('ぴったり半分');
+  await expect(guest.locator('[data-action="sync-start"]')).toHaveCount(0);
+  await guest.locator('[data-action="leave"]').click();
+  await expect(guest.locator('[data-action="live-join"]')).toBeVisible();
+  expect(new URL(guest.url()).searchParams.has('room')).toBe(false);
+  expect(await guest.evaluate(() => sessionStorage.getItem('omoi-for-us:online:v1'))).toBeNull();
 });
 
 test('everyone is the Live default and opening a condition is private to that device', async ({ browser }) => {
@@ -255,7 +293,7 @@ test('everyone is the Live default and opening a condition is private to that de
   await join(third, code, '三人目');
   await expect(host.locator('.online-players li')).toHaveCount(3);
   await expect(host.locator('[data-deck="everyone"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(host.getByRole('heading', { name: 'なんて答える？' })).toBeVisible();
+  await expect(host.locator('h1')).toHaveText('なんて答える？');
   await expect(host.locator('[data-action="sync-start"]')).toHaveCount(0);
   await host.getByRole('button', { name: 'はじめる' }).click();
   await skipGuide(host, guest, third);
@@ -364,15 +402,15 @@ test('a Live voice prediction stays playable on both sides of the card until the
   expect((await request.get(url)).status()).toBe(404);
 });
 
-test('the direct Live page lets a host switch games before creating a room', async ({ browser }) => {
+test('the direct Live page lets a host select a game in the room before guests join', async ({ browser }) => {
   const host = await newPlayer(browser);
-  await host.getByRole('button', { name: '協力戦' }).click();
-  await host.locator('[data-action="show-intro"]').click();
-  await readGuide(host);
-  await expect(host.locator('h1')).toHaveText('ぴったり半分');
+  await expect(host.locator('[data-action="choose-game"]')).toHaveCount(0);
   await host.locator('[data-action="live-create"]').click();
   await host.locator('#online-name').fill('そら');
   await host.getByRole('button', { name: '部屋を作る', exact: true }).click();
+  await chooseGame(host, 'split');
+  await host.locator('[data-action="show-intro"]').click();
+  await readGuide(host);
   await expect(host.locator('[data-action="sync-start"]')).toBeDisabled();
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
 });

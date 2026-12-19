@@ -32,43 +32,39 @@ export function resultHeading(key, endedEarly) {
   return gameHeading(key, endedEarly ? 'ここまでの結果' : '今回の結果');
 }
 
-function modes(key) {
-  return `<div class="us-modes" role="group" aria-label="${games[key].title}の遊び方">
-    <button type="button" data-action="choose-live" data-category="${key}" aria-description="それぞれのスマホで参加">
-      <strong>Omoi Live</strong>
-    </button>
-    <button type="button" data-action="${key === 'predict' ? 'choose-offline' : 'choose-sync'}" data-category="${key}" aria-description="順番に回して遊ぶ">
-      <strong>一つの端末</strong>
-    </button>
-  </div>`;
-}
-
-export function gameMenu() {
+// The same covers introduce the collection, open shared-device setup, and
+// select a game for everyone in a Live room.
+export function gameMenu({ preview = false, selected } = {}) {
   const items = Object.entries(games).map(([key, { title, genre, summary }]) => {
-    return `<section class="us-game-item" data-game="${key}">
-      <h2><button type="button" class="us-game-toggle" data-action="choose-game" data-category="${key}"
-          aria-expanded="false" aria-controls="modes-${key}">
-        ${gameArt(key)}
-        <span class="us-game-copy">
-          <small>${genre}</small>
-          <strong>${title}</strong>
-          <span>${summary}</span>
-        </span>
-      </button></h2>
-      <div id="modes-${key}"></div>
-    </section>`;
+    const content = `${gameArt(key)}
+      <span class="us-game-copy">
+        <small>${genre}</small>
+        <strong>${title}</strong>
+        <span>${summary.split('\n').map(line => `<span>${line}</span>`).join('')}</span>
+      </span>`;
+    const pressed = selected === undefined ? '' : `aria-pressed="${selected === key}"`;
+    return `<li class="us-game-item" data-game="${key}">${preview
+      ? `<div class="us-cover">${content}</div>`
+      : `<button type="button" class="us-cover us-game-toggle" data-action="choose-game" data-category="${key}" ${pressed}>${content}</button>`
+    }</li>`;
   });
-  return `<h1 class="us-hero-title us-menu-title" tabindex="-1">どれで遊ぶ？<span>2〜6人</span></h1>
-    <div class="us-game-list">${items.join('')}</div>`;
+  return `<ul class="us-game-list${preview ? ' us-preview' : ''}" aria-label="遊べるゲーム">${items.join('')}</ul>`;
 }
 
-// Keep the focused cover and its artwork mounted when switching games.
-export function showGameModes(root, selected) {
-  for (const toggle of root.querySelectorAll('.us-game-toggle')) {
-    const key = toggle.dataset.category;
-    const open = key === selected;
-    if (toggle.getAttribute('aria-expanded') === String(open)) continue;
-    toggle.setAttribute('aria-expanded', String(open));
-    root.querySelector(`#modes-${key}`).innerHTML = open ? modes(key) : '';
-  }
+export function welcome() {
+  return `<h1 class="us-hero-title us-menu-title" tabindex="-1">みんなで、何して遊ぶ？</h1>
+    <p class="us-lead">家族や友だちと、2〜6人で遊べるゲーム集。</p>
+    ${gameMenu({ preview: true })}
+    <p class="us-coming">新しいゲームも順次追加予定</p>
+    <section aria-labelledby="device-title">
+      <h2 id="device-title">どの端末で遊ぶ？</h2>
+      <div class="us-modes">
+        <button class="choice-card mode-card" type="button" data-action="choose-live">
+          <span class="choice-copy"><strong>Omoi Live</strong><small>各自の端末で参加</small></span>
+        </button>
+        <button class="choice-card mode-card" type="button" data-action="choose-offline">
+          <span class="choice-copy"><strong>この端末</strong><small>1台をみんなで回す</small></span>
+        </button>
+      </div>
+    </section>`;
 }

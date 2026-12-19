@@ -5,9 +5,9 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=us-art-1';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=us-room-1';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-art-1';
-import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=us-art-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-room-1';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-art-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
@@ -56,7 +56,6 @@ export function createUsOnlineController({
   let connectionLost = false;
   let audience = 'everyone';
   let rounds = 1;
-  let category;
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
   let joinName = '';
   let turnstileToken = '';
@@ -86,15 +85,14 @@ export function createUsOnlineController({
     return items.join('');
   }
   function header(inSession = false) {
-    const canReview = view?.screen === 'lobby' || (!session && !liveAction);
+    const canReview = view?.category && view.screen !== 'retired';
     const tools = inSession ? sessionTools(view.mode === 'sync' ? roundProgress(view) : progress(view), view.you.host) : '';
-    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${inSession || canReview ? guideButton : `<a class="us-text-link" href="${escape(howtoHref)}">遊び方</a>`}${tools}</header>`;
+    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${canReview ? guideButton : `<a class="us-text-link" href="${escape(howtoHref)}" target="_blank" rel="noopener">遊び方</a>`}${tools}</header>`;
   }
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
-    // An invitation code doesn't identify a game until the room responds.
-    if (!view && liveAction === 'join') delete app.dataset.game;
-    else app.dataset.game = category;
+    if (view?.category) app.dataset.game = view.category;
+    else delete app.dataset.game;
     const noticeHtml = notices();
     template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
     const card = template.content.querySelector('#question-card');
@@ -175,11 +173,13 @@ export function createUsOnlineController({
 
   function startLobby() {
     const backToMode = onExit
-      ? '<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button>'
-      : `<a class="us-text-link" href="${escape(backHref)}">← あそびかたに戻る</a>`;
+      ? '<button class="us-text-button" data-action="back-to-mode" type="button">← 端末を選び直す</button>'
+      : `<a class="us-text-link" href="${escape(backHref)}">← 端末を選び直す</a>`;
+    const art = `<div class="us-group-art">${Object.keys(games).map(key => gameArt(key)).join('')}</div>`;
 
     if (liveAction === 'create') {
-      shell(`${gameHeading(category, '部屋を作る')}
+      shell(`${art}<h1 class="us-page-title" tabindex="-1">部屋を作る</h1>
+        <p class="us-intro">あなたがホストになります。部屋を作ったら、みんなで遊ぶゲームを選びましょう。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
@@ -189,7 +189,7 @@ export function createUsOnlineController({
     }
 
     if (liveAction === 'join') {
-      shell(`<div class="us-group-art">${Object.keys(games).map(key => gameArt(key)).join('')}</div>
+      shell(`${art}
         <h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">${joinCode ? '名前を入力して参加します。' : 'ホストから共有されたルームコードを入力して参加します。'}</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
@@ -201,34 +201,37 @@ export function createUsOnlineController({
       return;
     }
 
-    const categories = onExit ? '' : `<fieldset class="us-fieldset"><legend>ゲームを選ぶ</legend>
-      <div class="us-rounds">${Object.entries(games).map(([key, game]) =>
-        `<button type="button" class="us-deck us-round" data-action="live-category" data-category="${key}" aria-pressed="${category === key}">${game.genre}</button>`).join('')}</div></fieldset>`;
-    const heading = gameHeading(category) + categories;
-    shell(`${heading}
+    shell(`${art}<h1 class="us-page-title" tabindex="-1">Omoi Live</h1>
+      <p class="us-intro">各自の端末で同じ部屋に集まろう。</p>
       <fieldset class="us-fieldset"><legend>ルームの入り方</legend><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: 'live-create', title: '部屋を作る', description: 'ルームコードを発行してみんなを待つ' })}${modeChoiceCard({ action: 'live-join', title: '合流する', description: 'ルームコードを入力して部屋に入る' })}</div></fieldset>
       <div class="us-actions">${backToMode}</div>`, false, true);
   }
 
-  function roomLobby(v) {
-    const players = v.players.map(player => `<li><span class="us-option-text">${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
+  function gameSetup(v) {
+    if (!v.category) return '';
+    const ready = v.players.length >= 2;
+    const startButton = (label, action) => `<div class="online-room-actions">${primary(ready ? label : '2人そろったらはじめられます', action, ready ? '' : 'disabled')}</div>`;
+    if (v.category !== 'predict') return startButton(`${v.players.length}人ではじめる`, 'sync-start');
+
     const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}${value === 'everyone' ? '' : '用'}</button>`).join('');
     const lengths = [1, 5, 10].map(value => `<button class="us-deck us-round" type="button" data-rounds="${value}" aria-pressed="${rounds === value}">${value}周</button>`).join('');
-    const hostControls = !v.you.host
-      ? '<p class="us-instruction">ホストが始めるまで待ってね。</p>'
-      : v.category !== 'predict'
-      ? `<div class="online-room-actions">${primary(v.players.length >= 2 ? `${v.players.length}人ではじめる` : '2人そろったらはじめられます', 'sync-start', v.players.length >= 2 ? '' : 'disabled')}</div>`
-      : `
-         <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
-         <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
-         <div class="online-room-actions">${primary(v.players.length >= 2 ? '「なんて答える？」をはじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`;
+    return `<fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
+      <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
+      ${startButton(`「${games[v.category].title}」をはじめる`, 'start')}`;
+  }
+
+  function roomLobby(v) {
+    const players = v.players.map(player => `<li><span class="us-option-text">${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
+    const selection = v.you.host
+      ? `<fieldset class="us-fieldset"><legend>ゲームを選ぶ</legend>${gameMenu({ selected: v.category })}</fieldset>${gameSetup(v)}`
+      : `<p class="us-instruction">${v.category ? 'ホストが始めるまで待ってね。' : 'ホストがゲームを選んでいます。'}</p>`;
     shell(`<div class="us-game-heading online-lobby">
-        ${gameArt(v.category)}
-        <h1 class="us-hero-title" tabindex="-1">${games[v.category].title}</h1>
+        ${v.category ? gameArt(v.category) : ''}
+        <h1 class="us-hero-title" tabindex="-1" aria-live="polite">${games[v.category]?.title ?? 'ルームコード'}</h1>
         <p class="online-code" aria-label="ルームコード">${escape(session.roomId)}</p>
       </div>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
-      ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
+      ${selection}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
     if (v.players.length < cfg.maxPlayers) mountRoomInvite(app, session.roomId);
   }
 
@@ -339,7 +342,9 @@ export function createUsOnlineController({
       }).join('')}</ul></details></section>`
       : '';
     const hostActions = v.you.host
-      ? `${v.endedEarly ? '' : primary('もう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
+      ? `${primary('次のゲームを選ぶ', 'lobby')}
+        ${v.endedEarly ? '' : '<button class="us-secondary" data-action="continue" type="button">もう1周</button>'}
+        <button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
       : '<p class="us-helper">ホストが次を選びます。</p>';
     shell(`${resultHeading(v.category, v.endedEarly)}<p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
       ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.totalTurns * (v.players.length - 1))}
@@ -368,29 +373,37 @@ export function createUsOnlineController({
     // A peer's submission replaces the view. Stay on the same numbered choice,
     // not the first button on the page, while the player is still deciding.
     const activeControl = app.contains(document.activeElement) ? document.activeElement : null;
-    const sameScreen = next.screen === lastScreen && next.turnIndex === lastTurnIndex;
+    const newMatch = view && next.gameNumber !== view.gameNumber;
+    const sameScreen = !newMatch && next.screen === lastScreen && next.turnIndex === lastTurnIndex;
     if (!sameScreen) conditionOpen = false;
     const preserve = sameScreen && (next.mode === 'sync' || next.screen === 'lobby');
     // Replacing the textarea while another player submits interrupts Japanese
     // composition. Other players' markers don't change this form.
     const editing = sameScreen && !next.ownGuess && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
-    const starting = ['lobby', 'results', 'sync-results'].includes(view?.screen)
+    const starting = (newMatch || ['lobby', 'results', 'sync-results'].includes(view?.screen))
       && ['pick', 'sync-choose'].includes(next.screen) && next.turnIndex === 0;
-    if (['results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
-    category = next.category;
+    const gameChanged = next.category !== view?.category;
+    if (newMatch || gameChanged || ['results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
+    if (next.screen === 'lobby' && !sameScreen) {
+      audience = next.audience ?? 'everyone';
+      rounds = next.rounds ?? 1;
+    }
     view = next;
     notice = '';
-    adoptDraft();
+    adoptDraft(newMatch);
     if (announce) announcement.textContent = announce;
     if (editing) return;
     render();
     if (preserve && activeControl && !activeControl.isConnected && !dialog.open) {
       const equivalent = [...app.querySelectorAll('button, a, [tabindex]')].find(element =>
         (activeControl.id && element.id === activeControl.id) ||
-        (activeControl.matches('button') && element.matches('button') && ['action', 'syncChoice', 'deck', 'rounds']
+        (activeControl.matches('button') && element.matches('button') && ['action', 'category', 'syncChoice', 'deck', 'rounds']
           .every(key => element.dataset[key] === activeControl.dataset[key])) ||
         (activeControl.matches('a') && element.matches('a') && element.href === activeControl.href));
       (equivalent || app.querySelector('#sync-instruction'))?.focus({ preventScroll: true });
+    }
+    if (sameScreen && gameChanged && view.screen === 'lobby' && view.you.host) {
+      app.querySelector('[data-action="start"], [data-action="sync-start"]')?.scrollIntoView({ block: 'nearest' });
     }
     if (!sameScreen) {
       lastScreen = view.screen;
@@ -402,12 +415,12 @@ export function createUsOnlineController({
       else if (card) focusQuestionCard(card, false);
       else app.querySelector('#us-main h1')?.focus({ preventScroll: true });
     }
-    if (starting) openGuide(category, true);
+    if (starting) openGuide(view.category, true);
   }
 
-  function adoptDraft() {
-    if (view.screen !== 'answer' && mainDraft.turn !== -1) mainDraft = { turn: -1, choice: null, reason: '' };
-    if (view.screen !== 'guess' && guessDraft.turn !== -1) {
+  function adoptDraft(newMatch) {
+    if ((newMatch || view.screen !== 'answer') && mainDraft.turn !== -1) mainDraft = { turn: -1, choice: null, reason: '' };
+    if ((newMatch || view.screen !== 'guess') && guessDraft.turn !== -1) {
       stopRecording(true);
       guessDraft = { turn: -1, choice: null, reason: '', voice: null };
     }
@@ -422,7 +435,8 @@ export function createUsOnlineController({
   // --- Server connection ----------------------------------------------------
 
   function send(msg) {
-    socket?.send(msg);
+    // A message queued by a disconnected device belongs to the game it saw.
+    socket?.send({ ...msg, gameNumber: view?.gameNumber });
   }
 
   function connect() {
@@ -463,7 +477,7 @@ export function createUsOnlineController({
     if (!turnstileToken) { notice = 'bot 確認を完了してください。'; render(); return; }
     let res;
     try {
-      res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstileToken, category }) });
+      res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstileToken, category: null }) });
     } catch {
       notice = 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。';
       render();
@@ -494,13 +508,21 @@ export function createUsOnlineController({
     turnstileToken = '';
     saveSession({ roomId, playerId: data.playerId, name: joinName.trim() });
     lastScreen = null;
-    view = await fetchView();
-    if (view) category = view.category;
     const url = new URL(location.href);
     url.searchParams.set('room', roomId);
     history.replaceState(null, '', url);
+    // A dropped HTTP response after joining can still recover over the socket.
+    const initialView = await fetchView().catch(() => null);
     connect();
-    render();
+    if (initialView) renderView(initialView);
+    else render();
+  }
+
+  function clearRoomCode() {
+    joinCode = '';
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    history.replaceState(null, '', url);
   }
 
   function leave(message = '') {
@@ -517,11 +539,11 @@ export function createUsOnlineController({
     liveAction = null;
     mainDraft = { turn: -1, choice: null, reason: '' };
     guessDraft = { turn: -1, choice: null, reason: '', voice: null };
-    const url = new URL(location.href);
-    url.searchParams.delete('room');
-    history.replaceState(null, '', url);
-    if (message) notice = message;
-    render();
+    clearRoomCode();
+    notice = message;
+    renderEntry();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    app.querySelector('main h1')?.focus({ preventScroll: true });
   }
 
   // --- Voice recording ------------------------------------------------------
@@ -630,7 +652,7 @@ export function createUsOnlineController({
     const button = event.target.closest('button');
     if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
     if (button.dataset.action === 'show-intro') {
-      openGuide(category, true);
+      openGuide(view.category, true);
       return;
     }
     if (button.dataset.deck && view?.screen === 'lobby') { audience = button.dataset.deck; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
@@ -639,10 +661,11 @@ export function createUsOnlineController({
     if (button.dataset.answerChoice) { mainDraft.choice = button.dataset.answerChoice; render(); app.querySelector(`[data-answer-choice="${mainDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     switch (button.dataset.action) {
-      case 'live-category':
-        category = button.dataset.category;
-        renderEntry();
-        app.querySelector(`[data-category="${category}"]`)?.focus({ preventScroll: true });
+      case 'choose-game':
+        if (view?.screen === 'lobby' && view.you.host) send({ type: 'select-game', category: button.dataset.category });
+        break;
+      case 'lobby':
+        send({ type: 'lobby' });
         break;
       case 'live-create':
         liveAction = 'create';
@@ -659,6 +682,7 @@ export function createUsOnlineController({
         app.querySelector('#online-name')?.focus({ preventScroll: true });
         break;
       case 'back-to-live-action':
+        if (liveAction === 'join') clearRoomCode();
         liveAction = null;
         notice = '';
         renderEntry();
@@ -668,7 +692,7 @@ export function createUsOnlineController({
           active = false;
           liveAction = null;
           notice = '';
-          onExit(category);
+          onExit();
         }
         break;
       case 'create-room':
@@ -752,12 +776,7 @@ export function createUsOnlineController({
 
   return {
     isActive: () => active,
-    enter({ action = null, roomCode = '', keepNotice = false, category: selected } = {}) {
-      try {
-        if (!selected && onExit && !roomCode) selected = sessionStorage.getItem('omoi-for-us:live-category');
-        if (selected) sessionStorage.setItem('omoi-for-us:live-category', selected);
-      } catch { /* Keep the choice in memory. */ }
-      category = Object.hasOwn(games, selected) ? selected : 'predict';
+    enter({ action = null, roomCode = '', keepNotice = false } = {}) {
       active = true;
       liveAction = action;
       if (roomCode) joinCode = roomCode.trim().toUpperCase();
@@ -772,17 +791,15 @@ export function createUsOnlineController({
     async tryResume() {
       let saved = null;
       try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { /* No saved session. */ }
-      if (!saved?.roomId || !saved?.playerId) return false;
+      if (!saved?.roomId || !saved?.playerId || saved.roomId !== joinCode) return false;
       ensureConfig();
       session = saved;
-      view = await fetchView();
-      if (view) {
+      const initialView = await fetchView();
+      if (initialView) {
         active = true;
-        category = view.category;
-        joinName = view.you?.name || saved.name || '';
-        adoptDraft();
+        joinName = initialView.you?.name || saved.name || '';
         connect();
-        render();
+        renderView(initialView);
         return true;
       }
       saveSession(null);

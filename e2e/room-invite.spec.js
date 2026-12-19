@@ -5,12 +5,15 @@ test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 for (const series of ['couples', 'us', 'online']) {
   test(`${series}: a shared link opens the same room without the host's other URL parameters`, async ({ page: host, context }) => {
     await host.goto(`/${series}/?personal=hidden#private`);
-    if (series === 'us') await host.getByRole('button', { name: /ひとりじめ/ }).click();
     if (series !== 'online') await host.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
     await host.getByRole('button', { name: /部屋を作る/ }).click();
     await host.getByPlaceholder('あなたの名前').fill('はな');
     await host.getByRole('button', { name: '部屋を作る' }).click();
     const code = await host.locator('.online-code').innerText();
+    if (series !== 'couples') {
+      await host.locator('[data-action="choose-game"][data-category="solo"]').click();
+      await expect(host.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
+    }
     const button = host.getByRole('button', { name: '招待リンクを共有' });
     const input = host.getByRole('textbox', { name: '招待リンク' });
     await host.evaluate(() => {
@@ -46,6 +49,6 @@ for (const series of ['couples', 'us', 'online']) {
     await expect(guest.locator('.online-code')).toHaveText(code);
     await expect(host.getByText('そら', { exact: true })).toBeVisible();
     if (series === 'couples') await expect(button).toHaveCount(0);
-    if (series === 'us') await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
+    else await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
   });
 }

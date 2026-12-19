@@ -26,6 +26,56 @@ test('the selected category belongs to the room, and only its host can start', (
   assert.throws(() => joinRoom(room, '追加'), /すでに/);
 });
 
+test('an unselected room waits for its host to choose a game in the lobby', () => {
+  const room = lobby(null, 2);
+  assert.equal(view(room).category, null);
+  assert.equal(view(room).gameNumber, 0);
+  assert.equal(send(room, 'start', 'p1', { audience: 'everyone', rounds: 1 }), false);
+  assert.equal(send(room, 'sync-start'), false);
+  assert.equal(send(room, 'select-game', 'p2', { category: 'solo' }), false);
+  assert.equal(send(room, 'select-game', 'p1', { category: 'unknown' }), false);
+  for (const category of ['predict', null, 'solo']) {
+    assert.equal(send(room, 'select-game', 'p1', { category }), true);
+    assert.equal(view(room, 'p2').category, category);
+  }
+  assert.equal(send(room, 'sync-start'), true);
+  assert.equal(view(room).gameNumber, 1);
+  assert.equal(send(room, 'select-game', 'p1', { category: 'split' }), false);
+  assert.equal(send(room, 'lobby'), false);
+});
+
+test('switching from solo to split keeps the players but discards picks and rejects stale messages', () => {
+  let room = lobby('solo', 2);
+  room.players.forEach(player => { player.online = true; });
+  const { players } = view(room);
+  send(room, 'sync-start');
+  send(room, 'sync-finish');
+  send(room, 'sync-again');
+  const { match, gameNumber } = view(room);
+  assert.equal(gameNumber, 2);
+  assert.equal(pick(room, 'p2', 1), true);
+  send(room, 'sync-finish');
+  assert.equal(send(room, 'lobby', 'p2'), false);
+  assert.equal(send(room, 'lobby'), true);
+  assert.equal(room.game, null);
+  assert.equal(view(room, 'p2').category, null);
+  assert.equal(view(room).screen, 'lobby');
+  assert.equal(view(room).picks, undefined);
+  room = JSON.parse(JSON.stringify(room));
+  send(room, 'select-game', 'p1', { category: 'split' });
+  assert.equal(send(room, 'sync-start'), true);
+  const next = view(room, 'p2');
+  assert.deepEqual(next.players, players);
+  assert.equal(next.category, 'split');
+  assert.equal(next.gameNumber, gameNumber + 1);
+  assert.ok(next.match > match);
+  assert.equal(send(room, 'sync-finish', 'p1', { gameNumber }), false);
+  assert.equal(send(room, 'sync-submit', 'p2', { match, choice: 1 }), false);
+  assert.deepEqual(view(room).submittedIds, []);
+  assert.equal(pick(room, 'p2', 0), true);
+  assert.equal(view(room).picks, null);
+});
+
 test('only unique picks score, submissions stay private, and stale clicks cannot change a result', () => {
   let room = lobby('solo', 4);
   send(room, 'sync-start');

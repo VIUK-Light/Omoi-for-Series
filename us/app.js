@@ -3,13 +3,15 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-art-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=us-art-1';
+import { createUsOnlineController } from './us-online.mjs?v=us-room-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-art-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, showGameModes } from './menu.mjs?v=us-art-1';
+import { tabState } from '../shared/tab-state.mjs';
+import { isSyncGame } from '../shared/us-sync-round.mjs';
+import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=us-room-1';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-art-1';
+import { createTogetherCards } from './play-together.mjs?v=us-room-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -34,7 +36,17 @@ let cards = [];
 let game = null;
 let parkedGame = null;
 let together = null;
-let selectedGame = null;
+// Shared-device rounds keep private picks in memory. Only the device, group
+// size and prediction setup may be restored between different games.
+const offlineState = tabState('omoi-for-us:offline:v1');
+const savedSetup = playMode === 'offline' ? offlineState.read() : null;
+let selectedGame = playMode === 'offline' && savedSetup?.picker !== true ? 'predict' : null;
+let groupSize = [2, 3, 4, 5, 6].includes(savedSetup?.count) ? savedSetup.count : null;
+function useGroupSize(count) {
+  groupSize = count;
+  names = Array.from({ length: count }, (_, index) => `プレイヤー${index + 1}`);
+}
+if (groupSize) useGroupSize(groupSize);
 const defaultFinishCopy = dialog.querySelector('p').textContent;
 let loadState = 'loading';
 let loadError = '';
@@ -43,7 +55,10 @@ let notice = '';
 let storageAvailable = true;
 function savePlayMode() {
   try {
-    if (playMode && !(playMode === 'offline' && parkedGame)) sessionStorage.setItem(MODE_KEY, playMode);
+    offlineState.write(playMode === 'offline'
+      ? { picker: selectedGame !== 'predict', count: groupSize, parked: Boolean(parkedGame) }
+      : null);
+    if (playMode) sessionStorage.setItem(MODE_KEY, playMode);
     else sessionStorage.removeItem(MODE_KEY);
   } catch { /* Play mode still lives in memory for this tab. */ }
 }
@@ -53,8 +68,8 @@ const online = createUsOnlineController({
   dialog,
   announcement,
   getCards: () => cards,
-  onExit: category => {
-    selectedGame = category;
+  onExit: () => {
+    selectedGame = null;
     playMode = null;
     savePlayMode();
     render(true);
@@ -69,13 +84,13 @@ const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12
 const minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
 function header(active) {
-  const help = together || playMode === 'offline' ? guideButton : '<a class="us-text-link" href="howto.html">遊び方</a>';
+  const help = selectedGame ? guideButton : '<a class="us-text-link" href="howto.html">遊び方</a>';
   const tools = active ? sessionTools(together ? together.progress : progress()) : '';
   return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span>${playMode === 'live' ? ' <span class="brand-live">Live</span>' : ''}</a>${help}${tools}</header>`;
 }
 function notices() { return !together && notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
-  const category = together?.category ?? (playMode === 'offline' || game ? 'predict' : null);
+  const category = selectedGame;
   if (category) app.dataset.game = category;
   else delete app.dataset.game;
   const previous = app.querySelector('#question-card');
@@ -115,9 +130,9 @@ function readSavedGame() {
   if (restored) {
     const otherDeck = isUsDeck(queryDeck) && restored.audience !== queryDeck;
     // A fresh visit shouldn't expose a previous answer on a shared screen.
-    if (roomParam || otherDeck || playMode !== 'offline') {
+    if (roomParam || otherDeck || selectedGame !== 'predict' || savedSetup?.parked) {
       parkedGame = restored;
-      names = restored.players.map(player => player.name);
+      if (!groupSize) names = restored.players.map(player => player.name);
       rounds = [1, 3, 5].includes(restored.initialRounds) ? restored.initialRounds : DEFAULT_ROUNDS;
       if (roomParam || playMode === 'live') return;
       if (!otherDeck) {
@@ -125,11 +140,13 @@ function readSavedGame() {
         return;
       }
       playMode = 'offline';
+      selectedGame = 'predict';
       const label = DECK_LABELS[restored.audience];
       notice = `「${label}」のゲームが残っています。前のゲームへ戻るか、新しいゲームをはじめられます。`;
       return;
     }
     game = restored;
+    groupSize = game.players.length;
     audience = game.audience;
     names = game.players.map(player => player.name);
     rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
@@ -151,10 +168,15 @@ function saveGame() {
 }
 
 function modeChoice() {
-  shell(`${gameMenu()}
+  const picker = playMode === 'offline';
+  const content = picker
+    ? `<h1 class="us-hero-title us-menu-title" tabindex="-1">ゲームを選ぶ<span>この端末${groupSize ? '・' + groupSize + '人' : ''}</span></h1>
+       ${gameMenu()}
+       <div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← 端末を選び直す</button></div>`
+    : welcome();
+  shell(`${content}
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}
     <a class="series-return" href="../">シリーズ選択へ戻る</a>`);
-  if (selectedGame) showGameModes(app, selectedGame);
 }
 
 function setup() {
@@ -177,7 +199,7 @@ function setup() {
     ${ready ? `<p class="us-goal" aria-live="polite">全${total}問中、${majority(total)}点で勝ち！</p>
       ${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}
       <div class="us-start">${primary('はじめる', 'start')}</div>` : ''}
-    <div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>`);
+    <div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-games" type="button">← ゲームを選び直す</button></div>`);
 }
 
 function chooseSetting(key, value) {
@@ -187,7 +209,7 @@ function chooseSetting(key, value) {
 
   // Editing an earlier answer keeps the remaining choices intact.
   const advance = setupStep === key;
-  if (advance) setupStep = { deck: 'people', people: 'rounds', rounds: 'ready' }[key];
+  if (advance) setupStep = { deck: groupSize ? 'rounds' : 'people', people: 'rounds', rounds: 'ready' }[key];
   setupError = '';
   render();
   const selected = app.querySelector(`[data-${key}="${value}"]`);
@@ -237,7 +259,12 @@ function results() {
   const questions = game.completedTurns.length ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${game.completedTurns.map(turn => `<li><strong>${escape(game.players.find(player => player.id === turn.playerId).name)}</strong><p>${escape(cards.find(card => card.id === turn.questionId).prompt)}</p></li>`).join('')}</ul></details></section>` : '';
   shell(`${resultHeading('predict', game.endedEarly)}<p class="us-intro">${game.endedEarly ? `${game.completedTurns.length}問を終えました。` : `${game.rounds}周、全${game.completedTurns.length}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
     ${game.scoredTurns && !game.endedEarly ? teamResult(game.teamPoints, game.scoredTurns) : game.scoredTurns ? `<p class="us-goal">${game.scoredTurns}問中${game.teamPoints}点</p>` : ''}
-    ${questions}<div class="us-actions">${game.endedEarly ? primary('もう一度', 'again') : `${primary('残りの問いでもう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">最初からもう一度</button>`}<button class="us-text-button" data-action="setup" type="button">メンバー・種類・周回数を変える</button><button class="us-text-button" data-action="exit-results" type="button">あそびかたに戻る</button></div>`);
+    ${questions}<div class="us-actions">
+      ${primary('次のゲームを選ぶ', 'back-to-games')}
+      ${game.endedEarly ? '' : '<button class="us-secondary" data-action="continue" type="button">残りの問いでもう1周</button>'}
+      <button class="us-secondary" data-action="again" type="button">最初からもう一度</button>
+      <button class="us-text-button" data-action="setup" type="button">メンバー・種類・周回数を変える</button>
+    </div>`);
 }
 
 function render(moveFocus = false) {
@@ -248,7 +275,7 @@ function render(moveFocus = false) {
   else if (loadState === 'error') shell(`<h1 class="us-page-title" tabindex="-1">問いを読み込めませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions">${primary('もう一度読み込む', 'retry')}</div>`);
   else if (together) shell(together.render(), together.active);
   else if (!game) {
-    if (playMode === null) modeChoice();
+    if (!selectedGame) modeChoice();
     else setup();
   }
   else if (game.screen === 'results') results();
@@ -275,18 +302,28 @@ function act(action) {
   render(true);
   if (action.type === 'PASS') announcement.textContent = '同じ主役で、新しい問いを引きました。';
 }
-function exitTogether() {
-  const category = together.category;
+function returnToGames() {
+  const previous = selectedGame;
+  selectedGame = null;
   together = null;
+  if (game) {
+    game = null;
+    saveGame();
+  }
   if (dialog.open) dialog.close();
+  setupStep = 'deck';
+  setupError = '';
+  if (groupSize) useGroupSize(groupSize);
+  savePlayMode();
   render(true);
-  app.querySelector(`[data-action="choose-sync"][data-category="${category}"]`)?.focus();
+  app.querySelector(`[data-action="choose-game"][data-category="${previous}"]`)?.focus({ preventScroll: true });
 }
 window.addEventListener('pagehide', () => {
   closeGuide();
   // Do not restore a private vote from the back/forward cache.
   if (together) {
     together = null;
+    selectedGame = null;
     render();
   }
 });
@@ -308,6 +345,10 @@ document.addEventListener('click', event => {
   }
   if (together && button.dataset.action?.startsWith('sync-')) {
     if (!together.handle(button)) return;
+    if (button.dataset.action === 'sync-start') {
+      useGroupSize(together.count);
+      savePlayMode();
+    }
     const count = button.dataset.count;
     render(!count);
     if (button.dataset.action === 'sync-ready' && together.firstPick) openGuide(together.category);
@@ -322,26 +363,21 @@ document.addEventListener('click', event => {
   if (button.dataset.choice && game) { act({ type: 'ANSWER', choice: button.dataset.choice }); return; }
   switch (button.dataset.action) {
     case 'choose-game': {
-      const key = button.dataset.category;
-      selectedGame = selectedGame === key ? null : key;
-      showGameModes(app, selectedGame);
-      button.focus({ preventScroll: true });
-      button.closest('.us-game-item').scrollIntoView({ block: 'nearest' });
+      if (playMode !== 'offline' || game || loadState !== 'ready') break;
+      selectedGame = button.dataset.category;
+      if (isSyncGame(selectedGame)) {
+        together = createTogetherCards(selectedGame, { primary, escape }, groupSize ?? 4);
+      }
+      announcement.textContent = '';
+      savePlayMode();
+      render(true);
       break;
     }
-    case 'choose-sync':
-      if (!game && loadState === 'ready') {
-        together = createTogetherCards(button.dataset.category, { primary, escape });
-        announcement.textContent = '';
-        savePlayMode();
-        render(true);
-      }
-      break;
     case 'choose-live':
       if (!game) {
         playMode = 'live';
         savePlayMode();
-        online.enter({ category: button.dataset.category });
+        online.enter();
       }
       break;
     case 'choose-offline':
@@ -353,7 +389,7 @@ document.addEventListener('click', event => {
       break;
     case 'back-to-mode':
       if (!game) {
-        selectedGame = 'predict';
+        selectedGame = null;
         setupStep = 'deck';
         audience = isUsDeck(queryDeck) ? queryDeck : null;
         playMode = null;
@@ -377,32 +413,29 @@ document.addEventListener('click', event => {
         parkedGame = null;
         const url = new URL(location.href); url.searchParams.set('deck', audience); history.replaceState(null, '', url);
         names = game.players.map(player => player.name);
+        groupSize = names.length;
         setupError = ''; notice = ''; savePlayMode(); saveGame(); render(true);
         openGuide('predict');
       } catch (error) { setupError = error.message; render(); }
       break;
+    case 'back-to-games':
+      if (!together?.active && (!game || game.screen === 'results')) returnToGames();
+      break;
     case 'setup':
-    case 'exit-results':
       if (game?.screen === 'results') {
         game = null;
-        parkedGame = null;
-        setupStep = 'deck';
-        audience = isUsDeck(queryDeck) ? queryDeck : null;
+        setupStep = 'ready';
         notice = '';
         saveGame();
-        if (button.dataset.action === 'exit-results') {
-          selectedGame = 'predict';
-          playMode = null;
-          savePlayMode();
-        }
         render(true);
-        app.querySelector('[data-action="choose-offline"]')?.focus();
       }
       break;
     case 'resume':
       if (parkedGame && !game) {
         game = parkedGame; parkedGame = null; audience = game.audience;
         playMode = 'offline';
+        selectedGame = 'predict';
+        groupSize = game.players.length;
         savePlayMode();
         names = game.players.map(player => player.name);
         rounds = [1, 3, 5].includes(game.initialRounds) ? game.initialRounds : DEFAULT_ROUNDS;
@@ -419,7 +452,6 @@ document.addEventListener('click', event => {
     case 'continue': act({ type: 'CONTINUE' }); break;
     case 'pass': act({ type: 'PASS' }); break;
     case 'finish':
-      if (together && !together.active) return exitTogether();
       if (together || (game && game.screen !== 'results')) {
         if (together) dialog.querySelector('p').textContent = '選択と得点を消して、ゲーム一覧に戻ります。';
         closeSessionTools(app);
@@ -427,7 +459,7 @@ document.addEventListener('click', event => {
       }
       break;
     case 'confirm-finish':
-      if (together) return exitTogether();
+      if (together) return returnToGames();
       dialog.close(); act({ type: 'FINISH' }); break;
     case 'cancel-finish': dialog.close(); break;
     case 'retry': load(); break;
@@ -448,7 +480,7 @@ async function load() {
       render();
       return;
     }
-    const resumedOnline = isReloadNavigation() ? await online.tryResume() : false;
+    const resumedOnline = playMode === 'live' && isReloadNavigation() && await online.tryResume();
     if (resumedOnline) {
       playMode = 'live';
       savePlayMode();

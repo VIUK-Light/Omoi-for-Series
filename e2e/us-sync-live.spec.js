@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 const { readGuide, skipGuide } = require('./us-guide');
 
 const action = (page, name) => page.locator(`button[data-action="${name}"]`);
+const game = (page, category) => page.locator(`[data-action="choose-game"][data-category="${category}"]`);
 const option = (page, index) => page.locator(`[data-sync-choice="${index}"]`);
 
 async function player(browser, path) {
@@ -14,22 +15,23 @@ async function player(browser, path) {
 
 async function syncRoom(browser, baseURL, count, category) {
   const host = await player(browser, `${baseURL}/us/`);
-  await host.locator(`[data-action="choose-game"][data-category="${category}"]`).click();
-  await host.locator(`[data-action="choose-live"][data-category="${category}"]`).click();
-  await expect(action(host, 'show-intro')).toBeVisible();
+  const live = action(host, 'choose-live');
+  await live.click();
+  await expect(action(host, 'live-create')).toBeVisible();
   await host.reload();
-  await expect(host.locator('h1')).toHaveText(category === 'solo' ? 'ひとりじめ' : 'ぴったり半分');
+  await expect(host.locator('h1')).toHaveText('Omoi Live');
   await action(host, 'back-to-mode').click();
-  const live = host.locator(`[data-action="choose-live"][data-category="${category}"]`);
   await expect(live).toBeFocused();
   await live.click();
-  await action(host, 'show-intro').click();
-  await readGuide(host);
   await action(host, 'live-create').click();
   await host.getByPlaceholder('あなたの名前').fill('そら');
   await action(host, 'create-room').click();
   const room = await host.locator('.online-code').innerText();
+  await game(host, category).click();
+  await expect(game(host, category)).toHaveAttribute('aria-pressed', 'true');
   await expect(action(host, 'sync-start')).toBeDisabled();
+  await action(host, 'show-intro').click();
+  await readGuide(host);
   const join = async (name, path) => {
     const page = await player(browser, `${baseURL}/${path}/?room=${room}`);
     await expect(page.locator('.us-group-art img')).toHaveCount(3);
@@ -112,4 +114,35 @@ test('split shows exactly one player no target and awards a team win after five 
   await action(host, 'sync-again').click();
   await skipGuide(host, guest);
   await expect(guest.locator('.us-progress')).toContainText('0点');
+});
+
+test('an early finish keeps the same sockets and seats for the next game', async ({ browser, baseURL }) => {
+  const [host, guest] = await syncRoom(browser, baseURL, 2, 'solo');
+  const pages = [host, guest];
+  const session = page => page.evaluate(() => JSON.parse(sessionStorage.getItem('omoi-for-us:online:v1')));
+  const seats = await Promise.all(pages.map(session));
+  const connections = [];
+  for (const page of pages) page.on('websocket', socket => connections.push(socket.url()));
+
+  await option(guest, 0).click();
+  await expect(guest.locator('#sync-instruction')).toContainText('1 / 2');
+  await host.getByRole('button', { name: 'ゲームメニュー' }).click();
+  await action(host, 'finish').click();
+  await action(host, 'confirm-finish').click();
+  await expect(guest.locator('h1')).toHaveText('ここまでの結果');
+  await expect(action(guest, 'lobby')).toHaveCount(0);
+  await host.getByRole('button', { name: '次のゲームを選ぶ' }).click();
+  for (const page of pages) {
+    await expect(page.locator('.online-code')).toHaveText(seats[0].roomId);
+    await expect(page.locator('.online-players .us-option-text')).toHaveText(['そら', 'うみ']);
+    await expect(page.locator('.online-players .offline')).toHaveCount(0);
+  }
+  await game(host, 'predict').click();
+  await expect(guest.locator('h1')).toHaveText('なんて答える？');
+  await action(host, 'start').click();
+  await skipGuide(host, guest);
+  await expect(host.locator('[data-pick]')).toHaveCount(5);
+  await expect(guest.locator('.us-progress')).toContainText('そらの番');
+  expect(await Promise.all(pages.map(session))).toEqual(seats);
+  expect(connections).toEqual([]);
 });
