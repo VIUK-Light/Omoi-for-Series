@@ -260,17 +260,19 @@ function choiceButton({ group, value, label, description, selected }) {
   return `<button class="choice-card${selected ? " is-selected" : ""}" ${dataAttribute} type="button" aria-pressed="${selected}"><span class="choice-copy"><strong>${escapeHtml(label)}</strong>${description ? `<small>${escapeHtml(description)}</small>` : ""}</span><span class="choice-mark" aria-hidden="true"></span></button>`;
 }
 
+const seriesReturn = '<a class="series-return" href="../">シリーズ選択へ戻る</a>';
+
 function renderUnpublished() {
   const devPreview = isDevelopmentHost(window.location) && loadState === "preview-empty";
   const title = devPreview ? "開発プレビュー" : "公開準備中です";
   const description = devPreview
     ? "審査済みの質問データがありません。"
     : "質問データの確認が終わるまで利用できません。";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ一覧へ戻る</a></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ選択へ戻る</a></main>${footer()}</div>`;
 }
 
 function renderEmptyPreview() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p>${seriesReturn}</main>${footer()}</div>`;
 }
 
 function modeControls({ includeStyle = true, live = false } = {}) {
@@ -297,7 +299,7 @@ function loadingNoticeMarkup(pool) {
 }
 
 function renderPlayModeChoice() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.adultOnly ? `<p class="page-intro">${series.setupCopy}</p>` : ""}<section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: series.adultOnly ? "ふたりの答えを同時に開く" : "質問カード・ふたりクイズ" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.adultOnly ? `<p class="page-intro">${series.setupCopy}</p>` : ""}<section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: series.adultOnly ? "ふたりの答えを同時に開く" : "質問カード・ふたりクイズ" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section>${seriesReturn}</main>${footer()}</div>`;
 }
 
 function renderLiveActionChoice() {
@@ -371,7 +373,7 @@ function renderSelection() {
   const canStart = loadState === "ready" && pool.length > 0;
   const backLink = supportsLive
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
-    : "";
+    : seriesReturn;
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${backLink}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
 }
 

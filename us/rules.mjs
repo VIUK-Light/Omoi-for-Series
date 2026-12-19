@@ -81,6 +81,7 @@ export function openGuide(key, live = false) {
   let step = 0;
   const dialog = document.createElement('dialog');
   dialog.className = 'us-guide';
+  dialog.dataset.game = key;
   dialog.setAttribute('aria-label', '遊び方');
 
   function render(back = false) {
@@ -91,9 +92,6 @@ export function openGuide(key, live = false) {
       : `<p>${detail}</p>`;
     dialog.innerHTML = `<div class="us-rule-card">
         <div class="us-rule-meta">
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-            <path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/>
-          </svg>
           <span>遊び方　${step + 1} / ${steps.length}</span>
           ${last ? '' : '<button type="button" class="us-text-button" data-action="intro-skip">説明をスキップ</button>'}
         </div>

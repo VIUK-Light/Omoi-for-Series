@@ -16,6 +16,16 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Deep' })).toBeVisible();
 });
 
+test('each series entry has a direct way back to the series selection', async ({ page }) => {
+  for (const series of ['couples', 'us', 'adults', 'self-care']) {
+    await page.goto(`/${series}/`);
+    const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
+    await expect(back).toHaveAttribute('href', '../');
+    await back.click();
+    await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
+  }
+});
+
 test('Self-Care shows its question card heading', async ({ page }) => {
   await page.goto('/self-care/');
   await expect(page.getByRole('heading', { level: 1, name: 'セルフケア向けの質問カード', exact: true })).toBeVisible();

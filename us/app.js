@@ -1,15 +1,15 @@
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
+import { gameCardMarkup } from './card-view.mjs?v=us-art-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=us-menu-2';
+import { createUsOnlineController } from './us-online.mjs?v=us-art-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
-import { gameHeading, gameMenu, showGameModes } from './menu.mjs?v=us-menu-2';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-art-1';
+import { gameArt, gameHeading, resultHeading, gameMenu, showGameModes } from './menu.mjs?v=us-art-1';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-menu-2';
+import { createTogetherCards } from './play-together.mjs?v=us-art-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -75,6 +75,9 @@ function header(active) {
 }
 function notices() { return !together && notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
+  const category = together?.category ?? (playMode === 'offline' || game ? 'predict' : null);
+  if (category) app.dataset.game = category;
+  else delete app.dataset.game;
   const previous = app.querySelector('#question-card');
   const template = document.createElement('template');
   template.innerHTML = `${header(active)}<main id="us-main"${active ? ' class="us-session"' : ''}>${content}${notices()}</main>`;
@@ -150,7 +153,7 @@ function saveGame() {
 function modeChoice() {
   shell(`${gameMenu()}
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}
-    <a class="us-series-link" href="../">シリーズ選択へ戻る</a>`);
+    <a class="series-return" href="../">シリーズ選択へ戻る</a>`);
   if (selectedGame) showGameModes(app, selectedGame);
 }
 
@@ -211,7 +214,8 @@ function questionScreen() {
   const choosing = game.screen === 'choose';
   const card = currentCard(game, cards);
   if (game.screen === 'handoff') {
-    shell(`<h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
+    shell(`<div class="us-turn-art">${gameArt('predict', 'private')}</div>
+      <h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
       <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、予想を始めてください。</p>
       <div class="us-actions us-handoff-actions">${primary('予想をはじめる', 'receive')}
         <button class="us-text-button" data-action="reselect" type="button">渡す前に答え直す</button>
@@ -222,8 +226,7 @@ function questionScreen() {
     ? `${escape(mainPlayer(game).name)}さんだけが画面を見て答えてね`
     : `${escape(mainPlayer(game).name)}さんの答えをみんなで予想しよう`;
   shell(`<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
-    <div class="us-actions">${choosing ? '' : `<div class="us-predictions">${card.options.map((option, i) => primary(`${escape(option.text)}と予想`, 'reveal', `data-prediction="${i + 1}"`)).join('')}</div>`}
-    <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
+    <div class="us-actions"><button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
 }
 function revealScreen() {
   const next = game.turnIndex + 1 === totalTurns(game) ? '結果を見る' : (game.turnIndex + 1) % game.players.length === 0 ? '次の周へ' : '次の人へ';
@@ -232,7 +235,7 @@ function revealScreen() {
 }
 function results() {
   const questions = game.completedTurns.length ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${game.completedTurns.map(turn => `<li><strong>${escape(game.players.find(player => player.id === turn.playerId).name)}</strong><p>${escape(cards.find(card => card.id === turn.questionId).prompt)}</p></li>`).join('')}</ul></details></section>` : '';
-  shell(`<h1 class="us-page-title" tabindex="-1">${game.endedEarly ? 'ここまでの結果' : '今回の結果'}</h1><p class="us-intro">${game.endedEarly ? `${game.completedTurns.length}問を終えました。` : `${game.rounds}周、全${game.completedTurns.length}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
+  shell(`${resultHeading('predict', game.endedEarly)}<p class="us-intro">${game.endedEarly ? `${game.completedTurns.length}問を終えました。` : `${game.rounds}周、全${game.completedTurns.length}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
     ${game.scoredTurns && !game.endedEarly ? teamResult(game.teamPoints, game.scoredTurns) : game.scoredTurns ? `<p class="us-goal">${game.scoredTurns}問中${game.teamPoints}点</p>` : ''}
     ${questions}<div class="us-actions">${game.endedEarly ? primary('もう一度', 'again') : `${primary('残りの問いでもう1周', 'continue')}<button class="us-secondary" data-action="again" type="button">最初からもう一度</button>`}<button class="us-text-button" data-action="setup" type="button">メンバー・種類・周回数を変える</button><button class="us-text-button" data-action="exit-results" type="button">あそびかたに戻る</button></div>`);
 }
@@ -241,7 +244,7 @@ function render(moveFocus = false) {
   if (online.isActive()) return;
   app.setAttribute('aria-busy', String(loadState === 'loading'));
   if (loadState === 'loading') shell('<h1 class="us-page-title" tabindex="-1">問いを読み込んでいます。</h1>');
-  else if (loadState === 'unpublished') shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ一覧へ</a></div>');
+  else if (loadState === 'unpublished') shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ選択へ戻る</a></div>');
   else if (loadState === 'error') shell(`<h1 class="us-page-title" tabindex="-1">問いを読み込めませんでした。</h1><p class="us-error" role="alert">${escape(loadError)}</p><div class="us-actions">${primary('もう一度読み込む', 'retry')}</div>`);
   else if (together) shell(together.render(), together.active);
   else if (!game) {
