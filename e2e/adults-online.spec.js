@@ -41,7 +41,14 @@ async function join(guest, code, invite = false) {
     await guest.getByLabel('ルームコード').fill(code.toLowerCase());
   }
   await guest.getByLabel('あなたの名前').fill('あき');
-  await action(guest, 'start-live-join').click();
+  const submit = action(guest, 'start-live-join');
+  await expect(submit).toBeEnabled();
+  await expect(submit).toBeInViewport({ ratio: 1 });
+  const [joined] = await Promise.all([
+    guest.waitForResponse(response => response.url().endsWith('/api/room/join') && response.request().method() === 'POST'),
+    submit.click(),
+  ]);
+  expect(joined.ok()).toBeTruthy();
   await expect(action(guest, 'online-ready')).toBeEnabled();
 }
 

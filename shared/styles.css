@@ -254,6 +254,12 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .online-start-controls .selection-note { margin-bottom: 6px; text-align: left; }
 .online-start-controls label { display: block; margin-top: 0; }
 .live-check { display: flex; justify-content: center; min-width: 0; }
+@media (max-width: 480px) {
+  /* Fit the name, invitation code, verification frame and join action together. */
+  body[data-audience="adults"] .live-join { padding-block: 24px; }
+  body[data-audience="adults"] .live-join .live-check { min-height: 65px; }
+  body[data-audience="adults"] .live-join .page-intro { margin-top: 10px; }
+}
 .online-tag { border-radius: 999px; flex: none; font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 9px; }
 .online-tag.host { background: #eef1fb; color: #2947ef; }
 .online-tag.you { background: #2d2c29; color: #fff; }
