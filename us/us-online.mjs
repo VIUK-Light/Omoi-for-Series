@@ -5,9 +5,9 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=us-room-1';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-2';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-art-1';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-room-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
 import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-art-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
@@ -134,10 +134,6 @@ export function createUsOnlineController({
 
   // --- Screens ----------------------------------------------------------------
 
-  function modeChoiceCard({ action, title, description }) {
-    return `<button class="choice-card mode-card" data-action="${action}" type="button"><span class="choice-copy"><strong>${escape(title)}</strong><small>${escape(description)}</small></span><span class="mode-card-arrow" aria-hidden="true">→</span></button>`;
-  }
-
   async function mountTurnstileForUs(action) {
     turnstileSiteKey = await fetchSiteKey(API_BASE);
     let enabled = false;
@@ -201,9 +197,11 @@ export function createUsOnlineController({
       return;
     }
 
-    shell(`${art}<h1 class="us-page-title" tabindex="-1">Omoi Live</h1>
-      <p class="us-intro">各自の端末で同じ部屋に集まろう。</p>
-      <fieldset class="us-fieldset"><legend>ルームの入り方</legend><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: 'live-create', title: '部屋を作る', description: 'ルームコードを発行してみんなを待つ' })}${modeChoiceCard({ action: 'live-join', title: '合流する', description: 'ルームコードを入力して部屋に入る' })}</div></fieldset>
+    shell(`<h1 class="us-hero-title us-menu-title" tabindex="-1">Omoi Live</h1>
+      <div class="us-modes" role="group" aria-label="ルームの入り方">
+        <button type="button" data-action="live-create"><strong>部屋を作る</strong><span>みんなを招待する</span></button>
+        <button type="button" data-action="live-join"><strong>合流する</strong><span>ルームコードで参加</span></button>
+      </div>
       <div class="us-actions">${backToMode}</div>`, false, true);
   }
 
