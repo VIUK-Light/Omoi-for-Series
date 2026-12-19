@@ -12,6 +12,7 @@ export function installSeriesGuide(app) {
   <article class="howto-content" tabindex="0"></article>`;
   const content = dialog.querySelector("article");
   let opener;
+  let returning = false;
 
   async function loadGuide() {
     content.innerHTML = '<p role="status">読み込んでいます…</p>';
@@ -46,10 +47,25 @@ export function installSeriesGuide(app) {
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     // Browser Back should close the guide, just like the visible return button.
-    if (!history.state?.seriesGuide) history.pushState({ ...history.state, seriesGuide: true }, "");
+    try {
+      if (!history.state?.seriesGuide) history.pushState({ ...history.state, seriesGuide: true }, "");
+    } catch { /* Keep the guide usable if history changes are blocked. */ }
     open(link);
   });
+
+  // Keep the guide open until Back has actually completed. A history.back()
+  // queued after close could otherwise interrupt an immediate reload.
+  function requestReturn(event) {
+    event.preventDefault();
+    if (returning) return;
+    if (!history.state?.seriesGuide) return dialog.close();
+    returning = true;
+    history.back();
+  }
+  dialog.addEventListener("submit", requestReturn);
+  dialog.addEventListener("cancel", requestReturn);
   window.addEventListener("popstate", event => {
+    returning = false;
     const link = app.querySelector("a[data-series-guide]");
     if (event.state?.seriesGuide && link) open(link);
     else dialog.close();
@@ -58,6 +74,5 @@ export function installSeriesGuide(app) {
     if (dialog.open) return;
     dialog.remove();
     opener?.focus({ preventScroll: true });
-    if (history.state?.seriesGuide) history.back();
   });
 }

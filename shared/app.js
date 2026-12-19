@@ -14,7 +14,7 @@ import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "
 import { createAdultsOnline } from "./adults-online.mjs?v=3";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { tabState } from "./tab-state.mjs";
-import { installSeriesGuide } from "./series-guide.mjs";
+import { installSeriesGuide } from "./series-guide.mjs?v=2";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
