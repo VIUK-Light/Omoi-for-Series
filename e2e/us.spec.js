@@ -47,7 +47,7 @@ test('the hub has one Us entry and keeps the other three series', async ({ page 
   await page.goto('/');
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
-  await expect(page.getByRole('heading', { name: /みんなで、何して遊ぶ？/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: '端末を選ぶ' })).toBeVisible();
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
   await expect(page.locator('[data-action="choose-game"]')).toHaveCount(0);
   await choosePredict(page);
@@ -529,7 +529,7 @@ test('a fresh navigation does not restore a saved play mode', async ({ page }) =
   await choosePredict(page);
   // Fresh navigation (not a reload) must not auto-jump into the saved choice.
   await page.goto('/us/');
-  await expect(page.getByRole('heading', { name: /みんなで、何して遊ぶ？/ })).toBeVisible();
+  await expect(page.getByRole('group', { name: '端末を選ぶ' })).toBeVisible();
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
   await expect(page.locator('[data-action="choose-game"]')).toHaveCount(0);
 });
@@ -589,9 +589,11 @@ test('Us follows the system palette through a turn without changing the answer',
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 
-test('Us covers fit phones and tablets and link back to the series selection', async ({ page }) => {
+const menuSizes = [[320, 568], [390, 844], [430, 932], [768, 1024], [834, 700], [1280, 800], [812, 375]];
+
+test('Us fits the game previews in one row with device choices below and a link at the bottom', async ({ page }) => {
   await page.goto('/us/');
-  const covers = page.locator('.us-game-list .us-game-item');
+  const covers = page.locator('.us-preview li');
   const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
   await expect(covers).toHaveCount(3);
   await expect(covers.locator('img[alt=""]')).toHaveCount(3);
@@ -599,40 +601,64 @@ test('Us covers fit phones and tablets and link back to the series selection', a
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, img => img.decode()));
   });
-  for (const [width, height] of [[320, 568], [390, 844], [768, 844], [834, 700], [1280, 800]]) {
+  for (const [width, height] of menuSizes) {
     await page.setViewportSize({ width, height });
     const rects = await covers.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
     const [first, second, third] = rects;
-    if (width < 640) {
-      expect(first.bottom).toBeLessThan(second.top);
-      expect(second.bottom).toBeLessThan(third.top);
-    } else {
-      expect(first.right).toBeLessThan(second.left);
-      expect(second.right).toBeLessThan(third.left);
-    }
-    expect(Math.min(...rects.map(r => r.height))).toBeGreaterThanOrEqual(44);
+    expect(first.right).toBeLessThan(second.left);
+    expect(second.right).toBeLessThan(third.left);
+    expect(first.top).toBeGreaterThan(height * 0.12);
+    expect(first.top).toBe(second.top);
+    expect(second.top).toBe(third.top);
+    expect(Math.max(...rects.map(r => r.height))).toBeLessThan(110);
     const modes = await page.locator('.us-modes').boundingBox();
     expect(modes.y).toBeGreaterThanOrEqual(Math.max(...rects.map(r => r.bottom)));
-    expect((await back.boundingBox()).y).toBeGreaterThanOrEqual(modes.y + modes.height);
-    await back.scrollIntoViewIfNeeded();
+    expect(modes.y).toBeGreaterThan(height * 0.42);
+    const footer = await back.boundingBox();
+    expect(footer.y).toBeGreaterThanOrEqual(modes.y + modes.height);
+    expect(footer.y + footer.height).toBeGreaterThan(height * 0.85);
     await expect(back).toBeInViewport({ ratio: 1 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
-  await page.setViewportSize({ width: 812, height: 375 });
-  await page.locator('.us-modes').scrollIntoViewIfNeeded();
-  await expect(page.locator('.us-modes')).toBeInViewport({ ratio: 1 });
-  await back.scrollIntoViewIfNeeded();
-  await expect(back).toBeInViewport({ ratio: 1 });
   await back.click();
   await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
+});
+
+test('Us keeps the full game covers after choosing a device and fits the Live options', async ({ page }) => {
+  await page.goto('/us/');
+  for (const mode of ['offline', 'live']) {
+    await page.locator(`[data-action="choose-${mode}"]`).click();
+    const offline = mode === 'offline';
+    const choices = page.locator(offline ? '.us-game-toggle' : '.us-modes button');
+    const back = page.locator('[data-action="back-to-mode"]');
+    await expect(choices).toHaveCount(offline ? 3 : 2);
+    if (offline) {
+      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度']);
+      await expect(choices.locator('.us-game-copy > span')).toHaveCount(3);
+    }
+    for (const [width, height] of menuSizes) {
+      await page.setViewportSize({ width, height });
+      const rects = await choices.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
+      expect(rects[0].top).toBeLessThan(height / 2);
+      expect(rects.at(-1).bottom).toBeGreaterThan(height / 2);
+      for (const [index, rect] of rects.entries()) {
+        expect(rect.height).toBeGreaterThanOrEqual(offline ? 100 : 44);
+        if (!index) continue;
+        if (offline && width >= 640) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
+        else expect(rect.top).toBeGreaterThan(rects[index - 1].bottom);
+      }
+      await expect(back).toBeInViewport({ ratio: 1 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    }
+    await back.click();
+  }
 });
 
 test('Us previews every game before one device choice, then lets the group choose and switch games', async ({ page }) => {
   await page.goto('/us/');
   const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？'];
   const menu = page.locator('.us-game-list');
-  await expect(menu.locator('.us-game-copy strong')).toHaveText(titles);
-  await expect(page.getByText(/ゲームも順次追加予定/)).toBeVisible();
+  await expect(menu.locator('li')).toHaveText(titles);
   await expect(menu.getByRole('button')).toHaveCount(0);
   const art = await menu.locator('img').evaluateAll(images => images.map(image => image.src));
   await expect(page.locator('.us-modes')).toHaveCount(1);
