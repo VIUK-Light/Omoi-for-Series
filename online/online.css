@@ -1,6 +1,5 @@
 /* Online-only additions. Card, buttons and layout come from us/game.css. */
 .online-code { align-items: center; background: var(--us-soft); border: 1px solid var(--us-line); border-radius: 12px; color: var(--us-blue); display: flex; font-size: clamp(26px, 8vw, 34px); font-variant-numeric: tabular-nums; font-weight: 700; justify-content: center; letter-spacing: .28em; margin: 16px 0 0; min-height: 72px; padding: 14px; text-indent: .28em; }
-.online-code-hint { margin-top: 10px; }
 .online-players { list-style: none; margin: 18px 0 0; padding: 0; }
 .online-players li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 2px; }
 .online-tag { border-radius: 999px; flex: none; font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 9px; }

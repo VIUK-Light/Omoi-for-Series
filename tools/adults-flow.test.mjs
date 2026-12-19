@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { answerChoices } from '../src/adults-choices.mjs';
 import { createRoom, joinRoom, handleMessage, viewFor } from '../src/adults-game.mjs';
 
 const cards = JSON.parse(readFileSync(new URL('../shared/questions/adults.json', import.meta.url))).questions;
@@ -14,10 +15,11 @@ function pair(category = 'lite', style = 'normal', pool = cards) {
   const both = type => {
     for (const id of [a, b]) assert.ok(send(id, type, { ready: true }).changed);
   };
+  const submit = (id, text) => send(id, 'submit-entry', { answer: text, choice: viewFor(room, id).choices?.[0] });
   const answer = () => {
-    for (const [id, text] of [[a, '答えA'], [b, '答えB']]) assert.ok(send(id, 'submit-entry', { answer: text }).changed);
+    for (const [id, text] of [[a, '答えA'], [b, '答えB']]) assert.ok(submit(id, text).changed);
   };
-  return { room, a, b, send, both, answer };
+  return { room, a, b, send, both, answer, submit };
 }
 
 test('Adults reserves two private seats that cannot be reclaimed by name', () => {
@@ -37,9 +39,9 @@ test('Adults reserves two private seats that cannot be reclaimed by name', () =>
   assert.equal(viewFor(room, 'p1'), null);
 });
 
-test('Adults requires both partners to acknowledge the chosen intensity before dealing', () => {
+test('Adults waits for both partners to choose to talk before dealing', () => {
   const { room, a, b, send, both } = pair('deep');
-  for (const type of ['set-question', 'quiz-start', 'next', 'pass', 'submit-entry']) {
+  for (const type of ['set-question', 'quiz-start', 'next', 'request-pass', 'accept-pass', 'submit-entry']) {
     assert.equal(send(a, type, { questionId: 'injected', answer: '勝手な回答', ready: true }).changed, false);
   }
   assert.equal(send('other', 'end').changed, false);
@@ -62,13 +64,14 @@ test('Only approved questions of the selected level appear, without repeats unti
       { id: 'unfinished', series: 'adults', intensity: level, reviewStatus: 'pending' },
       { id: 'other-series', series: 'couples', intensity: level, reviewStatus: 'approved' },
     ];
-    const { room, a, both, send } = pair(level, 'normal', pool);
+    const { room, a, b, both, send } = pair(level, 'normal', pool);
     const ids = new Set(cards.filter(c => c.intensity === level && c.reviewStatus === 'approved').map(c => c.id));
     both('ready');
     while (ids.size) {
       const before = room.game.questionId;
       assert.ok(ids.delete(before));
-      assert.ok(send(a, 'pass').changed);
+      assert.ok(send(a, 'request-pass').changed);
+      assert.ok(send(b, 'accept-pass').changed);
       assert.notEqual(room.game.questionId, before);
     }
     assert.equal(room.completed, 0);
@@ -76,7 +79,7 @@ test('Only approved questions of the selected level appear, without repeats unti
 });
 
 test('An answer is private, retractable and locked against repeat submissions', () => {
-  const { room, a, b, both, send } = pair();
+  const { room, a, b, both, send } = pair('lite', 'normal', cards.filter(c => !answerChoices[c.id]?.text));
   both('ready');
   for (const answer of [null, '   ', 'a'.repeat(201)]) assert.ok(send(a, 'submit-entry', { answer }).error);
   send(a, 'submit-entry', { answer: ' 内緒の答え ' });
@@ -98,20 +101,121 @@ test('An answer is private, retractable and locked against repeat submissions', 
   }
 });
 
-test('Either partner can pass, clearing prior answers and ignoring a late submission or repeated pass', () => {
-  const { room, a, b, both, send } = pair('deep', 'deep-dive');
+test('All 103 fronts and follow-ups accept only their own input type and keep both parts private', () => {
+  const labels = ['ベッドの中', '夜中のメッセージ'];
+  assert.deepEqual(answerChoices['adults-communication-lite-l1-002'], { text: labels });
+  for (const id of Object.keys(answerChoices)) assert.ok(cards.some(c => c.id === id), id);
+  const counts = { text: 0, followUp: 0 };
+  for (const card of cards) {
+    const { room, a, b, send, both } = pair(card.intensity, 'deep-dive', [card]);
+    both('ready');
+    for (const side of ['text', 'followUp']) {
+      const choices = answerChoices[card.id]?.[side] ?? null;
+      const initial = viewFor(room, b);
+      assert.deepEqual(initial.choices, choices);
+      if (choices) {
+        counts[side]++;
+        assert.equal(choices.length, 2);
+        assert.equal(new Set(choices).size, 2);
+        for (const label of choices) assert.ok(label.trim() && label.length <= 14);
+        for (const choice of [undefined, '', 0, choices, '別の答え']) {
+          assert.ok(send(a, 'submit-entry', { choice, answer: '詳細だけ' }).error);
+        }
+        for (const answer of ['長'.repeat(201), true, null]) {
+          assert.ok(send(a, 'submit-entry', { choice: choices[0], answer }).error);
+        }
+        assert.ok(send(a, 'submit-entry', { choice: choices[0] }).changed);
+        assert.equal(viewFor(room, a).ownAnswer, '');
+        assert.equal(viewFor(room, a).ownChoice, choices[0]);
+        assert.equal(send(a, 'submit-entry', { choice: choices[1] }).changed, false);
+        assert.deepEqual(viewFor(room, b), { ...initial, partnerSubmitted: true });
+        assert.ok(send(a, 'withdraw').changed);
+        assert.deepEqual(viewFor(room, b), initial);
+        assert.ok(send(a, 'submit-entry', { choice: choices[1], answer: ' 理由 ' }).changed);
+        assert.deepEqual(viewFor(room, b), { ...initial, partnerSubmitted: true });
+        assert.ok(send(b, 'submit-entry', { choice: choices[0], answer: '' }).changed);
+        assert.deepEqual(viewFor(room, a).answers, [
+          { name: 'はな', choice: choices[1], answer: '理由' },
+          { name: 'そら', choice: choices[0], answer: '' },
+        ]);
+      } else {
+        assert.ok(send(a, 'submit-entry', { answer: '' }).error);
+        assert.equal(send(a, 'submit-entry', { answer: '答え', choice: '別の答え' }).changed, false);
+        assert.ok(send(a, 'submit-entry', { answer: '理由' }).changed);
+        assert.ok(send(b, 'submit-entry', { answer: '返事' }).changed);
+      }
+      both('next');
+      assert.doesNotMatch(JSON.stringify(room), /理由|返事/);
+      assert.equal(viewFor(room, a).ownChoice, null);
+    }
+  }
+  assert.deepEqual(counts, { text: 52, followUp: 33 });
+});
+
+test('Only the other partner can approve a pass, which clears both answers exactly once', () => {
+  const { room, a, b, both, send, submit } = pair('deep', 'deep-dive');
   both('ready');
   for (const [author, skipper] of [[a, b], [b, a]]) {
     const { step, questionId } = room.game;
-    send(author, 'submit-entry', { answer: '非公開' });
-    assert.ok(send(skipper, 'pass').changed);
+    assert.ok(submit(author, '非公開').changed);
+    for (const type of ['pass', 'accept-pass', 'cancel-pass']) assert.equal(send(author, type).changed, false);
+    assert.ok(send(skipper, 'request-pass').changed);
+    const pending = room.game.step;
+    assert.equal(viewFor(room, skipper).passRequest, 'sent');
+    assert.equal(viewFor(room, author).passRequest, 'received');
+    const payload = JSON.stringify(viewFor(room, skipper));
+    assert.ok(!payload.includes(skipper) && !payload.includes(author) && !payload.includes('非公開'));
+    assert.equal(send(skipper, 'accept-pass').changed, false);
+    assert.equal(send(skipper, 'request-pass').changed, false);
+    assert.equal(send(author, 'request-pass', { step }).changed, false);
+    assert.equal(send(skipper, 'submit-entry', { answer: '遅延' }).changed, false);
+    assert.equal(room.game.questionId, questionId);
+    assert.equal(viewFor(room, author).ownAnswer, '非公開');
+    assert.ok(send(author, 'accept-pass').changed);
+    assert.equal(send(author, 'accept-pass', { step: pending }).changed, false);
+    assert.equal(viewFor(room, author).passRequest, null);
     assert.notEqual(room.game.questionId, questionId);
     assert.equal(send(skipper, 'submit-entry', { answer: '遅れて到着', step }).changed, false);
-    assert.equal(send(skipper, 'pass', { step }).changed, false);
+    assert.equal(send(skipper, 'request-pass', { step }).changed, false);
     assert.doesNotMatch(JSON.stringify(room), /非公開|遅れて到着/);
     assert.equal(viewFor(room, author).passed, true);
   }
   assert.equal(room.round, 3);
+});
+
+test('Cancelling or declining keeps the answer and invalidates old decisions, also on follow-ups', () => {
+  const { room, a, b, both, send, answer, submit } = pair('lite', 'deep-dive');
+  both('ready');
+  answer();
+  assert.equal(send(a, 'request-pass').changed, false);
+  both('next');
+  const id = room.game.questionId;
+  assert.ok(submit(b, '内緒').changed);
+  for (const cancelBy of [a, b]) {
+    assert.ok(send(a, 'request-pass').changed);
+    const pending = room.game.step;
+    assert.ok(send(cancelBy, 'cancel-pass').changed);
+    assert.equal(viewFor(room, a).passRequest, null);
+    assert.equal(viewFor(room, b).ownAnswer, '内緒');
+    assert.ok(send(a, 'request-pass').changed);
+    assert.equal(send(b, 'accept-pass', { step: pending }).changed, false);
+    assert.equal(send(b, 'cancel-pass', { step: pending }).changed, false);
+    assert.ok(send(a, 'cancel-pass').changed);
+    assert.equal(room.game.questionId, id);
+    assert.equal(room.game.followUp, true);
+  }
+  room.players[0].online = false;
+  assert.equal(send(b, 'request-pass').changed, false);
+  room.players[0].online = true;
+  assert.ok(send(a, 'request-pass').changed);
+  room.players[0].online = false;
+  assert.equal(send(b, 'accept-pass').changed, false);
+  assert.ok(send(b, 'withdraw').changed);
+  room.players[0].online = true;
+  assert.ok(send(b, 'accept-pass').changed);
+  assert.equal(room.completed, 1);
+  assert.equal(room.round, 2);
+  assert.equal(room.game.followUp, false);
 });
 
 test('Both people advance. A follow-up belongs to the same card and is counted only once', () => {
@@ -142,11 +246,12 @@ test('Both people advance. A follow-up belongs to the same card and is counted o
 
 test('Ending from either device discards both pending and revealed answers, even on a follow-up', () => {
   for (const phase of ['waiting', 'writing', 'revealed', 'follow-up']) {
-    const { room, a, b, both, send, answer } = pair('lite', 'deep-dive');
+    const { room, a, b, both, send, answer, submit } = pair('lite', 'deep-dive');
     if (phase !== 'waiting') both('ready');
     if (phase === 'revealed' || phase === 'follow-up') answer();
     if (phase === 'follow-up') both('next');
-    if (room.game.screen === 'writing') send(a, 'submit-entry', { answer: '内緒' });
+    if (room.game.screen === 'writing') assert.ok(submit(a, '内緒').changed);
+    if (room.game.screen === 'writing') assert.ok(send(b, 'request-pass').changed);
     assert.ok(send(phase === 'writing' ? b : a, 'end').changed);
     assert.doesNotMatch(JSON.stringify(room), /内緒|答えA|答えB|はな|そら/);
     assert.equal(viewFor(room, b).screen, 'ended');

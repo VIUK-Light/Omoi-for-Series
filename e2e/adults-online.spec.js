@@ -4,7 +4,9 @@ const { questions: copies } = require('../shared/display-copy/adults.json');
 
 const seatKey = 'omoi-for-adults:online:v1';
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
-const answer = page => page.getByLabel('あなたの答え', { exact: true });
+const answer = page => page.getByRole('textbox', { name: /あなたの答え|詳細（任意）/ });
+const choices = page => page.getByRole('radio');
+const draft = page => page.evaluate(() => sessionStorage.getItem('omoi-for-adults:draft:v1'));
 const card = page => page.locator('#question-card');
 const seat = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), seatKey);
 
@@ -15,6 +17,10 @@ async function expectPrompt(page, id, field = 'text') {
   const variant = page.viewportSize().width <= 640 ? 'mobile' : 'desktop';
   await expect(card(page)).toHaveAttribute('data-question-id', id);
   await expect(card(page)).toHaveAttribute('aria-labelledby', heading);
+  await expect(card(page)).not.toContainText('内容の話題');
+  const { width, height } = await card(page).boundingBox();
+  expect(width).toBeLessThanOrEqual(340);
+  expect(height).toBeGreaterThanOrEqual(width * 88 / 63 - 1);
   await expect(page.locator('#' + heading)).toHaveJSProperty('textContent', copies[id][field][variant]);
 }
 
@@ -47,7 +53,7 @@ for (const level of ['lite', 'deep']) {
 
 async function create(host, { level = 'lite', style = 'normal' } = {}) {
   await host.goto('/adults/');
-  await expect(host.getByText('18歳以上向け')).toBeVisible();
+  await expect(host.getByRole('heading', { name: '大人向けの話題' })).toBeVisible();
   await action(host, 'choose-live').click();
   await expect(host.locator('.wordmark')).toHaveText('Omoi for Adults Live');
   await action(host, 'live-create').click();
@@ -68,7 +74,7 @@ async function join(guest, code, invite = false) {
   await guest.setViewportSize({ width: 320, height: 650 });
   await guest.emulateMedia({ colorScheme: 'dark' });
   if (invite) {
-    await guest.goto(`/adults/?room=${code}`);
+    await guest.goto(typeof invite === 'string' ? invite : `/adults/?room=${code}`);
     await expect(guest.getByLabel('ルームコード')).toHaveValue(code);
   } else {
     await guest.goto('/adults/');
@@ -86,6 +92,7 @@ async function join(guest, code, invite = false) {
   ]);
   expect(joined.ok()).toBeTruthy();
   await expect(action(guest, 'online-ready')).toBeEnabled();
+  await expect(guest.locator('main')).toHaveText('はるさんと話しますか？ 話す');
 }
 
 async function ready(a, b) {
@@ -100,7 +107,12 @@ async function ready(a, b) {
   return questions.find(q => q.id === id);
 }
 
+async function selectIfNeeded(page) {
+  if (await choices(page).count()) await choices(page).first().check();
+}
+
 async function submit(page, text) {
+  await selectIfNeeded(page);
   await answer(page).fill(text);
   await action(page, 'online-submit-entry').click();
 }
@@ -121,14 +133,19 @@ async function finish(page, other) {
   }
 }
 
-test('Deep invite shows both warnings, keeps answers hidden on reload and opens the same follow-up', async ({ page: host, context }) => {
+test('Deep invite shows just the partner and action, keeps answers hidden on reload and opens the same follow-up', async ({ page: host, context }) => {
   const guest = await context.newPage();
   const code = await create(host, { level: 'deep', style: 'deep-dive' });
-  await join(guest, code, true);
-  for (const page of [host, guest]) {
-    await expect(page.locator('.adults-warning')).toContainText('刺激的な内容');
-    await expect(action(page, 'online-ready')).toContainText('18歳以上');
-  }
+  await host.evaluate(() => {
+    history.replaceState(null, '', location.href + '&private=hidden#secret');
+    Object.defineProperty(navigator, 'share', { value: async data => { window.invite = data; } });
+  });
+  await host.getByRole('button', { name: '招待リンクを共有' }).click();
+  const invite = await host.evaluate(() => window.invite);
+  expect(invite).toEqual({ title: 'Omoi for Adults', url: new URL(`/adults/?room=${code}`, host.url()).href });
+  await join(guest, code, invite.url);
+  await expect(host.locator('main')).toHaveText('あきさんと話しますか？ 話す');
+  await host.evaluate(() => history.replaceState(null, '', window.invite.url));
   const q = await ready(host, guest);
   expect(q.intensity).toBe('deep');
   await submit(host, '非公開のメッセージ');
@@ -173,10 +190,10 @@ test('Lite preserves an active draft, supports withdrawal and pass, and advances
   const guest = await context.newPage();
   const code = await create(host);
   await join(guest, code);
-  await expect(guest.locator('.adults-warning')).toHaveCount(0);
-  await expect(guest.getByText(/セックスの好みや誘い方/)).toBeVisible();
+  await expect(host.locator('main')).toHaveText('あきさんと話しますか？ 話す');
   const q = await ready(host, guest);
   expect(q.intensity).toBe('lite');
+  await selectIfNeeded(guest);
   await answer(guest).fill('書きかけ');
   await answer(guest).evaluate(el => { el.dataset.composing = 'true'; });
   await submit(host, '取り消す文章');
@@ -189,6 +206,28 @@ test('Lite preserves an active draft, supports withdrawal and pass, and advances
   await submit(host, '再送信');
   await expect(guest.locator('.adults-status')).toContainText('相手は送信済み');
   await action(guest, 'online-pass').click();
+  const request = host.getByRole('dialog', { name: 'この質問をパスしますか？' });
+  await expect(request).toContainText('あきさん');
+  await expect(action(guest, 'online-pass')).toHaveText('パスを取り消す');
+  await expect(action(guest, 'online-submit-entry')).toBeDisabled();
+  await expect(card(host)).toHaveAttribute('data-question-id', q.id);
+  await action(guest, 'online-pass').click();
+  await expect(request).toBeHidden();
+  await expect(answer(host)).toHaveValue('再送信');
+  await expect(answer(guest)).toHaveValue('書きかけ');
+  await action(guest, 'online-pass').click();
+  await action(host, 'online-cancel-pass').click();
+  await expect(action(guest, 'online-submit-entry')).toBeEnabled();
+  await expect(answer(guest)).toHaveAttribute('data-composing', 'true');
+  await expect(answer(guest)).toHaveValue('書きかけ');
+  await action(host, 'online-pass').click();
+  await expect(action(guest, 'online-accept-pass')).toBeVisible();
+  await host.reload();
+  await expect(action(host, 'online-pass')).toHaveText('パスを取り消す');
+  await expect(answer(host)).toHaveValue('再送信');
+  await expect(answer(guest)).toHaveValue('書きかけ');
+  await action(guest, 'online-accept-pass').click();
+  await expect.poll(() => draft(guest)).toBeNull();
   for (const page of [host, guest]) {
     await expect(card(page)).not.toHaveAttribute('data-question-id', q.id);
     await expect(answer(page)).toHaveValue('');
@@ -224,6 +263,70 @@ for (const [level, style] of [['lite', 'deep-dive'], ['deep', 'normal']]) {
     await finish(host, guest);
   });
 }
+
+test('A binary answer survives reload before and after submission, with details optional', async ({ page: host, context }) => {
+  const guest = await context.newPage();
+  await join(guest, await create(host, { style: 'deep-dive' }), true);
+  await ready(host, guest);
+  // A Lite room has both binary and written cards. Get the first binary
+  // through the same two-person pass as a real pair.
+  while (!(await choices(host).count())) {
+    const id = await card(host).getAttribute('data-question-id');
+    await answer(host).fill('自由記入の下書き');
+    await host.reload();
+    await expect(answer(host)).toHaveValue('自由記入の下書き');
+    await action(host, 'online-pass').click();
+    await action(guest, 'online-accept-pass').click();
+    await expect(card(host)).not.toHaveAttribute('data-question-id', id);
+    await expect(card(guest)).not.toHaveAttribute('data-question-id', id);
+  }
+  const id = await card(host).getAttribute('data-question-id');
+  const option = await choices(host).last().inputValue();
+  const send = action(host, 'online-submit-entry');
+  await expect(choices(host)).toHaveCount(2);
+  await answer(host).fill('詳細は相手にまだ見えない');
+  await expect(send).toBeDisabled();
+  await choices(host).first().check();
+  await choices(host).last().check();
+  await expect(choices(host).first()).not.toBeChecked();
+  await host.reload();
+  await expect(card(host)).toHaveAttribute('data-question-id', id);
+  await expect(choices(host).last()).toBeChecked();
+  await expect(answer(host)).toHaveValue('詳細は相手にまだ見えない');
+  await expect(send).toBeEnabled();
+  await send.click();
+  await expect(action(host, 'online-withdraw')).toBeVisible();
+  expect(await draft(host)).toBeNull();
+  await expect(choices(guest).last()).not.toBeChecked();
+  await expect(guest.locator('main')).not.toContainText('詳細は相手にまだ見えない');
+  await action(host, 'online-withdraw').click();
+  await expect(answer(host)).toBeEditable();
+  await host.reload();
+  await expect(choices(host).last()).toBeChecked();
+  await expect(answer(host)).toHaveValue('詳細は相手にまだ見えない');
+  await answer(host).fill('');
+  await send.click();
+  await expect(action(host, 'online-withdraw')).toBeVisible();
+  await host.reload();
+  await expect(action(host, 'online-withdraw')).toBeVisible();
+  await expect(choices(host).last()).toBeChecked();
+  await expect(choices(host).first()).toBeDisabled();
+  await submit(guest, 'ひとこと');
+  for (const page of [host, guest]) {
+    await expect(page.locator('.adults-choice-answer').first()).toHaveText(option);
+    await expect(page.locator('.couples-entry-text')).toHaveText(['ひとこと']);
+    await action(page, 'online-next').click();
+  }
+  await expectPrompt(host, id, 'followUp');
+  await expect(answer(host)).toHaveValue('');
+  await expect(host.locator('input:checked')).toHaveCount(0);
+  await answer(host).fill('深掘りの下書き');
+  await host.reload();
+  await expectPrompt(host, id, 'followUp');
+  await expect(answer(host)).toHaveValue('深掘りの下書き');
+  await finish(host, guest);
+  expect(await draft(host)).toBeNull();
+});
 
 test('Adults seats stay separate from Couples, stale invitations and ordinary navigation', async ({ page, context }) => {
   const code = await create(page);
@@ -266,6 +369,7 @@ test('Reconnect keeps a draft and retries a finish interrupted before delivery',
   });
   await join(guest, await create(host), true);
   await ready(guest, host);
+  await selectIfNeeded(guest);
   await answer(guest).fill('消えない下書き');
   const original = connection;
   await original.interrupt();

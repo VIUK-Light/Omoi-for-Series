@@ -44,11 +44,11 @@ for (const series of ['adults', 'self-care', 'couples']) {
   });
 }
 
-test('all four series and the age notice fit on the home screen', async ({ page }) => {
+test('all four series and the Adults label fit on the home screen', async ({ page }) => {
   await page.goto('/');
   const links = page.getByRole('navigation', { name: 'シリーズ一覧' }).getByRole('link');
   await expect(links).toHaveCount(4);
-  await expect(links.nth(2)).toContainText('18歳以上');
+  await expect(links.nth(2)).toContainText('大人向け');
   await expect(page.getByRole('link', { name: '使い方' })).toHaveAttribute('href', 'howto.html');
   for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
     await page.setViewportSize({ width, height });

@@ -11,6 +11,7 @@ import { DECK_LABELS } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
+import { mountRoomInvite } from '../shared/room-invite.mjs';
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
@@ -175,7 +176,7 @@ export function createUsOnlineController({
     }
 
     if (liveAction === 'join') {
-      shell(`<h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">ホストから共有されたルームコードを入力して参加します。</p>
+      shell(`<h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">${joinCode ? '名前を入力して参加します。' : 'ホストから共有されたルームコードを入力して参加します。'}</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div>'}</fieldset>
@@ -208,9 +209,10 @@ export function createUsOnlineController({
          <fieldset class="us-fieldset"><legend>誰と遊ぶ？</legend><div class="us-decks">${decks}</div></fieldset>
          <fieldset class="us-fieldset"><legend>何周遊ぶ？</legend><div class="us-rounds" aria-describedby="us-rounds-help">${lengths}</div><p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${v.players.length * rounds}問</p></fieldset>
          <div class="online-room-actions">${primary(v.players.length >= 2 ? '「なんて答える？」をはじめる' : '2人そろったらはじめられます', 'start', v.players.length >= 2 ? '' : 'disabled')}</div>`;
-    shell(`<h1 class="us-page-title" tabindex="-1">${selected.title}</h1><p class="online-code">${escape(session.roomId)}</p><p class="us-helper online-code-hint">このコードをみんなに伝えてください。<br>このページのURLを送っても参加できます。</p>
+    shell(`<h1 class="us-page-title" tabindex="-1">${selected.title}</h1><p class="online-code" aria-label="ルームコード">${escape(session.roomId)}</p>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
       ${hostControls}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">退出する</button></div>`);
+    if (v.players.length < cfg.maxPlayers) mountRoomInvite(app, session.roomId);
   }
 
   function progress(v) {

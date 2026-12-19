@@ -1,12 +1,11 @@
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=adults-1';
-import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=adults-live-1';
+import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-3';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
+import { mountRoomInvite } from './room-invite.mjs';
+import { tabState } from './tab-state.mjs';
 
-const SESSION_KEY = 'omoi-for-adults:online:v1';
-
-function readSeat() {
-  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; }
-}
+const savedSeat = tabState('omoi-for-adults:online:v1');
+const draft = tabState('omoi-for-adults:draft:v1');
 
 function rememberSeat(seat) {
   // Only a room code can be shared. The seat key stays in this tab.
@@ -14,10 +13,8 @@ function rememberSeat(seat) {
   if (seat) url.searchParams.set('room', seat.roomId);
   else url.searchParams.delete('room');
   history.replaceState(null, '', url);
-  try {
-    if (seat) sessionStorage.setItem(SESSION_KEY, JSON.stringify(seat));
-    else sessionStorage.removeItem(SESSION_KEY);
-  } catch { /* The current connection still works without session storage. */ }
+  savedSeat.write(seat);
+  if (!seat) draft.write(null);
 }
 
 export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: escape }) {
@@ -36,7 +33,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       <p class="selection-note adults-notice" role="status"></p>
       <main class="content-column"><p class="page-intro">部屋に接続しています…</p></main>
       <button hidden type="button" class="text-button" data-action="online-reset-local">この端末で終了する</button>
-      <dialog class="adults-end" aria-labelledby="end-title">
+      <dialog class="adults-dialog adults-end" aria-labelledby="end-title">
         <h2 id="end-title">ここで終わりますか？</h2>
         <p class="page-intro">ふたりの部屋を閉じて、今の答えを消します。</p>
         <div class="online-form-actions">
@@ -44,31 +41,38 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
           <button type="button" autofocus class="text-button" data-action="online-cancel-finish">まだ続ける</button>
         </div>
       </dialog>
+      <dialog class="adults-dialog adults-pass" aria-labelledby="pass-title">
+        <h2 id="pass-title">この質問をパスしますか？</h2>
+        <p class="page-intro"></p>
+        <div class="online-form-actions">
+          <button type="button" class="primary-button" data-action="online-accept-pass">パスする</button>
+          <button type="button" autofocus class="text-button" data-action="online-cancel-pass">この質問を続ける</button>
+        </div>
+      </dialog>
     </div>`;
+    find('.adults-pass').addEventListener('cancel', event => {
+      event.preventDefault();
+      socket?.send({ type: 'cancel-pass', step: view.step });
+    });
+    find('.adults-end').addEventListener('close', syncWriting);
   }
 
   function waiting(v) {
-    const mode = `${v.intensity === 'deep' ? 'Deep' : 'Lite'}・${v.style === 'deep-dive' ? '深掘り' : '通常'}`;
     if (!v.partner) return `<h1 class="page-title" tabindex="-1">ふたりのルーム</h1>
-      <p class="page-intro">相手にこのルームコードを伝えてください。</p>
       <p class="online-code" aria-label="ルームコード">${escape(seat.roomId)}</p>
-      <p class="selection-note" role="status">${mode}　相手の参加を待っています…</p>`;
-    const deep = v.intensity === 'deep';
-    return `<p class="section-label">${mode}　18歳以上向け</p>
-      <h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<br>話しますか？</h1>
-      ${deep
-        ? '<p class="adults-warning"><strong>刺激的な内容があります。</strong><br>性癖や妄想に踏み込む質問です。</p>'
-        : '<p class="page-intro">セックスの好みや誘い方を聞きます。</p>'}
-      <p class="page-intro">ふたりが送ると答えが同時に開きます。<br>どちらからでもパスできます。</p>
-      ${advance(v, 'online-ready', '18歳以上です')}`;
+      <p class="selection-note" role="status">相手の参加を待っています…</p>`;
+    return `<h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<wbr>話しますか？</h1>
+      ${advance(v, 'online-ready', '話す')}`;
   }
 
   function advance(v, action, label) {
-    const status = v.you.ready ? '相手を待っています。' : v.partner.ready ? '相手の準備ができました。'
-      : v.screen === 'waiting' ? 'ふたりが確認すると始まります。' : 'ふたりが押すと進みます。';
+    const status = !v.partner.online ? '相手の再接続を待っています。'
+      : v.you.ready ? '相手を待っています。'
+      : v.screen === 'waiting' ? ''
+      : v.partner.ready ? '相手の準備ができました。' : 'ふたりが押すと進みます。';
     return `<div class="online-form-actions">
       <button class="${v.you.ready ? 'secondary-button' : 'primary-button'}" type="button" data-action="${action}" ${!v.partner.online && !v.you.ready ? 'disabled' : ''}>${v.you.ready ? '準備を取り消す' : label}</button>
-      <p class="selection-note" role="status">${v.partner.online ? status : '相手の再接続を待っています。'}</p>
+      ${status ? `<p class="selection-note" role="status">${status}</p>` : ''}
     </div>`;
   }
 
@@ -76,10 +80,24 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     const card = options.questions.find(q => q.id === v.questionId && q.intensity === v.intensity);
     if (!card) return null;
     return {
-      id: card.id, target: 'Adults', revealed: v.followUp, contentNotes: card.contentNotes,
+      id: card.id, target: 'Adults', revealed: v.followUp,
       text: displayTextForQuestion(card, 'text', options.copies, mobile.matches),
       followUp: displayTextForQuestion(card, 'followUp', options.copies, mobile.matches),
     };
+  }
+
+  function answerFields(choices) {
+    if (!choices) return `<div class="online-reason">
+      <label for="adults-answer" class="online-reason-label">あなたの答え</label>
+      <textarea id="adults-answer" maxlength="200" rows="3" autocomplete="off" placeholder="話したいことだけで大丈夫です"></textarea>
+    </div>`;
+    return `<fieldset class="adults-choices">
+        <legend class="us-sr-only">あなたの答え</legend>
+        ${choices.map(label => `<label><input type="radio" name="adults-choice" value="${escape(label)}"><span>${escape(label)}</span></label>`).join('')}
+      </fieldset>
+      <div class="online-reason adults-detail">
+        <textarea id="adults-answer" maxlength="200" rows="1" autocomplete="off" aria-label="詳細（任意）" placeholder="詳細（任意）"></textarea>
+      </div>`;
   }
 
   function conversation(v) {
@@ -87,17 +105,16 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     if (!card) return '<p class="error-message" role="alert">質問を表示できません。ページを再読み込みしてください。</p>';
     const writing = v.screen === 'writing';
     const another = v.style === 'deep-dive' && !v.followUp;
-    const content = writing ? `<div class="online-reason">
-        <label for="adults-answer" class="online-reason-label">あなたの答え</label>
-        <textarea id="adults-answer" maxlength="200" rows="3" autocomplete="off" placeholder="話したいことだけで大丈夫です"></textarea>
-      </div>
+    const content = writing ? `${answerFields(v.choices)}
       <div class="online-form-actions">
         <button type="button" class="primary-button" data-action="online-submit-entry" disabled>答えを送る</button>
         <button type="button" class="secondary-button" data-action="online-withdraw" hidden>送信を取り消す</button>
         <p class="selection-note adults-status" role="status"></p>
       </div>`
       : `<ul class="couples-compare" aria-label="ふたりの答え">${v.answers.map(p =>
-        `<li><strong>${escape(p.name)}</strong><p class="couples-entry-text">${escape(p.answer)}</p></li>`).join('')}</ul>
+        `<li><strong>${escape(p.name)}</strong>
+          ${p.choice ? `<p class="adults-choice-answer">${escape(p.choice)}</p>` : ''}
+          ${p.answer ? `<p class="couples-entry-text">${escape(p.answer)}</p>` : ''}</li>`).join('')}</ul>
         ${advance(v, 'online-next', another ? '深掘りへ' : '次の質問へ')}`;
     return `<div class="adults-progress">
         <p class="progress">質問 ${v.round}${v.followUp ? '・深掘り' : ''}${writing ? '' : '　ふたりの答え'}</p>
@@ -106,21 +123,70 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       <div class="card-stage">${questionCardMarkup(card)}</div>${content}`;
   }
 
-  function syncSubmit(input) {
-    find('[data-action="online-submit-entry"]').disabled = !input.value.trim() || lost;
+  const selectedChoice = () => find('input[name="adults-choice"]:checked')?.value;
+
+  function saveDraft() {
+    const answer = find('#adults-answer').value;
+    const choice = selectedChoice();
+    draft.write(answer || choice ? {
+      roomId: seat.roomId, questionId: view.questionId, round: view.round,
+      followUp: view.followUp, answer, choice,
+    } : null);
+  }
+
+  function restoreDraft() {
+    const saved = draft.read();
+    if (!saved) return;
+    if (saved.roomId !== seat.roomId || saved.questionId !== view.questionId ||
+        saved.round !== view.round || saved.followUp !== view.followUp ||
+        typeof saved.answer !== 'string' || saved.answer.length > 200) {
+      draft.write(null);
+      return;
+    }
+    find('#adults-answer').value = saved.answer;
+    for (const radio of app.querySelectorAll('input[name="adults-choice"]')) {
+      radio.checked = radio.value === saved.choice;
+    }
+  }
+
+  function syncSubmit() {
+    const answered = view.choices ? selectedChoice() : find('#adults-answer').value.trim();
+    find('[data-action="online-submit-entry"]').disabled = !answered || lost || Boolean(view.passRequest);
   }
 
   function syncWriting() {
     const input = find('#adults-answer');
     if (!input) return;
-    const sent = Boolean(view.ownAnswer);
+    const requested = view.passRequest === 'sent';
+    const pass = find('[data-action="online-pass"]');
+    pass.textContent = requested ? 'パスを取り消す' : 'パス';
+    pass.disabled = lost || (!requested && !view.partner.online);
+    const dialog = find('.adults-pass');
+    if (view.passRequest === 'received') {
+      dialog.querySelector('p').textContent = lost || !view.partner.online
+        ? '再接続を待っています。' : `${view.partner.name}さんがパスを希望しています。`;
+      find('[data-action="online-accept-pass"]').disabled = lost || !view.partner.online;
+      if (!dialog.open && !find('.adults-end').open) dialog.showModal();
+    } else {
+      dialog.close();
+    }
+    const sent = view.ownAnswer != null;
+    const withdrawn = input.readOnly && !sent;
+    for (const radio of app.querySelectorAll('input[name="adults-choice"]')) {
+      if (sent) radio.checked = radio.value === view.ownChoice;
+      radio.disabled = sent;
+    }
     input.readOnly = sent;
-    if (sent) input.value = view.ownAnswer;
+    if (sent) {
+      input.value = view.ownAnswer;
+      draft.write(null);
+    } else if (withdrawn) saveDraft();
     const submit = find('[data-action="online-submit-entry"]');
     submit.hidden = sent;
-    syncSubmit(input);
+    syncSubmit();
     find('[data-action="online-withdraw"]').hidden = !sent;
     find('.adults-status').textContent = !view.partner.online ? '相手の再接続を待っています。'
+      : requested ? 'パスを提案しました。相手の返事を待っています。'
       : sent ? '送信しました。相手の答えを待っています。'
       : view.partnerSubmitted ? '相手は送信済みです。送るとふたりの答えが開きます。'
       : 'ふたりが送るまで、相手には見えません。';
@@ -130,27 +196,35 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     // If a disconnect swallowed the finish, the first view after reconnect
     // lets us request it again without putting private text back on screen.
     if (ending && next.screen !== 'ended') return socket.send({ type: 'end' });
+    const samePrompt = view?.screen === 'writing' && next.screen === 'writing'
+      && view.round === next.round && view.followUp === next.followUp;
     const same = view && next.step === view.step && Boolean(next.partner) === Boolean(view.partner);
     view = next;
     find('.adults-notice').textContent = lost ? '再接続しています…' : '';
     find('[data-action="online-finish"]').hidden = view.screen === 'ended';
     find('[data-action="online-reset-local"]').hidden = true;
     // A partner submitting or reconnecting must not interrupt Japanese IME.
-    if (same && view.screen === 'writing') return syncWriting();
+    if (samePrompt) return syncWriting();
+    if (view.screen !== 'writing') draft.write(null);
+    find('.adults-pass').close();
     const main = find('main');
     if (view.screen === 'ended') {
       ending = false;
       disconnect();
       options.onEnded();
-      find('dialog').close();
+      find('.adults-end').close();
       main.innerHTML = `<h1 class="page-title" tabindex="-1">おつかれさま</h1>
         <p class="page-intro">${view.completed ? `${view.completed}問、話しました。` : '部屋を閉じました。'}答えは残りません。</p>
         <div class="online-form-actions"><button class="primary-button" data-action="online-reset" type="button">あそびかたに戻る</button></div>`;
     } else if (view.screen === 'waiting') {
       main.innerHTML = waiting(view);
+      if (!view.partner) mountRoomInvite(main, seat.roomId);
     } else {
       main.innerHTML = conversation(view);
-      if (view.screen === 'writing') syncWriting();
+      if (view.screen === 'writing') {
+        if (view.ownAnswer == null) restoreDraft();
+        syncWriting();
+      }
       if (view.passed && !same) find('.adults-notice').textContent = 'パスしました。';
     }
     if (same) return;
@@ -159,7 +233,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     void main.offsetWidth;
     main.classList.add('is-arriving');
     window.scrollTo({ top: 0, behavior: 'instant' });
-    if (find('dialog').open) return;
+    if (find('dialog[open]')) return;
     if (view.questionId) focusQuestionCard(find('#question-card'), view.followUp);
     else find('h1')?.focus({ preventScroll: true });
   }
@@ -201,6 +275,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
   }
 
   async function start(config) {
+    draft.write(null);
     options = config;
     shell();
     const { code, name, turnstileToken, selectedIntensity, selectedStyle } = options;
@@ -223,7 +298,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
   }
 
   async function resume(config) {
-    const saved = readSeat();
+    const saved = savedSeat.read();
     if (!saved?.playerId || saved.roomId !== new URL(location.href).searchParams.get('room')) return false;
     options = config;
     seat = saved;
@@ -244,7 +319,9 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     if (view?.questionId && card) updateQuestionCardText(card, cardData(view));
   });
   app.addEventListener('input', event => {
-    if (event.target.id === 'adults-answer') syncSubmit(event.target);
+    if (event.target.id !== 'adults-answer' && event.target.name !== 'adults-choice') return;
+    saveDraft();
+    syncSubmit();
   });
   app.addEventListener('click', event => {
     const button = event.target.closest('button');
@@ -255,14 +332,16 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     switch (button.dataset.action) {
       case 'online-ready': return send('ready', { ready: !view.you.ready });
       case 'online-next': return send('next', { ready: !view.you.ready });
-      case 'online-submit-entry': return send('submit-entry', { answer: find('#adults-answer').value.trim() });
+      case 'online-submit-entry': return send('submit-entry', { choice: selectedChoice(), answer: find('#adults-answer').value.trim() });
       case 'online-withdraw': return send('withdraw');
-      case 'online-pass': return send('pass');
-      case 'online-finish': return find('dialog').showModal();
-      case 'online-cancel-finish': return find('dialog').close();
+      case 'online-pass': return send(view.passRequest === 'sent' ? 'cancel-pass' : 'request-pass');
+      case 'online-accept-pass': return send('accept-pass');
+      case 'online-cancel-pass': return send('cancel-pass');
+      case 'online-finish': return find('.adults-end').showModal();
+      case 'online-cancel-finish': return find('.adults-end').close();
       case 'online-confirm-finish':
         ending = true;
-        find('dialog').close();
+        find('.adults-end').close();
         find('[data-action="online-finish"]').hidden = true;
         find('[data-action="online-reset-local"]').hidden = !lost;
         find('main').innerHTML = '<p class="page-intro" role="status">部屋を閉じています…</p>';

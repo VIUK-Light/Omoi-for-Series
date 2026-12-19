@@ -1,4 +1,4 @@
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=adults-live-1";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=card-3";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
@@ -10,9 +10,11 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-4";
-import { createAdultsOnline } from "./adults-online.mjs?v=2";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=room-invite-1";
+import { createAdultsOnline } from "./adults-online.mjs?v=3";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
+import { tabState } from "./tab-state.mjs";
+import { installSeriesGuide } from "./series-guide.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
@@ -46,7 +48,7 @@ const series = {
     target: "Adults",
     title: "Omoi for Adults",
     setupHeading: "大人向けの話題",
-    setupCopy: "18歳以上向け。Lite も性的な内容です。",
+    setupCopy: "Lite にも性的な内容が含まれます。",
     solo: false,
     adultOnly: true,
   },
@@ -59,6 +61,7 @@ const series = {
   },
 }[audience];
 if (!series) throw new Error(`未対応のOmoi for Seriesです: ${audience}`);
+installSeriesGuide(app);
 
 const intensities = [
   { value: "lite", name: "Lite", description: audience === "couples" ? "二人のことを話す" : series.adultOnly ? "性の好みや誘い方" : series.solo ? "日常を振り返る" : "日常の話題" },
@@ -91,6 +94,7 @@ let usedByPool = new Map();
 // Adults Live follows the Worker's local/LAN preview boundary.
 const supportsLive = audience === "couples" || (series.adultOnly && (isDevelopmentHost(location) || isPrivateLanHost(location)));
 const MODE_KEY = `omoi-for-${audience}:play-mode:v1`;
+const savedScreen = tabState(`omoi-for-${audience}:screen:v1`);
 const nameField = `#${audience}-online-name`;
 const codeField = `#${audience}-online-code`;
 const apiBase = location.port && location.port !== "8790" ? `${location.protocol}//${location.hostname}:8790` : "";
@@ -136,6 +140,61 @@ const online = series.adultOnly
 const selectedPool = () => filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => audience === "couples" && selectedIntensity === "deep";
 const activeConversationStyle = () => conversationStyleForSelection(audience, selectedIntensity, selectedStyle);
+
+// Store identifiers, not the card text. On reload only the current, approved
+// pool can supply the question, its follow-up and its discussion prompts.
+function rememberScreen() {
+  if (loadState !== "ready" || online.isActive()) return;
+  if (!playMode || sessionFinished || (playMode === "live" && !liveAction)) {
+    savedScreen.write(null);
+    return;
+  }
+  const settings = { playMode, selectedIntensity, selectedStyle };
+  if (playMode === "live") {
+    savedScreen.write({ ...settings, liveAction, onlineName, onlineRoomCode });
+  } else if (sessionActive) {
+    savedScreen.write({ ...settings, questionId: currentQuestion.id, questionsAsked, revealed,
+      discussionIndex, usedIds: [...usedByPool.get(selectedIntensity)] });
+  } else {
+    savedScreen.write({ ...settings, deepWarningVisible });
+  }
+}
+
+function restoreScreen() {
+  const saved = savedScreen.read();
+  if (!saved || saved.playMode !== playMode || !playMode) return;
+  const quiz = audience === "couples" && playMode === "live" && saved.selectedIntensity === "quiz";
+  if (!quiz && !intensities.some(item => item.value === saved.selectedIntensity)) return;
+  if (!conversationStyles.some(item => item.value === saved.selectedStyle)) return;
+  selectedIntensity = saved.selectedIntensity;
+  selectedStyle = saved.selectedStyle;
+  if (playMode === "live") {
+    if (onlineRoomCode && saved.onlineRoomCode !== onlineRoomCode) return;
+    if (!["create", "join"].includes(saved.liveAction)) return;
+    liveAction = saved.liveAction;
+    if (typeof saved.onlineName === "string") onlineName = saved.onlineName.slice(0, 16);
+    if (typeof saved.onlineRoomCode === "string") onlineRoomCode = saved.onlineRoomCode.slice(0, 6);
+    return;
+  }
+  if (!saved.questionId) {
+    deepWarningVisible = !!series.adultOnly && selectedIntensity === "deep" && saved.deepWarningVisible === true;
+    return;
+  }
+  const pool = selectedPool();
+  const question = pool.find(item => item.id === saved.questionId);
+  if (!question || !Number.isSafeInteger(saved.questionsAsked) || saved.questionsAsked < 1) return;
+  const poolIds = new Set(pool.map(item => item.id));
+  const used = Array.isArray(saved.usedIds) ? saved.usedIds.filter(id => poolIds.has(id)) : [];
+  usedByPool.set(selectedIntensity, new Set([...used, question.id]));
+  currentQuestion = question;
+  sessionActive = true;
+  questionsAsked = saved.questionsAsked;
+  revealed = activeConversationStyle() === "deep-dive" && saved.revealed === true;
+  if (isEpisodeSession() && Number.isInteger(saved.discussionIndex) && saved.discussionIndex >= 0 &&
+      saved.discussionIndex < discussionPromptsForQuestion(question, audience).length) {
+    discussionIndex = saved.discussionIndex;
+  }
+}
 
 function resetSession(clearHistory = false) {
   deepWarningVisible = false;
@@ -189,7 +248,7 @@ function header({ canFinish = false } = {}) {
     ? '<button class="text-button" data-action="finish" type="button">今日はここまで</button>'
     : "";
   const live = supportsLive && playMode === "live";
-  return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html">使い方</a>${finishButton}</span></header>`;
+  return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>${finishButton}</span></header>`;
 }
 
 function footer() {
@@ -246,7 +305,7 @@ function renderLiveActionChoice() {
   const resume = !series.adultOnly && onlineRoomCode
     ? `<p class="selection-note" role="status">前回のルーム <strong>${escapeHtml(onlineRoomCode)}</strong> があります。同じ名前で「合流する」を選ぶと、続きから再開できます。</p>`
     : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">各自の端末</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "ルームコードを発行して相手を待つ" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">各自の端末</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "招待リンクやコードを送る" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
 }
 
 async function mountTurnstileSlots(action) {
@@ -285,9 +344,9 @@ async function mountTurnstileSlots(action) {
 function renderLiveForm(joining) {
   const action = joining ? "join-room" : "create-room";
   const title = joining ? "部屋に合流する" : "部屋を作る";
-  const joinIntro = series.adultOnly ? "18歳以上のふたりでご利用ください。"
+  const joinIntro = series.adultOnly ? "大人向けの質問カードです。"
     : onlineRoomCode ? "名前を入力して、相手の部屋に入ります。" : "相手から教えてもらったルームコードを入力してください。";
-  const intro = joining ? joinIntro : "部屋を作ったら、ルームコードを相手に伝えます。";
+  const intro = joining ? joinIntro : "招待リンクかルームコードで相手を招きます。";
   const resumeHint = series.adultOnly ? "" : '<p class="selection-note">途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。</p>';
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content${joining ? " live-join" : ""}">
@@ -365,6 +424,7 @@ function questionActionsMarkup() {
 }
 
 function refreshQuestionActions() {
+  rememberScreen();
   app.querySelector(".question-actions").innerHTML = questionActionsMarkup();
 }
 
@@ -386,7 +446,6 @@ function renderQuestion() {
     return;
   }
   const { text, followUp, followUpLabel, textFormat } = currentCardText();
-  const contentNotes = Array.isArray(question.contentNotes) ? question.contentNotes : [];
   const enterClass = cardNeedsEntrance ? " is-entering" : "";
   cardNeedsEntrance = false;
   app.innerHTML = `<div class="site-shell session-shell">
@@ -395,7 +454,7 @@ function renderQuestion() {
 
       <p class="progress" aria-label="質問 ${questionsAsked}問目">質問 ${questionsAsked}</p>
       <div class="card-stage${enterClass}">
-        ${questionCardMarkup({ id: question.id, target: series.target, text, followUp, followUpLabel, textFormat, solo: series.solo, contentNotes, revealed })}
+        ${questionCardMarkup({ id: question.id, target: series.target, text, followUp, followUpLabel, textFormat, solo: series.solo, revealed })}
       </div>
       <div class="question-actions">
         ${questionActionsMarkup()}
@@ -455,8 +514,10 @@ function renderAfterChoice(button) {
   const group = button.dataset.intensity ? "intensity" : "style";
   const settings = button.closest(".live-settings");
   // Keep the name input and the active Turnstile widget mounted.
-  if (settings) settings.innerHTML = modeControls({ includeStyle: !!series.adultOnly, live: true });
-  else render();
+  if (settings) {
+    settings.innerHTML = modeControls({ includeStyle: !!series.adultOnly, live: true });
+    rememberScreen();
+  } else render();
   const picked = app.querySelector(`[data-${group}][aria-pressed="true"]`);
   picked?.classList.add("is-picked");
   if (restoreFocus) picked?.focus({ preventScroll: true });
@@ -466,6 +527,7 @@ function render() {
   if (online.isActive()) return;
   const previous = app.querySelector("main")?.dataset.screen;
   renderScreen();
+  rememberScreen();
   const main = app.querySelector("main");
   if (!main || loadState !== "ready" || sessionActive) return;
   // Settings can re-render on every choice. Only enter when changing screens.
@@ -554,10 +616,9 @@ async function loadQuestions() {
     displayCopies = assertDisplayCopy(await displayResponse.json(), audience, Array.isArray(data) ? data : data.questions);
     app.setAttribute("data-question-count", String(questions.length));
     loadState = questions.length ? "ready" : developmentPreview ? "preview-empty" : "empty";
-    if (supportsLive && loadState === "ready" && isReloadNavigation()) {
-      // 通常の移動では再開せず、再読み込み時だけ同じ座席に戻る。
-      const resumed = await online.resume(onlineOptions());
-      if (resumed) return;
+    if (loadState === "ready" && isReloadNavigation()) {
+      if (supportsLive && roomParam && await online.resume(onlineOptions())) return;
+      restoreScreen();
     }
     render();
   } catch (error) {
@@ -699,6 +760,7 @@ app.addEventListener("click", (event) => {
       onlineError = "";
       const options = onlineOptions();
       resetAllSlots();
+      savedScreen.write(null);
       online.start({ ...options, code, name });
       break;
     }
@@ -773,7 +835,9 @@ app.addEventListener("keydown", (event) => {
 app.addEventListener("input", (event) => {
   if (event.target.matches(nameField)) onlineName = event.target.value;
   if (event.target.matches(codeField)) onlineRoomCode = event.target.value.toUpperCase();
-  if ((event.target.matches(nameField) || event.target.matches(codeField)) && onlineError) {
+  if (!event.target.matches(nameField) && !event.target.matches(codeField)) return;
+  rememberScreen();
+  if (onlineError) {
     onlineError = "";
     app.querySelector(".error-message")?.remove();
   }
