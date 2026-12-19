@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>@media (prefers-color-scheme:dark) { svg { color:#dcf9ee } }</style>
+  <g stroke="currentColor" stroke-width="5.5" fill="none" stroke-linejoin="round">
+    <path d="M52 95q-8 20-24 20m44-8 9 26m48-28-6 28m21-35q11 16 28 9"/>
+  </g>
+  <path fill="currentColor" d="M30 111q-5-15-11-10c-5 4-1 22 6 20l8-3zm47 20q15-9 19-2c4 7-10 10-16 11zm49-1q-16-7-18 1c-2 7 13 9 17 8zm42-26q2-15 10-13c6 2 3 21-2 21l-10-2z"/>
+  <g transform="rotate(-10 92 85)">
+    <path fill="#0bb59a" d="M90 26q5 0 5 5v82q0 5-5 5a46 46 0 0 1 0-92"/>
+    <g fill="#fffdf4">
+      <ellipse cx="63" cy="65" rx="9" ry="13.6"/>
+      <ellipse cx="81" cy="65" rx="9.2" ry="13.8"/>
+    </g>
+    <g fill="#21202b">
+      <ellipse cx="67" cy="67" rx="4.6" ry="7.7"/>
+      <ellipse cx="85" cy="67" rx="4.6" ry="7.7"/>
+    </g>
+  </g>
+  <g transform="rotate(9 108 85)">
+    <path fill="#5980f6" d="M110 26q-5 0-5 5v82q0 5 5 5a46 46 0 0 0 0-92"/>
+    <g fill="#fffdf4">
+      <ellipse cx="119" cy="65" rx="9.2" ry="13.8"/>
+      <ellipse cx="137" cy="65" rx="9" ry="13.6"/>
+    </g>
+    <g fill="#21202b">
+      <ellipse cx="115" cy="67" rx="4.6" ry="7.7"/>
+      <ellipse cx="133" cy="67" rx="4.6" ry="7.7"/>
+    </g>
+  </g>
+  <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="m100 22 1-12m-10 15-5-7m23 7 5-7"/>
+</svg>

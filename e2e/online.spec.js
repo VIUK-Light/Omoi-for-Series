@@ -210,13 +210,13 @@ test('the lobby validates a duplicate name and reports a wrong room code', async
   await expect(guest.locator('.us-notice')).toContainText('使われています');
 });
 
-test('entering /us/ lists three games with one expandable 各自の端末 entry, then 部屋を作る or 合流する', async ({ browser }) => {
+test('entering /us/ lists three games with one expandable Omoi Live entry, then 部屋を作る or 合流する', async ({ browser }) => {
   const host = await (await browser.newContext()).newPage();
   await host.goto(US);
   await host.getByRole('button', { name: /なんて答える？/ }).click();
-  await expect(host.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 20 * 1000 });
+  await expect(host.getByRole('button', { name: /Omoi Live/ })).toBeVisible({ timeout: 20 * 1000 });
   await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
-  await host.getByRole('button', { name: /各自の端末/ }).click();
+  await host.getByRole('button', { name: /Omoi Live/ }).click();
   await host.locator('[data-action="show-intro"]').click();
   await readGuide(host);
   await expect(host.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
@@ -227,7 +227,7 @@ test('entering /us/ lists three games with one expandable 各自の端末 entry,
   await host.getByRole('button', { name: /あそびかたに戻る/ }).click();
   await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
 
-  await host.getByRole('button', { name: /各自の端末/ }).click();
+  await host.getByRole('button', { name: /Omoi Live/ }).click();
   await host.getByRole('button', { name: /部屋を作る/ }).click();
   await host.getByPlaceholder('あなたの名前').fill('たろう');
   await host.getByRole('button', { name: '部屋を作る' }).click();
@@ -237,7 +237,7 @@ test('entering /us/ lists three games with one expandable 各自の端末 entry,
   const guest = await (await browser.newContext()).newPage();
   await guest.goto(US);
   await guest.getByRole('button', { name: /なんて答える？/ }).click();
-  await guest.getByRole('button', { name: /各自の端末/ }).click();
+  await guest.getByRole('button', { name: /Omoi Live/ }).click();
   await guest.getByRole('button', { name: /合流する/ }).click();
   await guest.getByPlaceholder('あなたの名前').fill('はなこ');
   await guest.getByPlaceholder('ルームコード').fill(code);

@@ -1,6 +1,6 @@
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs';
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
-import { games, gameIcon, gameHeading } from './menu.mjs?v=us-games-7';
+import { games, gameIcon, gameHeading } from './menu.mjs?v=us-menu-2';
 import { teamResult } from './score.mjs?v=us-games-4';
 
 export function roundProgress(v, localPhase) {

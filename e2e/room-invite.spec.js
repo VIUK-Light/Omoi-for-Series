@@ -6,7 +6,7 @@ for (const series of ['couples', 'us', 'online']) {
   test(`${series}: a shared link opens the same room without the host's other URL parameters`, async ({ page: host, context }) => {
     await host.goto(`/${series}/?personal=hidden#private`);
     if (series === 'us') await host.getByRole('button', { name: /ひとりじめ/ }).click();
-    if (series !== 'online') await host.getByRole('button', { name: /各自の端末/ }).click();
+    if (series !== 'online') await host.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
     await host.getByRole('button', { name: /部屋を作る/ }).click();
     await host.getByPlaceholder('あなたの名前').fill('はな');
     await host.getByRole('button', { name: '部屋を作る' }).click();

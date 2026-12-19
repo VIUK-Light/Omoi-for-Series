@@ -3,13 +3,13 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
 import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=us-menu-1';
+import { createUsOnlineController } from './us-online.mjs?v=us-menu-2';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
-import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
+import { gameHeading, gameMenu, showGameModes } from './menu.mjs?v=us-menu-2';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-menu-1';
+import { createTogetherCards } from './play-together.mjs?v=us-menu-2';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -148,8 +148,10 @@ function saveGame() {
 }
 
 function modeChoice() {
-  shell(`${gameMenu(selectedGame)}
-    ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}`);
+  shell(`${gameMenu()}
+    ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}
+    <a class="us-series-link" href="../">シリーズ選択へ戻る</a>`);
+  if (selectedGame) showGameModes(app, selectedGame);
 }
 
 function setup() {
@@ -319,10 +321,9 @@ document.addEventListener('click', event => {
     case 'choose-game': {
       const key = button.dataset.category;
       selectedGame = selectedGame === key ? null : key;
-      modeChoice();
-      const toggle = app.querySelector(`[data-action="choose-game"][data-category="${key}"]`);
-      toggle.focus({ preventScroll: true });
-      toggle.closest('.us-game-item').scrollIntoView({ block: 'nearest' });
+      showGameModes(app, selectedGame);
+      button.focus({ preventScroll: true });
+      button.closest('.us-game-item').scrollIntoView({ block: 'nearest' });
       break;
     }
     case 'choose-sync':
