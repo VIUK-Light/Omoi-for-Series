@@ -55,7 +55,7 @@ try {
     h1 { font-size: 77px; letter-spacing: -.045em; line-height: 1.38; margin: 38px 0 0 -.04em; }
     img { width: 366px; }
   </style>
-  <main>Omoi for Series<h1>普段話さないこと<br>話さない？</h1></main>
+  <main>Omoi for Series<h1>今日は何話す？</h1></main>
   <img src="data:image/png;base64,${couples.card}"></html>`);
   await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
   await writeFile(new URL('shared/og/series.png', root), await page.screenshot());
