@@ -356,7 +356,7 @@ async function quizPair(browser, selectOnCreate = true) {
   return { host, partner };
 }
 
-test('quiz practice is available before creating the room and is local to the player', async ({ browser }) => {
+test('previewing quiz practice before creating a room counts only for that host', async ({ browser }) => {
   const page = await newPage(browser);
   await page.getByRole('button', { name: /一つの端末/ }).click();
   await expect(page.locator('[data-intensity="quiz"], [data-quiz="help"]')).toHaveCount(0);
@@ -382,9 +382,23 @@ test('quiz practice is available before creating the room and is local to the pl
   await expect(example).toHaveCount(0);
   await expect(page.locator('[data-quiz="help"]')).toBeFocused();
   await expect(page.locator('#couples-online-name')).toHaveValue('さき');
+  await page.locator('#live-submit').click();
+  const code = await page.locator('.online-code').innerText();
+  await expect(example).toHaveCount(0);
+  const guest = await newPage(browser);
+  await openJoinRoom(guest);
+  await guest.locator('#couples-online-name').fill('ユウ');
+  await guest.locator('#couples-online-code').fill(code);
+  await guest.locator('#live-submit').click();
+  await expect(guide(guest)).toBeVisible();
+  await expect(page.locator('[data-action="online-draw"]')).toBeVisible();
+  await expect(example).toHaveCount(0);
+  await quizAction(page, 'help');
+  await expect(example).toBeVisible();
+  await skipGuide(page);
 });
 
-test('switching a waiting room to quiz opens both guides, and leaving quiz closes them', async ({ browser }) => {
+test('switching a waiting room to quiz opens practice only once and manual help stays available', async ({ browser }) => {
   const { host, partner } = await quizPair(browser, false);
   for (const page of [host, partner]) await expect(guide(page)).toHaveCount(0);
   await host.locator('[data-online-intensity="quiz"]').click();
@@ -394,7 +408,11 @@ test('switching a waiting room to quiz opens both guides, and leaving quiz close
   await expect(guide(partner)).toHaveCount(0);
   await expect(partner.locator('[data-quiz="help"]')).toHaveCount(0);
   await host.locator('[data-online-intensity="quiz"]').click();
-  await skipGuide(host);
+  for (const page of [host, partner]) {
+    await expect(page.locator('.quiz-settings')).toBeVisible();
+    await expect(guide(page)).toHaveCount(0);
+  }
+  await quizAction(partner, 'help');
   await guide(partner).locator('[data-pick]').first().click();
   await host.getByRole('button', { name: 'ふたりでクイズへ' }).click();
   await quizAction(host, 'ready');
@@ -421,7 +439,8 @@ test('quiz length is shared with the guest, survives reloading and stays locked 
   await expect(partner.locator('.quiz-settings')).toContainText('全20問');
   await expect(twenty).toBeFocused();
   await host.reload();
-  await skipGuide(host);
+  await expect(host.locator('.quiz-settings')).toBeVisible();
+  await expect(guide(host)).toHaveCount(0);
   await expect(picker.getByRole('button', { pressed: true })).toHaveText('20問');
   await host.getByRole('button', { name: 'ふたりでクイズへ' }).click();
   for (const page of [host, partner]) {
@@ -435,6 +454,138 @@ test('quiz length is shared with the guest, survives reloading and stays locked 
   await host.locator('[data-action="online-finish"]').click();
   await host.locator('[data-action="online-confirm-finish"]').click();
   await expect(partner.locator('h1')).toHaveText('今日はここまで');
+});
+
+test('quiz practice stays dismissed when a seat rejoins, and opens in a new room', async ({ browser }) => {
+  const { host, partner } = await quizPair(browser);
+  await skipGuide(host);
+  const code = await host.locator('.online-code').innerText();
+  const lesson = guide(partner);
+  for (let i = 0; i < 3; i++) await lesson.locator('[data-pick]').first().click();
+  await lesson.getByRole('button', { name: '説明を閉じる' }).click();
+  await expect(lesson).toHaveCount(0);
+  await partner.goto(COUPLES);
+  await expect(host.getByText('未接続')).toBeVisible();
+  await openJoinRoom(partner);
+  await partner.locator('#couples-online-name').fill('ユウ');
+  await partner.locator('#couples-online-code').fill(code);
+  await partner.locator('#live-submit').click();
+  await expect(partner.locator('.quiz-settings')).toBeVisible();
+  await expect(lesson).toHaveCount(0);
+  await host.locator('[data-action="online-draw"]').click();
+  await expect(partner.locator('[data-quiz="ready"]')).toBeVisible();
+  await partner.reload();
+  await expect(partner.locator('[data-quiz="ready"]')).toBeVisible();
+  await expect(lesson).toHaveCount(0);
+  await openGuide(partner);
+  await expect(lesson).toBeVisible();
+  await partner.keyboard.press('Escape');
+  await host.locator('[data-action="online-finish"]').click();
+  await host.locator('[data-action="online-confirm-finish"]').click();
+  await partner.getByRole('button', { name: '最初へ戻る' }).click();
+  await openCreateRoom(partner);
+  await partner.locator('#couples-online-name').fill('ユウ');
+  await partner.locator('[data-intensity="quiz"]').click();
+  await partner.locator('#live-submit').click();
+  await expect(lesson).toBeVisible();
+  await expect(partner.locator('.online-code')).not.toHaveText(code);
+});
+
+test('quiz lets each partner mix typed answers and presets and swap individual roles', async ({ browser }) => {
+  const { host, partner } = await quizPair(browser);
+  await skipGuide(host);
+  await skipGuide(partner);
+  await host.locator('[data-action="online-draw"]').click();
+  for (const page of [host, partner]) await quizAction(page, 'ready');
+  const free = page => page.locator('.quiz-free input');
+  const decide = page => page.getByRole('button', { name: '決定', exact: true });
+  const review = page => page.locator('.quiz-edit strong');
+  const edit = (page, index) => page.locator('.quiz-edit').nth(index).click();
+  await expect(host.getByRole('textbox', { name: '本音を自分で書く' })).toBeVisible();
+  await expect(host.locator('.quiz-hint')).toHaveCount(0);
+  await expect(decide(host)).toBeDisabled();
+  await free(host).fill('　 ');
+  await expect(decide(host)).toBeDisabled();
+  await free(host).fill('  自分の答えA  ');
+  await free(host).press('Enter');
+  await expect(host.locator('.quiz-truth strong')).toHaveText('自分の答えA');
+  await free(host).fill('自分の 答えａ');
+  await decide(host).click();
+  await expect(host.getByRole('alert')).toContainText('同じ答え');
+  await expect(free(host)).toBeFocused();
+  const decoy = await host.locator('.quiz-option').first().innerText();
+  await host.locator('.quiz-option').first().click();
+  await expect(review(host)).toHaveCount(3);
+  await expect(host.locator('.quiz-hint')).toHaveText('「はずれ」は自動で入ります。');
+  const original = await review(host).allInnerTexts();
+  expect(original.slice(0, 2)).toEqual(['自分の答えA', decoy]);
+  await edit(host, 2);
+  await free(host).fill('手入力のはずれ');
+  await decide(host).click();
+  await expect(host.locator('.quiz-hint')).toHaveCount(0);
+  await edit(host, 0);
+  await host.getByRole('button', { name: /はずれと交換/ }).click();
+  const mine = ['手入力のはずれ', decoy, '自分の答えA'];
+  await expect(review(host)).toHaveText(mine);
+  await quizAction(host, 'write');
+  expect(await host.locator('.quiz-custom input').evaluateAll(nodes => nodes.map(n => n.value))).toEqual(mine);
+  await quizAction(host, 'presets');
+  await partner.locator('.quiz-option').first().click();
+  await free(partner).fill('相手を惑わす答え');
+  await quizAction(host, 'submit');
+  await expect(host.locator('.quiz-wait')).toBeVisible();
+  await expect(free(partner)).toHaveValue('相手を惑わす答え');
+  await expect(partner.locator('body')).not.toContainText(mine[0]);
+  await decide(partner).click();
+  await expect(review(partner).nth(1)).toHaveText('相手を惑わす答え');
+  const theirs = await review(partner).allInnerTexts();
+  await quizAction(partner, 'submit');
+  for (const page of [host, partner]) {
+    const options = page.locator('.quiz-guess .quiz-option');
+    await expect(options).toHaveCount(3);
+    expect((await options.allInnerTexts()).sort()).toEqual((page === host ? theirs : mine).slice().sort());
+    await expect(page.locator('.quiz-free, .quiz-guess small')).toHaveCount(0);
+    await page.getByRole('button', { name: page === host ? theirs[1] : mine[0], exact: true }).click();
+    await quizAction(page, 'guess');
+  }
+  await expect(host.locator('.quiz-scores strong')).toHaveText(['0点', '3点']);
+  await quizAction(host, 'next');
+  for (const page of [host, partner]) await expect(free(page)).toHaveValue('');
+});
+
+test('quiz bulk input accepts partial answers, keeping a typed miss and filling only a blank miss', async ({ browser }) => {
+  const { host, partner } = await quizPair(browser);
+  for (const page of [host, partner]) await skipGuide(page);
+  await host.locator('[data-action="online-draw"]').click();
+  for (const page of [host, partner]) await quizAction(page, 'ready');
+  const options = host.locator('.quiz-option');
+  await expect(options).toHaveCount(5);
+  const [first, second] = await options.allInnerTexts();
+  await quizAction(host, 'write');
+  const bulk = host.locator('.quiz-custom');
+  await expect(bulk.locator('button')).toBeDisabled();
+  await bulk.getByLabel('はずれ').fill('自分で決めたはずれ');
+  await bulk.getByRole('button', { name: '残りを選ぶ' }).click();
+  await expect(host.locator('.quiz-truth strong')).toHaveText('自分で決めたはずれ');
+  const spaced = Array.from(first).join(' ');
+  await host.getByRole('textbox', { name: '本音を自分で書く' }).fill(spaced);
+  await host.getByRole('button', { name: '決定' }).click();
+  await expect(options).toHaveCount(4);
+  expect(await options.allInnerTexts()).not.toContain(first);
+  await options.first().click();
+  await expect(host.locator('.quiz-edit strong')).toHaveText([spaced, second, '自分で決めたはずれ']);
+  await expect(host.locator('.quiz-hint')).toHaveCount(0);
+
+  await quizAction(partner, 'write');
+  const form = partner.locator('.quiz-custom');
+  await form.getByLabel('本音').fill('自分の本音');
+  await form.getByLabel('おとり').fill('相手を惑わす答え');
+  await form.getByRole('button', { name: 'はずれを自動で入れる' }).click();
+  await expect(partner.locator('.quiz-hint')).toHaveText('「はずれ」は自動で入ります。');
+  await expect(partner.locator('.quiz-edit strong')).toHaveText(['自分の本音', '相手を惑わす答え', /.+/]);
+  await quizAction(partner, 'submit');
+  await quizAction(host, 'submit');
+  await expect(partner.locator('.quiz-guess')).toContainText('自分で決めたはずれ');
 });
 
 test('Live quiz opens on entry, hides answer sources, scores both roles and replays', async ({ browser }) => {
@@ -551,8 +702,8 @@ test('Live quiz opens on entry, hides answer sources, scores both roles and repl
   await expect(host.locator('details[open] .quiz-compare').first()).toBeVisible();
   await quizAction(host, 'again');
   for (const page of [host, partner]) {
-    await expect(guide(page)).toBeVisible();
-    await skipGuide(page);
+    await expect(page.locator('[data-quiz="ready"]')).toBeVisible();
+    await expect(guide(page)).toHaveCount(0);
     await quizAction(page, 'ready');
   }
   await expect(host.locator('.quiz-count')).toContainText('1 / 5');

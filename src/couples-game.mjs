@@ -288,8 +288,7 @@ export function viewFor(room, playerId) {
   };
   if (game.screen.startsWith('quiz-') && you) return { ...view, ...quizView(room, playerId) };
   if (game.screen === 'waiting') {
-    // Use the upcoming match number so entering the lobby and pressing start
-    // do not cause two tutorials for the same game.
+    // The host's length selection belongs to the upcoming match.
     return game.quizSelected ? { ...view, ...quizLobbyView(room) } : view;
   }
   if (game.screen === 'ended') {
