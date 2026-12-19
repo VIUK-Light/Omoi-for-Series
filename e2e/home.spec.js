@@ -75,10 +75,10 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await page.goto('/');
     await animation('.hub-links a', 'series-in');
     await page.locator('a[href="us/"]').click();
-    await page.locator('[data-action="choose-game"][data-category="predict"]').click();
     await animation('.us-modes', 'content-in');
-    await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', '一つの端末']);
+    await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
     await page.locator('[data-action="choose-offline"]').click();
+    await page.locator('[data-action="choose-game"][data-category="predict"]').click();
     await page.locator('[data-action="show-intro"]').click();
     for (const action of ['intro-next', 'intro-prev']) {
       await page.locator(`[data-action="${action}"]`).click();

@@ -3,10 +3,8 @@
 // or DOM APIs live here, so node --test and the Durable Object run the exact
 // same code.
 //
-// The game: the main player alone sees five random questions and picks one,
-// answers 賛成/反対 with a brief reason (hidden), and everyone else predicts
-// the choice plus what the main player must be thinking. One reveal shows the
-// answer, the real reason and every prediction side by side.
+// The room outlives individual games. The host chooses a game in the lobby,
+// then predict runs here and solo/split use the shared sync round rules.
 import { syncView, isSyncGame } from '../shared/us-sync-round.mjs';
 import { handleSyncMessage } from './us-sync-game.mjs';
 import { isUsDeck } from '../us/deck.mjs';
@@ -16,10 +14,16 @@ const MAX_REASON = 100;
 const CANDIDATES = 5;
 const VOICE_KEY = /^voice\/[A-Z2-9]{6}\/p\d+\/[\w-]+\.webm$/;
 
+// An explicit null means the host has not chosen a game. Older rooms without
+// a category played predict, and older sync matches already had a counter.
+const categoryOf = room => room.category === undefined ? 'predict' : room.category;
+const gameNumberOf = room => room.gameNumber ?? room.game?.match ?? 0;
+
 export function createRoom({ code, category, maxPlayers = 6 } = {}) {
   return {
     code,
-    category: isSyncGame(category) ? category : 'predict',
+    category: category === null || isSyncGame(category) ? category : 'predict',
+    gameNumber: 0,
     maxPlayers,
     hostId: null,
     players: [],
@@ -97,7 +101,7 @@ function newGame(room, { audience, rounds }, cards, random) {
 
 export function startGame(room, playerId, { audience, rounds } = {}, cards, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
-  if (!room || room.game || isSyncGame(room.category) || room.hostId !== playerId) return result;
+  if (!room || room.game || categoryOf(room) !== 'predict' || room.hostId !== playerId) return result;
   if (!isUsDeck(audience) || !ROUNDS.includes(Number(rounds))) return result;
   if (room.players.length < 2 || room.players.length > Math.min(room.maxPlayers, 6)) {
     result.error = '参加者は2〜6人で設定してください。';
@@ -105,6 +109,7 @@ export function startGame(room, playerId, { audience, rounds } = {}, cards, rand
   }
   try {
     room.game = newGame(room, { audience, rounds: Number(rounds) }, cards, random);
+    room.gameNumber = gameNumberOf(room) + 1;
     room.audience = audience;
     room.rounds = Number(rounds);
     room.guesses = {};
@@ -149,10 +154,31 @@ function turnView(room) {
 export function handleMessage(room, playerId, msg, cards, random = Math.random) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   if (!room || !room.players.some(player => player.id === playerId)) return result;
+  // A reconnect can flush actions queued while a previous game was visible.
+  if (msg?.gameNumber !== undefined && msg.gameNumber !== gameNumberOf(room)) return result;
   const game = room.game;
   const type = msg?.type;
   // Rooms saved with the old retry rules cannot accept the new scoring protocol.
   if (game?.mode === 'sync' && !isSyncGame(game.category)) return result;
+  if (type === 'lobby') {
+    if (playerId !== room.hostId || !['results', 'sync-results'].includes(game?.screen)) return result;
+    // Keep seats, the room code and the last predict settings between games.
+    room.gameNumber = gameNumberOf(room);
+    room.game = null;
+    room.category = null;
+    room.guesses = {};
+    result.voiceKeys = room.voiceKeys;
+    room.voiceKeys = [];
+    result.changed = true;
+    return result;
+  }
+  if (type === 'select-game') {
+    if (game || playerId !== room.hostId || msg.category === categoryOf(room)) return result;
+    if (msg.category !== null && msg.category !== 'predict' && !isSyncGame(msg.category)) return result;
+    room.category = msg.category;
+    result.changed = true;
+    return result;
+  }
   if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg, random);
   if (!game) {
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
@@ -269,6 +295,8 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       if (game.screen !== 'results' || playerId !== room.hostId) return result;
       try {
         room.game = newGame(room, { audience: room.audience, rounds: room.rounds }, cards, random);
+        room.gameNumber = gameNumberOf(room) + 1;
+        room.guesses = {};
         result.voiceKeys = [...room.voiceKeys];
         room.voiceKeys = [];
         result.changed = true;
@@ -291,7 +319,8 @@ export function viewFor(room, playerId, cards) {
   const game = room.game;
   const view = {
     screen: game ? game.screen : 'lobby',
-    category: room.category ?? 'predict',
+    category: categoryOf(room),
+    gameNumber: gameNumberOf(room),
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
     audience: room.audience,

@@ -195,6 +195,7 @@ test('only the host finishes, continues or restarts, and continue adds one round
   assert.equal(handleMessage(full, fullIds[1], { type: 'again' }, cards, fixed).changed, false);
   const restart = handleMessage(full, fullIds[0], { type: 'again' }, cards, fixed);
   assert.equal(restart.changed, true);
+  assert.equal(viewFor(full, fullIds[0], cards).gameNumber, 2);
   assert.deepEqual(full.game.completedTurns, []);
   assert.equal(full.game.screen, 'pick');
   assert.deepEqual(full.players.map(player => player.name), ['人1', '人2']);
@@ -294,4 +295,59 @@ test('voice drafts belong to the recording player and are all removed when the t
   const done = handleMessage(room, ids[0], { type: 'advance' }, cards);
   assert.deepEqual(done.voiceKeys, [voiceKey, replacement, draft]);
   assert.deepEqual(room.guesses, {});
+});
+
+test('after predict the host can take all seats to another game and back with the same settings', () => {
+  const session = started(2, 1, 'friends');
+  const { room, ids: [host, guest] } = session;
+  room.players.forEach(player => { player.online = true; });
+  const send = (type, extra = {}) => handleMessage(room, host, { type, ...extra }, cards, fixed);
+  const view = () => viewFor(room, guest, cards);
+  const { players, gameNumber } = view();
+  assert.equal(send('lobby').changed, false);
+  for (const index of [0, 1]) {
+    played(session, index);
+    advanced(session, index);
+  }
+  assert.equal(view().completedCount, 2);
+  assert.equal(handleMessage(room, guest, { type: 'lobby' }, cards).changed, false);
+  assert.equal(send('lobby', { gameNumber }).changed, true);
+  assert.equal(room.code, 'ABC234');
+  assert.equal(room.hostId, host);
+  assert.equal(room.game, null);
+  assert.deepEqual(view().players, players);
+  assert.equal(view().category, null);
+  assert.ok(!JSON.stringify(room).includes('本音の理由'));
+  send('select-game', { category: 'solo' });
+  send('sync-start');
+  assert.equal(view().screen, 'sync-choose');
+  assert.equal(view().gameNumber, gameNumber + 1);
+  send('sync-finish', { match: view().match, turnIndex: 0 });
+  send('lobby');
+  send('select-game', { category: 'predict' });
+  const { audience, rounds } = view();
+  assert.equal(audience, 'friends');
+  assert.equal(rounds, 1);
+  assert.equal(send('start', { audience, rounds }).changed, true);
+  assert.equal(view().screen, 'pick');
+  assert.equal(view().completedCount, 0);
+  assert.equal(send('finish', { gameNumber }).changed, false);
+});
+
+test('a room saved before game selection can finish early and drop its recordings and guesses', () => {
+  const session = started(2);
+  const { room, ids: [host, guest] } = session;
+  delete room.gameNumber;
+  delete room.category;
+  assert.equal(viewFor(room, host, cards).category, 'predict');
+  picked(session);
+  answered(session);
+  guessed(session, 1);
+  const draft = registerVoiceKey(room, guest).key;
+  handleMessage(room, host, { type: 'finish' }, cards);
+  const reset = handleMessage(room, host, { type: 'lobby' }, cards);
+  assert.deepEqual(reset.voiceKeys, [draft]);
+  assert.deepEqual(room.voiceKeys, []);
+  assert.deepEqual(room.guesses, {});
+  assert.equal(viewFor(room, guest, cards).screen, 'lobby');
 });

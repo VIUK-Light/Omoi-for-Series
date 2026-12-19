@@ -1,5 +1,6 @@
 /* Online-only additions. Card, buttons and layout come from us/game.css. */
 .online-lobby { display: grid; grid-template-columns: min(30%, 110px) minmax(0, 1fr); row-gap: 0; }
+.online-lobby:not(:has(.us-game-art)) { grid-template-columns: minmax(0, 1fr); --edge: var(--us-line); }
 .online-lobby .us-game-art { grid-row: 1 / 3; width: 100%; }
 .online-lobby h1 { align-self: end; font-size: clamp(17px, 4.8vw, 22px); margin: 0; }
 .online-lobby .online-code {

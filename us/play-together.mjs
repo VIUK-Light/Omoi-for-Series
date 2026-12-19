@@ -1,6 +1,6 @@
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs';
 import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs';
-import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=us-art-1';
+import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=us-room-1';
 import { teamResult } from './score.mjs?v=us-games-4';
 
 export function roundProgress(v, localPhase) {
@@ -34,9 +34,12 @@ export function roundMarkup(v, { primary, escape }, local = false) {
       results = `<p class="us-goal">${label}</p>
         <ol class="us-tally">${sorted.map(p => `<li><b>${name(p.id)}</b><strong>${v.totals[p.id]}点</strong></li>`).join('')}</ol>`;
     } else results = teamResult(v.score, v.totalTurns);
-    return resultHeading(v.category, v.endedEarly) + results + actions(
-      (v.you.host ? primary('もう一度遊ぶ', 'sync-again') : wait) +
-      `<button type="button" class="us-text-button" data-action="${local ? 'finish' : 'leave'}">${local ? 'ゲームを選び直す' : 'ルームを出る'}</button>`);
+    const next = v.you.host
+      ? primary('次のゲームを選ぶ', local ? 'back-to-games' : 'lobby') +
+        '<button class="us-secondary" type="button" data-action="sync-again">もう一度遊ぶ</button>'
+      : wait;
+    const room = local ? '' : '<button type="button" class="us-text-button" data-action="leave">ルームを出る</button>';
+    return resultHeading(v.category, v.endedEarly) + results + actions(next + room);
   }
 
   const { options, prompt } = v.card;
@@ -81,8 +84,7 @@ export function roundMarkup(v, { primary, escape }, local = false) {
   </div>`;
 }
 
-export function createTogetherCards(category, ui) {
-  let count = 4;
+export function createTogetherCards(category, ui, count = 4) {
   let game;
   let players;
   let phase = 'setup';
@@ -102,7 +104,7 @@ export function createTogetherCards(category, ui) {
         <fieldset class="us-fieldset"><legend>何人で遊ぶ？</legend><div class="us-rounds us-people">${sizes}</div></fieldset>
         <p class="us-intro">今スマホを持っている人が1番。時計回りに自分の番号を覚えてね。</p>
         <div class="us-start">${ui.primary(`${count}人ではじめる`, 'sync-start')}</div>
-        <div class="us-actions"><button class="us-text-button" data-action="finish" type="button">ゲームを選び直す</button></div>`;
+        <div class="us-actions"><button class="us-text-button" data-action="back-to-games" type="button">← ゲームを選び直す</button></div>`;
     }
     const player = pending[0];
     if (phase === 'handoff' || phase === 'sealed') {
@@ -140,6 +142,7 @@ export function createTogetherCards(category, ui) {
 
   return {
     render, handle, category,
+    get count() { return count; },
     get progress() { return roundProgress(game, phase); },
     get firstPick() { return phase === 'pick' && game.turnIndex === 0 && pending.length === players.length; },
     get active() { return !['setup', 'results'].includes(phase); },

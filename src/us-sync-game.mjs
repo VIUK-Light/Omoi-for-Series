@@ -10,7 +10,9 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
       result.error = '参加者は2〜6人で設定してください。';
       return result;
     }
-    room.game = deal(room.category, room.players, null, random);
+    // Match IDs must not repeat when the group leaves a game for the lobby.
+    room.game = deal(room.category, room.players, { match: room.gameNumber ?? 0 }, random);
+    room.gameNumber = room.game.match;
     result.changed = true;
     return result;
   }
@@ -25,6 +27,7 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
     result.changed = true;
   } else if (host && msg.type === 'sync-again' && game.screen === 'sync-results') {
     room.game = deal(room.category, room.players, game, random);
+    room.gameNumber = room.game.match;
     result.changed = true;
   }
   return result;
