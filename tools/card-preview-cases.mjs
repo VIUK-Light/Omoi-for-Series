@@ -112,7 +112,7 @@ export const CARD_PREVIEW_CASES = [
     "series": "adults",
     "id": "adults-body-image-deep-l3-009",
     "side": "text",
-    "label": "提供原文を保った長い質問"
+    "label": "身体についての本音（提供原文を保持）"
   },
   {
     "series": "self-care",

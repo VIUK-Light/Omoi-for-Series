@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { questions } = require('../shared/questions/adults.json');
+const { questions: copies } = require('../shared/display-copy/adults.json');
 
 const seatKey = 'omoi-for-adults:online:v1';
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
@@ -8,6 +9,41 @@ const card = page => page.locator('#question-card');
 const seat = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), seatKey);
 
 test.use({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+
+async function expectPrompt(page, id, field = 'text') {
+  const heading = field === 'text' ? 'main-question' : 'follow-up-question';
+  const variant = page.viewportSize().width <= 640 ? 'mobile' : 'desktop';
+  await expect(card(page)).toHaveAttribute('data-question-id', id);
+  await expect(card(page)).toHaveAttribute('aria-labelledby', heading);
+  await expect(page.locator('#' + heading)).toHaveJSProperty('textContent', copies[id][field][variant]);
+}
+
+for (const level of ['lite', 'deep']) {
+  for (const style of ['normal', 'deep-dive']) {
+    test(`One device uses the Adults display copy for ${level} / ${style}`, async ({ page }) => {
+      await page.goto('/adults/');
+      await action(page, 'choose-offline').click();
+      await expect(page.locator('[data-intensity="lite"]')).toContainText('性の好み');
+      await page.locator(`[data-intensity="${level}"]`).click();
+      await page.locator(`[data-style="${style}"]`).click();
+      await action(page, 'start').click();
+      if (level === 'deep') await action(page, 'confirm-deep').click();
+      const id = await card(page).getAttribute('data-question-id');
+      expect(questions.find(q => q.id === id).intensity).toBe(level);
+      await expectPrompt(page, id);
+      await page.setViewportSize({ width: 1024, height: 768 });
+      await expectPrompt(page, id);
+      if (style === 'deep-dive') {
+        await action(page, 'reveal').click();
+        await expectPrompt(page, id, 'followUp');
+        await page.setViewportSize({ width: 320, height: 650 });
+        await expectPrompt(page, id, 'followUp');
+      }
+      await action(page, 'next').click();
+      await expect(card(page)).not.toHaveAttribute('data-question-id', id);
+    });
+  }
+}
 
 async function create(host, { level = 'lite', style = 'normal' } = {}) {
   await host.goto('/adults/');
@@ -60,7 +96,7 @@ async function ready(a, b) {
   await action(b, 'online-ready').click();
   for (const page of [a, b]) await expect(answer(page)).toBeEditable();
   const id = await card(a).getAttribute('data-question-id');
-  await expect(card(b)).toHaveAttribute('data-question-id', id);
+  for (const page of [a, b]) await expectPrompt(page, id);
   return questions.find(q => q.id === id);
 }
 
@@ -122,10 +158,9 @@ test('Deep invite shows both warnings, keeps answers hidden on reload and opens 
   await expect(host.locator('.couples-compare')).toBeVisible();
   await action(host, 'online-next').click();
   for (const page of [host, guest]) {
-    await expect(card(page)).toHaveAttribute('data-question-id', q.id);
+    await expectPrompt(page, q.id, 'followUp');
     await expect(page.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
     await expect(answer(page)).toHaveValue('');
-    expect((await page.locator('#follow-up-question').textContent()).replaceAll('\n', '')).toBe(q.followUp.replaceAll('\n', ''));
   }
   await submit(guest, '途中で終えても消す');
   await expect(host.locator('.adults-status')).toContainText('相手は送信済み');
@@ -139,6 +174,7 @@ test('Lite preserves an active draft, supports withdrawal and pass, and advances
   const code = await create(host);
   await join(guest, code);
   await expect(guest.locator('.adults-warning')).toHaveCount(0);
+  await expect(guest.getByText(/セックスの好みや誘い方/)).toBeVisible();
   const q = await ready(host, guest);
   expect(q.intensity).toBe('lite');
   await answer(guest).fill('書きかけ');
@@ -169,6 +205,25 @@ test('Lite preserves an active draft, supports withdrawal and pass, and advances
   for (const page of [host, guest]) await expect(page.locator('.progress')).toHaveText('質問 3');
   await finish(guest, host);
 });
+
+for (const [level, style] of [['lite', 'deep-dive'], ['deep', 'normal']]) {
+  test(`Adults Live shares the same card on desktop and mobile for ${level} / ${style}`, async ({ page: host, context }) => {
+    await host.setViewportSize({ width: 1024, height: 768 });
+    const guest = await context.newPage();
+    await join(guest, await create(host, { level, style }), true);
+    const q = await ready(host, guest);
+    expect(q.intensity).toBe(level);
+    await submit(host, '自分の答え');
+    await submit(guest, '相手の答え');
+    for (const page of [host, guest]) await action(page, 'online-next').click();
+    for (const page of [host, guest]) {
+      await expect(answer(page)).toBeEditable();
+      if (style === 'deep-dive') await expectPrompt(page, q.id, 'followUp');
+      else await expect(card(page)).not.toHaveAttribute('data-question-id', q.id);
+    }
+    await finish(host, guest);
+  });
+}
 
 test('Adults seats stay separate from Couples, stale invitations and ordinary navigation', async ({ page, context }) => {
   const code = await create(page);

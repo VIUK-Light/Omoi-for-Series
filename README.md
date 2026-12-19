@@ -63,6 +63,8 @@ node e2e/static-server.mjs 4174 0.0.0.0
 
 ### Omoi for Adults オンライン（18歳以上・開発プレビュー・LAN限定）
 
+一つの端末でも Live でも、Lite 37組は性の好みや誘い方、Deep 66組は性癖や妄想、嫉妬などを扱います。全103組の本文と深掘りを[表示文](shared/display-copy/adults.json)で改稿し、[原文](shared/questions/adults.json)のID・出典・承認記録を保持しています。
+
 上記のWorkerと静的サーバーを起動して、同じWi-Fiから `http://<開発マシンのIP>:4174/adults/` を開きます。公開サイトでは従来の一つの端末で遊べます。
 
 - **各自の端末**でひとりが「部屋を作る」を選び、Lite / Deep と通常 / 深掘りを決めます。もうひとりは「合流する」から6文字のコードを入力します。`/adults/?room=コード` でも参加できます。

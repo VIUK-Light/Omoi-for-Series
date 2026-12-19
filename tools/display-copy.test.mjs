@@ -59,13 +59,18 @@ test("source edits and source-pair mismatches invalidate the display fingerprint
   assert.ok(validateDisplaySources("couples", changed).issues.some((issue) => issue.includes("原文ハッシュ")));
 });
 
-test("exactly the 22 selected sides are registered and keep their source fingerprints", () => {
+test("display copies cover the selected previews and both sides of every Adults card", () => {
   const expected = new Set(CARD_PREVIEW_CASES.map(({ series, id, side }) => `${series}/${id}/${side}`));
+  assert.equal(expected.size, CARD_PREVIEW_CASES.length);
   const actual = new Set();
-  assert.equal(expected.size, 22);
-  assert.equal(CARD_PREVIEW_CASES.filter(({ side }) => side === "text").length, 18);
   for (const series of seriesIds) {
     const inputs = readDisplaySources(series);
+    if (series === "adults") {
+      for (const { id } of inputs.questions) {
+        expected.add(`adults/${id}/text`);
+        expected.add(`adults/${id}/followUp`);
+      }
+    }
     const before = JSON.stringify(inputs.questions);
     const report = validateDisplaySources(series, inputs);
     assert.deepEqual(report.issues, []);
@@ -75,6 +80,23 @@ test("exactly the 22 selected sides are registered and keep their source fingerp
     assert.equal(JSON.stringify(inputs.questions), before);
   }
   assert.deepEqual(actual, expected);
+});
+
+test("Adults keeps the Lite and Deep pools and shows a distinct rewrite for every prompt", () => {
+  const { questions, display } = readDisplaySources("adults");
+  const prompts = new Set();
+  for (const [intensity, counts] of [["lite", [8, 11, 10, 8]], ["deep", [8, 15, 28, 15]]]) {
+    const pool = questions.filter(q => q.intensity === intensity);
+    assert.deepEqual([1, 2, 3, 4].map(level => pool.filter(q => q.level === level).length), counts);
+  }
+  for (const question of questions) {
+    for (const field of ["text", "followUp"]) {
+      const text = displayTextForQuestion(question, field, display.questions, true).replaceAll("\n", "");
+      assert.notEqual(text, question[field].replaceAll("\n", ""), `${question.id}/${field}`);
+      assert.ok(!prompts.has(text), `重複した表示文: ${text}`);
+      prompts.add(text);
+    }
+  }
 });
 
 test("shared card markup preserves the authored text and the hidden-face contract", () => {
