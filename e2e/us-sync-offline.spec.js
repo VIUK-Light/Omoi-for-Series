@@ -31,6 +31,12 @@ for (const category of ['solo', 'split']) {
         await expect(action(page, 'sync-submit')).toHaveCount(0);
         await expect(page.locator('.us-tally')).toHaveCount(0);
       }
+      if (!round) {
+        await page.getByRole('button', { name: 'ゲームメニュー' }).click();
+        await expect(page.locator('.us-progress')).toContainText('1 / 5 回目');
+        await expect(page.locator('.us-progress')).not.toContainText('点');
+        await page.keyboard.press('Escape');
+      }
       await action(page, 'sync-reveal').click();
       await expect(page.locator('.us-tally li')).toHaveCount(2);
       if (category === 'solo') await expect(page.locator('.us-tally strong').first()).toContainText(`計${3 * (round + 1)}点`);
@@ -46,9 +52,11 @@ for (const category of ['solo', 'split']) {
     await skipGuide(page);
     await pick(page, 0).click();
     await expect(page.locator('.us-progress')).toContainText('1 / 5');
+    await page.getByRole('button', { name: 'ゲームメニュー' }).click();
     await action(page, 'finish').click();
     await action(page, 'cancel-finish').click();
     await expect(action(page, 'sync-ready')).toBeVisible();
+    await page.getByRole('button', { name: 'ゲームメニュー' }).click();
     await action(page, 'finish').click();
     await action(page, 'confirm-finish').click();
     await expect(page.locator('.us-game-list')).toBeVisible();

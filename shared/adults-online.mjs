@@ -1,5 +1,5 @@
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=adults-1';
-import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-3';
+import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { mountRoomInvite } from './room-invite.mjs';
 import { tabState } from './tab-state.mjs';

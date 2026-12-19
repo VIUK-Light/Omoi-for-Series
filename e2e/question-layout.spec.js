@@ -1,0 +1,73 @@
+const { test, expect } = require('@playwright/test');
+
+test.use({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
+
+test.beforeEach(async ({ page }) => {
+  // Exercise the narrow header with the system's Japanese fallback font.
+  await page.route('https://**/*', route => route.abort());
+  await page.addInitScript(() => { Math.random = () => 0.99999; });
+});
+
+async function start(page, series, intensity) {
+  await page.goto('/' + series + '/');
+  if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
+  await expect(page.locator('header .wordmark')).toBeVisible();
+  await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
+  await page.locator(`[data-intensity="${intensity}"]`).click();
+  if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
+  await page.locator('[data-action="start"]').click();
+  await expect(page.locator('#main-question')).toBeVisible();
+}
+
+for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['self-care', 'Self-Care']]) {
+  test(series + ': the header keeps the full name and both card faces use the short name', async ({ page }) => {
+    await start(page, series, 'lite');
+    const header = page.locator('header');
+    await expect(header.getByRole('link', { name: 'Omoi for ' + name, exact: true })).toHaveAttribute('href', '../');
+    await expect(header.getByRole('link', { name: '使い方' })).toBeVisible();
+    await expect(header.locator('.wordmark')).toHaveCSS('font-size', '15px');
+    await expect(page.locator('.site-footer')).toHaveCount(0);
+    expect((await header.boundingBox()).height).toBeLessThan(60);
+    await expect(header).toBeInViewport({ ratio: 1 });
+
+    for (const action of ['reveal', 'next']) {
+      const face = page.locator('.question-card-face[aria-hidden="false"]');
+      await expect(face.locator('.card-series-name')).toHaveText(name);
+      await expect(face).toBeInViewport({ ratio: 1 });
+      const copy = face.getByRole('heading');
+      const lines = await copy.evaluate(el => ({
+        actual: Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)),
+        authored: el.textContent.split('\n').length,
+      }));
+      expect(lines.authored).toBeGreaterThan(1);
+      expect(lines.actual).toBe(lines.authored);
+      await expect(page.locator(`[data-action="${action}"]`)).toBeInViewport({ ratio: 1 });
+      if (action === 'reveal') await page.locator('[data-action="reveal"]').click();
+    }
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await expect(header.locator('.wordmark')).toHaveCSS('font-size', '17px');
+    expect((await page.locator('#question-card').boundingBox()).width).toBeLessThan(340);
+    await page.locator('[data-action="finish"]').click();
+    await expect(header.locator('.wordmark')).toBeVisible();
+    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
+  });
+}
+
+test('Couples Deep grows with the consultation and shrinks again on the discussion side', async ({ page }) => {
+  await start(page, 'couples', 'deep');
+  await page.locator('[data-action="next"]').click();
+  const scenario = page.locator('.episode-scenario');
+  const original = await scenario.textContent();
+  const card = page.locator('#question-card');
+  const height = (await card.boundingBox()).height;
+  expect(height).toBeGreaterThan(page.viewportSize().height);
+  await page.locator('[data-action="reveal"]').click();
+  await page.locator('[data-action="advance-discussion"]').click();
+  await expect(page.locator('#follow-up-question .question-line').first()).toBeVisible();
+  await expect(page.locator('[data-action="revisit"]')).toBeInViewport({ ratio: 1 });
+  expect((await card.boundingBox()).height).toBeLessThan(height);
+  await page.locator('[data-action="revisit"]').click();
+  await expect(scenario).toHaveText(original);
+  expect((await card.boundingBox()).height).toBe(height);
+});

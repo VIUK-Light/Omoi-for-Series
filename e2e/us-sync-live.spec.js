@@ -82,6 +82,7 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await action(host, 'sync-next').click();
   await expect(third.locator('.us-progress')).toContainText('2 / 5');
   await option(guest, 2).click();
+  await host.getByRole('button', { name: 'ゲームメニュー' }).click();
   await action(host, 'finish').click();
   await action(host, 'confirm-finish').click();
   await expect(third.locator('.us-intro')).toContainText('勝敗なし');

@@ -1,3 +1,5 @@
+import { quizQuestionMarkup } from './display-copy/quiz.mjs';
+
 const roles = ['本音', 'おとり', 'はずれ'];
 const normalize = s => s.normalize('NFKC').toLowerCase().replace(/\s/g, '');
 const sameAnswer = (a, b) => normalize(a) === normalize(b);
@@ -170,7 +172,7 @@ export function createQuizUI({ escape, send, render }) {
   function content(v) {
     if (v.screen === 'quiz-ready') return `<p class="quiz-count">ふたりクイズ　全${v.total}問</p>
       ${title('相手の本音、見抜ける？')}
-      <div class="quiz-preview"><span>最初のお題</span><p>${escape(v.prompt)}</p></div>
+      <div class="quiz-preview"><span>最初のお題</span><p>${quizQuestionMarkup(v.prompt)}</p></div>
       <ul class="quiz-points">
         <li>相手の本音を当てる<strong>＋2点</strong></li>
         <li>自分のおとりを相手が選ぶ<strong>＋1点</strong></li>
@@ -184,12 +186,12 @@ export function createQuizUI({ escape, send, render }) {
         ${title(winners.length === 2 ? '引き分け！' : winners[0].name + 'さんの勝ち！')}${scores(v, true)}
         ${v.you.host ? button('again', 'もう一度遊ぶ') + button('lobby', '問題数や種類を変える', false, true) : wait('ホストが選ぶまで待ってね。')}
         <details><summary>全${v.total}問を振り返る</summary>${v.rounds.map(round =>
-          `<h2>${escape(round.quizPrompt)}</h2>${reveal(v, round)}`).join('')}</details>`;
+          `<h2>${quizQuestionMarkup(round.quizPrompt)}</h2>${reveal(v, round)}`).join('')}</details>`;
     }
     const partner = v.players.find(p => p.id !== v.you.id);
     const count = `<div class="quiz-count"><span>${v.turn + 1} / ${v.total}　${escape(v.theme)}</span>
       ${v.screen === 'quiz-revealed' ? '' : `<span class="quiz-standing">あなた ${v.points[v.you.id]} − ${v.points[partner.id]} 相手</span>`}</div>`;
-    const question = count + title(v.prompt);
+    const question = count + `<h1 tabindex="-1">${quizQuestionMarkup(v.prompt)}</h1>`;
     if (v.screen === 'quiz-writing') return question + writing(v);
     if (v.screen === 'quiz-guess') {
       if (v.guess !== null) return question + wait('予想を送りました。相手が選んだら答え合わせ！');
@@ -198,9 +200,9 @@ export function createQuizUI({ escape, send, render }) {
         <div class="quiz-options quiz-guess">${v.options.map((s, i) => option(s, i, guess === i)).join('')}</div>
         ${button('guess', '予想を送る', guess === null)}`;
     }
-    return `${count}${title(headline(v))}<p class="quiz-recap-prompt">${escape(v.prompt)}</p>
+    return `${count}${title(headline(v))}<p class="quiz-recap-prompt">${quizQuestionMarkup(v.prompt)}</p>
       ${reveal(v, v)}${scores(v)}
-      <p class="quiz-talk">${escape(v.followUp)}</p>
+      <p class="quiz-talk">${quizQuestionMarkup(v.followUp)}</p>
       ${v.you.host ? button('next', v.turn + 1 === v.total ? '結果を見る' : '次の問いへ') : wait('ホストが進めるまで待ってね。')}`;
   }
 

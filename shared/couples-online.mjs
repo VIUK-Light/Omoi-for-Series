@@ -4,9 +4,10 @@
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs';
-import { createQuizUI } from './couples-quiz.mjs?v=4';
-import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=couples-live-2';
+import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
+import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
+import { discussionQuestionMarkup } from './display-copy/discussion.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=heartbeat-2';
 
@@ -58,7 +59,7 @@ function shell(content, { canFinish = true } = {}) {
 function header({ canFinish = true } = {}) {
   const playingQuiz = canFinish && view?.screen.startsWith('quiz-');
   const help = playingQuiz ? '<button class="text-button" data-quiz="help" type="button" aria-haspopup="dialog">遊び方</button>' : '';
-  const finish = canFinish ? `<button class="text-button" data-action="online-finish" type="button">${playingQuiz ? '終了' : '今日はここまでにする'}</button>` : '';
+  const finish = canFinish ? `<button class="text-button" data-action="online-finish" type="button">${playingQuiz ? '終了' : '今日はここまで<span class="finish-suffix">にする</span>'}</button>` : '';
   return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions">${help}${finish}</span></header>`;
 }
 function notices() {
@@ -182,7 +183,6 @@ function cardMarkup(card, revealed) {
     followUp,
     textFormat: card.textFormat,
     revealed,
-    brandSuffix: 'Live',
   })}</div></div>`;
 }
 
@@ -334,7 +334,7 @@ function deepWritingScreen(v) {
   shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
     <section class="online-deep" aria-labelledby="deep-question">
       <p class="online-reason-label">深い問い</p>
-      <h1 id="deep-question" class="deep-question-text" tabindex="-1">${escape(prompt)}</h1>
+      <h1 id="deep-question" class="deep-question-text" tabindex="-1">${discussionQuestionMarkup(prompt)}</h1>
       <div class="online-reason"><p class="online-reason-label">あなたの答え</p><textarea id="couples-deep" maxlength="200" placeholder="この問いについて、あなたはどう考える？">${escape(draft.deepAnswer)}</textarea></div>
       <div class="online-partner-status">${partnerConnectionNote(v)}</div>
       <div class="selection-actions"><button class="primary-button${v.deepOwnAnswer ? ' is-sent' : ''}" data-action="online-submit-deep" type="button">${v.deepOwnAnswer ? '答えを送り直す' : '答えを送る'}</button></div>
@@ -356,7 +356,7 @@ function deepRevealedScreen(v) {
       : '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>'
     : `<p class="selection-note">ホストが${more ? '次の深い問いへ' : '次の問いへ'}進みます。</p>`;
   shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
-    <h1 class="deep-question-text">${escape(prompt)}</h1>
+    <h1 class="deep-question-text">${discussionQuestionMarkup(prompt)}</h1>
     <section class="us-discoveries" aria-labelledby="deep-answers-title"><h2 id="deep-answers-title">ふたりの答え</h2><ul class="couples-compare">${answers}</ul></section>
     <div class="selection-actions">${action}</div>`);
   app.querySelector('.deep-question-text')?.focus?.({ preventScroll: true });
@@ -372,7 +372,7 @@ function recapMarkup(rounds) {
     const deep = (round.deepAnswers ?? []).map((answers, index) => {
       const prompt = prompts[index];
       if (!prompt || !answers.length) return '';
-      return `<div class="recap-deep"><p class="recap-deep-prompt">深い問い：${escape(prompt)}</p><ul class="couples-compare">${answers.map(answer => `<li><strong>${escape(answer.name)}</strong><p class="couples-entry-text">${escape(answer.answer)}</p></li>`).join('')}</ul></div>`;
+      return `<div class="recap-deep"><p class="recap-deep-prompt">深い問い：${discussionQuestionMarkup(prompt)}</p><ul class="couples-compare">${answers.map(answer => `<li><strong>${escape(answer.name)}</strong><p class="couples-entry-text">${escape(answer.answer)}</p></li>`).join('')}</ul></div>`;
     }).join('');
     return `<li><p class="recap-question">${escape(text)}</p><ul class="couples-compare">${entries}</ul>${deep}</li>`;
   }).join('')}</ul></section>`;

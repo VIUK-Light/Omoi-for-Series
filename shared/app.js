@@ -1,4 +1,4 @@
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=card-3";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=card-ui-1";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
@@ -10,8 +10,8 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=room-invite-1";
-import { createAdultsOnline } from "./adults-online.mjs?v=3";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=card-ui-1";
+import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { tabState } from "./tab-state.mjs";
 import { installSeriesGuide } from "./series-guide.mjs?v=2";
@@ -379,7 +379,7 @@ function renderDeepWarning() {
   app.innerHTML = `<div class="site-shell session-shell">${header()}
     <main class="deep-warning-content">
       <section class="deep-warning-card" aria-labelledby="deep-warning-title" aria-describedby="deep-warning-copy">
-        <p class="card-series-name">${brandMarkup()}</p>
+        <p class="card-series-name">${escapeHtml(series.target)}</p>
         <div class="deep-warning-copy">
           <h1 id="deep-warning-title" tabindex="-1">刺激的な<br>内容があります。</h1>
           <p id="deep-warning-copy">性癖や妄想について、<br>直接的な言葉で聞きます。</p>
@@ -451,7 +451,6 @@ function renderQuestion() {
   app.innerHTML = `<div class="site-shell session-shell">
     ${header({ canFinish: true })}
     <main class="session-content">
-
       <p class="progress" aria-label="質問 ${questionsAsked}問目">質問 ${questionsAsked}</p>
       <div class="card-stage${enterClass}">
         ${questionCardMarkup({ id: question.id, target: series.target, text, followUp, followUpLabel, textFormat, solo: series.solo, revealed })}
@@ -460,7 +459,6 @@ function renderQuestion() {
         ${questionActionsMarkup()}
       </div>
     </main>
-    ${footer()}
   </div>`;
 }
 

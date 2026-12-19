@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
 const { readGuide, skipGuide } = require('./us-guide');
+const gameMenu = page => page.getByRole('button', { name: 'ゲームメニュー' });
 const STORAGE = 'omoi-for-us:game:v1';
 const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(key)), STORAGE);
 async function choosePredict(page) {
@@ -72,6 +73,9 @@ test('Us loads both bundled font weights without external requests or console er
 
 test('the main player commits on screen and the guess screen reveals no selected mark, including after reload', async ({ page }) => {
   await start(page);
+  await expect(page.getByRole('link', { name: 'Omoi for Us', exact: true })).toHaveAttribute('href', '../');
+  await expect(page.locator('#question-card .card-series-name')).toHaveText(['Us', 'Us']);
+  await expect(page.locator('#main-question .question-line').first()).toBeVisible();
   await expect(page.locator('.us-instruction')).toContainText('さんだけが画面を見て');
   const labels = await page.locator('[data-choice] .us-option-text').allTextContents();
   await page.locator('[data-choice="2"]').click();
@@ -136,22 +140,78 @@ test('the optional condition flips the same card and adds neither a second guess
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
 });
 
+test('only pass sits below the question, with progress, size and finish in the header menu', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.addInitScript(() => { Math.random = () => 0.99999; });
+  await start(page, 2, 'everyone');
+  const before = await snapshot(page);
+  const menu = gameMenu(page);
+  const panel = page.locator('#us-tools');
+  await expect(page.locator('header .us-brand')).toHaveText('Omoi for Us');
+  await expect(menu).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('main .us-actions button')).toHaveText(['この問いをパス']);
+  await expect(page.locator('[data-action="pass"]')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('main .us-progress, .us-session-shell footer')).toHaveCount(0);
+  await expect(panel).toBeHidden();
+  await menu.click();
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await expect(panel.getByRole('group', { name: '進み具合' })).toContainText('1 / 2 人目');
+  await expect(panel.locator('.us-progress')).toContainText('0点・2点で勝ち');
+  await expect(panel.getByRole('button')).toHaveText(['標準', '大きめ', 'ここで終える']);
+  await page.mouse.click(6, 6);
+  await expect(panel).toBeHidden();
+  expect(await snapshot(page)).toEqual(before);
+});
+
+test('display settings also collapse in browsers without native popovers', async ({ page }) => {
+  await page.addInitScript(() => { delete HTMLElement.prototype.showPopover; });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await start(page);
+  const before = await snapshot(page);
+  const settings = page.locator('.us-tools-toggle');
+  const large = page.locator('[data-size="large"]');
+  await expect(large).toBeHidden();
+  await settings.click();
+  await expect(large).toBeInViewport({ ratio: 1 });
+  await large.click();
+  await expect(large).toBeHidden();
+  await expect(settings).toBeFocused();
+  await expect(page.locator('.us-question .question-text')).toHaveCSS('font-size', '26px');
+  expect(await snapshot(page)).toEqual(before);
+});
+
 test('larger display persists and every state fits narrow screens', async ({ page }) => {
   await start(page);
+  const settings = gameMenu(page);
   const standard = page.locator('[data-size="standard"]');
   const large = page.locator('[data-size="large"]');
   const question = page.locator('.us-question .question-text');
-  await expect(standard).toHaveAttribute('aria-pressed', 'true');
+  await expect(standard).toBeHidden();
+  await expect(large).toBeHidden();
   await expect(question).toHaveCSS('font-size', '22px');
+  await settings.click();
+  await expect(standard).toHaveAttribute('aria-pressed', 'true');
   await large.click();
+  await expect(large).toBeHidden();
+  await expect(settings).toBeFocused();
   await expect(question).toHaveCSS('font-size', '26px');
+  await settings.click();
   await standard.click();
   await expect(question).toHaveCSS('font-size', '22px');
+  await settings.click();
   await large.click();
   expect((await page.locator('.card-stage').boundingBox()).width).toBeGreaterThan(340);
   expect(await page.locator('.us-question .us-option').first().evaluate(button => parseFloat(getComputedStyle(button).fontSize))).toBeGreaterThanOrEqual(16);
-  await page.reload(); await expect(large).toHaveAttribute('aria-pressed', 'true');
+  await page.reload();
+  await expect(settings).toBeVisible();
+  await expect(large).toBeHidden();
+  await expect(question).toHaveCSS('font-size', '26px');
   await page.setViewportSize({ width: 320, height: 844 });
+  await settings.press('Enter');
+  await expect(large).toHaveAttribute('aria-pressed', 'true');
+  await expect(large).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press('Escape');
+  await expect(large).toBeHidden();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await reveal(page); await page.locator('[data-action="toggle-condition"]').click();
   await expect(page.locator('.us-condition')).toBeVisible();
@@ -223,6 +283,7 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   expect((await snapshot(page)).questionId).not.toBe(id);
   expect((await snapshot(page)).turnIndex).toBe(1);
   expect((await snapshot(page)).answer).toBeNull();
+  await gameMenu(page).click();
   await page.locator('[data-action="finish"]').click();
   await page.locator('[data-action="confirm-finish"]').click();
   await expect(page.getByRole('heading', { name: 'ここまでの結果', exact: true })).toBeVisible();
@@ -292,8 +353,16 @@ test('keyboard play covers private answer, reveal and optional discussion with r
   await page.locator('[data-action="toggle-condition"]').focus(); await page.keyboard.press('Enter');
   await expect(page.locator('.us-condition')).toBeVisible();
   expect(await page.locator('.question-card-inner').evaluate(inner => getComputedStyle(inner).transitionDuration)).toBe('0s');
-  await page.locator('[data-action="finish"]').focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Escape');
+  await gameMenu(page).press('Enter');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-size="standard"]')).toBeFocused();
+  await page.keyboard.press('Tab'); await page.keyboard.press('Tab');
   await expect(page.locator('[data-action="finish"]')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#us-dialog')).toBeVisible();
+  await expect(page.locator('#us-tools')).toBeHidden();
+  await page.keyboard.press('Escape');
+  await expect(gameMenu(page)).toBeFocused();
 });
 
 test('Couples, Adults and Self-Care retain their existing card flows', async ({ page }) => {
@@ -320,17 +389,16 @@ test('the three steps overlay the real first question on every new game and can 
   const before = await snapshot(page);
   const card = page.locator('#question-card');
   await expect(card).toHaveAttribute('data-question-id', before.questionId);
-  await expect(page.locator('.us-header button')).toHaveText(['遊び方']);
+  await expect(page.locator('.us-header [data-action="show-intro"]')).toHaveText('遊び方');
   await expect(page.locator('.us-instruction')).toHaveCSS('opacity', '0');
-  await expect(page.locator('.us-progress')).toHaveCSS('opacity', '0');
-  await expect(page.locator('.us-header button')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.us-tools-toggle')).toHaveCSS('opacity', '0');
+  await expect(page.locator('.us-header [data-action="show-intro"]')).toHaveCSS('opacity', '0');
   await page.locator('[data-choice="1"]').evaluate(el => el.focus());
   expect(await page.evaluate(() => document.activeElement.closest('dialog') !== null)).toBe(true);
   await readGuide(page);
   await expect(page.locator('.us-instruction')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.us-progress')).toHaveCSS('opacity', '1');
-  await expect(page.locator('.us-session-tools button')).toHaveText(['標準', '大きめ', 'ここで終える']);
-  expect((await page.locator('.us-progress').boundingBox()).y).toBeGreaterThan((await card.boundingBox()).y);
+  await expect(gameMenu(page)).toHaveCSS('opacity', '1');
+  await expect(page.locator('#us-tools')).toBeHidden();
   await page.locator('[data-action="show-intro"]').click();
   await page.keyboard.press('Escape');
   await expect(page.locator('[data-action="show-intro"]')).toBeFocused();
@@ -477,6 +545,7 @@ test('Us follows the system palette through a turn without changing the answer',
   await reveal(page);
   await page.locator('[data-action="toggle-condition"]').click();
   await expect(page.locator('.us-condition-copy')).toHaveCSS('color', ink);
+  await gameMenu(page).click();
   await page.locator('[data-action="finish"]').click();
   await expect(page.locator('#us-dialog')).toHaveCSS('background-color', paper);
   await page.locator('[data-action="cancel-finish"]').click();

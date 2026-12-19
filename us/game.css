@@ -10,10 +10,10 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 button:focus-visible, a:focus-visible, input:focus-visible { outline: 2px solid var(--us-blue); outline-offset: 4px; }
 button, a { text-underline-offset: 4px; }
 .us-shell { max-width: 760px; min-height: 100svh; padding: 28px 32px 22px; margin: 0 auto; }
-.us-session-shell { max-width: 1000px; }
+.us-session-shell { display: flex; flex-direction: column; max-width: 1000px; }
 .us-header { align-items: center; display: flex; gap: 16px; justify-content: space-between; min-height: 32px; }
-.us-session-tools { display: flex; gap: 28px; justify-content: center; }
-.us-session-shell .us-header .us-text-button { font-size: 14px; min-height: 44px; }
+.us-session-shell .us-header { gap: 10px; }
+.us-session-shell .us-header .us-text-button { font-size: 14px; margin-left: auto; min-height: 44px; }
 .us-brand { color: var(--us-ink); font-size: 18px; font-weight: 700; letter-spacing: -.025em; line-height: 1.5; text-decoration: none; white-space: nowrap; }
 .us-text-link, .us-text-button { align-content: center; background: none; border: 0; color: var(--us-muted); font-size: 12px; line-height: 1.5; min-height: 40px; padding: 9px 0; text-align: center; text-decoration: none; }
 .us-text-link:hover, .us-text-button:hover { color: var(--us-blue); }
@@ -24,7 +24,7 @@ button, a { text-underline-offset: 4px; }
 html:has(.us-guide[open]) { overflow: hidden; }
 /* Keep the real board in place while the guide supplies the instructions. */
 body:has(.us-guide[open]) .us-session-shell :is(
-  .us-header button, .us-progress, .us-instruction, .us-turn, .us-session-tools, .us-actions,
+  .us-header button, .us-tools, .us-instruction, .us-turn, .us-actions,
   #sync-instruction:not([role="status"]), .us-play .us-helper
 ) { opacity: 0; }
 .us-guide {
@@ -189,20 +189,21 @@ body:has(.us-guide[open]) .us-session-shell :is(
 .us-start { margin-top: 16px; }
 .us-footer { color: var(--us-muted); display: flex; font-size: 10px; gap: 14px; justify-content: center; line-height: 1.6; margin-top: 28px; }
 .us-footer a { color: inherit; text-decoration: none; }
-#us-main.us-session { align-items: center; display: flex; flex-direction: column; padding: 24px 0 28px; width: 100%; }
-.us-progress { order: 1; align-items: center; color: var(--us-muted); display: flex; flex-wrap: wrap; font-size: 12px; gap: 10px; justify-content: center; line-height: 1.5; margin: 16px 0 0; max-width: 100%; }
-.us-progress span + span { border-left: 1px solid var(--us-line); color: var(--us-ink); overflow-wrap: anywhere; padding-left: 10px; }
+#us-main.us-session { align-items: center; display: flex; flex-direction: column; margin-block: auto; padding: 24px 0 clamp(40px, 9svh, 88px); width: 100%; }
+.us-session > .card-stage + .us-actions { margin-top: 0; }
+.us-session .us-actions .us-text-button { min-height: 44px; }
+.us-session .us-actions:empty { display: none; }
+.us-session .card-stage, .us-session > .card-stage + .us-actions { width: min(100%, clamp(284px, 82vw, 312px)); }
 .us-session .card-stage { margin: 16px 0 22px; }
 .us-session .card-stage.is-entering { animation-name: us-card-deal; }
 .us-session > .online-guess-list, .us-session > .online-waiting { width: min(100%, 340px); }
 .us-session > .online-pick-list { width: min(100%, 560px); }
 @keyframes us-card-deal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
-.us-question .question-card-face { padding: 26px 22px; grid-template-rows: 1fr auto; }
-.us-question .card-series-name { display: none; }
 .us-session:has(.card-stage, .online-pick-list) > .us-instruction { margin: 0; }
 /* Prefer Japanese phrase boundaries on browsers that support them. */
-.us-question .question-text, .us-question .follow-up-text, .us-condition-copy,
 .us-instruction, .us-question-reference, .us-option-text { word-break: auto-phrase; }
+.us-question .question-card-face { padding: 20px 16px; gap: 12px; }
+.us-question .card-rule { margin: 0; }
 .us-question .question-text { font-size: 22px; line-height: 1.65; margin-bottom: 20px; text-wrap: balance; }
 .us-options { display: grid; gap: 7px; list-style: none; margin: 18px 0 0; padding: 0; }
 .us-option { align-items: center; background: #f7f8fc; border: 1px solid #e2e5ee; border-radius: 8px; display: flex; font-size: 16px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 10px; text-align: left; width: 100%; }
@@ -215,6 +216,7 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-question-reference { color: #625c54; font-size: 14px; line-height: 1.75; margin: 18px 0 0; overflow-wrap: anywhere; text-align: left; white-space: pre-line; }
 .us-instruction { color: #625c54; font-size: 14px; line-height: 1.8; margin: 12px 0 0; overflow-wrap: anywhere; text-align: center; text-wrap: balance; width: min(100%, 340px); }
 .us-actions { display: grid; gap: 4px; margin: 16px auto 0; width: min(100%, 340px); }
+.us-handoff-actions { column-gap: 28px; display: flex; flex-wrap: wrap; justify-content: center; }
 .us-custom-answer { display: grid; gap: 8px; margin: 0 0 4px; width: 100%; }
 .us-custom-answer.us-start { margin-top: 16px; }
 .us-custom-answer input { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
@@ -253,7 +255,7 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-discoveries strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
 .us-discoveries li span { color: var(--us-blue); font-size: 12px; }
 .us-discoveries li p { color: #625c54; margin: 8px 0 0; white-space: pre-line; }
-.us-large-text .card-stage { width: min(100%, 480px); }
+.us-large-text .card-stage, .us-large-text .us-session > .card-stage + .us-actions { width: min(100%, 480px); }
 .us-large-text .us-question .question-text { font-size: 26px; }
 .us-large-text .us-condition-copy { font-size: 22px; }
 .us-large-text .us-option { font-size: 20px; min-height: 50px; }
@@ -263,6 +265,11 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-large-text .us-score-title { font-size: 24px; }
 .us-large-text .us-reason { font-size: 16px; }
 .us-large-text .us-instruction { width: min(100%, 480px); }
+@media (max-width: 359px) {
+  /* Keep ten full-size glyphs per line even on a 320px phone. */
+  .us-large-text .card-stage { width: calc(100% + 12px); }
+  .us-large-text .us-question .question-card-face { padding-inline: 12px; }
+}
 .us-notice, .us-error { border-radius: 8px; font-size: 12px; line-height: 1.8; margin: 18px 0; padding: 12px 14px; }
 .us-notice { background: var(--us-soft); }
 .us-error { background: #fff0eb; color: #8b3017; }
@@ -285,11 +292,19 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-dialog-actions { display: grid; gap: 10px; }
 @media (min-width: 641px) { #us-main:not(.us-session) { padding-top: 56px; } }
 @media (max-width: 640px) { .us-shell { padding: 24px 24px 18px; } .us-brand { font-size: 17px; } #us-main { padding-top: 32px; } .us-fieldset { margin-top: 24px; } }
-@media (max-width: 380px) { .us-shell { padding-left: 18px; padding-right: 18px; } .us-brand { font-size: 15px; } .us-question .question-card-face { padding-left: 20px; padding-right: 20px; } }
+@media (max-width: 380px) { .us-shell { padding-left: 18px; padding-right: 18px; } .us-brand { font-size: 15px; } }
 @media (max-height: 900px) {
   .us-session-shell { padding-block: 16px; }
-  #us-main.us-session { padding-block: 12px; }
-  .us-session .card-stage { margin-block: 12px; }
+  .us-session .card-stage { margin-block: 12px 20px; }
+}
+@media (max-height: 720px) {
+  #us-main.us-session { padding-block: 8px; }
+  .us-session .card-stage { margin-block: 10px 16px; }
+}
+@media (max-height: 600px) {
+  .us-session-shell { padding-bottom: 4px; }
+  #us-main.us-session { padding-block: 4px; }
+  .us-question .question-card-face { gap: 9px; padding-block: 14px; }
 }
 
 @media (prefers-color-scheme: dark) {
@@ -350,10 +365,58 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
   .us-guide[open], #us-dialog[open] { animation: content-in 160ms ease-out; }
 }
 
+/* Keep only the current turn's actions below the question. */
+.us-tools-toggle {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  color: var(--us-copy, #625c54);
+  cursor: pointer;
+  display: inline-flex;
+  height: 44px;
+  justify-content: center;
+  margin-right: -6px;
+  padding: 0;
+  width: 44px;
+}
+.us-tools-toggle svg { background: var(--hover, #f5f4f1); border-radius: 50%; box-sizing: content-box; padding: 5px; }
+.us-tools-toggle::-webkit-details-marker { display: none; }
+.us-tools-toggle:hover, .us-tools-toggle:focus-visible { color: var(--us-blue); }
+.us-tools-toggle:focus-visible { outline: 2px solid var(--us-blue); outline-offset: 1px; }
+#us-tools {
+  background: var(--paper);
+  border: 1px solid var(--us-line);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgb(30 28 22 / 13%);
+  color: var(--us-ink);
+  font-size: 14px;
+  line-height: 1.6;
+  max-height: calc(100svh - 88px);
+  overflow: auto;
+  padding: 0 16px;
+  width: min(262px, 100vw - 48px);
+}
+@supports (position-area: bottom span-left) {
+  #us-tools[popover] { inset: auto; margin: 4px 6px 4px 0; position-area: bottom span-left; justify-self: end; }
+}
+.us-tools { position: relative; }
+.us-tools #us-tools { position: absolute; right: 0; top: calc(100% + 4px); z-index: 2; }
+.us-progress { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; padding: 16px 0; }
+.us-progress p { margin: 0; }
+.us-progress p:first-child { align-items: baseline; display: flex; }
+.us-progress span:first-child { flex-shrink: 0; }
+.us-progress span + span { border-left: 1px solid var(--us-line); margin-left: 12px; padding-left: 12px; }
+.us-progress p + p { color: var(--us-copy, #625c54); font-size: 13px; margin-top: 6px; }
+.us-size-row { align-items: center; border-top: 1px solid var(--us-line); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; padding: 12px 0; }
+#us-size-label { font-size: 13px; }
+.us-finish { background: none; border: 0; border-top: 1px solid var(--us-line); color: var(--us-copy, #625c54); min-height: 52px; padding: 0; text-align: left; width: 100%; }
+.us-finish:hover, .us-finish:focus-visible { color: var(--us-blue); }
+#us-tools button:focus-visible { outline-offset: -2px; }
 .us-text-size { display: inline-flex; border-radius: 12px; background: var(--us-soft); padding: 3px; }
-.us-text-size button { border: 0; color: var(--us-ink); border-radius: 9px; background: transparent; min-width: 68px; min-height: 40px; font-size: 13px; }
+.us-text-size button { border: 0; color: var(--us-ink); border-radius: 9px; background: transparent; min-width: 68px; min-height: 44px; font-size: 13px; }
 .us-text-size button[data-size="large"] { font-size: 15px; }
 .us-text-size button[aria-pressed="true"] { color: var(--us-blue); background: var(--paper); font-weight: 700; box-shadow: 0 1px 4px #1422451a; }
 .us-large-text .us-session .us-page-title { font-size: clamp(32px, 6vw, 42px); }
 .us-large-text .us-session :is(.us-instruction, .us-primary, .us-helper) { font-size: 18px; }
-.us-large-text .us-progress { font-size: 15px; }
+.us-large-text .us-progress, .us-large-text .us-progress p + p { font-size: 16px; }

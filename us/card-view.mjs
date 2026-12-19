@@ -1,4 +1,5 @@
-import { questionCardFrameMarkup } from '../shared/question-card.mjs';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs';
+import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=card-ui-1';
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 
@@ -16,7 +17,7 @@ function revealFace(card, game, person) {
     ${game.prediction ? `<p class="us-goal">${game.prediction === game.answer ? '的中！ ＋1点' : 'はずれ！ 0点'}</p>
       <p class="us-question-reference">みんなの予想は「${escape(card.options[Number(game.prediction) - 1].text)}」</p>` : ''}
     <div class="us-revealed">${revealedAnswer(card, game)}</div>
-    <p class="us-question-reference">問い：${escape(card.prompt)}</p><p class="us-reason">みんなが予想した理由と比べながら、そう答えた理由を話してみよう。</p>`;
+    <p class="us-question-reference">問い：${usQuestionMarkup(card.prompt)}</p><p class="us-reason">みんなが予想した理由と比べながら、そう答えた理由を話してみよう。</p>`;
 }
 
 function conditionFace(card, game) {
@@ -24,12 +25,12 @@ function conditionFace(card, game) {
   const publicAnswer = game.screen === 'score' && game.answer
     ? `<div class="us-public-answer"><span class="us-answer-label">主役の答え</span><p>${revealedAnswer(card, game)}</p></div>`
     : '';
-  return `<aside class="us-card-condition${game.conditionOpen ? ' us-condition' : ''}" aria-labelledby="follow-up-question"><h2 id="follow-up-question" class="follow-up-text us-condition-title" tabindex="-1">もしも、この条件なら？</h2><p class="us-condition-copy">${escape(card.condition)}</p></aside>
-    <p class="us-question-reference">${escape(card.prompt)}</p>${publicAnswer}
+  return `<aside class="us-card-condition${game.conditionOpen ? ' us-condition' : ''}" aria-labelledby="follow-up-question"><h2 id="follow-up-question" class="follow-up-text us-condition-title" tabindex="-1">もしも、この条件なら？</h2><p class="us-condition-copy">${usQuestionMarkup(card.condition)}</p></aside>
+    <p class="us-question-reference">${usQuestionMarkup(card.prompt)}</p>${publicAnswer}
     <p class="us-reason">ここからは自由に話すおまけ。追加の入力はありません。</p>`;
 }
 
-export function gameCardMarkup(card, game, person, brandSuffix = '') {
+export function gameCardMarkup(card, game, person) {
   const revealed = game.screen === 'score';
   const choosing = !revealed && game.screen === 'choose';
   const hint = game.screen === 'guess'
@@ -37,9 +38,9 @@ export function gameCardMarkup(card, game, person, brandSuffix = '') {
     : '';
   const front = revealed
     ? revealFace(card, game, person)
-    : `<h1 id="main-question" class="question-text" tabindex="-1">${escape(card.prompt)}</h1>${choosing ? choiceOptions(card) : hint}`;
+    : `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${choosing ? choiceOptions(card) : hint}`;
   return `<div class="card-stage">${questionCardFrameMarkup({
-    id: card.id, target: 'Us', brandSuffix, className: 'us-question', revealed: game.conditionOpen,
+    id: card.id, target: 'Us', className: 'us-question', revealed: game.conditionOpen,
     frontLabel: revealed ? '主役の答え' : game.screen === 'choose' ? '主役だけが答える' : 'みんなで予想する',
     backLabel: 'おまけの会話',
     frontContent: front,
