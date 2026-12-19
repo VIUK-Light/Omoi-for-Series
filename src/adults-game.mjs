@@ -1,6 +1,7 @@
 // Adults has personal questions on both levels. Only the current prompt's
 // answers are retained. Each seat's random ID is a private reconnect key.
 import { chooseSessionQuestions } from '../shared/question-engine.mjs';
+import { answerChoices } from './adults-choices.mjs';
 
 export function createRoom({ code, category, style }) {
   return {
@@ -39,6 +40,16 @@ function draw(room, cards, passed = false) {
   return { changed: true };
 }
 
+function choicesFor(game) {
+  return answerChoices[game.questionId]?.[game.followUp ? 'followUp' : 'text'] ?? null;
+}
+
+// A plain answer can also come from a room that predates multiple choice.
+function entryFor(game, playerId) {
+  const entry = game.answers[playerId];
+  return typeof entry === 'string' ? { answer: entry } : entry;
+}
+
 export function handleMessage(room, playerId, msg, cards) {
   const you = room.players.find(p => p.id === playerId);
   const game = room.game;
@@ -53,12 +64,38 @@ export function handleMessage(room, playerId, msg, cards) {
 
   // Ignore repeated taps and messages queued before a pass or a reveal.
   if (msg.step !== game.step || room.players.length !== 2) return unchanged;
-  if (msg.type === 'pass' && game.screen === 'writing') return draw(room, cards, true);
+  if (game.screen === 'writing') {
+    // Each request and cancellation gets a fresh step. A delayed approval
+    // cannot accept a later request, even on the same question.
+    if (msg.type === 'request-pass' && !game.passRequestedBy && room.players.every(p => p.online)) {
+      game.passRequestedBy = playerId;
+      game.step++;
+      return { changed: true };
+    }
+    if (game.passRequestedBy) {
+      if (msg.type === 'cancel-pass') {
+        delete game.passRequestedBy;
+        game.step++;
+        return { changed: true };
+      }
+      if (msg.type === 'accept-pass' && game.passRequestedBy !== playerId && room.players.every(p => p.online)) {
+        return draw(room, cards, true);
+      }
+      // Don't reveal a pair of answers while a pass is being decided.
+      if (msg.type !== 'withdraw') return unchanged;
+    }
+  }
   if (msg.type === 'submit-entry' && game.screen === 'writing') {
     if (game.answers[playerId]) return unchanged;
-    const answer = typeof msg.answer === 'string' ? msg.answer.trim() : '';
-    if (!answer || answer.length > 200) return { error: '答えを1〜200文字で入力してください。' };
-    game.answers[playerId] = answer;
+    const choices = choicesFor(game);
+    if (choices && !choices.includes(msg.choice)) return { error: '答えをひとつ選んでください。' };
+    if (!choices && msg.choice != null) return unchanged;
+    const { answer: raw = '' } = msg;
+    const answer = typeof raw === 'string' ? raw.trim() : null;
+    if (answer === null || answer.length > 200 || (!choices && !answer)) {
+      return { error: choices ? '詳細は200文字以内で入力してください。' : '答えを1〜200文字で入力してください。' };
+    }
+    game.answers[playerId] = choices ? { choice: msg.choice, answer } : { answer };
     if (room.players.every(p => game.answers[p.id])) {
       if (!game.followUp) room.completed++;
       transition(room, 'revealed', { questionId: game.questionId, followUp: game.followUp, answers: game.answers });
@@ -103,11 +140,15 @@ export function viewFor(room, playerId) {
   if (game.screen === 'waiting') return view;
   Object.assign(view, { questionId: game.questionId, round: room.round, followUp: game.followUp });
   if (game.screen === 'writing') {
-    view.ownAnswer = game.answers[playerId] ?? null;
+    const own = entryFor(game, playerId);
+    view.choices = choicesFor(game);
+    view.ownChoice = own?.choice ?? null;
+    view.ownAnswer = own?.answer ?? null;
     view.partnerSubmitted = Boolean(game.answers[partner.id]);
     view.passed = game.passed === true;
+    view.passRequest = !game.passRequestedBy ? null : game.passRequestedBy === playerId ? 'sent' : 'received';
   } else if (game.screen === 'revealed') {
-    view.answers = room.players.map(p => ({ name: p.name, answer: game.answers[p.id] }));
+    view.answers = room.players.map(p => ({ name: p.name, ...entryFor(game, p.id) }));
   }
   return view;
 }

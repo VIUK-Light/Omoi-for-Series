@@ -139,7 +139,6 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .episode-prompt { display: inline-block; }
 .episode-name { white-space: nowrap; }
 .question-text:focus, .follow-up-text:focus { outline: none; }
-.content-notes { color: #77716b; font-size: 10px; line-height: 1.7; margin: 18px 0 0; }
 .card-rule { background: var(--accent); height: 1px; justify-self: center; margin: 0 0 9px; width: 38px; }
 .question-actions { width: 200px; }
 .question-actions .primary-button { gap: 16px; width: 100%; }
@@ -172,6 +171,29 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .howto-note strong, .howto-age-notice strong { font-size: 13px; font-weight: 700; }
 .howto-note p, .howto-age-notice p { color: #6a6059; font-size: 12px; line-height: 1.85; margin: 8px 0 0; }
 .howto-start { margin-top: 30px; }
+
+/* Keep the return button in view while the instructions scroll. */
+html:has(.series-guide[open]) { overflow: hidden; }
+.series-guide {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: inherit;
+  max-height: 86vh;
+  max-height: 86dvh;
+  padding: 0;
+  width: min(560px, 92vw);
+}
+.series-guide[open] { display: flex; flex-direction: column; }
+.series-guide::backdrop { background: rgb(20 17 23 / 45%); }
+.series-guide-header { align-items: center; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; padding: 8px 20px; }
+.series-guide-header h1 { font-size: 18px; margin: 0; }
+.series-guide-header button { color: var(--accent); font-size: 14px; min-width: 44px; }
+.series-guide .howto-content { flex: 0 1 auto; overflow-y: auto; overscroll-behavior: contain; padding: 20px; width: 100%; }
+.series-guide .howto-content > :first-child { margin-top: 0; }
+.series-guide .howto-steps, .series-guide .howto-note { margin-top: 20px; }
+.series-guide .howto-step { gap: 8px; padding: 18px 0; }
+
 
 /* Series index. */
 .hub-shell { max-width: 680px; padding-top: 72px; }
@@ -248,6 +270,12 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .online-room-code { color: #9a948c; font-size: 11px; letter-spacing: .04em; margin-left: 10px; }
 .online-resume-note { background: var(--accent-soft); border-radius: 10px; color: #6a6059; margin-top: 14px; padding: 12px 14px; }
 .online-code { align-items: center; background: #f6f5f2; border: 1px solid var(--line); border-radius: 12px; color: #272622; display: flex; font-size: clamp(24px, 7vw, 32px); font-variant-numeric: tabular-nums; font-weight: 700; justify-content: center; letter-spacing: .26em; margin: 16px 0 0; min-height: 68px; padding: 14px; text-indent: .26em; }
+.room-invite { display: grid; gap: 8px; margin-top: 10px; text-align: center; }
+.room-invite .secondary-button { gap: 8px; min-height: 44px; padding: 10px 12px; }
+.room-invite svg { height: 18px; width: 18px; }
+.room-invite [role="status"] { font-size: 13px; line-height: 1.6; }
+.room-invite [role="status"]:empty { display: none; }
+.room-invite input { min-width: 0; }
 .online-join-input { background: #fff; border: 1px solid var(--line); border-radius: 10px; color: #272622; font-size: 16px; line-height: 1.5; min-height: 46px; padding: 10px 12px; width: 100%; }
 .online-join-input:focus { border-color: #2947ef; outline: none; }
 .online-start-controls { display: grid; gap: 14px; margin-top: 22px; }
@@ -304,28 +332,35 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   .mode-card { min-height: 82px; padding: 16px 18px; }
 }
 
-/* Adults Live keeps the question and answer on the same phone screen. */
+/* Adults Live uses the same portrait card as the one-device deck. */
 .adults-live [hidden], .adults-notice:empty { display: none; }
 .adults-live .content-column { width: min(100%, 440px); padding-block: clamp(28px, 8svh, 72px) 32px; }
 .adults-live .page-title { font-size: clamp(26px, 5vw, 34px); overflow-wrap: anywhere; outline: none; }
-.adults-live .adults-playing { padding-top: 12px; }
+.adults-live .adults-playing { padding-top: 12px; width: min(100%, 340px); }
 .adults-progress { align-items: center; display: flex; min-height: 42px; justify-content: space-between; }
 .adults-progress .text-button { color: var(--accent); font-size: 14px; font-weight: 700; min-width: 54px; }
-.adults-live .card-stage { margin: 6px auto 28px; width: 100%; }
-.adults-live .question-card-inner::before { aspect-ratio: auto; min-height: clamp(184px, 30svh, 268px); }
-.adults-live .question-card-face { gap: 14px; padding: 22px 18px; }
-.adults-live .question-text, .adults-live .follow-up-text { font-size: clamp(17px, 4.8vw, 21px); text-wrap: balance; }
-.adults-live .content-notes { margin-top: 12px; }
-.adults-live .card-rule { margin: 0; }
+.adults-live .card-stage { margin: 6px auto 28px; }
 .adults-live .online-form-actions { margin-top: 16px; }
 .adults-live .online-form-actions .selection-note { margin: 0; text-align: center; }
+.adults-choices { border: 0; display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; min-width: 0; padding: 0; }
+.adults-choices label { align-items: center; border: 1px solid var(--border, #ccc6bd); border-radius: 12px; cursor: pointer; display: flex; font-size: 14px; font-weight: 700; gap: 7px; justify-content: center; line-height: 1.5; min-height: 50px; line-break: strict; padding: 8px; text-wrap: balance; }
+@media (max-width: 359px) {
+  .adults-choices label { font-size: 13px; gap: 4px; padding-inline: 5px; }
+}
+.adults-choices input { accent-color: var(--accent); flex: none; height: 16px; margin: 0; width: 16px; }
+.adults-choices label:has(:checked) { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.adults-choices label:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+.adults-choices label:has(:disabled) { cursor: default; }
+.adults-detail { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+.adults-detail textarea { field-sizing: content; max-height: 160px; min-height: 48px; min-width: 0; }
+.adults-choice-answer { font-size: 17px; font-weight: 700; line-height: 1.65; margin: 0; }
 .adults-live .couples-compare strong { color: var(--accent); overflow-wrap: anywhere; }
 .adults-live textarea:focus, body[data-audience="adults"] .online-join-input:focus { border-color: var(--accent); }
 .adults-live textarea:read-only { background: var(--accent-soft); }
-.adults-warning { background: var(--accent-soft); border-radius: 12px; font-size: 14px; line-height: 1.8; margin: 20px 0 0; padding: 16px; }
-.adults-end { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; color: inherit; padding: 24px; width: min(90%, 360px); }
-.adults-end h2 { font-size: 20px; line-height: 1.5; margin: 0; }
-.adults-end::backdrop { background: rgb(20 17 23 / 45%); }
+.adults-dialog { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; color: inherit; padding: 24px; width: min(90%, 360px); }
+.adults-dialog p { overflow-wrap: anywhere; }
+.adults-dialog h2 { font-size: clamp(17px, 5.2vw, 20px); line-height: 1.5; margin: 0; }
+.adults-dialog::backdrop { background: rgb(20 17 23 / 45%); }
 
 /* Follow the device setting, using Omoi v3's dark palette on all series pages. */
 @media (prefers-color-scheme: dark) {
@@ -374,7 +409,7 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   .hub-links a.series-self-care { --series-accent: var(--self-care-accent); }
   .wordmark, .brand-prefix, .hub-links a { color: var(--ink); }
   .hub-lead, .hub-links small, .hub-links b, .site-footer, .brand-live, .page-intro,
-  .selection-section h2, .progress, .content-notes, .howto-note p, .howto-age-notice p,
+  .selection-section h2, .progress, .howto-note p, .howto-age-notice p,
   .deep-warning-copy p { color: var(--muted); }
   .header-actions [data-action="finish"] { border-color: var(--line); }
   .site-footer::before { background: var(--border); }
