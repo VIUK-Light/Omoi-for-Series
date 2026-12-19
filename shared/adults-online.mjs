@@ -56,7 +56,9 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     const deep = v.intensity === 'deep';
     return `<p class="section-label">${mode}　18歳以上向け</p>
       <h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<br>話しますか？</h1>
-      ${deep ? '<p class="adults-warning"><strong>刺激的な内容があります。</strong><br>性や身体に踏み込む質問を含みます。</p>' : ''}
+      ${deep
+        ? '<p class="adults-warning"><strong>刺激的な内容があります。</strong><br>性癖や妄想に踏み込む質問です。</p>'
+        : '<p class="page-intro">セックスの好みや誘い方を聞きます。</p>'}
       <p class="page-intro">ふたりが送ると答えが同時に開きます。<br>どちらからでもパスできます。</p>
       ${advance(v, 'online-ready', '18歳以上です')}`;
   }

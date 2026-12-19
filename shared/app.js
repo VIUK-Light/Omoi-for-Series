@@ -11,7 +11,7 @@ import {
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-4";
-import { createAdultsOnline } from "./adults-online.mjs?v=1";
+import { createAdultsOnline } from "./adults-online.mjs?v=2";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -46,7 +46,7 @@ const series = {
     target: "Adults",
     title: "Omoi for Adults",
     setupHeading: "大人向けの話題",
-    setupCopy: "18歳以上向け",
+    setupCopy: "18歳以上向け。Lite も性的な内容です。",
     solo: false,
     adultOnly: true,
   },
@@ -61,8 +61,8 @@ const series = {
 if (!series) throw new Error(`未対応のOmoi for Seriesです: ${audience}`);
 
 const intensities = [
-  { value: "lite", name: "Lite", description: audience === "couples" ? "二人のことを話す" : series.adultOnly ? "親密さや距離感" : series.solo ? "日常を振り返る" : "日常の話題" },
-  { value: "deep", name: "Deep", description: audience === "couples" ? "第三者の出来事を考える" : series.adultOnly ? "性や身体の話題" : "気持ちや価値観" },
+  { value: "lite", name: "Lite", description: audience === "couples" ? "二人のことを話す" : series.adultOnly ? "性の好みや誘い方" : series.solo ? "日常を振り返る" : "日常の話題" },
+  { value: "deep", name: "Deep", description: audience === "couples" ? "第三者の出来事を考える" : series.adultOnly ? "性癖や妄想、嫉妬" : "気持ちや価値観" },
 ];
 const conversationStyles = [
   { value: "normal", name: "通常", description: "追加の質問なし" },
@@ -323,7 +323,7 @@ function renderDeepWarning() {
         <p class="card-series-name">${brandMarkup()}</p>
         <div class="deep-warning-copy">
           <h1 id="deep-warning-title" tabindex="-1">刺激的な<br>内容があります。</h1>
-          <p id="deep-warning-copy">性や身体など、<br>踏み込んだ話題を含みます。</p>
+          <p id="deep-warning-copy">性癖や妄想について、<br>直接的な言葉で聞きます。</p>
           <p>お互いが話したい範囲で、<br>無理なく進めてください。</p>
         </div>
         <span class="card-rule" aria-hidden="true"></span>
