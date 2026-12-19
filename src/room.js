@@ -1,21 +1,22 @@
 // Durable Object: one instance per room. It owns the room state, persists it
 // to storage so the room survives restarts and WebSocket hibernation, and
 // pushes one sanitized view per session after every change. The turn rules all
-// live in the per-kind flow modules (online-game.mjs for Us, couples-game.mjs
-// for Couples); nothing here decides game rules.
+// live in the per-kind flow modules.
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
+import * as adultsGame from './adults-game.mjs';
+import adultsData from '../shared/questions/adults.json';
 import usData from '../shared/questions/us.json';
 import everyoneData from '../shared/questions/us-everyone.json';
 
 const CARDS = [...usData.questions, ...everyoneData.questions];
 
-// Room kinds: 'us' (2〜6人, 賛成/反対予想ゲーム) and 'couples' (ふたり専用,
-// 思いと予想の比較). The kind decides which pure flow module drives the room.
-const flowFor = room => (room?.kind === 'couples' ? couplesGame : usGame);
+const ADULTS_IDLE_MS = 60 * 60 * 1000;
+const flowFor = room => room.kind === 'adults' ? adultsGame : room.kind === 'couples' ? couplesGame : usGame;
+const cardsFor = room => room.kind === 'adults' ? adultsData.questions : CARDS;
 
 function json(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json' } });
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
 
 export class Room {
@@ -24,7 +25,12 @@ export class Room {
     this.env = env;
     this.sessions = new Map(); // WebSocket -> playerId
     this.room = null;
-    this.ready = state.storage.get('room').then(saved => { if (saved) this.room = saved; }).catch(() => {});
+    // A sleeping room loses its JS map, but connected sockets keep their seat.
+    for (const ws of state.getWebSockets()) {
+      const playerId = ws.deserializeAttachment()?.playerId;
+      if (playerId) this.sessions.set(ws, playerId);
+    }
+    this.ready = state.storage.get('room').then(saved => { if (saved) this.room = saved; });
   }
 
   async fetch(request) {
@@ -32,23 +38,34 @@ export class Room {
     const url = new URL(request.url);
 
     if (url.pathname === '/internal/create' && request.method === 'POST') {
-      if (!this.room) {
-        const { code, maxPlayers, kind, category } = await request.json().catch(() => ({}));
-        const couples = kind === 'couples';
-        this.room = couples
-          ? couplesGame.createRoom({ code, category, maxPlayers: 2 })
-          : usGame.createRoom({ code, category, maxPlayers: Number(maxPlayers) || 6 });
-        await this.save();
+      const options = await request.json().catch(() => ({}));
+      const { code, maxPlayers, kind, category, name } = options;
+      if (this.room) return json({ error: 'もう一度部屋を作ってください。' }, 409);
+      if (kind === 'adults') {
+        const room = adultsGame.createRoom(options);
+        let seat;
+        try { seat = adultsGame.joinRoom(room, name); }
+        catch (error) { return json({ error: error.message }, 400); }
+        this.room = room;
+        await this.save(true);
+        return json({ roomId: code, playerId: seat.playerId });
       }
+      this.room = kind === 'couples'
+        ? couplesGame.createRoom({ code, category, maxPlayers: 2 })
+        : usGame.createRoom({ code, category, maxPlayers: Number(maxPlayers) || 6 });
+      await this.save();
       return json({ ok: true });
     }
 
     if (url.pathname === '/internal/join' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
-      const { name } = await request.json().catch(() => ({}));
+      const { name, kind } = await request.json().catch(() => ({}));
+      if ((this.room.kind === 'adults') !== (kind === 'adults')) {
+        return json({ error: '別のシリーズのルームです。コードを確認してください。' }, 409);
+      }
       try {
         const { playerId } = flowFor(this.room).joinRoom(this.room, name);
-        await this.save();
+        await this.save(true);
         this.pushViews();
         return json({ playerId });
       } catch (error) {
@@ -58,11 +75,11 @@ export class Room {
 
     if (url.pathname === '/internal/view' && request.method === 'GET') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
-      const playerId = url.searchParams.get('playerId');
+      const playerId = this.room.kind === 'adults'
+        ? request.headers.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1]
+        : url.searchParams.get('playerId');
       if (!this.room.players.some(player => player.id === playerId)) return json({ error: 'このルームには参加していません。' }, 404);
-      const view = this.room.kind === 'couples'
-        ? couplesGame.viewFor(this.room, playerId)
-        : usGame.viewFor(this.room, playerId, CARDS);
+      const view = flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room));
       return json({ view });
     }
 
@@ -70,7 +87,7 @@ export class Room {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
       const { playerId } = await request.json().catch(() => ({}));
       try {
-        if (this.room.kind === 'couples' || this.room.game?.screen !== 'guess') {
+        if (this.room.game?.screen !== 'guess') {
           return json({ error: '予想の受付は終了しました。' }, 409);
         }
         const key = usGame.registerVoiceKey(this.room, playerId);
@@ -113,14 +130,16 @@ export class Room {
     await this.ready;
     let msg;
     try { msg = JSON.parse(data); } catch { return; }
-    if (!this.room || typeof msg !== 'object' || msg === null) return;
+    if (typeof msg !== 'object' || msg === null) return;
 
     let playerId = this.sessions.get(ws);
     if (!playerId) {
-      // Hibernation clears this.sessions while sockets stay open. Every client
-      // message carries its playerId, so a woken session re-attaches itself.
-      if (!this.room.players.some(player => player.id === msg.playerId)) return;
+      if (!this.room?.players.some(player => player.id === msg.playerId)) {
+        ws.send(JSON.stringify({ type: 'room_gone' }));
+        return;
+      }
       playerId = msg.playerId;
+      ws.serializeAttachment({ playerId });
       this.sessions.set(ws, playerId);
       this.setOnline(playerId, true);
       await this.save();
@@ -128,10 +147,10 @@ export class Room {
     }
     if (msg.type === 'ping') { ws.send(JSON.stringify({ type: 'pong' })); return; }
 
-    const result = flowFor(this.room).handleMessage(this.room, playerId, msg, CARDS);
+    const result = flowFor(this.room).handleMessage(this.room, playerId, msg, cardsFor(this.room));
     if (result.error) { ws.send(JSON.stringify({ type: 'error', message: result.error })); return; }
     if (!result.changed) return;
-    await this.save();
+    await this.save(true);
     await this.deleteVoice(result.voiceKeys);
     this.pushViews(null, result.announce);
   }
@@ -152,8 +171,28 @@ export class Room {
     if (player) player.online = online;
   }
 
-  save() {
-    return this.state.storage.put('room', this.room);
+  save(activity = false) {
+    const storage = this.state.storage;
+    // Heartbeats and reconnects must not keep abandoned answers alive.
+    if (activity && this.room.kind === 'adults') {
+      this.room.expiresAt = Date.now() + ADULTS_IDLE_MS;
+      return Promise.all([storage.put('room', this.room), storage.setAlarm(this.room.expiresAt)]);
+    }
+    return storage.put('room', this.room);
+  }
+
+  async alarm() {
+    await this.ready;
+    if (this.room?.kind !== 'adults') return;
+    if (this.room.expiresAt > Date.now()) return this.state.storage.setAlarm(this.room.expiresAt);
+    this.room = null;
+    this.sessions.clear();
+    for (const ws of this.state.getWebSockets()) {
+      if (ws.readyState !== 1) continue;
+      ws.send(JSON.stringify({ type: 'room_gone' }));
+      ws.close(1000, 'expired');
+    }
+    await this.state.storage.deleteAll();
   }
 
   async deleteVoice(keys) {
@@ -171,9 +210,7 @@ export class Room {
     if (!this.room) return;
     for (const [ws, playerId] of this.sessions) {
       if (ws === excludeWs || ws.readyState !== 1) continue;
-      const view = this.room.kind === 'couples'
-        ? couplesGame.viewFor(this.room, playerId)
-        : usGame.viewFor(this.room, playerId, CARDS);
+      const view = flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room));
       const payload = { type: 'view', view };
       if (announce) payload.announce = announce;
       ws.send(JSON.stringify(payload));

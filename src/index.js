@@ -1,4 +1,4 @@
-// Cloudflare Worker entry point for the Omoi for Us online preview.
+// Cloudflare Worker entry point for the series' Live previews.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. Static files fall through to the ASSETS binding.
 export { Room } from './room.js';
@@ -6,11 +6,11 @@ export { Room } from './room.js';
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-  'Access-Control-Allow-Headers': 'Content-Type',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization',
 };
 
 const MAX_VOICE_BYTES = 1024 * 1024;
-// Us is an unpublished preview: rooms exist on loopback and on the operator's
+// Live rooms exist on loopback and on the operator's
 // own private LAN (192.168.x.x, 10.x.x.x, 172.16-31.x.x, *.local) so a group
 // can play from phones on the same Wi-Fi. Public origins stay blocked.
 const DEV_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1']);
@@ -36,10 +36,10 @@ function withCors(response) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-// Us is an unpublished preview: rooms only ever exist on loopback or a private LAN.
+// Live rooms only ever exist on loopback or a private LAN.
 function ensureDevHost(url) {
   if (DEV_HOSTNAMES.has(url.hostname) || DEV_HOST.test(url.hostname)) return null;
-  return jsonResponse({ error: 'Omoi for Usは未公開のため、開発環境か同じLAN内でのみ遊べます。' }, 403);
+  return jsonResponse({ error: '各自の端末で遊べるのは開発環境か同じLAN内だけです。' }, 403);
 }
 
 function roomStub(env, roomId) {
@@ -47,6 +47,8 @@ function roomStub(env, roomId) {
 }
 
 function handleRoomSocket(request, env, url) {
+  const blocked = ensureDevHost(url);
+  if (blocked) return blocked;
   const roomId = url.pathname.split('/')[2];
   if (!roomId || !ROOM_CODE.test(roomId)) return new Response('Room ID required', { status: 400 });
   return roomStub(env, roomId).fetch(request);
@@ -96,20 +98,21 @@ async function handleApi(request, env, url) {
     });
   }
 
-  // Create room (kind: 'us' 賛成/反対予想ゲーム | 'couples' ふたり専用の意見比較)
+  // Adults reserves the creator's private seat in the same request.
   if (path === '/api/room/create' && request.method === 'POST') {
     const blocked = ensureDevHost(url);
     if (blocked) return blocked;
     const body = await request.json().catch(() => ({}));
-    const kind = body.kind === 'couples' ? 'couples' : 'us';
+    const kind = ['couples', 'adults'].includes(body.kind) ? body.kind : 'us';
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
     const roomId = generateRoomCode();
-    await roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
+    const created = await roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
       method: 'POST',
-      body: JSON.stringify({ code: roomId, kind, category: body.category, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
+      body: JSON.stringify({ code: roomId, kind, category: body.category, name: body.name, style: body.style, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
     }));
+    if (!created.ok || kind === 'adults') return created;
     return jsonResponse({ roomId });
   }
 
@@ -125,16 +128,20 @@ async function handleApi(request, env, url) {
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
     return roomStub(env, roomId).fetch(new Request('http://internal/internal/join', {
       method: 'POST',
-      body: JSON.stringify({ name }),
+      body: JSON.stringify({ name, kind: body.kind }),
     }));
   }
 
   // The caller's own sanitized view (used on load and after reconnects)
   if (path === '/api/room/view' && request.method === 'GET') {
+    const blocked = ensureDevHost(url);
+    if (blocked) return blocked;
     const roomId = url.searchParams.get('roomId');
-    const playerId = url.searchParams.get('playerId');
-    if (!roomId || !ROOM_CODE.test(roomId) || !playerId) return jsonResponse({ error: 'roomId and playerId required' }, 400);
-    return roomStub(env, roomId).fetch(new Request(`http://internal/internal/view?playerId=${encodeURIComponent(playerId)}`));
+    if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'roomId required' }, 400);
+    // Keep private seats out of request URLs and access logs.
+    const playerId = url.searchParams.get('playerId') || '';
+    const headers = { Authorization: request.headers.get('Authorization') || '' };
+    return roomStub(env, roomId).fetch(new Request(`http://internal/internal/view?playerId=${encodeURIComponent(playerId)}`, { headers }));
   }
 
   // Voice upload: ephemeral, room-scoped, size-capped
@@ -179,9 +186,5 @@ function jsonResponse(data, status = 200) {
 
 function generateRoomCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let code = '';
-  for (let i = 0; i < 6; i++) {
-    code += chars[Math.floor(Math.random() * chars.length)];
-  }
-  return code;
+  return Array.from(crypto.getRandomValues(new Uint8Array(6)), byte => chars[byte % chars.length]).join('');
 }

@@ -1,4 +1,4 @@
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=couples-live-2";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=adults-live-1";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
@@ -6,10 +6,12 @@ import {
   discussionPromptsForQuestion,
   conversationStyleForSelection,
   isDevelopmentHost,
+  isPrivateLanHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=couples-quiz-4";
+import { createAdultsOnline } from "./adults-online.mjs?v=1";
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -59,8 +61,8 @@ const series = {
 if (!series) throw new Error(`未対応のOmoi for Seriesです: ${audience}`);
 
 const intensities = [
-  { value: "lite", name: "Lite", description: audience === "couples" ? "二人のことを話す" : series.solo ? "日常を振り返る" : "日常の話題" },
-  { value: "deep", name: "Deep", description: audience === "couples" ? "第三者の出来事を考える" : "気持ちや価値観" },
+  { value: "lite", name: "Lite", description: audience === "couples" ? "二人のことを話す" : series.adultOnly ? "親密さや距離感" : series.solo ? "日常を振り返る" : "日常の話題" },
+  { value: "deep", name: "Deep", description: audience === "couples" ? "第三者の出来事を考える" : series.adultOnly ? "性や身体の話題" : "気持ちや価値観" },
 ];
 const conversationStyles = [
   { value: "normal", name: "通常", description: "追加の質問なし" },
@@ -86,9 +88,14 @@ let loadError = "";
 let cardTransitionActive = false;
 let finishCardFlip = null;
 let usedByPool = new Map();
-const COUPLES_MODE_KEY = "omoi-for-couples:play-mode:v1";
-const roomParam = audience === "couples" ? new URLSearchParams(window.location.search).get("room") : null;
-let playMode = audience === "couples" ? null : "offline";
+// Adults Live follows the Worker's local/LAN preview boundary.
+const supportsLive = audience === "couples" || (series.adultOnly && (isDevelopmentHost(location) || isPrivateLanHost(location)));
+const MODE_KEY = `omoi-for-${audience}:play-mode:v1`;
+const nameField = `#${audience}-online-name`;
+const codeField = `#${audience}-online-code`;
+const apiBase = location.port && location.port !== "8790" ? `${location.protocol}//${location.hostname}:8790` : "";
+const roomParam = supportsLive ? new URLSearchParams(window.location.search).get("room") : null;
+let playMode = supportsLive ? null : "offline";
 let liveAction = null;
 let onlineRoomCode = roomParam ? roomParam.trim().toUpperCase() : "";
 let onlineName = "";
@@ -97,24 +104,24 @@ let quizPreviewed = false;
 let turnstileSiteKey = "1x00000000000000000000AA";
 let turnstileToken = "";
 
-if (audience === "couples") {
+if (supportsLive) {
   if (onlineRoomCode) {
     playMode = "live";
     liveAction = "join";
   } else if (isReloadNavigation()) {
     // 再読み込みのときだけ保存済みのあそびかたに戻る。普通の移動では最初から選ぶ。
     try {
-      const savedMode = sessionStorage.getItem(COUPLES_MODE_KEY);
+      const savedMode = sessionStorage.getItem(MODE_KEY);
       if (savedMode === "live" || savedMode === "offline") playMode = savedMode;
     } catch { /* 既定のモード選択画面を使う。 */ }
   }
 }
 
 function savePlayMode() {
-  if (audience !== "couples") return;
+  if (!supportsLive) return;
   try {
-    if (playMode) sessionStorage.setItem(COUPLES_MODE_KEY, playMode);
-    else sessionStorage.removeItem(COUPLES_MODE_KEY);
+    if (playMode) sessionStorage.setItem(MODE_KEY, playMode);
+    else sessionStorage.removeItem(MODE_KEY);
   } catch { /* セッションストレージ不可でもメモリ上で保持する。 */ }
 }
 
@@ -123,6 +130,9 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => (
 }[character]));
 const setupHeading = escapeHtml(series.setupHeading).replace(/質問カード$/, "<wbr>質問カード");
 const brandMarkup = ({ live = false } = {}) => `<span class="brand-prefix">Omoi for</span> <span class="brand-target">${escapeHtml(series.target)}</span>${live ? ' <span class="brand-live">Live</span>' : ''}`;
+const online = series.adultOnly
+  ? createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml })
+  : { start: startCouplesOnline, resume: resumeCouplesOnline, isActive: isCouplesOnlineActive };
 const selectedPool = () => filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => audience === "couples" && selectedIntensity === "deep";
 const activeConversationStyle = () => conversationStyleForSelection(audience, selectedIntensity, selectedStyle);
@@ -178,7 +188,7 @@ function header({ canFinish = false } = {}) {
   const finishButton = canFinish
     ? '<button class="text-button" data-action="finish" type="button">今日はここまで</button>'
     : "";
-  const live = audience === "couples" && playMode === "live";
+  const live = supportsLive && playMode === "live";
   return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html">使い方</a>${finishButton}</span></header>`;
 }
 
@@ -205,7 +215,7 @@ function renderEmptyPreview() {
 }
 
 function modeControls({ includeStyle = true, live = false } = {}) {
-  const modes = live ? [...intensities, { value: "quiz", name: "ふたりクイズ", description: "本音を当てて、おとりで引っかける" }] : intensities;
+  const modes = live && audience === "couples" ? [...intensities, { value: "quiz", name: "ふたりクイズ", description: "本音を当てて、おとりで引っかける" }] : intensities;
   const heading = audience === "couples" ? "質問の種類" : "質問の踏み込み度";
   const styles = !includeStyle || isEpisodeSession() ? "" : `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">会話のスタイル</h2><div class="choice-list choice-pair" role="group" aria-label="会話方式">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
   return `<section class="selection-section" aria-labelledby="intensity-heading"><h2 id="intensity-heading">${heading}</h2><div class="choice-list choice-pair" role="group" aria-label="${heading}">${modes.map((mode) => choiceButton({ group: "intensity", value: mode.value, label: mode.name, description: mode.description, selected: selectedIntensity === mode.value })).join("")}</div>${live && selectedIntensity === "quiz" ? quizHelp : ""}${isEpisodeSession() ? '<p class="selection-note">相談を読んで、あなたの考えを話します。</p>' : ""}</section>${styles}`;
@@ -228,19 +238,20 @@ function loadingNoticeMarkup(pool) {
 }
 
 function renderPlayModeChoice() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1><section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: "質問カード・ふたりクイズ" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.adultOnly ? `<p class="page-intro">${series.setupCopy}</p>` : ""}<section class="selection-section" aria-labelledby="play-mode-heading"><h2 id="play-mode-heading">あそびかた</h2><div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: series.adultOnly ? "ふたりの答えを同時に開く" : "質問カード・ふたりクイズ" })}${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}</div></section></main>${footer()}</div>`;
 }
 
 function renderLiveActionChoice() {
   const notice = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  const resume = onlineRoomCode
+  const resume = !series.adultOnly && onlineRoomCode
     ? `<p class="selection-note" role="status">前回のルーム <strong>${escapeHtml(onlineRoomCode)}</strong> があります。同じ名前で「合流する」を選ぶと、続きから再開できます。</p>`
     : "";
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">各自の端末</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "ルームコードを発行して相手を待つ" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${resume}${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
 }
 
 async function mountTurnstileSlots(action) {
-  const apiBase = location.port && location.port !== "8790" ? `${location.protocol}//${location.hostname}:8790` : "";
+  const btn = app.querySelector("#live-submit");
+  if (!btn || turnstileToken) return;
   turnstileSiteKey = await fetchSiteKey(apiBase);
   // dev (secret 未設定) では検証をスキップし、ボタンを即有効化する。
   let enabled = false;
@@ -248,45 +259,58 @@ async function mountTurnstileSlots(action) {
     const res = await fetch(`${apiBase}/api/config`, { cache: "no-cache" });
     if (res.ok) { const d = await res.json(); enabled = Boolean(d.turnstileEnabled); }
   } catch { /* treat as disabled (skip) */ }
-  const btn = app.querySelector("#live-submit");
+  if (!btn.isConnected) return;
   if (!enabled) {
     turnstileToken = "XXXX.DUMMY.TOKEN.XXXX";
-    if (btn) btn.disabled = false;
+    app.querySelector(".live-check")?.remove();
+    btn.disabled = false;
     return;
   }
-  const enable = () => { const b = app.querySelector('#live-submit'); if (b) b.disabled = !turnstileToken; };
+  const enable = () => { btn.disabled = !turnstileToken; };
   ensureScript().then(() => { const tryMount = () => {
+    if (!btn.isConnected) return;
     if (!window.turnstile) { setTimeout(tryMount, 200); return; }
-    mountSlots({ sitekey: turnstileSiteKey, action, onToken: (t) => { turnstileToken = t; enable(); } });
+    mountSlots({ sitekey: turnstileSiteKey, action, onToken: (t) => { if (btn.isConnected) { turnstileToken = t; enable(); } } });
     enable();
     // 自動化環境 (Playwright 等) ではチェックマークが自動完了しないことがあるため、
     // navigator.webdriver が true の場合のみフォールバックで有効化する。
     if (navigator.webdriver) {
-      setTimeout(() => { if (!turnstileToken) { turnstileToken = "XXXX.DUMMY.TOKEN.XXXX"; enable(); } }, 3000);
+      setTimeout(() => { if (btn.isConnected && !turnstileToken) { turnstileToken = "XXXX.DUMMY.TOKEN.XXXX"; enable(); } }, 3000);
     }
   };
   tryMount();
-  }).catch(() => { turnstileToken = "XXXX.DUMMY.TOKEN.XXXX"; if (btn) btn.disabled = false; });
+  }).catch(() => { if (btn.isConnected) { turnstileToken = "XXXX.DUMMY.TOKEN.XXXX"; btn.disabled = false; } });
 }
 
-function renderLiveCreate() {
-  const canCreate = loadState === "ready" && questions.length > 0;
+function renderLiveForm(joining) {
+  const action = joining ? "join-room" : "create-room";
+  const title = joining ? "部屋に合流する" : "部屋を作る";
+  const intro = joining
+    ? (onlineRoomCode ? "名前を入力して、相手の部屋に入ります。" : "相手から教えてもらったルームコードを入力してください。")
+    : "部屋を作ったら、ルームコードを相手に伝えます。";
+  const hint = series.adultOnly ? "18歳以上のふたりでご利用ください。" : "途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。";
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋を作る</h1><p class="page-intro">ルームを作って、発行されたコードを相手に伝えます。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend>${turnstileToken ? '<p class="selection-note" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p>'}</div></div>${modeControls({ includeStyle: false, live: true })}${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-create" type="button" ${turnstileToken ? "" : "disabled"}>部屋を作る <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(questions)}</main>${footer()}</div>`;
-  mountTurnstileSlots("create-room");
-}
-
-function renderLiveJoin() {
-  const canJoin = loadState === "ready" && questions.length > 0;
-  const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">部屋に合流する</h1><p class="page-intro">相手から共有されたルームコードを入力してください。</p><div class="selection-section online-start-controls"><div class="us-fieldset"><legend class="selection-note">あなたの名前</legend><input class="online-join-input" id="couples-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div><div class="us-fieldset"><legend class="selection-note">ルームコード</legend><input class="online-join-input" id="couples-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off"></div><div class="us-fieldset"><legend class="selection-note">bot 確認</legend>${turnstileToken ? '<p class="selection-note" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div><p class="selection-note">チェックが完了するとボタンが有効になります。</p>'}</div></div><p class="selection-note">途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。</p>${err}<div class="online-form-actions"><button class="primary-button" id="live-submit" data-action="start-live-join" type="button" ${turnstileToken ? "" : "disabled"}>合流する <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${loadingNoticeMarkup(questions)}</main>${footer()}</div>`;
-  mountTurnstileSlots("join-room");
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">
+    <h1 class="page-title">${title}</h1><p class="page-intro">${intro}</p>
+    <div class="selection-section online-start-controls">
+      <div><label class="selection-note" for="${audience}-online-name">あなたの名前</label>
+        <input class="online-join-input" id="${audience}-online-name" maxlength="16" placeholder="あなたの名前" value="${escapeHtml(onlineName)}"></div>
+      ${joining ? `<div><label class="selection-note" for="${audience}-online-code">ルームコード</label>
+        <input class="online-join-input" id="${audience}-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off" autocapitalize="characters"></div>` : ""}
+      ${turnstileToken ? "" : `<div class="live-check"><div class="turnstile-slot" data-action="${action}"></div></div>`}
+    </div>
+    ${joining ? `<p class="selection-note">${hint}</p>` : `<div class="live-settings">${modeControls({ includeStyle: !!series.adultOnly, live: true })}</div>`}
+    ${err}<div class="online-form-actions">
+      <button class="primary-button" id="live-submit" data-action="start-live-${joining ? "join" : "create"}" type="button" ${turnstileToken ? "" : "disabled"}>${joining ? "合流する" : "部屋を作る"} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button>
+    </div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>
+  </main>${footer()}</div>`;
+  mountTurnstileSlots(action);
 }
 
 function renderSelection() {
   const pool = selectedPool();
   const canStart = loadState === "ready" && pool.length > 0;
-  const backLink = audience === "couples"
+  const backLink = supportsLive
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
     : "";
   app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${series.setupCopy ? `<p class="page-intro">${escapeHtml(series.setupCopy)}</p>` : ""}${modeControls()}<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>${backLink}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
@@ -429,14 +453,17 @@ function renderFinish() {
 function renderAfterChoice(button) {
   const restoreFocus = document.activeElement === button;
   const group = button.dataset.intensity ? "intensity" : "style";
-  render();
+  const settings = button.closest(".live-settings");
+  // Keep the name input and the active Turnstile widget mounted.
+  if (settings) settings.innerHTML = modeControls({ includeStyle: !!series.adultOnly, live: true });
+  else render();
   const picked = app.querySelector(`[data-${group}][aria-pressed="true"]`);
   picked?.classList.add("is-picked");
   if (restoreFocus) picked?.focus({ preventScroll: true });
 }
 
 function render() {
-  if (isCouplesOnlineActive()) return;
+  if (online.isActive()) return;
   const previous = app.querySelector("main")?.dataset.screen;
   renderScreen();
   const main = app.querySelector("main");
@@ -448,6 +475,10 @@ function render() {
 }
 
 function renderScreen() {
+  if (supportsLive && loadState === "loading") {
+    app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${loadingNoticeMarkup([])}</main>${footer()}</div>`;
+    return;
+  }
   if (loadState === "unpublished") {
     renderUnpublished();
     return;
@@ -468,14 +499,13 @@ function renderScreen() {
     renderQuestion();
     return;
   }
-  if (audience === "couples" && loadState === "ready") {
+  if (supportsLive && loadState === "ready") {
     if (playMode === null) {
       renderPlayModeChoice();
       return;
     }
     if (playMode === "live") {
-      if (liveAction === "create") renderLiveCreate();
-      else if (liveAction === "join") renderLiveJoin();
+      if (liveAction) renderLiveForm(liveAction === "join");
       else renderLiveActionChoice();
       return;
     }
@@ -524,16 +554,9 @@ async function loadQuestions() {
     displayCopies = assertDisplayCopy(await displayResponse.json(), audience, Array.isArray(data) ? data : data.questions);
     app.setAttribute("data-question-count", String(questions.length));
     loadState = questions.length ? "ready" : developmentPreview ? "preview-empty" : "empty";
-    if (audience === "couples" && loadState === "ready" && isReloadNavigation()) {
-      // 再読み込みでCouplesオンラインのセッションが残っていたら同じ座席へ復帰する。
-      const resumed = await resumeCouplesOnline({
-        questions,
-        copies: displayCopies,
-        selectedIntensity,
-        appElement: app,
-        onStopped: handleCouplesOnlineStop,
-        onEnded: handleCouplesOnlineEnded,
-      });
+    if (supportsLive && loadState === "ready" && isReloadNavigation()) {
+      // 通常の移動では再開せず、再読み込み時だけ同じ座席に戻る。
+      const resumed = await online.resume(onlineOptions());
       if (resumed) return;
     }
     render();
@@ -545,7 +568,13 @@ async function loadQuestions() {
   }
 }
 
-function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false, resetToStart = false) {
+function onlineOptions() {
+  return { questions, copies: displayCopies, selectedIntensity, selectedStyle, quizPreviewed,
+    appElement: app, onStopped: handleOnlineStop, onEnded: handleOnlineEnded, turnstileToken };
+}
+
+function handleOnlineStop(reason = "", roomCode = "", forgetRoom = false, resetToStart = false) {
+  turnstileToken = "";
   onlineError = reason || "";
   if (forgetRoom) onlineRoomCode = "";
   else if (roomCode) onlineRoomCode = roomCode.trim().toUpperCase();
@@ -553,7 +582,7 @@ function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false,
     const fromUrl = new URLSearchParams(window.location.search).get("room");
     if (fromUrl) onlineRoomCode = fromUrl.trim().toUpperCase();
   }
-  if (!reason) liveAction = null;
+  if (!reason || forgetRoom) liveAction = null;
   playMode = resetToStart ? null : "live";
   savePlayMode();
   render();
@@ -561,7 +590,7 @@ function handleCouplesOnlineStop(reason = "", roomCode = "", forgetRoom = false,
 
 // 「今日はここまで」でルームを終えたら、次に開いたときにいきなりLiveへ
 // 戻らないよう、保存済みのあそびかたも消す(結果画面はオンライン側が持つ)。
-function handleCouplesOnlineEnded() {
+function handleOnlineEnded() {
   playMode = null;
   liveAction = null;
   onlineRoomCode = "";
@@ -570,8 +599,8 @@ function handleCouplesOnlineEnded() {
 }
 
 app.addEventListener("click", (event) => {
-  // Couplesオンライン中は couples-online.mjs が同じapp要素に自前のリスナーを持つ。
-  if (isCouplesOnlineActive()) return;
+  // 入室後の操作はシリーズごとのLive画面が処理する。
+  if (online.isActive()) return;
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
   if (cardTransitionActive && ["reveal", "revisit", "advance-discussion", "previous-discussion", "next"].includes(button.dataset.action)) return;
@@ -595,7 +624,7 @@ app.addEventListener("click", (event) => {
   }
   switch (button.dataset.action) {
     case "choose-live":
-      if (audience === "couples") {
+      if (supportsLive) {
         playMode = "live";
         liveAction = null;
         onlineError = "";
@@ -604,7 +633,7 @@ app.addEventListener("click", (event) => {
       }
       break;
     case "choose-offline":
-      if (audience === "couples") {
+      if (supportsLive) {
         if (selectedIntensity === "quiz") selectedIntensity = "lite";
         playMode = "offline";
         liveAction = null;
@@ -614,7 +643,7 @@ app.addEventListener("click", (event) => {
       }
       break;
     case "back-to-mode":
-      if (audience === "couples") {
+      if (supportsLive) {
         playMode = null;
         liveAction = null;
         onlineError = "";
@@ -623,60 +652,54 @@ app.addEventListener("click", (event) => {
       }
       break;
     case "live-create":
-      if (audience === "couples") {
+      if (supportsLive) {
         liveAction = "create";
         quizPreviewed = false;
         onlineError = "";
         turnstileToken = "";
         render();
-        app.querySelector("#couples-online-name")?.focus({ preventScroll: true });
+        app.querySelector(nameField)?.focus({ preventScroll: true });
       }
       break;
     case "live-join":
-      if (audience === "couples") {
+      if (supportsLive) {
         liveAction = "join";
         onlineError = "";
         turnstileToken = "";
         render();
-        app.querySelector("#couples-online-name")?.focus({ preventScroll: true });
+        app.querySelector(nameField)?.focus({ preventScroll: true });
       }
       break;
     case "back-to-live-action":
-      if (audience === "couples") {
+      if (supportsLive) {
+        if (series.adultOnly && liveAction === "join") {
+          onlineRoomCode = "";
+          const url = new URL(location.href);
+          url.searchParams.delete("room");
+          history.replaceState(null, "", url);
+        }
         liveAction = null;
         onlineError = "";
         render();
       }
       break;
-    case "start-live-create": {
-      if (audience !== "couples") break;
-      const name = app.querySelector("#couples-online-name")?.value.trim() ?? "";
-      if (!name) {
-        onlineError = "名前を入力してください。";
-        render();
-        app.querySelector("#couples-online-name")?.focus({ preventScroll: true });
-        break;
-      }
-      if (!turnstileToken) { onlineError = "bot 確認を完了してください。"; render(); break; }
-      onlineError = "";
-      startCouplesOnline({ code: "", name, questions, copies: displayCopies, selectedIntensity, quizPreviewed, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
-      resetAllSlots();
-      break;
-    }
+    case "start-live-create":
     case "start-live-join": {
-      if (audience !== "couples") break;
-      const name = app.querySelector("#couples-online-name")?.value.trim() ?? "";
-      const code = app.querySelector("#couples-online-code")?.value.trim().toUpperCase() ?? "";
-      if (!name || !code) {
-        onlineError = !name && !code ? "名前とルームコードを入力してください。" : !name ? "名前を入力してください。" : "ルームコードを入力してください。";
+      if (!supportsLive) break;
+      const joining = button.dataset.action === "start-live-join";
+      const name = app.querySelector(nameField)?.value.trim() ?? "";
+      const code = app.querySelector(codeField)?.value.trim().toUpperCase() ?? "";
+      if (!name || (joining && !code)) {
+        onlineError = !name && joining && !code ? "名前とルームコードを入力してください。" : !name ? "名前を入力してください。" : "ルームコードを入力してください。";
         render();
-        app.querySelector(!name ? "#couples-online-name" : "#couples-online-code")?.focus({ preventScroll: true });
+        app.querySelector(!name ? nameField : codeField)?.focus({ preventScroll: true });
         break;
       }
       if (!turnstileToken) { onlineError = "bot 確認を完了してください。"; render(); break; }
       onlineError = "";
-      startCouplesOnline({ code, name, questions, copies: displayCopies, selectedIntensity, appElement: app, onStopped: handleCouplesOnlineStop, onEnded: handleCouplesOnlineEnded, turnstileToken });
+      const options = onlineOptions();
       resetAllSlots();
+      online.start({ ...options, code, name });
       break;
     }
     case "start":
@@ -748,9 +771,9 @@ app.addEventListener("keydown", (event) => {
 });
 
 app.addEventListener("input", (event) => {
-  if (event.target.id === "couples-online-name") onlineName = event.target.value;
-  if (event.target.id === "couples-online-code") onlineRoomCode = event.target.value.toUpperCase();
-  if ((event.target.id === "couples-online-name" || event.target.id === "couples-online-code") && onlineError) {
+  if (event.target.matches(nameField)) onlineName = event.target.value;
+  if (event.target.matches(codeField)) onlineRoomCode = event.target.value.toUpperCase();
+  if ((event.target.matches(nameField) || event.target.matches(codeField)) && onlineError) {
     onlineError = "";
     app.querySelector(".error-message")?.remove();
   }

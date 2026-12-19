@@ -13,6 +13,11 @@ const categoryLabels = {
   friendsDaily: "日常", friendsMemories: "思い出", friendsValues: "価値観", friendsCare: "支え合い",
   friendsFuture: "これから", friendsCommunication: "会話", friendsBoundaries: "距離感",
   intimacy: "親密さ", "body-image": "身体への考え", communication: "コミュニケーション",
+  privacy: "プライバシー", "sexual-values": "性の価値観", "sexual-health": "性と健康",
+  desire: "欲求", body: "身体", "sexual-acts": "性行為", fantasy: "想像", pace: "ペース",
+  "group-sex": "複数人での性行為", "same-sex": "同性との関係", anal: "アナルセックス",
+  ntr: "パートナーと第三者", bdsm: "BDSM", verbal: "言葉", disclosure: "打ち明けること",
+  "hard-limits": "譲れない境界線", "shared-media": "写真や動画の共有", creampie: "避妊と射精", mixed: "さまざまな話題",
   consent: "同意", relationship: "関係", relationships: "関係", emotions: "気持ち", emotion: "気持ち", "daily-life": "日常",
   stress: "負担やストレス", memory: "思い出", memories: "思い出", "self-understanding": "自己理解", future: "これから",
 };
