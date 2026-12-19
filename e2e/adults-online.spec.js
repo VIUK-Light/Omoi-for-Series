@@ -33,7 +33,11 @@ for (const level of ['lite', 'deep']) {
       await page.locator(`[data-intensity="${level}"]`).click();
       await page.locator(`[data-style="${style}"]`).click();
       await action(page, 'start').click();
-      if (level === 'deep') await action(page, 'confirm-deep').click();
+      if (level === 'deep') {
+        await expect(page.locator('header .wordmark')).toHaveText('Omoi for Adults');
+        await expect(page.locator('.deep-warning-card .card-series-name')).toHaveText('Adults');
+        await action(page, 'confirm-deep').click();
+      }
       const id = await card(page).getAttribute('data-question-id');
       expect(questions.find(q => q.id === id).intensity).toBe(level);
       await expectPrompt(page, id);
@@ -252,6 +256,8 @@ for (const [level, style] of [['lite', 'deep-dive'], ['deep', 'normal']]) {
     await join(guest, await create(host, { level, style }), true);
     const q = await ready(host, guest);
     expect(q.intensity).toBe(level);
+    await expect(guest.locator('header .wordmark')).toHaveText('Omoi for Adults Live');
+    await expect(guest.locator('#question-card .card-series-name')).toHaveText(['Adults', 'Adults']);
     await submit(host, '自分の答え');
     await submit(guest, '相手の答え');
     for (const page of [host, guest]) await action(page, 'online-next').click();

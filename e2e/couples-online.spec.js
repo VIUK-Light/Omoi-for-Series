@@ -181,7 +181,8 @@ test('two partners write, predict each other and get the round revealed together
   const { host, partner, prompt } = await startLivePair(browser);
 
   // Writing: each side sees the same card and only their own opinion field.
-  await expect(host.locator('#question-card .brand-live').first()).toHaveText('Live');
+  await expect(host.locator('header .wordmark')).toHaveText('Omoi for Couples Live');
+  await expect(host.locator('#question-card .card-series-name')).toHaveText(['Couples', 'Couples']);
   await expect(partner.locator('#main-question')).toHaveText(prompt);
   await expect(partner.locator('.online-reason textarea')).toHaveCount(1);
   await expect(host.locator('.couples-writing-status')).toContainText('まだ送信していません');

@@ -55,6 +55,8 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(guest.locator('.us-instruction')).toContainText('問いを選んでいます');
   await host.locator('[data-pick]').first().click();
   const prompt = await host.locator('#main-question').textContent();
+  await expect(host.locator('header .us-brand')).toHaveText('Omoi for Us Live');
+  await expect(host.locator('#question-card .card-series-name')).toHaveText(['Us', 'Us']);
 
   // The host commits 賛成/反対 with a reason that never leaves the server.
   await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
@@ -62,9 +64,15 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(guest.locator('.us-instruction')).toContainText('答えを書いています');
   await host.locator('[data-answer-choice="2"]').click();
   await host.locator('#online-reason').fill('そうは思わないから');
+  const menu = host.getByRole('button', { name: 'ゲームメニュー' });
+  await expect(host.locator('.us-text-size')).toBeHidden();
+  await menu.click();
   await host.locator('[data-size="large"]').click();
+  await expect(host.locator('.us-text-size')).toBeHidden();
   await expect(host.locator('#main-question')).toHaveCSS('font-size', '26px');
   await expect(guest.locator('#main-question')).toHaveCSS('font-size', '22px');
+  await expect(guest.locator('.us-text-size')).toBeHidden();
+  await menu.click();
   await host.locator('[data-size="standard"]').click();
   await expect(host.locator('#main-question')).toHaveCSS('font-size', '22px');
   await expect(host.locator('#online-reason')).toHaveValue('そうは思わないから');
@@ -74,11 +82,21 @@ test('two players complete one round and the answer stays hidden until the revea
 
   // The guest predicts the choice and what the host must be thinking.
   await guest.waitForSelector('[data-guess-choice]');
+  await expect(guest.locator('.us-instruction')).toContainText('ホストさんの答え');
+  await guest.getByRole('button', { name: 'ゲームメニュー' }).click();
+  await expect(guest.locator('.us-progress')).toBeVisible();
+  await expect(guest.locator('[data-action="finish"]')).toHaveCount(0);
+  await guest.keyboard.press('Escape');
+  await menu.click();
+  await host.locator('[data-size="standard"]').focus();
   await guest.locator('[data-guess-choice="1"]').click();
   await guest.locator('#online-reason').fill('賛成のはず');
   await guest.getByRole('button', { name: '予想を送る' }).click();
   await expect(guest.locator('.us-helper')).toContainText('送信済み');
   await expect(host.locator('.online-mark.is-guessed')).toHaveCount(1);
+  await expect(host.locator('#us-tools')).toBeVisible();
+  await expect(host.locator('[data-size="standard"]')).toBeFocused();
+  await host.keyboard.press('Escape');
 
   // Nothing secret is in the DOM before the reveal.
   await expect(host.locator('.us-revealed')).toHaveCount(0);

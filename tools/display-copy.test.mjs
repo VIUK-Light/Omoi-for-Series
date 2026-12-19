@@ -59,16 +59,17 @@ test("source edits and source-pair mismatches invalidate the display fingerprint
   assert.ok(validateDisplaySources("couples", changed).issues.some((issue) => issue.includes("原文ハッシュ")));
 });
 
-test("display copies cover the selected previews and both sides of every Adults card", () => {
+test("display copies cover the selected previews and every conversation card", () => {
   const expected = new Set(CARD_PREVIEW_CASES.map(({ series, id, side }) => `${series}/${id}/${side}`));
   assert.equal(expected.size, CARD_PREVIEW_CASES.length);
   const actual = new Set();
   for (const series of seriesIds) {
     const inputs = readDisplaySources(series);
-    if (series === "adults") {
+    if (["adults", "couples", "self-care"].includes(series)) {
       for (const { id } of inputs.questions) {
-        expected.add(`adults/${id}/text`);
-        expected.add(`adults/${id}/followUp`);
+        expected.add(`${series}/${id}/text`);
+        // The same short opening is shared across the Couples episodes.
+        if (!inputs.followUpData?.discussionQuestions?.[id]) expected.add(`${series}/${id}/followUp`);
       }
     }
     const before = JSON.stringify(inputs.questions);
@@ -80,6 +81,30 @@ test("display copies cover the selected previews and both sides of every Adults 
     assert.equal(JSON.stringify(inputs.questions), before);
   }
   assert.deepEqual(actual, expected);
+});
+
+test("short cards keep phrases intact on narrow screens and preserve the source outside editorial rewrites", () => {
+  for (const series of ["couples", "self-care", "adults"]) {
+    const { questions, followUpData, display } = readDisplaySources(series);
+    for (const question of questions) {
+      if (followUpData?.discussionQuestions?.[question.id]) continue;
+      for (const field of ["text", "followUp"]) {
+        const key = `${series}/${question.id}/${field}`;
+        const edited = series === "adults" || CARD_PREVIEW_CASES.some(c => c.series === series && c.id === question.id && c.side === field);
+        for (const [device, copy] of Object.entries(display.questions[question.id][field])) {
+          if (!edited) {
+            const original = question[field] ?? followUpData.questions[question.id];
+            assert.equal(copy.replaceAll("\n", ""), original.replaceAll("\n", ""), key);
+          }
+          for (const line of copy.split("\n")) {
+            const maxChars = device === "mobile" ? 11 : 12;
+            assert.ok(line.length > 0 && [...line].length <= maxChars, `${key} ${line}`);
+            assert.doesNotMatch(line, /^[、。？！）」]/u, key);
+          }
+        }
+      }
+    }
+  }
 });
 
 test("Adults keeps the Lite and Deep pools and shows a distinct rewrite for every prompt", () => {

@@ -1,15 +1,15 @@
-import { sessionTools, largeText, setTextSize } from './display.mjs?v=1';
+import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
-import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=couples-live-2';
-import { createUsOnlineController } from './us-online.mjs?v=room-invite-1';
+import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
+import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
+import { createUsOnlineController } from './us-online.mjs?v=us-menu-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
 import { gameHeading, gameMenu } from './menu.mjs?v=us-games-7';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-games-9';
+import { createTogetherCards } from './play-together.mjs?v=us-menu-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -68,15 +68,16 @@ const check = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20
 const plus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 const minus = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';
 
-function header() {
+function header(active) {
   const help = together || playMode === 'offline' ? guideButton : '<a class="us-text-link" href="howto.html">遊び方</a>';
-  return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span>${playMode === 'live' ? ' <span class="brand-live">Live</span>' : ''}</a>${help}</header>`;
+  const tools = active ? sessionTools(together ? together.progress : progress()) : '';
+  return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span>${playMode === 'live' ? ' <span class="brand-live">Live</span>' : ''}</a>${help}${tools}</header>`;
 }
 function notices() { return !together && notice ? `<p class="us-notice" role="status">${escape(notice)}</p>` : ''; }
 function shell(content, active = false) {
   const previous = app.querySelector('#question-card');
   const template = document.createElement('template');
-  template.innerHTML = `${header()}<main id="us-main"${active ? ' class="us-session"' : ''}>${content}${notices()}</main>${active ? sessionTools(true) : ''}`;
+  template.innerHTML = `${header(active)}<main id="us-main"${active ? ' class="us-session"' : ''}>${content}${notices()}</main>`;
   const next = template.content.querySelector('#question-card');
   const sameCard = previous && next && previous.dataset.questionId === next.dataset.questionId;
   const wasRevealed = previous?.classList.contains('is-revealed');
@@ -198,15 +199,19 @@ function chooseSetting(key, value) {
 function progress() {
   const goal = majority(game.scoredTurns + totalTurns(game) - game.turnIndex);
   const points = game.teamPoints + (game.prediction && game.prediction === game.answer ? 1 : 0);
-  return `<p class="us-progress"><span>${Math.floor(game.turnIndex / game.players.length) + 1} / ${game.rounds} 周目</span><span>${game.turnIndex % game.players.length + 1} / ${game.players.length} 人目</span><span>${points}点・${goal}点で勝ち</span></p>`;
+  return {
+    round: `${Math.floor(game.turnIndex / game.players.length) + 1} / ${game.rounds} 周目`,
+    turn: `${game.turnIndex % game.players.length + 1} / ${game.players.length} 人目`,
+    score: `${points}点・${goal}点で勝ち`,
+  };
 }
 function questionScreen() {
   const choosing = game.screen === 'choose';
   const card = currentCard(game, cards);
   if (game.screen === 'handoff') {
-    shell(`${progress()}<h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
+    shell(`<h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
       <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、予想を始めてください。</p>
-      <div class="us-actions">${primary('予想をはじめる', 'receive')}
+      <div class="us-actions us-handoff-actions">${primary('予想をはじめる', 'receive')}
         <button class="us-text-button" data-action="reselect" type="button">渡す前に答え直す</button>
         <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
     return;
@@ -214,13 +219,13 @@ function questionScreen() {
   const instruction = choosing
     ? `${escape(mainPlayer(game).name)}さんだけが画面を見て答えてね`
     : `${escape(mainPlayer(game).name)}さんの答えをみんなで予想しよう`;
-  shell(`${progress()}<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
+  shell(`<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
     <div class="us-actions">${choosing ? '' : `<div class="us-predictions">${card.options.map((option, i) => primary(`${escape(option.text)}と予想`, 'reveal', `data-prediction="${i + 1}"`)).join('')}</div>`}
     <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
 }
 function revealScreen() {
   const next = game.turnIndex + 1 === totalTurns(game) ? '結果を見る' : (game.turnIndex + 1) % game.players.length === 0 ? '次の周へ' : '次の人へ';
-  shell(`${progress()}${gameCardMarkup(currentCard(game, cards), game, mainPlayer(game))}
+  shell(`${gameCardMarkup(currentCard(game, cards), game, mainPlayer(game))}
     <div class="us-actions">${primary(next, 'advance')}<button class="us-text-button" data-action="toggle-condition" type="button" aria-pressed="${game.conditionOpen}">${game.conditionOpen ? '答えに戻る' : 'この条件ならどう？（おまけ）'}</button></div>`, true);
 }
 function results() {
@@ -410,11 +415,12 @@ document.addEventListener('click', event => {
     case 'continue': act({ type: 'CONTINUE' }); break;
     case 'pass': act({ type: 'PASS' }); break;
     case 'finish':
-      if (together) {
-        if (!together.active) return exitTogether();
-        dialog.querySelector('p').textContent = '選択と得点を消して、ゲーム一覧に戻ります。';
+      if (together && !together.active) return exitTogether();
+      if (together || (game && game.screen !== 'results')) {
+        if (together) dialog.querySelector('p').textContent = '選択と得点を消して、ゲーム一覧に戻ります。';
+        closeSessionTools(app);
         dialog.showModal();
-      } else if (game && game.screen !== 'results') dialog.showModal();
+      }
       break;
     case 'confirm-finish':
       if (together) return exitTogether();

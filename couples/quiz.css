@@ -33,7 +33,7 @@
 .quiz-standing { color: var(--quiz-muted); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
 .quiz-hint, .quiz-recap-prompt { font-size: 14px; color: var(--quiz-muted); line-height: 1.7; margin: 6px 0 16px; }
 .quiz-preview { padding: 20px; background: var(--accent-soft); border-radius: 16px; margin: 24px 0; }
-.quiz-preview span { font-size: 13px; font-weight: 700; color: var(--quiz-accent); }
+.quiz-preview > span { font-size: 13px; font-weight: 700; color: var(--quiz-accent); }
 .quiz-preview p { font-weight: 700; font-size: 19px; margin: 10px 0 0; line-height: 1.65; }
 .quiz-points { list-style: none; margin: 0 0 12px; padding: 0; }
 .quiz-points li { display: flex; justify-content: space-between; gap: 8px; padding-block: 12px; border-bottom: 1px solid var(--line); font-size: 15px; }

@@ -1,15 +1,16 @@
-import { sessionTools, largeText, setTextSize } from './display.mjs?v=1';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs';
+import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup } from './play-together.mjs?v=us-games-9';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-1';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-games-10';
 import { games, gameHeading } from './menu.mjs?v=us-games-7';
 import { DECK_LABELS } from './deck.mjs';
-import { gameCardMarkup } from './card-view.mjs?v=us-games-4';
-import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=couples-live-2';
+import { gameCardMarkup } from './card-view.mjs?v=card-ui-1';
+import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
 import { mountRoomInvite } from '../shared/room-invite.mjs';
 import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
@@ -77,7 +78,7 @@ export function createUsOnlineController({
   function primary(label, action, extra = '') {
     return `<button class="us-primary" data-action="${action}" type="button" ${extra}>${label}</button>`;
   }
-  const liveFrameMarkup = props => `<div class="card-stage">${questionCardFrameMarkup({ ...props, brandSuffix: 'Live' })}</div>`;
+  const liveFrameMarkup = props => `<div class="card-stage">${questionCardFrameMarkup(props)}</div>`;
   function notices() {
     const items = [];
     if (connectionLost) items.push('<p class="us-notice" role="status">接続が切れています。再接続しています…</p>');
@@ -86,19 +87,28 @@ export function createUsOnlineController({
   }
   function header(inSession = false) {
     const canReview = view?.screen === 'lobby' || (!session && !liveAction);
-    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${inSession || canReview ? guideButton : `<a class="us-text-link" href="${escape(howtoHref)}">遊び方</a>`}</header>`;
+    const tools = inSession ? sessionTools(view.mode === 'sync' ? roundProgress(view) : progress(view), view.you.host) : '';
+    return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${inSession || canReview ? guideButton : `<a class="us-text-link" href="${escape(howtoHref)}">遊び方</a>`}${tools}</header>`;
   }
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
     const noticeHtml = notices();
-    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>${inSession ? sessionTools(view.you.host) : ''}`;
+    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
     const card = template.content.querySelector('#question-card');
     if (card && card.dataset.questionId !== lastCardId) card.closest('.card-stage')?.classList.add('is-entering');
     lastCardId = card?.dataset.questionId || null;
     app.classList.toggle('us-session-shell', inSession);
     app.classList.toggle('us-large-text', largeText);
     app.setAttribute('aria-busy', 'false');
-    app.replaceChildren(template.content);
+    // A peer's submission can update the board while the menu is in use.
+    // Keep the open menu and keyboard focus when its contents are unchanged.
+    const tools = app.querySelector('#us-tools');
+    if (inSession && view.screen === lastScreen && view.turnIndex === lastTurnIndex &&
+        tools?.isEqualNode(template.content.querySelector('#us-tools'))) {
+      app.querySelector('#us-main').replaceWith(template.content.querySelector('#us-main'));
+    } else {
+      app.replaceChildren(template.content);
+    }
   }
   function nameOf(v, playerId) { return v.players.find(player => player.id === playerId)?.name || 'プレイヤー'; }
   function optionText(card, choice) { return card?.options.find(option => option.id === choice)?.text || ''; }
@@ -216,7 +226,11 @@ export function createUsOnlineController({
   }
 
   function progress(v) {
-    return `<p class="us-progress"><span>${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目</span><span>${escape(v.main.name)}の番</span><span>${(v.teamPoints ?? 0) + v.correctIds.length}点・${majority(v.totalTurns * (v.players.length - 1))}点で勝ち</span></p>`;
+    return {
+      round: `${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目`,
+      turn: `${escape(v.main.name)}の番`,
+      score: `${(v.teamPoints ?? 0) + v.correctIds.length}点・${majority(v.totalTurns * (v.players.length - 1))}点で勝ち`,
+    };
   }
 
   function pickScreen(v) {
@@ -225,12 +239,12 @@ export function createUsOnlineController({
       ? '<span>主役です。答えたい問いをひとつ選んでね</span>'
       : `<span>${escape(v.main.name)}さんが問いを選んでいます。</span>`;
     if (isMain) {
-      const list = v.candidates.map((candidate, index) => `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(candidate.prompt)}</span></button></li>`).join('');
-      shell(`${progress(v)}<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
+      const list = v.candidates.map((candidate, index) => `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${usQuestionMarkup(candidate.prompt)}</span></button></li>`).join('');
+      shell(`<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
         <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
       return;
     }
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: 'waiting', target: 'Us', className: 'us-question', revealed: false, frontLabel: '問いを選択中', backLabel: 'おまけの会話', frontContent: '<h1 class="question-text" id="main-question" tabindex="-1">問いが決まると、予想に進みます。</h1>', backContent: '<p class="us-reason">おまけの会話は公開のあとに。</p>' })}
+    shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: 'waiting', target: 'Us', className: 'us-question', revealed: false, frontLabel: '問いを選択中', backLabel: 'おまけの会話', frontContent: '<h1 class="question-text" id="main-question" tabindex="-1">問いが決まると、予想に進みます。</h1>', backContent: '<p class="us-reason">おまけの会話は公開のあとに。</p>' })}
       <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
   }
 
@@ -242,14 +256,14 @@ export function createUsOnlineController({
       : `<span>${escape(v.main.name)}さんが答えを書いています。</span>`;
     if (isMain) {
       const options = v.card.options.map((option, index) => `<li><button class="us-option" data-answer-choice="${option.id}" type="button" aria-pressed="${mainDraft.choice === option.id}"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(option.text)}</span></button></li>`).join('');
-      const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options" aria-label="2つの選択肢">${options}</ol>
+      const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(v.card.prompt)}</h1><ol class="us-options" aria-label="2つの選択肢">${options}</ol>
         <div class="online-reason"><label class="online-reason-label" for="online-reason">あなたの理由</label><textarea id="online-reason" maxlength="100" placeholder="どうしてそう思った？">${escape(mainDraft.reason)}</textarea></div>`;
       const ready = mainDraft.choice && mainDraft.reason.trim();
-      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
+      shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
         <div class="us-actions">${primary('答えを送る', 'send-answer', ready ? '' : 'disabled')}<p class="us-helper">送信すると答えと理由が確定します。</p>${passButton(v)}</div>`, true);
       return;
     }
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えと理由は公開まで表示されません。</p>`, backContent: '' })}
+    shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '主役だけが答える', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(v.card.prompt)}</h1><p class="us-reason">答えと理由は公開まで表示されません。</p>`, backContent: '' })}
       <div class="us-actions">${passButton(v)}</div>`, true);
   }
 
@@ -258,25 +272,25 @@ export function createUsOnlineController({
     const isMain = v.main.id === v.you.id;
     const instruction = isMain
       ? '<span>みんなの予想を待っています</span>'
-      : '<span>主役の答えと理由を予想しよう</span>';
+      : `<span>${escape(v.main.name)}さんの答えと理由を予想しよう</span>`;
     if (isMain) {
       const waiting = v.guesses.map(guess => `<li><span>${escape(nameOf(v, guess.playerId))}</span><span class="online-mark${guess.guessed ? ' is-guessed' : ''}">${guess.guessed ? '予想ずみ' : '予想まち'}</span></li>`).join('');
-      shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: '' })}
+      shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(v.card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: '' })}
         <h2 class="online-guess-title">予想の進み</h2><ul class="online-waiting" aria-live="polite">${waiting}</ul>
         <div class="us-actions">${primary('答えを公開', 'reveal', v.guesses.every(g => g.guessed) ? '' : 'disabled')}<p class="us-helper">全員が予想を送るかパスすると公開できます。</p>${passButton(v)}</div>`, true);
       return;
     }
     if (v.ownGuess) {
-      const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1>
+      const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(v.card.prompt)}</h1>
         <p class="us-reason">${v.ownGuess.choice ? '予想を確定しました。' : 'この問はパスしました。'}<br>主役が答えを公開するまで待とう。</p>`;
-      shell(`${progress(v)}${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', frontLabel: '予想を確定', frontContent: front, backContent: '' })}
+      shell(`${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', frontLabel: '予想を確定', frontContent: front, backContent: '' })}
         <p class="us-helper" role="status">送信済み　${v.guesses.filter(g => g.guessed).length} / ${v.guesses.length} 人</p>`, true);
       return;
     }
     const options = v.card.options.map((option, index) => `<li><button class="us-option" data-guess-choice="${option.id}" type="button" aria-pressed="${guessDraft.choice === option.id}"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${escape(option.text)}</span></button></li>`).join('');
-    const front = `<h1 id="main-question" class="question-text" tabindex="-1">${escape(v.card.prompt)}</h1><ol class="us-options online-guess-form" aria-label="予想を選ぶ">${options}</ol>
+    const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(v.card.prompt)}</h1><ol class="us-options online-guess-form" aria-label="予想を選ぶ">${options}</ol>
       <div class="online-reason"><label class="online-reason-label" for="online-reason">主役の考えの予想</label><textarea id="online-reason" maxlength="100" placeholder="主役はこう考えているはず…">${escape(guessDraft.reason)}</textarea></div>${recorderMarkup(v)}`;
-    shell(`${progress(v)}<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
+    shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
       <div class="us-actions">${primary('予想を送る', 'send-guess', guessDraft.choice && !recorder && !guessDraft.uploading ? '' : 'disabled')}<p class="us-helper">一度送ると変更できません。</p>
         <button class="us-text-button" data-action="guess-pass" type="button" ${recorder || guessDraft.uploading ? 'disabled' : ''}>自分の予想をパス（0点）</button></div>`, true);
   }
@@ -303,7 +317,7 @@ export function createUsOnlineController({
         ${guess.reason ? `<p class="online-guess-reason">${escape(guess.reason)}</p>` : ''}
         ${guess.voiceKey ? `<audio class="online-guess-audio" controls preload="none" src="${VOICE_URL(guess.voiceKey)}"></audio>` : ''}</li>`;
     }).join('');
-    shell(`${progress(v)}${gameCardMarkup(card, { screen: 'score', answer: v.answer, conditionOpen }, { name: v.main.name }, 'Live')}
+    shell(`${gameCardMarkup(card, { screen: 'score', answer: v.answer, conditionOpen }, { name: v.main.name })}
       <button type="button" class="us-text-button" data-action="toggle-condition" aria-pressed="${conditionOpen}">${conditionLabel()}</button>
       <div class="online-main-reason"><p class="online-reason-label">主役の理由</p><p class="online-main-reason-text">${escape(v.mainReason || '')}</p></div>
       <h2 class="online-guess-title">みんなの予想</h2><ul class="online-guess-list">${guesses}</ul>
@@ -363,7 +377,7 @@ export function createUsOnlineController({
     if (announce) announcement.textContent = announce;
     if (editing) return;
     render();
-    if (preserve && activeControl && !dialog.open) {
+    if (preserve && activeControl && !activeControl.isConnected && !dialog.open) {
       const equivalent = [...app.querySelectorAll('button, a, [tabindex]')].find(element =>
         (activeControl.id && element.id === activeControl.id) ||
         (activeControl.matches('button') && element.matches('button') && ['action', 'syncChoice', 'deck', 'rounds']
@@ -713,6 +727,7 @@ export function createUsOnlineController({
             copy.textContent = '全員の遊びを終えます。途中の答えは公開しません。';
             dialog.addEventListener('close', () => { copy.textContent = original; }, { once: true });
           }
+          closeSessionTools(app);
           dialog.showModal();
         }
         break;
