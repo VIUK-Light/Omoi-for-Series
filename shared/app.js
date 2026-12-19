@@ -285,12 +285,12 @@ async function mountTurnstileSlots(action) {
 function renderLiveForm(joining) {
   const action = joining ? "join-room" : "create-room";
   const title = joining ? "部屋に合流する" : "部屋を作る";
-  const intro = joining
-    ? (onlineRoomCode ? "名前を入力して、相手の部屋に入ります。" : "相手から教えてもらったルームコードを入力してください。")
-    : "部屋を作ったら、ルームコードを相手に伝えます。";
-  const hint = series.adultOnly ? "18歳以上のふたりでご利用ください。" : "途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。";
+  const joinIntro = series.adultOnly ? "18歳以上のふたりでご利用ください。"
+    : onlineRoomCode ? "名前を入力して、相手の部屋に入ります。" : "相手から教えてもらったルームコードを入力してください。";
+  const intro = joining ? joinIntro : "部屋を作ったら、ルームコードを相手に伝えます。";
+  const resumeHint = series.adultOnly ? "" : '<p class="selection-note">途中で退出したルームには、同じ名前とルームコードで合流すると続きから戻れます。</p>';
   const err = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content${joining ? " live-join" : ""}">
     <h1 class="page-title">${title}</h1><p class="page-intro">${intro}</p>
     <div class="selection-section online-start-controls">
       <div><label class="selection-note" for="${audience}-online-name">あなたの名前</label>
@@ -299,7 +299,7 @@ function renderLiveForm(joining) {
         <input class="online-join-input" id="${audience}-online-code" maxlength="6" placeholder="例: AB23CD" value="${escapeHtml(onlineRoomCode)}" autocomplete="off" autocapitalize="characters"></div>` : ""}
       ${turnstileToken ? "" : `<div class="live-check"><div class="turnstile-slot" data-action="${action}"></div></div>`}
     </div>
-    ${joining ? `<p class="selection-note">${hint}</p>` : `<div class="live-settings">${modeControls({ includeStyle: !!series.adultOnly, live: true })}</div>`}
+    ${joining ? resumeHint : `<div class="live-settings">${modeControls({ includeStyle: !!series.adultOnly, live: true })}</div>`}
     ${err}<div class="online-form-actions">
       <button class="primary-button" id="live-submit" data-action="start-live-${joining ? "join" : "create"}" type="button" ${turnstileToken ? "" : "disabled"}>${joining ? "合流する" : "部屋を作る"} <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button>
     </div><div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>
