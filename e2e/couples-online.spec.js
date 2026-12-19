@@ -299,19 +299,13 @@ test('Couples 各自の端末 validates errors on join and supports back navigat
   await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
 });
 
-test('各自の端末 prompt appears only on Couples and Us, not Adults', async ({ browser }) => {
-  const couples = await newPage(browser);
-  await expect(couples.getByRole('button', { name: /各自の端末/ })).toBeVisible();
-  const adults = await browser.newContext().then(async context => {
-    const page = await context.newPage();
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.goto('http://127.0.0.1:4174/adults/');
-    await expect(page.getByRole('button', { name: 'はじめる' })).toBeVisible({ timeout: 15000 });
-    return page;
-  });
-  await expect(adults.getByRole('button', { name: /各自の端末/ })).toHaveCount(0);
+test('Couples and Adults offer a device choice while Self-Care stays offline', async ({ page }) => {
+  for (const series of ['couples', 'adults', 'self-care']) {
+    await page.goto(`/${series}/`);
+    await expect(page.locator('#take-for-app')).toHaveAttribute('data-question-count', /^[1-9]/);
+    await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(series === 'self-care' ? 0 : 1);
+  }
 });
-
 
 test('a fresh navigation does not restore a saved Couples play mode', async ({ page }) => {
   await page.goto('http://127.0.0.1:4174/couples/');

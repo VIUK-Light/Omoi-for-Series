@@ -24,7 +24,7 @@ test('Self-Care shows its question card heading', async ({ page }) => {
 for (const series of ['adults', 'self-care', 'couples']) {
   test(`${series}: keyboard focus follows setup choices`, async ({ page }) => {
     await page.goto(`/${series}/`);
-    if (series === 'couples') await page.locator('[data-action="choose-offline"]').click();
+    if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
 

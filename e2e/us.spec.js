@@ -299,7 +299,7 @@ test('keyboard play covers private answer, reveal and optional discussion with r
 test('Couples, Adults and Self-Care retain their existing card flows', async ({ page }) => {
   for (const series of ['couples', 'adults', 'self-care']) {
     await page.goto(`/${series}/`);
-    if (series === 'couples') await page.locator('[data-action="choose-offline"]').click();
+    if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     await expect(page.locator('[data-action="start"]')).toBeEnabled();
     if (series === 'adults') await page.locator('[data-intensity="deep"]').click();
     await page.locator('[data-action="start"]').click(); if (series === 'adults') await page.locator('[data-action="confirm-deep"]').click();

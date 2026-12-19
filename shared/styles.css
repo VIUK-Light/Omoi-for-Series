@@ -252,6 +252,8 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .online-join-input:focus { border-color: #2947ef; outline: none; }
 .online-start-controls { display: grid; gap: 14px; margin-top: 22px; }
 .online-start-controls .selection-note { margin-bottom: 6px; text-align: left; }
+.online-start-controls label { display: block; margin-top: 0; }
+.live-check { display: flex; justify-content: center; min-width: 0; }
 .online-tag { border-radius: 999px; flex: none; font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 9px; }
 .online-tag.host { background: #eef1fb; color: #2947ef; }
 .online-tag.you { background: #2d2c29; color: #fff; }
@@ -295,6 +297,29 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   .mode-choice-pair { grid-template-columns: 1fr; }
   .mode-card { min-height: 82px; padding: 16px 18px; }
 }
+
+/* Adults Live keeps the question and answer on the same phone screen. */
+.adults-live [hidden], .adults-notice:empty { display: none; }
+.adults-live .content-column { width: min(100%, 440px); padding-block: clamp(28px, 8svh, 72px) 32px; }
+.adults-live .page-title { font-size: clamp(26px, 5vw, 34px); overflow-wrap: anywhere; outline: none; }
+.adults-live .adults-playing { padding-top: 12px; }
+.adults-progress { align-items: center; display: flex; min-height: 42px; justify-content: space-between; }
+.adults-progress .text-button { color: var(--accent); font-size: 14px; font-weight: 700; min-width: 54px; }
+.adults-live .card-stage { margin: 6px auto 28px; width: 100%; }
+.adults-live .question-card-inner::before { aspect-ratio: auto; min-height: clamp(184px, 30svh, 268px); }
+.adults-live .question-card-face { gap: 14px; padding: 22px 18px; }
+.adults-live .question-text, .adults-live .follow-up-text { font-size: clamp(17px, 4.8vw, 21px); text-wrap: balance; }
+.adults-live .content-notes { margin-top: 12px; }
+.adults-live .card-rule { margin: 0; }
+.adults-live .online-form-actions { margin-top: 16px; }
+.adults-live .online-form-actions .selection-note { margin: 0; text-align: center; }
+.adults-live .couples-compare strong { color: var(--accent); overflow-wrap: anywhere; }
+.adults-live textarea:focus, body[data-audience="adults"] .online-join-input:focus { border-color: var(--accent); }
+.adults-live textarea:read-only { background: var(--accent-soft); }
+.adults-warning { background: var(--accent-soft); border-radius: 12px; font-size: 14px; line-height: 1.8; margin: 20px 0 0; padding: 16px; }
+.adults-end { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; color: inherit; padding: 24px; width: min(90%, 360px); }
+.adults-end h2 { font-size: 20px; line-height: 1.5; margin: 0; }
+.adults-end::backdrop { background: rgb(20 17 23 / 45%); }
 
 /* Follow the device setting, using Omoi v3's dark palette on all series pages. */
 @media (prefers-color-scheme: dark) {
@@ -360,7 +385,7 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   .deep-warning-card { background: var(--paper); }
   .deep-warning-card, .question-card-face { border-color: var(--line); box-shadow: 0 12px 32px rgb(0 0 0 / 24%); }
 
-  /* Couples Live uses this file alone; Us Live also loads online.css. */
+  /* Couples and Adults Live use this file alone; Us Live also loads online.css. */
   .online-room-code, .online-resume-note, .online-tag.offline,
   .online-reason-label, .recap-deep-prompt { color: var(--muted); }
   .online-code, .online-own-note { background: var(--surface); color: var(--ink); }

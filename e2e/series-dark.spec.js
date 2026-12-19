@@ -34,7 +34,7 @@ for (const series of ['couples', 'adults', 'self-care']) {
   test(series + ': dark settings, warning and both card faces; switching back keeps the card', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/' + series + '/');
-    if (series === 'couples') await page.locator('[data-action="choose-offline"]').click();
+    if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
     const deep = page.locator('[data-intensity="deep"]');
@@ -68,10 +68,10 @@ for (const series of ['couples', 'adults', 'self-care']) {
   });
 }
 
-test('Couples and Us Live invitation forms keep text and keyboard focus visible', async ({ page }) => {
-  for (const series of ['couples', 'online']) {
+test('Couples, Adults and Us Live invitation forms keep text and keyboard focus visible', async ({ page }) => {
+  for (const series of ['couples', 'adults', 'online']) {
     await page.goto('/' + series + '/?room=AB23CD');
-    const code = page.locator(series === 'couples' ? '#couples-online-code' : '#online-code');
+    const code = page.locator(series === 'online' ? '#online-code' : `#${series}-online-code`);
     await expect(code).toHaveValue('AB23CD');
     await code.focus();
     await expect(code).toHaveCSS('background-color', surface);

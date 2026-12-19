@@ -1,4 +1,4 @@
-// UsオンラインとCouplesオンラインが共有するWebSocket下回り。
+// 各シリーズのLiveが共有するWebSocket下回り。
 // 接続・再接続(指数バックオフ)・ハートビート(ping/pong)・接続確立前の送信キュー
 // をここに集約し、画面側は onMessage でビューを受け取るだけにする。
 const RECONNECT_MAX_MS = 10000;
@@ -100,8 +100,13 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
   return { connect, close, send };
 }
 
-export async function fetchOnlineView({ apiBase = '', roomId, playerId }) {
-  const res = await fetch(`${apiBase}/api/room/view?roomId=${encodeURIComponent(roomId)}&playerId=${encodeURIComponent(playerId)}`, { cache: 'no-cache' });
+export async function fetchOnlineView({ apiBase = '', roomId, playerId, privateSeat = false }) {
+  const params = new URLSearchParams({ roomId });
+  const headers = {};
+  if (privateSeat) headers.Authorization = `Bearer ${playerId}`;
+  else params.set('playerId', playerId);
+  const res = await fetch(`${apiBase}/api/room/view?${params}`, { cache: 'no-store', headers });
+  if (privateSeat && res.status >= 500) throw new Error('Live room unavailable');
   if (!res.ok) return null;
   return (await res.json()).view;
 }
