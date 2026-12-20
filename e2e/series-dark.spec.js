@@ -65,7 +65,10 @@ for (const series of ['couples', 'adults', 'self-care']) {
       await expect(deep.locator('img')).toHaveCSS('filter', 'none');
       await expect(lite).toHaveCSS('background-color', surface);
       await expect(lite.locator('img')).toHaveCSS('filter', 'grayscale(1)');
-      await expect(deep.locator('small')).toHaveCSS('color', 'rgb(211, 208, 202)');
+      await expect(deep.locator('small')).toHaveCount(0);
+      await expect(deep.locator('strong')).toHaveCSS('color',
+        series === 'adults' ? 'rgb(218, 180, 223)' : 'rgb(255, 173, 154)');
+      await expect(lite.locator('strong')).toHaveCSS('color', ink);
     }
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
