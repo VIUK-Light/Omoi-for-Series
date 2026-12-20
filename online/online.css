@@ -77,3 +77,9 @@
   .online-record-button.is-recording { border-color: var(--danger); color: var(--danger); }
   .online-record-button svg, .online-record-button.is-recording svg { fill: currentColor; }
 }
+
+.online-recovery { overflow-wrap: anywhere; text-align: center; }
+.online-recovery p { margin: 0; }
+.online-recovery summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--us-action); padding: 10px 0; }
+.online-recovery .us-primary { margin-top: 12px; }
+.online-recovery .us-text-button { display: block; margin: 5px auto 0; min-height: 44px; }

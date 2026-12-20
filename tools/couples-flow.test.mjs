@@ -220,6 +220,111 @@ test('ending the room shows both rounds to both players and closes the seats', (
   assert.throws(() => joinRoom(room, '三人目'), /終了しました/u);
 });
 
+for (const phase of ['writing', 'predicting']) {
+  test(`ending or changing questions during ${phase} discards the entire unrevealed pair`, () => {
+    const { room, ids } = pair();
+    setQuestion(room, ids[0], { questionId: 'shown' });
+    revealLite(room, ids);
+    handleMessage(room, ids[0], { type: 'next', questionId: 'private' });
+    handleMessage(room, ids[0], { type: 'submit-entry', thought: '未公開の意見' });
+    if (phase === 'predicting') {
+      handleMessage(room, ids[1], { type: 'submit-entry', thought: '未公開の別の意見' });
+      handleMessage(room, ids[0], { type: 'submit-prediction', prediction: '未公開の予想' });
+    }
+    assert.equal(room.game.screen, phase);
+    const reconnected = viewFor(structuredClone(room), ids[1]);
+    assert.doesNotMatch(JSON.stringify(reconnected), /未公開の意見|未公開の予想/u);
+    for (const changeQuestion of [false, true]) {
+      const resumed = structuredClone(room);
+      if (changeQuestion) {
+        setQuestion(resumed, ids[0], { questionId: 'next' });
+        assert.deepEqual(resumed.history.map(round => round.questionId), ['shown']);
+      }
+      assert.ok(handleMessage(resumed, ids[1], { type: 'end' }).changed);
+      assert.doesNotMatch(JSON.stringify(resumed), /未公開/u);
+      for (const id of ids) {
+        const view = viewFor(structuredClone(resumed), id);
+        assert.deepEqual(view.rounds.map(round => round.questionId), ['shown']);
+        assert.equal(view.rounds[0].predictions.length, 2);
+        assert.doesNotMatch(JSON.stringify(view), /未公開/u);
+      }
+    }
+  });
+}
+
+test('a partial Deep follow-up is discarded without losing the previous pair or main reveal', () => {
+  const { room, ids } = pair();
+  setQuestion(room, ids[0], { questionId: 'episode', deep: true });
+  for (const id of ids) handleMessage(room, id, { type: 'submit-entry', ...deepEntry() });
+  for (const id of ids) handleMessage(room, id, { type: 'submit-prediction', ...deepPrediction() });
+  handleMessage(room, ids[0], { type: 'start-deep', total: 3 });
+  for (const id of ids) handleMessage(room, id, { type: 'submit-deep', answer: '公開済み' + id });
+  handleMessage(room, ids[0], { type: 'next-deep' });
+  handleMessage(room, ids[1], { type: 'submit-deep', answer: '未公開の深い答え' });
+  assert.equal(room.game.screen, 'deep-writing');
+  assert.equal(viewFor(structuredClone(room), ids[0]).deepPartnerSubmitted, true);
+  assert.doesNotMatch(JSON.stringify(viewFor(structuredClone(room), ids[0])), /未公開/u);
+
+  const legacy = structuredClone(room);
+  legacy.game.screen = 'ended';
+  legacy.game.endedBy = ids[0];
+  const switched = structuredClone(room);
+  setQuestion(switched, ids[0], { questionId: 'next' });
+  handleMessage(switched, ids[0], { type: 'end' });
+  handleMessage(room, ids[0], { type: 'end' });
+  for (const saved of [room, switched, legacy]) {
+    for (const id of ids) {
+      const { rounds } = viewFor(saved, id);
+      assert.deepEqual(rounds.map(round => round.questionId), ['episode']);
+      assert.equal(rounds[0].entries.length, 2);
+      assert.equal(rounds[0].predictions.length, 2);
+      assert.equal(rounds[0].deepAnswers.length, 1);
+      assert.deepEqual(rounds[0].deepAnswers[0].map(row => row.answer), ids.map(seat => '公開済み' + seat));
+      assert.doesNotMatch(JSON.stringify(saved), /未公開/u);
+    }
+  }
+});
+
+test('reconnecting to an old ended room removes incomplete saved pairs and duplicate seats', () => {
+  const { room, ids } = pair();
+  const entries = ids.map(playerId => ({ playerId, ...deepEntry() }));
+  const predictions = ids.map(playerId => ({ playerId, ...deepPrediction() }));
+  const answers = ids.map(playerId => ({ playerId, answer: '公開済み' }));
+  const draft = { playerId: ids[0], answer: '未公開の答え' };
+  room.history = [
+    { questionId: 'shown', deep: true, entries, predictions, deepAnswers: [answers, [draft], []] },
+    { questionId: 'partial', deep: true, entries, predictions: predictions.slice(0, 1) },
+    { questionId: 'duplicate', deep: true, entries, predictions: [predictions[0], predictions[0]] },
+  ];
+  room.game = {
+    screen: 'ended', questionId: 'unfinished', endedBy: ids[1],
+    entries: { [ids[0]]: { thought: '未公開の意見' }, [ids[1]]: liteEntry() },
+    predictions: { [ids[0]]: { prediction: '未公開の予想' } },
+  };
+  for (const id of ids) {
+    const view = viewFor(room, id);
+    assert.deepEqual(view.rounds.map(round => round.questionId), ['shown']);
+    assert.equal(view.rounds[0].deepAnswers.length, 1);
+    assert.doesNotMatch(JSON.stringify(view), /未公開/u);
+    assert.doesNotMatch(JSON.stringify(room), /未公開/u);
+  }
+});
+
+test('a single seat cannot reveal, even when reconnecting to an old single-seat reveal', () => {
+  const room = createRoom({ code: 'CP0000' });
+  const host = joinRoom(room, 'ホスト').playerId;
+  setQuestion(room, host, { questionId: 'solo' });
+  handleMessage(room, host, { type: 'submit-entry', thought: '未公開の意見' });
+  assert.equal(room.game.screen, 'writing');
+  // Before the two-seat check a solo host could advance both steps alone.
+  room.game.screen = 'revealed';
+  room.game.predictions = { [host]: { prediction: '未公開の予想' } };
+  const guest = joinRoom(room, 'ゲスト').playerId;
+  assert.doesNotMatch(JSON.stringify(viewFor(room, guest)), /未公開/u);
+  handleMessage(room, host, { type: 'next', questionId: 'next' });
+  assert.deepEqual(room.history, []);
+});
+
 test('a partner who left mid-session reclaims the same seat by name while offline', () => {
   const room = createRoom({ code: 'CP0000' });
   const first = joinRoom(room, 'ふたりの片方').playerId;

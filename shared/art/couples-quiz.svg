@@ -1,0 +1,7 @@
+<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" color="#242335" fill="#242335" stroke-linecap="round" stroke-linejoin="round">
+<style>@media (prefers-color-scheme:dark) { svg { color:#eee9ff } }</style>
+<path d="M80 111q-5 17 1 25l10-1m29-24q10 19 24 16l-1-10" stroke="currentColor" stroke-width="6.5" fill="none"/>
+<g transform="rotate(-24 70 80)"><rect x="30" y="34" width="68" height="86" rx="11" fill="#fd725a"/><path d="M43 55h11m-5-6v12" stroke="#fff8ed" stroke-width="5"/></g>
+<g transform="rotate(23 145 75)"><rect x="106" y="30" width="66" height="84" rx="11" fill="#ffbc32"/><path d="M142 54c1-14 20-11 18-1-1 6-9 6-9 12m0 10v1" stroke="#242335" fill="none" stroke-width="6"/></g>
+<g transform="rotate(-7 104 83)"><rect x="57" y="32" width="84" height="92" rx="13" fill="#6341c6"/><rect x="57" y="28" width="84" height="90" rx="13" fill="#8765ec"/><g transform="translate(92 75) scale(1.25)"><ellipse cx="0" cy="0" rx="10.8" ry="14.7" fill="#fffef6"/><ellipse cx="3.3" cy="-1" rx="5.4" ry="7.8"/><ellipse cx="22" cy="0" rx="10.8" ry="14.7" fill="#fffef6"/><ellipse cx="25.3" cy="-1" rx="5.4" ry="7.8"/></g><path d="M68 49l6-10 6 10-6 9Z" fill="#fce8c7"/></g>
+<path d="M117 17l2-10m11 13 8-9m40 88 10-3m-11 14 9 6" stroke="currentColor" stroke-width="4.5"/></svg>

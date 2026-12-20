@@ -426,3 +426,90 @@ test('the direct Live page lets a host select a game in the room before guests j
   await expect(host.locator('[data-action="sync-start"]')).toBeDisabled();
   await expect(host.locator('h1')).toHaveText('ぴったり半分');
 });
+
+async function reachPredictionWait(host, ...guests) {
+  await expect(host.locator('.online-players li')).toHaveCount(guests.length + 1);
+  await expect(host.locator('.online-tag.offline')).toHaveCount(0);
+  await host.locator('[data-action="start"]').click();
+  await skipGuide(host, ...guests);
+  await host.locator('[data-pick]').first().click();
+  await host.locator('[data-answer-choice="1"]').click();
+  await host.locator('#online-reason').fill('迷っても最後は試したいから');
+  await host.locator('[data-action="send-answer"]').click();
+  await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
+  for (const guest of guests) await expectFitChoices(guest, 'guess');
+}
+
+test('only the host can recover a missing guesser and reveal the prediction already submitted', async ({ browser }) => {
+  const { host, code } = await startRoom(browser);
+  const [guest, third] = await Promise.all([newPlayer(browser), newPlayer(browser)]);
+  await join(guest, code);
+  await expect(host.locator('.online-players li')).toHaveCount(2);
+  await join(third, code, '三人目');
+  await reachPredictionWait(host, guest, third);
+
+  await guest.locator('[data-guess-choice="1"]').click();
+  await guest.locator('#online-reason').fill('前にも挑戦していたから');
+  await guest.locator('[data-action="send-guess"]').click();
+  await expect(host.locator('.online-mark.is-guessed')).toHaveCount(1);
+  await expect(host.locator('[data-action="recover-room"]')).toBeHidden();
+  await third.close();
+
+  // Losing the socket alone must not give up the player's seat.
+  const recover = host.locator('[data-action="recover-room"]');
+  const reveal = host.locator('[data-action="reveal"]');
+  await expect(recover).toBeVisible();
+  await expect(guest.locator('[data-action="recover-room"]')).toBeHidden();
+  await expect(reveal).toBeDisabled();
+  await recover.click();
+  await host.locator('[data-action="confirm-recovery"]').click();
+  await expect(reveal).toBeEnabled();
+  await expect(host.locator('main')).not.toContainText('前にも挑戦していたから');
+  await expect(guest.locator('main')).not.toContainText('迷っても最後は試したいから');
+  await reveal.click();
+
+  for (const page of [host, guest]) {
+    await expect(page.locator('.online-main-reason-text')).toHaveText('迷っても最後は試したいから');
+    await expect(page.locator('.online-guess-choice')).toContainText(['ゲストさん']);
+    await expect(page.locator('.online-guess-reason')).toHaveText('前にも挑戦していたから');
+    await expect(page.locator('.online-correct')).toHaveCount(1);
+  }
+  await host.getByRole('button', { name: '次の人へ' }).click();
+  await expect(guest.locator('.us-progress')).toContainText('ゲストの番');
+  await expect(guest.locator('[data-pick]')).toHaveCount(5);
+  await expect(host.locator('[data-pick]')).toHaveCount(0);
+});
+
+test('a lone guest can take over after the host disconnects and invite a new player to the same room', async ({ browser }) => {
+  const { host, code } = await startRoom(browser);
+  const guest = await newPlayer(browser);
+  await join(guest, code);
+  await reachPredictionWait(host, guest);
+  const recover = guest.locator('[data-action="recover-room"]');
+  await expect(recover).toBeHidden();
+  await host.close();
+  await recover.click();
+  await guest.locator('[data-action="confirm-recovery"]').click();
+
+  await expect(guest.locator('.online-code')).toHaveText(code);
+  await expect(guest.locator('.online-players .us-option-text')).toHaveText(['ゲスト']);
+  await expect(guest.locator('.online-tag.host')).toHaveText('ホスト');
+  await expect(guest.locator('main')).not.toContainText('迷っても最後は試したいから');
+  await chooseGame(guest, 'predict');
+  await expect(guest.locator('[data-action="start"]')).toBeDisabled();
+
+  const invite = await guest.locator('.room-invite input').inputValue();
+  expect(invite).toBe(new URL(`/online/?room=${code}`, ONLINE).href);
+  const newcomer = await browser.newPage();
+  await newcomer.goto(invite);
+  await expect(newcomer.getByPlaceholder('ルームコード')).toHaveValue(code);
+  await newcomer.getByPlaceholder('あなたの名前').fill('新しい人');
+  await newcomer.getByRole('button', { name: '合流する' }).click();
+  for (const page of [guest, newcomer]) {
+    await expect(page.locator('.online-code')).toHaveText(code);
+    await expect(page.locator('.online-players .us-option-text')).toHaveText(['ゲスト', '新しい人']);
+    await expect(page.locator('.online-players li:has(.online-tag.host) .us-option-text')).toHaveText(['ゲスト']);
+  }
+  await expect(guest.locator('[data-action="start"]')).toBeEnabled();
+  await expect(newcomer.locator('[data-action="choose-game"]')).toHaveCount(0);
+});

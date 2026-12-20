@@ -3,7 +3,7 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=us-fit-2';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=us-fit-2';
+import { createUsOnlineController } from './us-online.mjs?v=live-room-3';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
@@ -11,7 +11,7 @@ import { tabState } from '../shared/tab-state.mjs';
 import { isSyncGame } from '../shared/us-sync-round.mjs';
 import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=us-menu-2';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=us-menu-2';
+import { createTogetherCards } from './play-together.mjs?v=live-room-3';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');

@@ -37,7 +37,14 @@ export class Room {
       const playerId = ws.deserializeAttachment()?.playerId;
       if (playerId) this.sessions.set(ws, playerId);
     }
-    this.ready = state.storage.get('room').then(saved => { if (saved) this.room = saved; });
+    this.ready = state.storage.get('room').then(saved => {
+      if (!saved) return;
+      this.room = saved;
+      // A restart can lose a close event. Only attached sockets are still
+      // connected, even if the last stored snapshot marked everyone online.
+      const connected = new Set(this.sessions.values());
+      for (const player of saved.players) player.online = connected.has(player.id);
+    });
   }
 
   async fetch(request) {
@@ -46,22 +53,19 @@ export class Room {
 
     if (url.pathname === '/internal/create' && request.method === 'POST') {
       const options = await request.json().catch(() => ({}));
-      const { code, maxPlayers, kind, category, name } = options;
+      const { code, maxPlayers, kind, name } = options;
       if (this.room) return json({ error: 'もう一度部屋を作ってください。' }, 409);
-      if (kind === 'adults') {
-        const room = adultsGame.createRoom(options);
-        let seat;
-        try { seat = adultsGame.joinRoom(room, name); }
+      const game = flowFor(options);
+      const room = game.createRoom({ ...options, maxPlayers: kind === 'couples' ? 2 : Number(maxPlayers) || 6 });
+      // Older Us and Couples clients omit the name and join separately.
+      let seat;
+      if (kind === 'adults' || name !== undefined) {
+        try { seat = game.joinRoom(room, name); }
         catch (error) { return json({ error: error.message }, 400); }
-        this.room = room;
-        await this.save(true);
-        return json({ roomId: code, playerId: seat.playerId });
       }
-      this.room = kind === 'couples'
-        ? couplesGame.createRoom({ code, category, maxPlayers: 2 })
-        : usGame.createRoom({ code, category, maxPlayers: Number(maxPlayers) || 6 });
-      await this.save();
-      return json({ ok: true });
+      this.room = room;
+      await this.save(true);
+      return json({ roomId: code, playerId: seat?.playerId });
     }
 
     // Reconnects and socket upgrades carry no kind. Check the stored room
@@ -142,6 +146,10 @@ export class Room {
     }
   }
 
+  async webSocketError(ws) {
+    await this.webSocketClose(ws);
+  }
+
   async onMessage(ws, data) {
     await this.ready;
     let msg;
@@ -173,7 +181,7 @@ export class Room {
 
   async handleClose(ws) {
     await this.ready;
-    const playerId = this.sessions.get(ws);
+    const playerId = this.sessions.get(ws) ?? ws.deserializeAttachment?.()?.playerId;
     this.sessions.delete(ws);
     if (!playerId || !this.room) return;
     if ([...this.sessions.values()].includes(playerId)) return;

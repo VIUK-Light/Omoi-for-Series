@@ -16,20 +16,27 @@ UPSTREAM = {
 }
 
 
+def site_characters():
+    # Include nested question, follow-up and display-copy data, plus messages
+    # sent by the Live worker. Keep tools, tests and documentation out.
+    files = list(ROOT.glob("*.html"))
+    for directory in ("shared", "us", "online", "couples", "adults", "self-care", "family", "friends", "src"):
+        files.extend(path for path in (ROOT / directory).rglob("*")
+                     if path.suffix in {".html", ".js", ".mjs", ".css", ".json"})
+    characters = set()
+    for path in files:
+        characters.update(path.read_text(encoding="utf-8"))
+    return {ord(char) for char in characters if ord(char) >= 0x20}
+
+
 def main():
     source = Path(sys.argv[1])
     destination = ROOT / "us/fonts"
     destination.mkdir(exist_ok=True)
-    files = [
-        ROOT / "shared/questions/us.json", ROOT / "shared/questions/us-everyone.json",
-        ROOT / "shared/us-sync-cards.mjs", ROOT / "howto.html",
-    ]
-    files += list((ROOT / "us").glob("*.html")) + list((ROOT / "us").glob("*.js")) + list((ROOT / "us").glob("*.mjs"))
-    for series in ["family", "friends"]:
-        files += list((ROOT / series).glob("*.html"))
-    text = "".join(file.read_text() for file in files)
+    characters = site_characters()
+    codepoints = characters.copy()
     for start, end in [(0x20, 0x7E), (0x3000, 0x30FF), (0xFF00, 0xFFEF)]:
-        text += "".join(chr(value) for value in range(start, end + 1))
+        codepoints.update(range(start, end + 1))
     for weight, expected in UPSTREAM.items():
         path = source / f"BIZUDPGothic-{weight}.ttf"
         if hashlib.sha256(path.read_bytes()).hexdigest() != expected:
@@ -40,7 +47,7 @@ def main():
         options.name_legacy = True
         options.layout_features = ["*"]
         subsetter = subset.Subsetter(options=options)
-        subsetter.populate(text=text)
+        subsetter.populate(unicodes=codepoints)
         subsetter.subset(font)
         # Rename the modified font while retaining copyright and license names.
         names = {1: "Omoi Us UI", 2: weight, 3: f"OmoiUsUI-{weight}",
@@ -53,7 +60,12 @@ def main():
         font.flavor = "woff2"
         output = destination / f"omoi-us-ui-{weight.lower()}.woff2"
         font.save(output)
-        print(f"{output.relative_to(ROOT)}: {output.stat().st_size:,} bytes")
+        with TTFont(output) as generated:
+            missing = characters.difference(generated.getBestCmap())
+        print(f"{output.relative_to(ROOT)}: {output.stat().st_size:,} bytes, "
+              f"coverage {len(characters) - len(missing)}/{len(characters)}")
+        if missing:
+            print("OS font fallback:", " ".join(f"U+{code:04X}" for code in sorted(missing)))
     license_text = (source / "OFL.txt").read_text()
     (destination / "OFL.txt").write_text("\n".join(line.rstrip() for line in license_text.splitlines()) + "\n")
 

@@ -1,0 +1,122 @@
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("../us/fonts/omoi-us-ui-regular.woff2?v=series-menu-1") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("../us/fonts/omoi-us-ui-bold.woff2?v=series-menu-1") format("woff2"); }
+body {
+  --font-sans: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  --menu-copy: #625c54;
+}
+.selection-content button { touch-action: manipulation; }
+.online-start-controls input { font-family: var(--font-sans); }
+.selection-content .series-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.site-shell:has(.series-devices, .series-covers) .text-button { min-height: 44px; font-size: 14px; }
+.selection-content:has(.series-covers) { padding-block: clamp(12px, 3svh, 32px) 16px; }
+.selection-content:has(.series-covers) .page-title,
+.series-devices .page-title { font-size: clamp(20px, 6vw, 28px); }
+.selection-content:has(.series-covers) .page-intro,
+.series-devices .page-intro { margin-top: 8px; line-height: 1.65; }
+.selection-content .page-intro:has(wbr) { word-break: keep-all; overflow-wrap: anywhere; }
+.selection-content:has(.series-covers) :is(.selection-section, .selection-actions, .online-form-actions) {
+  margin-top: clamp(16px, 2.8svh, 26px);
+}
+.selection-content:has(.series-covers) .choice-pair .choice-card { min-height: 78px; padding: 14px; }
+.selection-content:has(.series-covers) .choice-pair .choice-mark { top: 19px; }
+
+/* The first screen previews all games, with only the device choices interactive. */
+.series-devices {
+  display: flex;
+  flex-direction: column;
+  padding-block: clamp(16px, 4svh, 40px) max(12px, env(safe-area-inset-bottom));
+  text-align: center;
+}
+.series-devices .page-title { margin-top: auto; }
+.series-devices .page-intro + .series-preview { margin-top: clamp(20px, 4svh, 36px); }
+.series-preview {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  list-style: none;
+  margin: auto 0 0;
+  padding: 0;
+}
+.series-preview img { display: block; width: min(65%, 76px); height: auto; margin: 0 auto clamp(8px, 1.6svh, 16px); }
+.series-preview strong { display: block; font-size: clamp(12.5px, 3.8vw, 16px); line-height: 1.4; letter-spacing: -.035em; }
+.series-preview small { display: block; margin-top: 5px; font-size: 11px; color: var(--menu-copy); }
+.series-devices .selection-section { margin: 24px 0 auto; }
+.series-devices .series-return { margin-top: 20px; }
+.series-devices .mode-choice-pair { grid-template-columns: minmax(0, 1fr); gap: clamp(10px, 2svh, 18px); }
+.series-devices .mode-card { min-height: clamp(60px, 9svh, 78px); padding: 12px clamp(16px, 5vw, 24px); border-radius: 10px; }
+.series-devices .mode-card-arrow { display: none; }
+.series-devices .choice-copy {
+  flex-direction: row;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+.series-devices .choice-copy strong { flex: none; font-size: clamp(16px, 4.4vw, 18px); letter-spacing: -.02em; }
+.series-devices .choice-copy small { color: var(--menu-copy); font-size: clamp(12px, 3.4vw, 14px); text-align: right; text-wrap: balance; }
+.series-devices .mode-card:is(:focus-visible, :active) strong { color: var(--accent); }
+
+/* The whole cover selects the game. The mark repeats that state without relying on color. */
+.series-cover[data-intensity="lite"] { --cover: #ffe7dc; --edge: #f9bfaa; --tone: #a03522; }
+.series-cover[data-intensity="deep"] { --cover: #dcf5ef; --edge: #a0dcce; --tone: #0d685b; }
+.series-cover[data-intensity="quiz"] { --cover: #ebe7ff; --edge: #c9c1f3; --tone: #553ba0; }
+.series-covers { gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.series-covers .series-cover {
+  display: grid;
+  grid-template-columns: min(32%, 134px) minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 11px;
+  min-height: clamp(125px, 16.6svh, 149px);
+  padding: 15px 13px 15px 9px;
+  border: 1px solid var(--edge);
+  border-radius: 19px;
+  background: var(--cover);
+  box-shadow: 0 2px 0 var(--edge);
+}
+.series-cover img { width: 100%; height: auto; display: block; }
+.series-cover .choice-copy { padding: 0; gap: 0; }
+.series-cover .choice-copy b { font-size: 12px; color: var(--tone); line-height: 1.4; }
+.series-cover .choice-copy strong, .series-cover.is-selected .choice-copy strong {
+  margin: 3px 0 7px;
+  color: inherit;
+  font-size: clamp(20px, 5.6vw, 24px);
+  letter-spacing: -.046em;
+  line-height: 1.38;
+}
+.series-cover .choice-copy small { font-size: clamp(12px, 3.5vw, 15px); color: var(--cover-copy, #524942); line-height: 1.6; letter-spacing: -.03em; }
+.series-cover .choice-mark { position: static; width: 18px; height: 18px; border: 1px solid var(--tone); }
+.series-cover.is-selected .choice-mark { border-color: var(--cover); background: var(--tone); outline-color: var(--tone); }
+.series-covers .series-cover.is-selected { border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone), 0 2px 0 var(--tone); }
+@media (hover: hover) {
+  .series-covers .series-cover:hover { border-color: var(--tone); }
+}
+@media (max-width: 355px) {
+  .series-covers .series-cover {
+    grid-template-columns: 28% minmax(0, 1fr) 16px;
+    gap: 7px;
+    padding: 13px 11px 13px 6px;
+  }
+  .series-cover .choice-copy strong { font-size: 19px; }
+  .series-cover .choice-mark { width: 16px; height: 16px; }
+  .series-devices .choice-copy { gap: 7px; }
+}
+@media (max-height: 520px) {
+  .series-devices { padding-block: 4px; }
+  .series-devices .selection-section, .series-devices .series-return { margin-top: 10px; }
+  .series-devices .mode-card { min-height: 48px; padding-block: 8px; }
+}
+@media (prefers-color-scheme: dark) {
+  body { --menu-copy: #d3d0ca; --cover-copy: #e2dfe4; }
+  .series-cover[data-intensity="lite"] { --cover: #402b25; --edge: #825642; --tone: #ffb89e; }
+  .series-cover[data-intensity="deep"] { --cover: #163934; --edge: #41756c; --tone: #8bdfcf; }
+  .series-cover[data-intensity="quiz"] { --cover: #332d4a; --edge: #625884; --tone: #cabaff; }
+}

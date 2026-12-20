@@ -352,3 +352,113 @@ test('a room saved before game selection can finish early and drop its recording
   assert.deepEqual(room.guesses, {});
   assert.equal(viewFor(room, guest, cards).screen, 'lobby');
 });
+
+function disconnected(room, ...absent) {
+  for (const p of room.players) p.online = !absent.includes(p.id);
+  return { type: 'recover-room', absent, gameNumber: room.gameNumber };
+}
+
+test('recovery needs the current host and exactly the seats still missing at confirmation', () => {
+  const { room, ids: [a, b, c] } = started(3);
+  const action = disconnected(room, c);
+  assert.equal(viewFor(room, a, cards).canRecover, true);
+  assert.equal(viewFor(room, b, cards).canRecover, false);
+  assert.equal(handleMessage(room, b, action, cards).changed, false);
+  assert.equal(handleMessage(room, a, { ...action, absent: [b] }, cards).changed, false);
+  disconnected(room); // A reload completed while the prompt was open.
+  assert.equal(handleMessage(room, a, action, cards).changed, false);
+  assert.equal(room.players.length, 3);
+  const takeover = disconnected(room, a);
+  assert.equal(handleMessage(room, c, takeover, cards).changed, false);
+  assert.equal(handleMessage(room, b, takeover, cards).changed, true);
+  assert.equal(room.hostId, b);
+  assert.equal(viewFor(room, b, cards).main.id, b);
+  assert.equal(handleMessage(room, b, { type: 'finish', gameNumber: action.gameNumber }, cards).changed, false);
+});
+
+test('losing the main skips private answers, keeps the right candidates private and preserves the schedule', () => {
+  const pair = started(4);
+  const { room, ids: [a, b, c, d] } = pair;
+  picked(pair); answered(pair);
+  guessed(pair, 1, '1'); guessed(pair, 2, '1'); guessed(pair, 3, '1');
+  revealed(pair); advanced(pair);
+  picked(pair, 1); answered(pair, 1, '2', '公開前の回答');
+  const key = registerVoiceKey(room, c).key;
+  const result = handleMessage(room, a, disconnected(room, b), cards, fixed);
+  assert.deepEqual(result.voiceKeys, [key]);
+  assert.deepEqual(room.guesses, {});
+  assert.ok(!JSON.stringify(room).includes('公開前の回答'));
+  const restored = JSON.parse(JSON.stringify(room));
+  assert.equal(viewFor(restored, a, cards).candidates, null);
+  const view = viewFor(restored, c, cards);
+  assert.equal(view.main.id, c);
+  assert.equal(view.candidates.length, 5);
+  assert.equal(view.totalTurns, 3);
+  assert.equal(view.teamPoints, 3);
+  assert.equal(view.maxPoints, 7); // 3 for the finished turn and 2 each for the next two.
+  for (const id of [c, d]) {
+    const send = (who, type, data = {}) => handleMessage(restored, who, { type, ...data }, cards, fixed);
+    assert.ok(send(id, 'pick', { questionId: restored.game.candidates[0] }).changed);
+    assert.ok(send(id, 'answer', { choice: '1', reason: '理由' }).changed);
+    for (const other of [a, c, d]) if (id !== other) send(other, 'guess', { choice: '1' });
+    assert.ok(send(id, 'reveal').changed);
+    assert.ok(send(id, 'advance').changed);
+  }
+  assert.equal(viewFor(restored, a, cards).teamPoints, 7);
+  assert.ok(handleMessage(restored, a, { type: 'continue' }, cards).changed);
+  const extra = viewFor(restored, a, cards);
+  assert.equal(extra.round, 2);
+  assert.equal(extra.main.id, a);
+  assert.equal(extra.maxPoints, 13);
+});
+
+test('departing on a reveal counts that turn once and retains the name in the review', () => {
+  const pair = started(3);
+  const { room, ids: [a, b, c] } = pair;
+  picked(pair); answered(pair);
+  guessed(pair, 1, '1'); guessed(pair, 2, '1');
+  revealed(pair);
+  const confirm = disconnected(room, a);
+  assert.ok(handleMessage(room, b, confirm, cards).changed);
+  assert.ok(!handleMessage(room, b, confirm, cards).changed);
+  const v = viewFor(room, b, cards);
+  assert.equal(v.main.id, b);
+  assert.equal(v.completedCount, 1);
+  assert.equal(v.teamPoints, 2);
+  assert.equal(v.maxPoints, 4);
+  assert.ok(handleMessage(room, b, { type: 'finish' }, cards).changed);
+  assert.equal(viewFor(room, c, cards).completedTurns[0].formerName, '人1');
+});
+
+test('returning to a one-person lobby clears guesses and never recycles a departed seat', () => {
+  const pair = started(2);
+  const { room, ids: [a, b] } = pair;
+  picked(pair); answered(pair);
+  const result = handleMessage(room, a, disconnected(room, b), cards);
+  assert.ok(result.changed);
+  assert.equal(viewFor(room, a, cards).screen, 'lobby');
+  assert.equal(room.game, null);
+  assert.equal(room.category, null);
+  const { playerId } = joinRoom(room, '新人');
+  assert.notEqual(playerId, b);
+  assert.equal(handleMessage(room, b, { type: 'select-game', category: 'solo' }, cards).changed, false);
+  assert.equal(viewFor(room, playerId, cards).you.host, false);
+});
+
+test('both sync games can recover on host loss, reject stale votes and proceed in the same room', () => {
+  for (const category of ['split', 'solo']) {
+    const { room, ids: [a, b, c] } = makeRoom();
+    room.category = category;
+    handleMessage(room, a, { type: 'sync-start' }, cards, fixed);
+    const pick = { type: 'sync-submit', choice: 0, turnIndex: 0, match: room.game.match };
+    assert.ok(handleMessage(room, b, pick, cards).changed);
+    assert.ok(handleMessage(room, b, disconnected(room, a), cards, fixed).changed);
+    assert.equal(room.hostId, b);
+    assert.equal(handleMessage(room, c, pick, cards).changed, false);
+    assert.deepEqual(viewFor(room, c, cards).submittedIds, []);
+    for (const id of [b, c]) assert.ok(handleMessage(room, id, { ...pick, match: room.game.match }, cards).changed);
+    assert.equal(viewFor(room, b, cards).screen, 'sync-reveal');
+    assert.ok(handleMessage(room, b, { type: 'sync-next', match: room.game.match, turnIndex: 0 }, cards).changed);
+    assert.equal(viewFor(room, c, cards).turnIndex, 1);
+  }
+});

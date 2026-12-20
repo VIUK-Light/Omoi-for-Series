@@ -40,10 +40,17 @@ for (const series of ['couples', 'adults', 'self-care']) {
     const deep = page.locator('[data-intensity="deep"]');
     await deep.press('Enter');
     await expect(deep).toHaveCSS('outline-style', 'solid');
-    const tint = await deep.evaluate(choice => getComputedStyle(choice).backgroundColor);
-    expect(tint).not.toBe(surface);
-    await expect(deep.locator('small')).toHaveCSS('color', muted);
-    await expect(page.locator('[data-intensity="lite"]')).toHaveCSS('background-color', surface);
+    const lite = page.locator('[data-intensity="lite"]');
+    await expect(deep).toHaveAttribute('aria-pressed', 'true');
+    await expect(lite).toHaveAttribute('aria-pressed', 'false');
+    await expect(deep).toHaveCSS('background-color', 'rgb(22, 57, 52)');
+    await expect(lite).toHaveCSS('background-color', 'rgb(64, 43, 37)');
+    await expect(deep.locator('small')).toHaveCSS('color', 'rgb(226, 223, 228)');
+    const tint = {
+      couples: 'rgb(59, 43, 36)',
+      adults: 'rgb(55, 43, 59)',
+      'self-care': 'rgb(64, 43, 42)',
+    }[series];
     await expect(start).toHaveCSS('color', 'rgb(23, 26, 29)');
     await start.click();
     if (series === 'adults') {
