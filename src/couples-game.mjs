@@ -53,12 +53,23 @@ export function createRoom({ code, category, maxPlayers = 2 } = {}) {
 function normalize(room) {
   const game = room?.game;
   if (!game) return;
+  // Older rooms could archive a draft on a question change, and kept the
+  // current round (including drafts) in game after the room had ended.
+  if (room.recapVersion !== 1) {
+    const history = Array.isArray(room.history) ? room.history : [];
+    room.history = history.map(round => roundSummary(room, round)).filter(Boolean);
+    room.recapVersion = 1;
+  }
+  if (game.screen === 'ended') {
+    if (game.questionId) archiveCurrentRound(room);
+    room.game = { screen: 'ended', endedBy: game.endedBy };
+    return;
+  }
   game.entries ??= {};
   game.predictions ??= {};
   game.deepAnswers ??= {};
   game.deepIndex ??= 0;
   game.deepTotal ??= 0;
-  room.history ??= [];
 }
 
 export function joinRoom(room, name) {
@@ -87,31 +98,61 @@ const trimField = (value, max) => {
   return text && text.length <= max ? text : null;
 };
 
-function nameFor(room, playerId) {
-  return room.players.find(player => player.id === playerId)?.name ?? playerId;
+function bothSubmitted(room, answers) {
+  return room.players.length === 2 && room.players.every(player => answers[player.id]);
 }
 
-// A plain snapshot used by the result screen and by the room history. Only
-// what both partners already saw is included.
-function roundSummary(room) {
-  const game = room?.game;
-  if (!game?.questionId) return null;
-  const ids = room.players.map(player => player.id);
-  const entries = ids.filter(id => game.entries?.[id]).map(id => ({ playerId: id, name: nameFor(room, id), ...game.entries[id] }));
-  if (!entries.length) return null;
-  return {
-    questionId: game.questionId,
-    deep: game.deep === true,
-    entries,
-    predictions: ids.filter(id => game.predictions?.[id]).map(id => ({ playerId: id, name: nameFor(room, id), ...game.predictions[id] })),
-    deepAnswers: Array.from({ length: game.deepTotal ?? 0 }, (_, index) => ids
-      .filter(id => game.deepAnswers?.[index]?.[id])
-      .map(id => ({ playerId: id, name: nameFor(room, id), answer: game.deepAnswers[index][id] }))),
-  };
+// Live answers are keyed by player ID; archived answers are arrays. In both
+// cases check the actual two seats and keep only fields used at reveal.
+function pairFor(room, answers, read) {
+  if (room.players.length !== 2 || room.players[0].id === room.players[1].id) return null;
+  if (Array.isArray(answers) && answers.length !== 2) return null;
+  const pair = [];
+  for (const { id, name } of room.players) {
+    const item = Array.isArray(answers) ? answers.find(row => row?.playerId === id) : answers?.[id];
+    const fields = item && read(item);
+    if (!fields) return null;
+    pair.push({ playerId: id, name, ...fields });
+  }
+  return pair;
+}
+
+function roundSummary(room, round) {
+  // The quiz already archives each pair at reveal, never its current drafts.
+  if (round?.quizPrompt && !round.questionId) {
+    const entries = pairFor(room, round.entries, ({ thought, guess, correct, pickedDecoy }) =>
+      thought && guess && { thought, guess, correct, pickedDecoy });
+    return entries && { quizPrompt: round.quizPrompt, entries };
+  }
+  if (!round?.questionId) return null;
+  if (round.screen && !['revealed', 'deep-writing', 'deep-revealed', 'ended'].includes(round.screen)) return null;
+  // Legacy ended rounds have no previous screen. Both predictions are the
+  // reveal boundary: opinions alone were private, even with two submissions.
+  const deep = round.deep === true;
+  const entries = pairFor(room, round.entries, value => entryFor(deep, value));
+  const predictions = pairFor(room, round.predictions, value => predictionFor(deep, value));
+  if (!entries || !predictions) return null;
+  const deepAnswers = [];
+  let limit = deep ? MAX_DEEP_QUESTIONS : 0;
+  if (round.screen === 'revealed') limit = 0;
+  if (round.screen && round.deepIndex != null) {
+    // While writing, only earlier follow-ups were revealed.
+    const count = round.screen === 'deep-writing' ? round.deepIndex : round.deepIndex + 1;
+    limit = Math.min(limit, count, round.deepTotal ?? limit);
+  }
+  for (let i = 0; i < limit; i++) {
+    const pair = pairFor(room, round.deepAnswers?.[i], value => {
+      const answer = trimField(value.answer ?? value, MAX_ENTRIES);
+      return answer && { answer };
+    });
+    if (!pair) break; // Keep the original follow-up numbering.
+    deepAnswers.push(pair);
+  }
+  return { questionId: round.questionId, deep, entries, predictions, deepAnswers };
 }
 
 function archiveCurrentRound(room) {
-  const summary = roundSummary(room);
+  const summary = roundSummary(room, room.game);
   if (summary) room.history.push(summary);
 }
 
@@ -173,7 +214,7 @@ export function handleMessage(room, playerId, msg) {
       if (!entry) return result;
       game.entries[playerId] = entry;
       result.changed = true;
-      if (room.players.every(player => game.entries[player.id])) {
+      if (bothSubmitted(room, game.entries)) {
         game.screen = 'predicting';
         result.announce = 'ふたりの意見がそろいました。相手の予想を書いてみましょう。';
       }
@@ -185,7 +226,7 @@ export function handleMessage(room, playerId, msg) {
       if (!prediction) return result;
       game.predictions[playerId] = prediction;
       result.changed = true;
-      if (room.players.every(player => game.predictions[player.id])) {
+      if (bothSubmitted(room, game.predictions)) {
         game.screen = 'revealed';
         result.announce = 'ふたりの答えがそろいました。';
       }
@@ -211,7 +252,7 @@ export function handleMessage(room, playerId, msg) {
       game.deepAnswers[index] ??= {};
       game.deepAnswers[index][playerId] = answer;
       result.changed = true;
-      if (room.players.every(player => game.deepAnswers[index][player.id])) {
+      if (bothSubmitted(room, game.deepAnswers[index])) {
         game.screen = 'deep-revealed';
         result.announce = 'ふたりの答えがそろいました。';
       }
@@ -255,10 +296,8 @@ export function handleMessage(room, playerId, msg) {
     }
     case 'end': {
       if (game.screen === 'ended') return result;
-      // Only completed quiz rounds are archived. Discard private drafts on exit.
-      if (game.screen.startsWith('quiz-')) room.game = {};
-      room.game.screen = 'ended';
-      room.game.endedBy = playerId;
+      archiveCurrentRound(room);
+      room.game = { screen: 'ended', endedBy: playerId };
       result.changed = true;
       result.announce = '今日はここまでにしました。';
       return result;
@@ -292,12 +331,11 @@ export function viewFor(room, playerId) {
     return game.quizSelected ? { ...view, ...quizLobbyView(room) } : view;
   }
   if (game.screen === 'ended') {
-    const current = roundSummary(room);
     return {
       ...view,
       endedBy: game.endedBy,
       endedByName: room.players.find(player => player.id === game.endedBy)?.name ?? null,
-      rounds: [...room.history, ...(current ? [current] : [])],
+      rounds: room.history,
     };
   }
   if (game.screen === 'writing') {
@@ -318,10 +356,11 @@ export function viewFor(room, playerId) {
     };
   }
   if (game.screen === 'revealed') {
+    const summary = roundSummary(room, game);
     return {
       ...view,
-      entries: both.map(id => ({ playerId: id, name: nameFor(room, id), ...(game.entries[id] ?? { thought: '', stance: null }) })),
-      predictions: both.map(id => ({ playerId: id, name: nameFor(room, id), ...(game.predictions[id] ?? { prediction: '', stancePrediction: null }) })),
+      entries: summary?.entries ?? [],
+      predictions: summary?.predictions ?? [],
       partnerName,
     };
   }
@@ -342,7 +381,7 @@ export function viewFor(room, playerId) {
       ...view,
       deepIndex: index,
       deepTotal: game.deepTotal,
-      deepAnswers: both.map(id => ({ playerId: id, name: nameFor(room, id), answer: game.deepAnswers[index]?.[id] ?? '' })),
+      deepAnswers: roundSummary(room, game)?.deepAnswers[index] ?? [],
       partnerName,
     };
   }

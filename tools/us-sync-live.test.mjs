@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoom, joinRoom, handleMessage, viewFor } from '../src/online-game.mjs';
+import { advance, deal, finish, resumeSyncRound, submit, syncView } from '../shared/us-sync-round.mjs';
 
 function lobby(category, n) {
   const room = createRoom({ code: 'ABC234', category });
@@ -153,3 +154,140 @@ test('a saved room with the retired retry rules exits safely without revealing v
   assert.equal(view(room).picks, undefined);
   assert.equal(pick(room, 'p2', 1), false);
 });
+
+const fixed = () => 0.42;
+
+test('solo recovery discards all pending votes without redealing or resetting earned points', () => {
+  const { players } = lobby('solo', 4);
+  const game = deal('solo', players, null, fixed);
+  players.forEach(({ id }, i) => submit(game, id, [0, 1, 2, 2][i]));
+  advance(game, fixed);
+  submit(game, 'p1', 0);
+  submit(game, 'p2', 1);
+  const before = structuredClone(game);
+  const remaining = players.filter(p => p.id !== 'p2');
+  assert.equal(resumeSyncRound(game, remaining, fixed), true);
+  assert.deepEqual(game, {
+    ...before, picks: {}, order: before.order.filter(id => id !== 'p2'), totals: { p1: 3, p3: 0, p4: 0 },
+  });
+  assert.deepEqual(syncView(game, 'p1').submittedIds, []);
+  assert.equal(submit(game, 'p2', 0), false);
+  assert.equal(submit(game, 'p1', 2), true);
+  submit(game, 'p3', 0);
+  submit(game, 'p4', 0);
+  assert.equal(game.screen, 'sync-reveal');
+  assert.deepEqual(game.totals, { p1: 4, p3: 0, p4: 0 });
+});
+
+test('split recovery keeps the current blind player or skips departed seats, with a valid private target', () => {
+  const { players } = lobby('split', 6);
+  const game = deal('split', players, null, fixed);
+  const [first, second, third, fourth, fifth] = game.order;
+  players.forEach(({ id }, i) => submit(game, id, Number(i >= 3)));
+  advance(game, fixed);
+  assert.equal(game.lead, second);
+  const card = game.card;
+  submit(game, second, 1);
+  resumeSyncRound(game, players.filter(p => p.id !== first), fixed);
+  assert.equal(game.lead, second);
+  assert.deepEqual(game.picks, {});
+  submit(game, third, 0);
+  resumeSyncRound(game, players.filter(p => [fourth, fifth].includes(p.id)), fixed);
+  assert.deepEqual(game.order, [fourth, fifth]);
+  assert.equal(game.lead, fourth);
+  assert.equal(game.turnIndex, 1);
+  assert.deepEqual(game.card, card);
+  assert.deepEqual(game.picks, {});
+  assert.equal(syncView(game, fourth).target, undefined);
+  assert.equal(syncView(game, fifth).target, 1);
+  assert.equal(game.score, 1);
+  assert.equal(game.streak, 1);
+  submit(game, fourth, 0);
+  submit(game, fifth, 1);
+  advance(game, fixed);
+  assert.equal(game.lead, fifth);
+  assert.equal(game.score, 2);
+});
+
+test('a departed duplicate vote cannot turn a revealed solo miss into a point', () => {
+  const { players } = lobby('solo', 3);
+  const game = deal('solo', players, null, fixed);
+  players.forEach(({ id }, i) => submit(game, id, [0, 0, 1][i]));
+  assert.equal(game.screen, 'sync-reveal');
+  const next = game.hand[1];
+  resumeSyncRound(game, players.slice(1), fixed);
+  assert.deepEqual(game.totals, { p2: 0, p3: 2 });
+  assert.equal(game.turnIndex, 1);
+  assert.equal(game.hand[game.turnIndex], next);
+  assert.equal(game.screen, 'sync-choose');
+  assert.deepEqual(game.picks, {});
+});
+
+test('an invalid roster leaves the game intact and an early result stays final after recovery', () => {
+  const { players } = lobby('solo', 3);
+  const game = deal('solo', players, null, fixed);
+  players.forEach(({ id }, i) => submit(game, id, i));
+  const before = structuredClone(game);
+  assert.equal(resumeSyncRound(game, players.slice(0, 1), fixed), false);
+  assert.deepEqual(game, before);
+  finish(game, true);
+  resumeSyncRound(game, players.slice(1), fixed);
+  assert.equal(game.screen, 'sync-results');
+  assert.equal(game.endedEarly, true);
+  assert.equal(game.card, null);
+  assert.deepEqual(game.totals, { p2: 2, p3: 1 });
+});
+
+test('split advances exactly once from a reveal, including the last round, and never rescores results', () => {
+  const { players } = lobby('split', 4);
+  const game = deal('split', players, null, fixed);
+  const [first, second, third, fourth] = game.order;
+  players.forEach(({ id }, i) => submit(game, id, Number(i >= 2)));
+  const remaining = players.filter(p => p.id !== second);
+  resumeSyncRound(game, remaining, fixed);
+  assert.equal(game.lead, third);
+  assert.equal(game.turnIndex, 1);
+  assert.equal(game.score, 1);
+  assert.equal(game.streak, 1);
+  assert.deepEqual(game.order, [first, third, fourth]);
+  for (let turn = 1; turn < game.hand.length; turn++) {
+    remaining.forEach(({ id }, i) => submit(game, id, Number(i >= game.target)));
+    if (turn + 1 < game.hand.length) advance(game, fixed);
+  }
+  assert.equal(game.screen, 'sync-reveal');
+  const last = remaining.filter(p => p.id !== game.lead);
+  resumeSyncRound(game, last, fixed);
+  assert.equal(game.screen, 'sync-results');
+  assert.equal(game.endedEarly, false);
+  assert.equal(game.score, 5);
+  assert.equal(game.streak, 5);
+  const finished = structuredClone(game);
+  resumeSyncRound(game, last, fixed);
+  assert.deepEqual(game, finished);
+});
+
+for (const screen of ['sync-reveal', 'sync-results']) {
+  test('solo keeps the final standings if the winner leaves on ' + screen, () => {
+    const room = lobby('solo', 3);
+    room.players.forEach(p => { p.online = true; });
+    send(room, 'sync-start');
+    for (let i = 0; i < 5; i++) {
+      pick(room, 'p1', 0);
+      pick(room, 'p2', 1);
+      pick(room, 'p3', 1);
+      if (i < 4 || screen === 'sync-results') send(room, 'sync-next');
+    }
+    assert.equal(room.game.screen, screen);
+    room.players[0].online = false;
+    assert.ok(send(room, 'recover-room', 'p2', { absent: ['p1'], gameNumber: room.gameNumber }));
+    const result = view(room, 'p2');
+    assert.equal(result.screen, 'sync-results');
+    assert.deepEqual(result.standings, [
+      { name: '参加者1', points: 15 }, { name: '参加者2', points: 0 }, { name: '参加者3', points: 0 },
+    ]);
+    assert.equal(result.players.length, 2);
+    assert.ok(send(room, 'sync-again', 'p2'));
+    assert.equal(view(room, 'p2').standings, undefined);
+    assert.deepEqual(room.game.totals, { p2: 0, p3: 0 });
+  });
+}

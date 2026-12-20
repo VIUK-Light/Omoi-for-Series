@@ -286,6 +286,40 @@ test('今日はここまで warns first, shows the round recap, then resets both
   await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible({ timeout: 15000 });
 });
 
+test('ending while a partner is still writing never reveals the first opinion', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser);
+  await host.locator('#couples-thought').fill('まだ見せていない意見');
+  await host.getByRole('button', { name: '意見を送る' }).click();
+  await expect(partner.locator('.couples-writing-status')).toContainText('相手は送信済み');
+  await partner.getByRole('button', { name: '今日はここまでにする' }).click();
+  await partner.getByRole('button', { name: '今日はここまでにする' }).click();
+  for (const page of [host, partner]) {
+    await expect(page.getByRole('heading', { name: '今日はここまで' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.couples-recap')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText('まだ見せていない意見');
+  }
+});
+
+test('ending mid-Deep keeps the main reveal and only the completed follow-ups', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser, { deep: true });
+  await submitDeepMain(host, partner);
+  await host.getByRole('button', { name: '深い問いへ' }).click();
+  await answerDeep(host, partner, 'ふたりで話した答え', '一緒に読んだ答え');
+  await host.getByRole('button', { name: '次の深い問いへ' }).click();
+  await host.locator('#couples-deep').fill('まだ見せていない深い答え');
+  await host.getByRole('button', { name: '答えを送る' }).click();
+  await expect(partner.locator('.couples-deep-status')).toContainText('相手は送信済み');
+  await partner.getByRole('button', { name: '今日はここまでにする' }).click();
+  await partner.getByRole('button', { name: '今日はここまでにする' }).click();
+  for (const page of [host, partner]) {
+    await expect(page.getByRole('heading', { name: '今日はここまで' })).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('.couples-recap')).toContainText('この事案には賛成の立場でいる');
+    await expect(page.locator('.recap-deep')).toHaveCount(1);
+    await expect(page.locator('.recap-deep .couples-entry-text')).toHaveText(['ふたりで話した答え', '一緒に読んだ答え']);
+    await expect(page.locator('body')).not.toContainText('まだ見せていない深い答え');
+  }
+});
+
 test('Couples 各自の端末 validates errors on join and supports back navigation', async ({ browser }) => {
   const page = await newPage(browser);
   await openJoinRoom(page);

@@ -5,7 +5,7 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=us-menu-2';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=live-room-3';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
 import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
 import { DECK_LABELS } from './deck.mjs?v=us-fit-2';
@@ -13,7 +13,7 @@ import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
 import { mountRoomInvite } from '../shared/room-invite.mjs';
-import { fetchSiteKey, mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs';
+import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
@@ -59,7 +59,7 @@ export function createUsOnlineController({
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
   let joinName = '';
   let turnstileToken = '';
-  let turnstileSiteKey = '1x00000000000000000000AA';
+  let submitting = false;
   let mainDraft = { turn: -1, choice: null, reason: '' };
   let guessDraft = { turn: -1, choice: null, reason: '', voice: null };
   let recorder = null;
@@ -89,12 +89,34 @@ export function createUsOnlineController({
     const tools = inSession ? sessionTools(view.mode === 'sync' ? roundProgress(view) : progress(view), view.you.host) : '';
     return `<header class="us-header"><a class="us-brand" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Us</span> <span class="brand-live">Live</span></a>${canReview ? guideButton : `<a class="us-text-link" href="${escape(howtoHref)}" target="_blank" rel="noopener">遊び方</a>`}${tools}</header>`;
   }
+  function recoveryNotice() {
+    if (!view?.you?.online || connectionLost || view.screen === 'retired') return '';
+    const absent = view.players.filter(p => !p.online);
+    if (!absent.length) return '';
+    const count = view.players.length - absent.length;
+    const names = absent.map(p => escape(p.name) + 'さん').join('、');
+    const label = view.screen === 'lobby' ? '未接続の席を外す' : count < 2 ? '待機画面に戻る' : '残った人で続ける';
+    const host = view.you.host ? '' : 'あなたがホストを引き継ぎます。';
+    let detail = '外した人は待機画面で再び参加できます。';
+    if (count < 2 && view.screen !== 'lobby') detail = '今のゲームを終了し、同じコードで参加者を募集できます。';
+    else if (view.screen === 'sync-choose') detail = '今のお題は全員で選び直します。これまでの得点は残ります。';
+    else if (['score', 'sync-reveal'].includes(view.screen)) detail = '公開した結果を残して次へ進みます。';
+    else if (view.main && absent.some(p => p.id === view.main.id) && view.screen !== 'results') detail = '今の問いは公開せず、次の人に進みます。';
+    return `<section class="us-notice online-recovery">
+      <p role="status">${names}が未接続です。再接続を待てます。</p>
+      ${view.canRecover ? `<details><summary data-action="recover-room">${label}</summary>
+        <p>${host}${names}の席を外しますか？ ${detail}</p>
+        ${primary('席を外して進む', 'confirm-recovery')}
+        <button type="button" class="us-text-button" data-action="cancel-recovery">再接続を待つ</button>
+      </details>` : ''}
+    </section>`;
+  }
   function shell(content, inSession = false, noticesFirst = false) {
     const template = document.createElement('template');
     if (view?.category) app.dataset.game = view.category;
     else delete app.dataset.game;
     const noticeHtml = notices();
-    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
+    template.innerHTML = `${header(inSession)}<main id="us-main"${inSession ? ' class="us-session"' : ''}>${recoveryNotice()}${noticesFirst ? noticeHtml : ''}${content}${noticesFirst ? '' : noticeHtml}</main>`;
     const card = template.content.querySelector('#question-card');
     if (card && card.dataset.questionId !== lastCardId) card.closest('.card-stage')?.classList.add('is-entering');
     lastCardId = card?.dataset.questionId || null;
@@ -120,7 +142,7 @@ export function createUsOnlineController({
 
   function ensureConfig() {
     if (configPromise) return configPromise;
-    configPromise = fetch(`${API_BASE}/api/config`, { cache: 'no-cache' })
+    configPromise = fetch(`${API_BASE}/api/config`, { cache: 'no-cache', signal: AbortSignal.timeout?.(10000) })
       .then(res => (res.ok ? res.json() : null))
       .then(data => {
         if (data && typeof data === 'object') {
@@ -135,31 +157,36 @@ export function createUsOnlineController({
   // --- Screens ----------------------------------------------------------------
 
   async function mountTurnstileForUs(action) {
-    turnstileSiteKey = await fetchSiteKey(API_BASE);
-    let enabled = false;
-    try {
-      const res = await fetch(`${API_BASE}/api/config`, { cache: 'no-cache' });
-      if (res.ok) { const d = await res.json(); enabled = Boolean(d.turnstileEnabled); }
-    } catch { /* treat as disabled (skip) */ }
-    const btn = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]');
-    if (!enabled) {
-      turnstileToken = 'XXXX.DUMMY.TOKEN.XXXX';
-      if (btn) btn.disabled = false;
-      app.querySelector('.turnstile-slot')?.closest('fieldset')?.remove();
+    const btn = app.querySelector(`button[data-action="${action}"]`);
+    if (!btn || turnstileToken || submitting) return;
+    await ensureConfig();
+    if (!btn.isConnected) return;
+    const slot = app.querySelector('.turnstile-slot');
+    if (cfg.turnstileEnabled === false) {
+      btn.disabled = false;
+      slot?.closest('fieldset')?.remove();
       return;
     }
-    const enable = () => { const b = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]'); if (b) b.disabled = !turnstileToken; };
-    ensureScript().then(() => {
-      const tryMount = () => {
-        if (!window.turnstile) { setTimeout(tryMount, 200); return; }
-        mountSlots({ sitekey: turnstileSiteKey, action, onToken: (t) => { turnstileToken = t; enable(); } });
-        enable();
-        if (navigator.webdriver) {
-          setTimeout(() => { if (!turnstileToken) { turnstileToken = 'XXXX.DUMMY.TOKEN.XXXX'; enable(); } }, 3000);
-        }
-      };
-      tryMount();
-    }).catch(() => { turnstileToken = 'XXXX.DUMMY.TOKEN.XXXX'; if (btn) btn.disabled = false; });
+    const failed = () => {
+      if (!slot.isConnected || submitting) return;
+      configPromise = null;
+      turnstileToken = '';
+      btn.disabled = true;
+      slot.outerHTML = '<p role="alert">参加の確認を読み込めませんでした。</p><button class="us-text-button" data-action="retry-check" type="button">もう一度試す</button>';
+    };
+    try {
+      if (cfg.turnstileEnabled !== true || !cfg.turnstileSiteKey) return failed();
+      await ensureScript();
+      if (!slot.isConnected) return;
+      mountSlots({ sitekey: cfg.turnstileSiteKey, action, onToken: token => {
+        if (!slot.isConnected || submitting) return;
+        if (!token) return failed();
+        turnstileToken = token;
+        btn.disabled = false;
+      } });
+    } catch {
+      failed();
+    }
   }
 
   function renderEntry() {
@@ -207,8 +234,8 @@ export function createUsOnlineController({
 
   function gameSetup(v) {
     if (!v.category) return '';
-    const ready = v.players.length >= 2;
-    const startButton = (label, action) => `<div class="online-room-actions">${primary(ready ? label : '2人そろったらはじめられます', action, ready ? '' : 'disabled')}</div>`;
+    const ready = v.players.length >= 2 && v.players.every(player => player.online);
+    const startButton = (label, action) => `<div class="online-room-actions">${primary(ready ? label : v.players.length < 2 ? '2人そろったらはじめられます' : '参加者の接続を待っています', action, ready ? '' : 'disabled')}</div>`;
     if (v.category !== 'predict') return startButton(`${v.players.length}人ではじめる`, 'sync-start');
 
     const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}${value === 'everyone' ? '' : '用'}</button>`).join('');
@@ -235,9 +262,9 @@ export function createUsOnlineController({
 
   function progress(v) {
     return {
-      round: `${Math.floor(v.turnIndex / v.players.length) + 1} / ${v.rounds} 周目`,
+      round: `${v.round} / ${v.rounds} 周目`,
       turn: `${escape(v.main.name)}の番`,
-      score: `${(v.teamPoints ?? 0) + v.correctIds.length}点・${majority(v.totalTurns * (v.players.length - 1))}点で勝ち`,
+      score: `${(v.teamPoints ?? 0) + v.correctIds.length}点・${majority(v.maxPoints)}点で勝ち`,
     };
   }
 
@@ -316,7 +343,7 @@ export function createUsOnlineController({
 
   function scoreScreen(v) {
     const card = cardById(v.card.id);
-    const next = v.turnIndex + 1 === v.totalTurns ? '結果を見る' : (v.turnIndex + 1) % v.players.length === 0 ? '次の周へ' : '次の人へ';
+    const next = v.turnIndex + 1 === v.totalTurns ? '結果を見る' : v.nextRound !== v.round ? '次の周へ' : '次の人へ';
     const guesses = v.guesses.map(guess => {
       const correct = v.correctIds.includes(guess.playerId);
       return `<li class="online-guess"><p class="online-guess-choice"><span>${escape(nameOf(v, guess.playerId))}さん</span><span class="us-choice-number" aria-hidden="true">${guess.choice ?? '–'}</span><span class="us-option-text">${escape(guess.choice ? optionText(card, guess.choice) : 'パス')}</span>${correct ? '<span class="online-correct">的中</span>' : ''}</p>
@@ -334,7 +361,7 @@ export function createUsOnlineController({
     const review = v.completedCount
       ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${v.completedTurns.map(turn => {
         const card = cardById(turn.questionId);
-        return `<li><strong>${escape(nameOf(v, turn.playerId))}</strong><span>${turn.correctIds.length ? `的中 ${turn.correctIds.length}人` : ''}</span><p>${escape(card?.prompt || turn.questionId)}</p><p class="online-review-answer">${escape(turn.answer ? optionText(card, turn.answer) : '')} — ${escape(turn.mainReason || '')}</p></li>`;
+        return `<li><strong>${escape(turn.formerName ?? nameOf(v, turn.playerId))}</strong><span>${turn.correctIds.length ? `的中 ${turn.correctIds.length}人` : ''}</span><p>${escape(card?.prompt || turn.questionId)}</p><p class="online-review-answer">${escape(turn.answer ? optionText(card, turn.answer) : '')} — ${escape(turn.mainReason || '')}</p></li>`;
       }).join('')}</ul></details></section>`
       : '';
     const hostActions = v.you.host
@@ -343,7 +370,7 @@ export function createUsOnlineController({
         <button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
       : '<p class="us-helper">ホストが次を選びます。</p>';
     shell(`${resultHeading(v.category, v.endedEarly)}<p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
-      ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.totalTurns * (v.players.length - 1))}
+      ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.maxPoints)}
       ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
   }
 
@@ -366,10 +393,17 @@ export function createUsOnlineController({
   }
 
   function renderView(next, announce) {
+    // A still-running older Worker sends a fixed rotation without recovery fields.
+    if (next.category === 'predict' && next.totalTurns && next.round == null) {
+      next.round = Math.floor(next.turnIndex / next.players.length) + 1;
+      next.nextRound = Math.floor((next.turnIndex + 1) / next.players.length) + 1;
+      next.maxPoints = next.totalTurns * (next.players.length - 1);
+    }
     // A peer's submission replaces the view. Stay on the same numbered choice,
     // not the first button on the page, while the player is still deciding.
     const activeControl = app.contains(document.activeElement) ? document.activeElement : null;
-    const newMatch = view && next.gameNumber !== view.gameNumber;
+    const recovered = view && next.gameNumber !== view.gameNumber && next.players.length < view.players.length;
+    const newMatch = view && next.gameNumber !== view.gameNumber && !recovered;
     const sameScreen = !newMatch && next.screen === lastScreen && next.turnIndex === lastTurnIndex;
     if (!sameScreen) conditionOpen = false;
     const preserve = sameScreen && (next.mode === 'sync' || next.screen === 'lobby');
@@ -388,7 +422,13 @@ export function createUsOnlineController({
     notice = '';
     adoptDraft(newMatch);
     if (announce) announcement.textContent = announce;
-    if (editing) return;
+    if (editing) {
+      // Preserve an in-progress IME composition, but make recovery available
+      // even if the disconnect happened while a player was typing.
+      app.querySelector('.online-recovery')?.remove();
+      app.querySelector('#us-main').insertAdjacentHTML('afterbegin', recoveryNotice());
+      return;
+    }
     render();
     if (preserve && activeControl && !activeControl.isConnected && !dialog.open) {
       const equivalent = [...app.querySelectorAll('button, a, [tabindex]')].find(element =>
@@ -469,40 +509,35 @@ export function createUsOnlineController({
     } catch { /* The session still lives in memory for this tab. */ }
   }
 
-  async function createRoom() {
-    if (!turnstileToken) { notice = 'bot 確認を完了してください。'; render(); return; }
-    let res;
+  async function enterRoom(code = '') {
+    if (submitting || (cfg.turnstileEnabled !== false && !turnstileToken)) return;
+    submitting = true;
+    const button = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]');
+    button.disabled = true;
+    const name = joinName.trim();
+    const body = code ? { roomId: code, name, turnstileToken } : { category: null, name, turnstileToken };
+    let data;
     try {
-      res = await fetch(`${API_BASE}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ turnstileToken, category: null }) });
-    } catch {
-      notice = 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。';
-      render();
-      return;
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { notice = data.error || 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。'; render(); return; }
-    await joinRoom(data.roomId);
-  }
-
-  async function joinRoom(roomId) {
-    let res;
-    if (!turnstileToken) { notice = 'bot 確認を完了してください。'; render(); return; }
-    try {
-      res = await fetch(`${API_BASE}/api/room/join`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ roomId, name: joinName, turnstileToken }),
+      // The creator's seat is reserved by create. A Turnstile token is single-use.
+      const res = await fetch(`${API_BASE}/api/room/${code ? 'join' : 'create'}`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
+      data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.playerId || !(code || data.roomId)) {
+        notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
+          : data.error || (code ? '参加に失敗しました。' : 'ルームを作れませんでした。');
+        data = null;
+      }
     } catch {
       notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
-      render();
-      return;
+    } finally {
+      resetAllSlots();
+      turnstileToken = '';
+      submitting = false;
     }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) { notice = data.error || '参加に失敗しました。'; render(); return; }
-    resetAllSlots();
-    turnstileToken = '';
-    saveSession({ roomId, playerId: data.playerId, name: joinName.trim() });
+    if (!data) { render(); return; }
+    const roomId = code || data.roomId;
+    saveSession({ roomId, playerId: data.playerId, name });
     lastScreen = null;
     const url = new URL(location.href);
     url.searchParams.set('room', roomId);
@@ -657,6 +692,13 @@ export function createUsOnlineController({
     if (button.dataset.answerChoice) { mainDraft.choice = button.dataset.answerChoice; render(); app.querySelector(`[data-answer-choice="${mainDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     switch (button.dataset.action) {
+      case 'confirm-recovery':
+        if (view?.canRecover) send({ type: 'recover-room', absent: view.players.filter(p => !p.online).map(p => p.id) });
+        break;
+      case 'cancel-recovery':
+        button.closest('details').open = false;
+        app.querySelector('[data-action="recover-room"]')?.focus();
+        break;
       case 'choose-game':
         if (view?.screen === 'lobby' && view.you.host) send({ type: 'select-game', category: button.dataset.category });
         break;
@@ -678,6 +720,7 @@ export function createUsOnlineController({
         app.querySelector('#online-name')?.focus({ preventScroll: true });
         break;
       case 'back-to-live-action':
+        if (submitting) break;
         if (liveAction === 'join') clearRoomCode();
         liveAction = null;
         notice = '';
@@ -691,8 +734,9 @@ export function createUsOnlineController({
           onExit();
         }
         break;
+      case 'retry-check': render(); break;
       case 'create-room':
-        if (joinName.trim()) createRoom();
+        if (joinName.trim()) enterRoom();
         else { notice = '名前を入力してください。'; render(); app.querySelector('#online-name')?.focus(); }
         break;
       case 'join-room': {
@@ -700,7 +744,7 @@ export function createUsOnlineController({
         const codeVal = (app.querySelector('#online-code')?.value || joinCode).trim().toUpperCase();
         if (nameVal) joinName = nameVal;
         if (codeVal) joinCode = codeVal;
-        if (joinName.trim() && joinCode.trim()) joinRoom(joinCode.trim());
+        if (joinName.trim() && joinCode.trim()) enterRoom(joinCode.trim());
         else {
           notice = !joinName.trim() && !joinCode.trim()
             ? '名前とルームコードを入力してください。'

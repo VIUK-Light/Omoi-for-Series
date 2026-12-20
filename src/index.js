@@ -49,7 +49,6 @@ async function verifyTurnstile(env, token, expectedAction, clientIp) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
   const hostnames = (env.TURNSTILE_HOSTNAMES || '')
     .split(',').map(h => h.trim()).filter(Boolean);
-  if (hostnames.length === 0) return true; // hostnames 未設定なら hostname チェックをスキップ (dev)
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -63,11 +62,10 @@ async function verifyTurnstile(env, token, expectedAction, clientIp) {
     if (!res.ok) return false;
     const result = await res.json();
     if (result.success !== true) return false;
-    // テストキー (result_with_testing_key) のときは hostname チェックをスキップ。
+    // Test keys can omit the action and return a synthetic hostname.
     const testingKey = result?.metadata?.result_with_testing_key === true;
     if (!testingKey && hostnames.length > 0 && !hostnames.includes(result.hostname)) return false;
-    if (expectedAction && result.action && result.action !== expectedAction) return false;
-    return true;
+    return result.action === expectedAction || (testingKey && !result.action);
   } catch {
     return false;
   }
@@ -86,7 +84,7 @@ async function handleApi(request, env, url) {
     });
   }
 
-  // Adults reserves the creator's private seat in the same request.
+  // A single Turnstile token covers creation and the creator's seat.
   if (path === '/api/room/create' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const kind = ['couples', 'adults'].includes(body.kind) ? body.kind : 'us';
@@ -96,12 +94,10 @@ async function handleApi(request, env, url) {
     const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
     const roomId = generateRoomCode();
-    const created = await roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
+    return roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
       method: 'POST',
       body: JSON.stringify({ code: roomId, kind, category: body.category, name: body.name, style: body.style, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
     }));
-    if (!created.ok || kind === 'adults') return created;
-    return jsonResponse({ roomId });
   }
 
   // Join room

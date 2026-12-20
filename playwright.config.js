@@ -28,7 +28,9 @@ module.exports = defineConfig({
     {
       // The online preview needs the Worker with Durable Objects and R2.
       // wrangler.dev.toml serves only /api and /ws on port 8790.
-      command: 'npx wrangler dev -c wrangler.dev.toml',
+      // Keep the local browser suite independent of Cloudflare availability.
+      // room-invite exercises the widget contract, online-preview tests Siteverify.
+      command: 'npx wrangler dev -c wrangler.dev.toml --ip 127.0.0.1 --var TURNSTILE_SECRET:',
       url: 'http://127.0.0.1:8790/api/config',
       reuseExistingServer: !process.env.CI,
       timeout: 120 * 1000,

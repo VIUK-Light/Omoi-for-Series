@@ -27,12 +27,12 @@ export function roundMarkup(v, { primary, escape }, local = false) {
     let results;
     if (v.endedEarly) results = '<p class="us-intro">途中で終了しました。今回は勝敗なしです。</p>';
     else if (solo) {
-      const sorted = [...v.players].sort((a, b) => v.totals[b.id] - v.totals[a.id]);
-      const best = v.totals[sorted[0].id];
-      const winners = sorted.filter(p => v.totals[p.id] === best);
-      const label = winners.length === sorted.length ? '全員引き分け！' : winners.map(p => name(p.id)).join('・') + 'の勝ち！';
+      const standings = v.standings ?? v.players.map(({ id, name }) => ({ name, points: v.totals[id] }));
+      const sorted = [...standings].sort((a, b) => b.points - a.points);
+      const winners = sorted.filter(p => p.points === sorted[0].points);
+      const label = winners.length === sorted.length ? '全員引き分け！' : winners.map(p => escape(p.name)).join('・') + 'の勝ち！';
       results = `<p class="us-goal">${label}</p>
-        <ol class="us-tally">${sorted.map(p => `<li><b>${name(p.id)}</b><strong>${v.totals[p.id]}点</strong></li>`).join('')}</ol>`;
+        <ol class="us-tally">${sorted.map(p => `<li><b>${escape(p.name)}</b><strong>${p.points}点</strong></li>`).join('')}</ol>`;
     } else results = teamResult(v.score, v.totalTurns);
     const next = v.you.host
       ? primary('次のゲームを選ぶ', local ? 'back-to-games' : 'lobby') +

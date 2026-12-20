@@ -4,11 +4,33 @@ test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 
 for (const series of ['couples', 'us', 'online']) {
   test(`${series}: a shared link opens the same room without the host's other URL parameters`, async ({ page: host, context }) => {
+    // The Playwright Worker runs locally. Simulate only the external widget,
+    // never the room API, so both creator and guest use the real room state.
+    const requests = [];
+    context.on('request', request => {
+      if (request.method() !== 'POST') return;
+      const path = new URL(request.url()).pathname;
+      if (path.startsWith('/api/room/')) requests.push([path, request.postDataJSON().turnstileToken]);
+    });
+    await context.route('**/api/config', async route => {
+      const response = await route.fetch();
+      await route.fulfill({ response, json: { ...await response.json(), turnstileEnabled: true } });
+    });
+    await context.addInitScript(() => {
+      window.turnstile = {
+        render(element, { callback, action }) { callback('widget-' + action); return action; },
+        reset() {},
+      };
+    });
     await host.goto(`/${series}/?personal=hidden#private`);
     if (series !== 'online') await host.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
     await host.getByRole('button', { name: /部屋を作る/ }).click();
     await host.getByPlaceholder('あなたの名前').fill('はな');
+    const created = host.waitForResponse(r => r.url().endsWith('/api/room/create') && r.request().method() === 'POST');
     await host.getByRole('button', { name: '部屋を作る' }).click();
+    expect((await created).status()).toBe(200);
+    await expect(host.locator('.online-code')).toHaveText(/^[A-Z2-9]{6}$/);
+    expect(requests).toEqual([['/api/room/create', 'widget-create-room']]);
     const code = await host.locator('.online-code').innerText();
     if (series !== 'couples') {
       await host.locator('[data-action="choose-game"][data-category="solo"]').click();
@@ -48,7 +70,47 @@ for (const series of ['couples', 'us', 'online']) {
     await guest.getByRole('button', { name: '合流する' }).click();
     await expect(guest.locator('.online-code')).toHaveText(code);
     await expect(host.getByText('そら', { exact: true })).toBeVisible();
+    expect(requests).toEqual([['/api/room/create', 'widget-create-room'], ['/api/room/join', 'widget-join-room']]);
     if (series === 'couples') await expect(button).toHaveCount(0);
     else await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
+  });
+}
+
+for (const series of ['couples', 'adults', 'us']) {
+  test(series + ': retry verification after a failed widget load without losing the name or submitting an expired token', async ({ page }) => {
+    await page.route('**/api/config', route => route.fulfill({
+      json: { turnstileEnabled: true, turnstileSiteKey: 'test' },
+    }));
+    let scripts = 0;
+    await page.route('https://challenges.cloudflare.com/turnstile/**', route => {
+      if (++scripts === 1) return route.abort();
+      return route.fulfill({ contentType: 'application/javascript', body: `
+        window.turnstile = { render(el, options) {
+          window.widget = options;
+          options.callback('verified');
+          return 1;
+        } };
+      ` });
+    });
+    await page.goto('/' + series + '/');
+    await page.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
+    await page.getByRole('button', { name: /部屋を作る/ }).click();
+    const submit = page.getByRole('button', { name: '部屋を作る' });
+    const retry = page.getByRole('button', { name: 'もう一度試す' });
+    const name = page.getByPlaceholder('あなたの名前');
+    await expect(retry).toBeVisible();
+    await expect(submit).toBeDisabled();
+    await name.fill('はな');
+    await retry.click();
+    await expect(submit).toBeEnabled();
+    expect(scripts).toBe(2);
+    await page.evaluate(() => {
+      window.widget['expired-callback']();
+      window.widget.callback('stale');
+    });
+    await expect(submit).toBeDisabled();
+    await retry.click();
+    await expect(submit).toBeEnabled();
+    await expect(name).toHaveValue('はな');
   });
 }

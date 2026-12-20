@@ -1,44 +1,32 @@
 // Cloudflare Turnstile の共通ヘルパ。ブラウザ側でウィジェットを描画し、
 // トークンを取得してから API へ送る。secret の検証は Worker 側 (src/index.js) で行う。
-const TEST_SITE_KEY = '1x00000000000000000000AA'; // dev 用: 常に成功するテストキー
-
-let cachedSiteKey = null;
+let scriptPromise;
 
 export function ensureScript() {
-  if (window.turnstile) return Promise.resolve();
-  if (document.querySelector('script[src*="challenges.cloudflare.com/turnstile"]')) {
-    return waitForTurnstile();
-  }
-  return new Promise((resolve, reject) => {
-    const script = document.createElement('script');
-    script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
-    script.async = true;
-    script.defer = true;
-    script.onload = () => waitForTurnstile().then(resolve).catch(reject);
-    script.onerror = () => reject(new Error('Turnstile script failed to load'));
+  if (typeof window.turnstile?.render === 'function') return Promise.resolve();
+  if (scriptPromise) return scriptPromise;
+  const script = document.createElement('script');
+  script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  script.async = true;
+  script.defer = true;
+  scriptPromise = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('Turnstile script timed out')), 10000);
+    script.onload = () => { clearTimeout(timer); resolve(waitForTurnstile()); };
+    script.onerror = () => { clearTimeout(timer); reject(new Error('Turnstile script failed to load')); };
     document.head.appendChild(script);
-  });
-}
-
-export async function fetchSiteKey(apiBase) {
-  if (cachedSiteKey) return cachedSiteKey;
-  try {
-    const res = await fetch(`${apiBase}/api/config`, { cache: 'no-cache' });
-    if (res.ok) {
-      const data = await res.json();
-      if (data.turnstileSiteKey) { cachedSiteKey = data.turnstileSiteKey; return cachedSiteKey; }
-    }
-  } catch { /* fall through to test key */ }
-  cachedSiteKey = TEST_SITE_KEY;
-  return cachedSiteKey;
+  }).catch(error => {
+    script.remove();
+    throw error;
+  }).finally(() => { scriptPromise = null; });
+  return scriptPromise;
 }
 
 export function waitForTurnstile(timeout = 10000) {
   return new Promise((resolve, reject) => {
-    if (window.turnstile) return resolve();
+    if (typeof window.turnstile?.render === 'function') return resolve();
     const start = Date.now();
     const timer = setInterval(() => {
-      if (window.turnstile) { clearInterval(timer); resolve(); }
+      if (typeof window.turnstile?.render === 'function') { clearInterval(timer); resolve(); }
       else if (Date.now() - start > timeout) { clearInterval(timer); reject(new Error('Turnstile not loaded')); }
     }, 100);
   });

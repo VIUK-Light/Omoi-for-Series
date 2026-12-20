@@ -128,7 +128,7 @@ function render() {
 
 function finishWarningScreen() {
   shell(`<h1 class="page-title">今日はここまでにしますか？</h1>
-    <p class="page-intro">ルームを終了すると、ふたりとも最初の画面に戻ります。今日の答えは、結果画面で振り返れます。</p>
+    <p class="page-intro">ルームを終了します。結果画面では、公開済みの答えだけをふたりで振り返れます。</p>
     <div class="finish-actions"><button class="primary-button" data-action="online-confirm-finish" type="button">今日はここまでにする</button><button class="text-button" data-action="online-cancel-finish" type="button">まだ続ける</button></div>`, { canFinish: false });
   app.querySelector('[data-action="online-cancel-finish"]')?.focus({ preventScroll: true });
 }
@@ -588,18 +588,21 @@ function forgetRoomInUrl() {
 
 async function createOrJoin(code, name, turnstileToken = '') {
   try {
-    if (!code) {
-      const res = await fetch(`${apiBase}/api/room/create`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'couples', category: intensity, turnstileToken }) });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) { notice = data.error || 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。'; return null; }
-      code = data.roomId;
-    }
-    const res = await fetch(`${apiBase}/api/room/join`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ roomId: code, name, turnstileToken }) });
+    const body = code ? { roomId: code, name, turnstileToken }
+      : { kind: 'couples', category: intensity, name, turnstileToken };
+    const res = await fetch(`${apiBase}/api/room/${code ? 'join' : 'create'}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
+    });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) { notice = data.error || '参加に失敗しました。'; return null; }
-    return { roomId: code, playerId: data.playerId, name: name.trim(), intensity };
+    const roomId = code || data.roomId;
+    if (!res.ok || !roomId || !data.playerId) {
+      notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
+        : data.error || (code ? '参加に失敗しました。' : 'ルームを作れませんでした。');
+      return null;
+    }
+    return { roomId, playerId: data.playerId, name: name.trim(), intensity };
   } catch {
-    notice = 'サーバーに接続できませんでした。npm run devが起動しているか確認してください。';
+    notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
     return null;
   }
 }

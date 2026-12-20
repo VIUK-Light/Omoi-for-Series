@@ -20,12 +20,72 @@ function makeEnv() {
   return { ROOM: { idFromName: code => code, get: () => room } };
 }
 
+// Like Siteverify, each issued token has one action and can be used only once.
+function mockTurnstile(t, tokens) {
+  const issued = new Map(Object.entries(tokens));
+  const checks = [];
+  t.mock.method(globalThis, 'fetch', async (url, { body }) => {
+    assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    assert.equal(body.get('secret'), 'test-only');
+    const token = body.get('response');
+    checks.push(token);
+    const result = issued.get(token);
+    if (!issued.delete(token)) return Response.json({ success: false, 'error-codes': ['timeout-or-duplicate'] });
+    return Response.json({ success: true, hostname: 'v3-review.test', ...result });
+  });
+  return checks;
+}
+
 for (const kind of ['us', 'couples']) {
-  test(`${kind} supports room creation, joining and reconnects outside localhost and LAN`, async () => {
+  test(`${kind} creates a room with a host in one verification and uses a separate token for the guest`, async t => {
+    const env = { ...makeEnv(), TURNSTILE_SECRET: 'test-only', TURNSTILE_HOSTNAMES: 'v3-review.test' };
+    const checks = mockTurnstile(t, { host: { action: 'create-room' }, guest: { action: 'join-room' } });
+    const category = kind === 'couples' ? 'quiz' : null;
+    const created = await worker.fetch(request('create', { kind, category, name: ' A ', turnstileToken: 'host' }), env);
+    assert.equal(created.status, 200);
+    const { roomId, playerId } = await created.json();
+    assert.match(roomId, /^[A-Z2-9]{6}$/);
+    assert.ok(playerId);
+    const view = async id => {
+      const response = await worker.fetch(new Request(`${preview}/api/room/view?roomId=${roomId}&playerId=${id}`), env);
+      assert.equal(response.status, 200);
+      return (await response.json()).view;
+    };
+    const host = await view(playerId);
+    assert.equal(host.you.host, true);
+    assert.equal(host.you.name, 'A');
+    assert.equal(host.players.length, 1);
+    if (kind === 'couples') assert.equal(host.quizSelected, true);
+    else assert.equal(host.category, null);
+    assert.deepEqual(checks, ['host']);
+
+    const joined = await worker.fetch(request('join', { roomId, name: 'B', turnstileToken: 'guest' }), env);
+    assert.equal(joined.status, 200);
+    const guest = await view((await joined.json()).playerId);
+    assert.equal(guest.you.host, false);
+    assert.deepEqual(guest.players.map(player => player.name), ['A', 'B']);
+    assert.deepEqual(checks, ['host', 'guest']);
+    const replay = await worker.fetch(request('join', { roomId, name: 'B', turnstileToken: 'guest' }), env);
+    assert.equal(replay.status, 403);
+  });
+
+  test(`${kind} validates the creator before saving the new room`, async () => {
+    const env = makeEnv();
+    for (const name of ['', null, ' '.repeat(5), 'a'.repeat(17)]) {
+      const invalid = await worker.fetch(request('create', { kind, name }), env);
+      assert.equal(invalid.status, 400);
+    }
+    const created = await worker.fetch(request('create', { kind, name: 'A' }), env);
+    assert.equal(created.status, 200);
+  });
+
+  test(`${kind} still supports two-step creation, joining and reconnects for clients omitting the creator name`, async () => {
     const env = makeEnv();
     const created = await worker.fetch(request('create', { kind }), env);
     assert.equal(created.status, 200);
-    const { roomId } = await created.json();
+    const data = await created.json();
+    assert.deepEqual(Object.keys(data), ['roomId']);
+    const { roomId } = data;
     assert.match(roomId, /^[A-Z2-9]{6}$/);
     const players = new Set();
     for (const name of ['A', 'B']) {
@@ -40,6 +100,29 @@ for (const kind of ['us', 'couples']) {
     assert.equal(players.size, 2);
   });
 }
+
+test('Turnstile verifies each action even without a configured hostname allowlist', async t => {
+  const env = { ...makeEnv(), TURNSTILE_SECRET: 'test-only' };
+  const checks = mockTurnstile(t, {
+    wrongCreate: { action: 'join-room' }, wrongJoin: { action: 'create-room' }, missingAction: {},
+  });
+  for (const [operation, turnstileToken] of [['create', 'wrongCreate'], ['join', 'wrongJoin'], ['create', 'missingAction']]) {
+    const response = await worker.fetch(request(operation, { roomId: 'ABCDEF', name: 'A', turnstileToken }), env);
+    assert.equal(response.status, 403);
+  }
+  assert.deepEqual(checks, ['wrongCreate', 'wrongJoin', 'missingAction']);
+});
+
+test('Turnstile checks the configured hostname and accepts dummy test-key responses', async t => {
+  const env = { ...makeEnv(), TURNSTILE_SECRET: 'test-only', TURNSTILE_HOSTNAMES: 'v3-review.test' };
+  mockTurnstile(t, {
+    other: { hostname: 'other.test', action: 'create-room' },
+    dummy: { hostname: 'example.test', metadata: { result_with_testing_key: true } },
+  });
+  const create = turnstileToken => worker.fetch(request('create', { name: 'A', turnstileToken }), env);
+  assert.equal((await create('other')).status, 403);
+  assert.equal((await create('dummy')).status, 200);
+});
 
 test('the Worker forwards preview socket upgrades to the room', async () => {
   const upgrade = socket('ABCDEF');
@@ -81,4 +164,36 @@ test('a configured Turnstile check still rejects missing tokens on preview hosts
     assert.equal(response.status, 403);
     assert.equal((await response.json()).error, 'bot check failed');
   }
+});
+
+test('a waking Us room rebuilds presence from sockets and keeps a seat online until its last tab closes', async () => {
+  const saved = {
+    code: 'ABC234', gameNumber: 1, hostId: 'p1', category: null,
+    players: [
+      { id: 'p1', name: 'A', online: true },
+      { id: 'p2', name: 'B', online: false },
+      { id: 'p3', name: 'C', online: true },
+    ],
+  };
+  const socketFor = playerId => ({
+    readyState: 1, deserializeAttachment: () => ({ playerId }),
+    send(data) { this.latest = JSON.parse(data).view; },
+  });
+  const b = socketFor('p2'), anotherB = socketFor('p2'), c = socketFor('p3');
+  const room = new Room({
+    getWebSockets: () => [b, anotherB, c],
+    storage: { async get() { return structuredClone(saved); }, async put() {} },
+  }, {});
+  await room.ready;
+  room.pushViews();
+  assert.deepEqual(b.latest.players.map(p => p.online), [false, true, true]);
+  assert.equal(b.latest.canRecover, true);
+  assert.equal(c.latest.canRecover, false);
+  await room.webSocketClose(b);
+  assert.equal(room.room.players[1].online, true);
+  await room.webSocketError(anotherB);
+  assert.equal(c.latest.canRecover, true);
+  await room.webSocketMessage(c, JSON.stringify({ type: 'recover-room', gameNumber: 1, absent: ['p1', 'p2'] }));
+  assert.equal(c.latest.you.host, true);
+  assert.deepEqual(c.latest.players.map(p => p.id), ['p3']);
 });

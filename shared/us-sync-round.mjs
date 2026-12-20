@@ -15,7 +15,7 @@ export function deal(category, players, previous = null, random = Math.random) {
   return game;
 }
 
-function startRound(game, random) {
+function startRound(game, random, lead) {
   const { category, turnIndex, order, hand } = game;
   const source = SYNC_CARDS.find(card => card.id === hand[turnIndex]);
   game.screen = 'sync-choose';
@@ -23,7 +23,7 @@ function startRound(game, random) {
   game.card = { prompt: source.prompt, options: source[category] };
   if (category === 'split') {
     // Rotate the blind player. After a hit, allow more lopsided splits.
-    game.lead = order[turnIndex % order.length];
+    game.lead = lead ?? order[(order.indexOf(game.lead) + 1) % order.length];
     const half = Math.floor(order.length / 2);
     const min = Math.max(1, half - Math.max(game.streak, turnIndex > 0 ? 1 : 0));
     const sizes = Array.from({ length: order.length - 2 * min + 1 }, (_, i) => min + i);
@@ -53,13 +53,35 @@ export function submit(game, id, choice) {
   return true;
 }
 
-export function advance(game, random = Math.random) {
+export function advance(game, random = Math.random, lead) {
   if (game.screen !== 'sync-reveal') return false;
   if (game.turnIndex + 1 === game.hand.length) finish(game);
   else {
     game.turnIndex++;
-    startRound(game, random);
+    startRound(game, random, lead);
   }
+  return true;
+}
+
+// A pending vote is private and can be restarted. A revealed round has already
+// been scored, even when a player who affected the outcome has since left.
+export function resumeSyncRound(game, players, random = Math.random) {
+  if (!isSyncGame(game?.category) || !['sync-choose', 'sync-reveal', 'sync-results'].includes(game.screen)) return false;
+  const active = new Set(players.map(player => player.id));
+  const order = game.order.filter(id => active.has(id));
+  if (order.length < 2 || order.length !== players.length) return false;
+
+  // Follow the original rotation, skipping departed seats. Re-indexing by
+  // turnIndex after an earlier seat leaves would skip the current blind player.
+  let lead;
+  if (game.category === 'split') {
+    const from = game.order.indexOf(game.lead) + (game.screen === 'sync-reveal' ? 1 : 0);
+    lead = game.order.slice(from).find(id => active.has(id)) ?? order[0];
+  }
+  game.order = order;
+  game.totals = Object.fromEntries(players.map(({ id }) => [id, game.totals[id]]));
+  if (game.screen === 'sync-reveal') return advance(game, random, lead);
+  if (game.screen === 'sync-choose') startRound(game, random, lead);
   return true;
 }
 

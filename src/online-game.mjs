@@ -5,7 +5,7 @@
 //
 // The room outlives individual games. The host chooses a game in the lobby,
 // then predict runs here and solo/split use the shared sync round rules.
-import { syncView, isSyncGame } from '../shared/us-sync-round.mjs';
+import { syncView, isSyncGame, resumeSyncRound } from '../shared/us-sync-round.mjs';
 import { handleSyncMessage } from './us-sync-game.mjs';
 import { isUsDeck } from '../us/deck.mjs';
 
@@ -44,7 +44,9 @@ export function joinRoom(room, name) {
   if (!label) throw new Error('名前を入力してください。');
   if ([...label].length > 16) throw new Error('名前は16文字以内で入力してください。');
   if (room.players.some(player => player.name === label)) throw new Error('その名前は使われています。別の名前にしてください。');
-  const playerId = `p${room.players.length + 1}`;
+  // A removed seat must never be reclaimed by an old tab or its queued messages.
+  room.lastSeat = (room.lastSeat ?? room.players.length) + 1;
+  const playerId = `p${room.lastSeat}`;
   room.players.push({ id: playerId, name: label, online: false });
   if (!room.hostId) room.hostId = playerId;
   return { playerId };
@@ -88,6 +90,7 @@ function newGame(room, { audience, rounds }, cards, random) {
     turnIndex: 0,
     rounds,
     initialRounds: rounds,
+    schedule: makeSchedule(room.players, rounds),
     audience,
     candidates: drawCandidates({ ...room, game: { audience, completedTurns: [] } }, cards, random),
     questionId: null,
@@ -120,12 +123,20 @@ export function startGame(room, playerId, { audience, rounds } = {}, cards, rand
   return result;
 }
 
-function mainOf(room) {
-  return room.players[room.game.turnIndex % room.players.length];
+// Keep the original order of unfinished turns when the group shrinks.
+// Rooms created before this field existed still use the same rotation.
+function makeSchedule(players, rounds) {
+  return Array.from({ length: rounds }, (_, index) =>
+    players.map(({ id }) => ({ id, round: index + 1 }))).flat();
 }
 
-function totalTurns(room) {
-  return room.players.length * room.game.rounds;
+function schedule(room) {
+  return room.game.schedule ?? makeSchedule(room.players, room.game.rounds);
+}
+
+function mainOf(room) {
+  const id = schedule(room)[room.game.turnIndex]?.id;
+  return room.players.find(player => player.id === id) ?? room.players[0];
 }
 
 function clearTurn(room, result, turnIndex) {
@@ -135,16 +146,107 @@ function clearTurn(room, result, turnIndex) {
   delete room.guesses[turnIndex];
 }
 
+function completeTurn(room, result) {
+  const game = room.game;
+  game.completedTurns.push({
+    playerId: mainOf(room).id, questionId: game.questionId, answer: game.answer,
+    mainReason: game.mainReason, correctIds: [...(game.correctIds ?? [])],
+  });
+  clearTurn(room, result, game.turnIndex);
+}
+
+function nextTurn(room, cards, random) {
+  const game = room.game;
+  game.questionId = game.answer = game.mainReason = null;
+  game.correctIds = [];
+  if (game.completedTurns.length >= schedule(room).length) {
+    game.screen = 'results';
+    return;
+  }
+  game.turnIndex = game.completedTurns.length;
+  game.screen = 'pick';
+  game.candidates = drawCandidates(room, cards, random);
+}
+
 function turnView(room) {
+  const { game, players } = room;
+  const turns = schedule(room);
+  const { id, name } = mainOf(room);
   return {
-    screen: room.game.screen,
-    turnIndex: room.game.turnIndex,
-    completedCount: room.game.completedTurns.length,
-    teamPoints: room.game.completedTurns.reduce((sum, turn) => sum + (turn.correctIds?.length ?? 0), 0),
-    totalTurns: totalTurns(room),
-    endedEarly: room.game.endedEarly,
-    main: { id: room.players[room.game.turnIndex % room.players.length].id, name: room.players[room.game.turnIndex % room.players.length].name },
+    screen: game.screen,
+    turnIndex: game.turnIndex,
+    round: turns[game.turnIndex]?.round ?? game.rounds,
+    nextRound: turns[game.turnIndex + 1]?.round,
+    completedCount: game.completedTurns.length,
+    teamPoints: game.completedTurns.reduce((sum, turn) => sum + (turn.correctIds?.length ?? 0), 0),
+    totalTurns: turns.length,
+    // Completed questions retain the points possible when they were played.
+    maxPoints: turns.length * (players.length - 1) + (game.pastExtraPoints ?? 0),
+    endedEarly: game.endedEarly,
+    main: { id, name },
   };
+}
+
+function recoveryOwner(room) {
+  return room.players.find(p => p.id === room.hostId && p.online) ?? room.players.find(p => p.online);
+}
+
+// A socket closing never removes a seat. Only an explicit confirmation for
+// the exact disconnected set can change the roster, after checking it again.
+function recoverRoom(room, playerId, msg, cards, random, result) {
+  const absent = room.players.filter(p => !p.online);
+  if (!absent.length || recoveryOwner(room)?.id !== playerId ||
+      msg.gameNumber !== gameNumberOf(room) || !Array.isArray(msg.absent) ||
+      msg.absent.length !== absent.length || !absent.every(p => msg.absent.includes(p.id))) return result;
+  const remaining = room.players.filter(p => p.online);
+  const game = room.game;
+  const revision = gameNumberOf(room) + 1;
+  const hostChanged = room.hostId !== playerId;
+  if (game && remaining.length < 2) {
+    clearTurn(room, result, game.turnIndex);
+    room.game = null;
+    room.guesses = {};
+    room.category = null;
+  } else if (game?.mode === 'sync') {
+    // Once the last votes are revealed the winner is final, even if the
+    // winner leaves before the host opens the results or changes games.
+    const scored = game.screen === 'sync-results' ||
+      (game.screen === 'sync-reveal' && game.turnIndex + 1 === game.hand.length);
+    const totals = game.totals;
+    if (!resumeSyncRound(game, remaining, random)) return result;
+    if (game.category === 'solo' && scored && !game.endedEarly) {
+      game.standings ??= room.players.map(({ id, name }) => ({ name, points: totals[id] }));
+    }
+    game.match = revision;
+  } else if (game) {
+    const turns = schedule(room);
+    const revealed = game.screen === 'score';
+    const lostMain = !mainOf(room).online;
+    if (revealed) completeTurn(room, result);
+    const done = game.completedTurns.length;
+    game.pastExtraPoints = (game.pastExtraPoints ?? 0) + done * absent.length;
+    game.schedule = turns.filter(({ id }, i) => i < done || remaining.some(p => p.id === id));
+    game.formerNames ??= {};
+    for (const p of absent) game.formerNames[p.id] = p.name;
+    if (game.screen !== 'results') {
+      if (revealed || lostMain) {
+        // A private answer from a missing main must never be revealed.
+        if (!revealed) clearTurn(room, result, game.turnIndex);
+        nextTurn(room, cards, random);
+      } else {
+        const guesses = room.guesses[game.turnIndex];
+        if (guesses) for (const p of absent) delete guesses[p.id];
+        result.voiceKeys = room.voiceKeys.filter(key => absent.some(p => key.startsWith(`voice/${room.code}/${p.id}/`)));
+      }
+    }
+  }
+  room.lastSeat ??= room.players.length;
+  room.players = remaining;
+  room.hostId = playerId;
+  room.gameNumber = revision;
+  result.changed = true;
+  result.announce = hostChanged ? `${remaining[0].name}さんがホストを引き継ぎました。` : '参加者を更新しました。';
+  return result;
 }
 
 // Every mutation flows through this module, so the server enforces the same
@@ -160,6 +262,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   const type = msg?.type;
   // Rooms saved with the old retry rules cannot accept the new scoring protocol.
   if (game?.mode === 'sync' && !isSyncGame(game.category)) return result;
+  if (type === 'recover-room') return recoverRoom(room, playerId, msg, cards, random, result);
   if (type === 'lobby') {
     if (playerId !== room.hostId || !['results', 'sync-results'].includes(game?.screen)) return result;
     // Keep seats, the room code and the last predict settings between games.
@@ -235,24 +338,8 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     }
     case 'advance': {
       if (game.screen !== 'score' || !isMain) return result;
-      game.completedTurns.push({
-        playerId: main.id,
-        questionId: game.questionId,
-        answer: game.answer,
-        mainReason: game.mainReason,
-        correctIds: [...(game.correctIds ?? [])],
-      });
-      clearTurn(room, result, game.turnIndex);
-      if (game.turnIndex + 1 === totalTurns(room)) {
-        game.screen = 'results';
-      } else {
-        game.turnIndex++;
-        game.screen = 'pick';
-        game.questionId = null;
-        game.answer = null;
-        game.mainReason = null;
-        game.candidates = drawCandidates(room, cards, random);
-      }
+      completeTurn(room, result);
+      nextTurn(room, cards, random);
       result.changed = true;
       return result;
     }
@@ -281,13 +368,9 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     }
     case 'continue': {
       if (game.screen !== 'results' || game.endedEarly || playerId !== room.hostId) return result;
+      if (game.schedule) game.schedule.push(...room.players.map(({ id }) => ({ id, round: game.rounds + 1 })));
       game.rounds++;
-      game.turnIndex = game.completedTurns.length;
-      game.screen = 'pick';
-      game.questionId = null;
-      game.answer = null;
-      game.mainReason = null;
-      game.candidates = drawCandidates(room, cards, random);
+      nextTurn(room, cards, random);
       result.changed = true;
       return result;
     }
@@ -320,6 +403,7 @@ export function viewFor(room, playerId, cards) {
   const view = {
     screen: game ? game.screen : 'lobby',
     category: categoryOf(room),
+    canRecover: room.players.some(p => !p.online) && recoveryOwner(room)?.id === playerId,
     gameNumber: gameNumberOf(room),
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
@@ -329,9 +413,11 @@ export function viewFor(room, playerId, cards) {
   if (!game) return view;
   if (game.mode === 'sync') {
     if (!isSyncGame(game.category)) return { ...view, screen: 'retired' };
-    return { ...view, ...syncView(game, playerId) };
+    const sync = syncView(game, playerId);
+    if (game.screen === 'sync-results' && game.standings) sync.standings = game.standings;
+    return { ...view, ...sync };
   }
-  const main = room.players[game.turnIndex % room.players.length];
+  const main = mainOf(room);
   const turn = room.guesses[game.turnIndex] || {};
   const guesserIds = room.players.filter(player => player.id !== main.id).map(player => player.id);
   const card = cards.find(entry => entry.id === game.questionId);
@@ -353,7 +439,7 @@ export function viewFor(room, playerId, cards) {
     mainReason: game.screen === 'score' ? game.mainReason ?? '' : null,
     correctIds: game.screen === 'score' ? [...(game.correctIds ?? [])] : [],
     completedTurns: game.screen === 'results'
-      ? game.completedTurns.map(turn => ({ playerId: turn.playerId, questionId: turn.questionId, answer: turn.answer, mainReason: turn.mainReason ?? '', correctIds: [...(turn.correctIds ?? [])] }))
+      ? game.completedTurns.map(turn => ({ playerId: turn.playerId, formerName: game.formerNames?.[turn.playerId], questionId: turn.questionId, answer: turn.answer, mainReason: turn.mainReason ?? '', correctIds: [...(turn.correctIds ?? [])] }))
       : [],
     guesses: game.screen === 'score'
       ? guesserIds.map(id => ({ playerId: id, choice: turn[id]?.choice ?? null, reason: turn[id]?.reason ?? '', voiceKey: turn[id]?.voiceKey ?? null }))

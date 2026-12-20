@@ -1,0 +1,12 @@
+<svg viewBox="0 0 200 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" color="#242335" fill="#242335" stroke-linecap="round" stroke-linejoin="round">
+<style>@media (prefers-color-scheme:dark) { svg { color:#dafff4 } }</style>
+<path fill="none" stroke="currentColor" stroke-width="6.5" d="M73 114q0 11-12 20l-6-10m59-9 9 23h12"/>
+<g transform="rotate(-9 95 85)">
+<path fill="#097b74" d="M34 57 88 16q10-7 20 0l54 41v59H34Z"/>
+<rect x="49" y="32" width="97" height="72" rx="7" fill="#fffdf3"/>
+<g transform="translate(95 52) scale(.71)"><path fill="#fb594f" d="M0 15C-7 9-20 0-15-10Q-8-20 0-10Q8-20 15-10C20 0 7 9 0 15Z"/></g>
+<path fill="#00a497" d="M34 56l63 38 65-38v55q0 9-9 9H43q-9 0-9-9Z"/>
+<path fill="#06bda6" d="M35 116 88 75q9-7 17 0l55 41q-2 5-10 5H44q-7 0-9-5Z"/><g transform="translate(77 93) scale(1.05)"><ellipse cx="0" cy="0" rx="10.8" ry="14.7" fill="#fffef6"/><ellipse cx="-3.3" cy="-1" rx="5.4" ry="7.8"/><ellipse cx="22" cy="0" rx="10.8" ry="14.7" fill="#fffef6"/><ellipse cx="18.7" cy="-1" rx="5.4" ry="7.8"/></g>
+</g>
+<path fill="none" stroke="currentColor" stroke-width="5" d="M35 94q-13 3-18-6m143-8q14 0 16-11M30 51l-9-7m22-4-4-9"/>
+<path d="M162 6q3 17 16 20-14 3-16 18-2-15-16-18 13-3 16-20" fill="#ff9e35"/></svg>
