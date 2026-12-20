@@ -213,7 +213,11 @@ test('a deep question runs the stance prediction and two written follow-ups', as
 
   await expect(host.locator('.progress, .online-room-code')).toHaveCount(0);
   // Writing: the case stance and the opinion, no partner prediction yet.
-  await expect(host.getByText('この事案に賛成？反対？')).toBeVisible();
+  await expect(host.getByRole('group', { name: 'あなたの立場' })).toBeVisible();
+  const label = await host.getByText('あなたの立場', { exact: true }).boundingBox();
+  const choices = host.getByRole('group', { name: 'あなたの立場' });
+  await expect(choices.getByRole('button')).toHaveText(['賛成', '反対']);
+  expect((await choices.boundingBox()).y - label.y - label.height).toBeGreaterThanOrEqual(10);
   await expect(host.locator('[data-stance="自分の立場"][aria-pressed="true"]')).toHaveCount(0);
   await expect(host.locator('[data-stance="相手の立場"]')).toHaveCount(0);
 
@@ -259,7 +263,7 @@ test('a deep question runs the stance prediction and two written follow-ups', as
   // The last follow-up leads to the next main question.
   await host.getByRole('button', { name: '次の問いへ' }).click();
   await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
-  await expect(host.getByText('この事案に賛成？反対？')).toBeVisible();
+  await expect(host.getByRole('group', { name: 'あなたの立場' })).toBeVisible();
 });
 
 test('今日はここまで warns first, shows the round recap, then resets both players', async ({ browser }) => {

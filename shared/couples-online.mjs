@@ -194,7 +194,7 @@ function waitingScreen(v) {
 }
 
 function stanceButtons(group, selected) {
-  return `<div class="choice-list choice-pair" role="group" aria-label="${group}">${['賛成', '反対'].map(stance => `<button class="choice-card${selected === stance ? ' is-selected' : ''}" data-stance="${group}" data-value="${stance}" type="button" aria-pressed="${selected === stance}"><span class="choice-copy"><strong>${stance}</strong></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div>`;
+  return `<div class="choice-list choice-pair" role="group" aria-labelledby="stance-label">${['賛成', '反対'].map(stance => `<button class="choice-card${selected === stance ? ' is-selected' : ''}" data-stance="${group}" data-value="${stance}" type="button" aria-pressed="${selected === stance}"><span class="choice-copy"><strong>${stance}</strong></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div>`;
 }
 
 function cardMarkup(card, revealed) {
@@ -244,7 +244,7 @@ function writingScreen(v) {
   const card = cardById(v.questionId);
   const deep = v.deep === true;
   const stance = deep
-    ? `<div class="couples-form-block"><p class="online-reason-label">この事案に賛成？反対？</p>${stanceButtons('自分の立場', draft.stance)}</div>`
+    ? `<div class="couples-form-block"><p id="stance-label" class="online-reason-label">あなたの立場</p>${stanceButtons('自分の立場', draft.stance)}</div>`
     : '';
   shell(`${cardMarkup(card, false)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>${stance}
@@ -289,7 +289,7 @@ function predictingScreen(v) {
     ? `<section class="online-own-note" aria-label="あなたの意見"><p class="online-reason-label">あなたの意見</p>${deep && v.ownEntry.stance ? `<span class="online-tag you">${escape(v.ownEntry.stance)}</span> ` : ''}<p class="couples-entry-text">${escape(v.ownEntry.thought)}</p></section>`
     : '';
   const fields = deep
-    ? `<div class="couples-form-block"><p class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
+    ? `<div class="couples-form-block"><p id="stance-label" class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
     : `<div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
   shell(`${cardMarkup(card, false)}
     <p class="selection-note">ふたりの意見がそろいました。${deep ? '相手の立場を' : '相手の考えを'}予想してみましょう。意見は公開まで隠れています。</p>
