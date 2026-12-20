@@ -4,7 +4,7 @@
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
-import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-1';
+import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-2';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
@@ -157,20 +157,21 @@ function waitingScreen(v) {
     return;
   }
   const partner = partnerOf(v);
-  const code = `<span class="online-code">${escape(session.roomId)}</span>`;
+  const waiting = host && !partner;
+  const code = `<div class="couples-code">ルームコード <span class="online-code">${escape(session.roomId)}</span>
+    ${waiting ? '<button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>' : ''}
+  </div>`;
   const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">ゲームを変更</button>' : '';
   const mode = '<p class="couples-mode">Omoi Live</p>';
-  if (!partner && host) {
+  const options = { action: 'online-finish', label: '退出' };
+  if (waiting) {
     app.innerHTML = couplesPage('waiting', `
-      ${gameHeading(intensity, { waiting: true })}${mode}
       <p class="couples-wait" role="status">相手の参加を待っています</p>
-      ${notices()}
-      <div data-room-invite></div>
-      <div class="couples-code">ルームコード ${code}
-        <button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>
-      </div>
-      ${quizSettings(v)}${change}
-    `, 'online-finish', '退出');
+      ${notices()}${quizSettings(v)}${change}
+    `, {
+      ...options,
+      heading: `${gameHeading(intensity, { waiting: true })}${mode}${code}<div data-room-invite></div>`,
+    });
     mountRoomInvite(app, session.roomId);
   } else {
     // The server only announces the quiz selection before the first card.
@@ -181,15 +182,13 @@ function waitingScreen(v) {
       ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>`
       : '<p class="selection-note">ホストが選ぶまでお待ちください。</p>';
     app.innerHTML = couplesPage('setup', `
-      ${heading}${mode}
-      <div class="couples-code">ルームコード ${code}</div>
       ${partner?.online ? '<p class="page-intro" role="status">ふたりそろいました。</p>' : ''}
       <ul class="couples-players">
         <li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${host ? '<span class="online-tag host">ホスト</span>' : ''}</li>
         ${partner ? `<li><span>${escape(partner.name)}</span>${partner.online ? '' : '<span class="online-tag offline">未接続</span>'}</li>` : ''}
       </ul>
       ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${start}${change}
-    `, 'online-finish', '退出');
+    `, { ...options, heading: heading + mode + code });
   }
   if (v.quizSelected) showQuizGuide({ automatic: true });
 }

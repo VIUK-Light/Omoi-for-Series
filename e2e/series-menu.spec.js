@@ -31,9 +31,18 @@ for (const [series, titles] of Object.entries(games)) {
     await expect(page.locator('.series-devices')).toHaveCount(0);
     const selected = page.locator('.series-cover[aria-pressed="true"] strong');
     await expect(selected).toHaveText(titles[0]);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await expect(page.locator('[data-action="start"]')).toBeInViewport({ ratio: 1 });
+    const images = page.locator('.series-cover img');
+    expect(await images.evaluateAll(items => items.every(image => image.width <= 48))).toBe(true);
     await page.locator('[data-intensity="deep"]').click();
     await expect(selected).toHaveText(titles[1]);
+    await page.setViewportSize({ width: 1464, height: 828 });
+    expect(await images.evaluateAll(items => items.every(image => image.width <= 60))).toBe(true);
+    await expect(images.first()).toHaveCSS('filter', 'grayscale(1)');
+    await expect(images.last()).toHaveCSS('filter', 'none');
     if (series === 'self-care') return;
+    await page.setViewportSize({ width: 320, height: 650 });
     await page.locator('[data-action="back-to-mode"]').click();
     await page.locator('[data-action="choose-live"]').click();
     await page.locator('[data-action="live-create"]').click();
@@ -46,6 +55,10 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   const name = page.getByLabel('あなたの名前');
   await page.goto('/couples/');
   await checkMenu(page, '.couples-list', ['ふたりの話', '恋の相談室', 'ふたりクイズ']);
+  await page.setViewportSize({ width: 1464, height: 828 });
+  await expect(page.locator('.couples-list')).toHaveCSS('width', '696px');
+  const rowTops = await page.locator('.couples-row').evaluateAll(rows => rows.map(row => row.offsetTop));
+  expect(new Set(rowTops).size).toBe(1);
   for (const [width, height] of [[320, 568], [360, 740], [390, 844], [667, 375]]) {
     await page.setViewportSize({ width, height });
     await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
