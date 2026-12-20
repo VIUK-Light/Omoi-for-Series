@@ -141,6 +141,7 @@ test('deep follow-up questions are written and revealed one at a time, max three
   assert.equal(room.game.screen, 'revealed');
 
   assert.equal(handleMessage(room, ids[1], { type: 'start-deep', total: 2 }).changed, false);
+  const published = viewFor(room, ids[1]);
   assert.equal(handleMessage(room, ids[0], { type: 'start-deep', total: 9 }).changed, true);
   assert.equal(room.game.screen, 'deep-writing');
   assert.equal(room.game.deepTotal, 3);
@@ -149,10 +150,15 @@ test('deep follow-up questions are written and revealed one at a time, max three
   assert.equal(handleMessage(room, ids[0], { type: 'submit-deep', answer: '一つ目の答え' }).changed, true);
   assert.equal(room.game.screen, 'deep-writing');
   assert.equal(viewFor(room, ids[1]).deepPartnerSubmitted, true);
+  assert.deepEqual(viewFor(room, ids[1]).entries, published.entries);
+  assert.deepEqual(viewFor(room, ids[1]).predictions, published.predictions);
+  assert.equal(viewFor(room, ids[1]).deepAnswers, undefined);
   assert.ok(!JSON.stringify(viewFor(room, ids[1])).includes('一つ目の答え'));
   handleMessage(room, ids[1], { type: 'submit-deep', answer: '相手の一つ目' });
   assert.equal(room.game.screen, 'deep-revealed');
   const first = viewFor(room, ids[0]);
+  assert.deepEqual(first.entries, published.entries);
+  assert.deepEqual(first.predictions, published.predictions);
   assert.equal(first.deepAnswers.length, 2);
   assert.ok(first.deepAnswers.some(answer => answer.answer === '一つ目の答え'));
   assert.ok(first.deepAnswers.some(answer => answer.answer === '相手の一つ目'));
