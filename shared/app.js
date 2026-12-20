@@ -10,15 +10,15 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=invite-2";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=live-label-1";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=invite-3";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-1";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs";
 import { createAdultsOnline } from "./adults-online.mjs?v=live-auth-1";
 import { liveApiBase, checkLiveProtocol } from "./live-api.mjs";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
-import { seriesPreview, seriesCover } from "./series-menu.mjs?v=series-menu-2";
-import { installSeriesGuide } from "./series-guide.mjs?v=2";
+import { seriesPreview, seriesCover, seriesReturn, termsLink } from "./series-menu.mjs?v=terms-1";
+import { installSeriesGuide } from "./series-guide.mjs?v=terms-1";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
 // Omoi for Series専用の共通UI。既存「Omoi」のデータや質問定義は読み込みません。
@@ -271,8 +271,6 @@ function choiceButton({ group, value, label, description, selected }) {
   return `<button class="choice-card${selected ? " is-selected" : ""}" ${dataAttribute} type="button" aria-pressed="${selected}"><span class="choice-copy"><strong>${escapeHtml(label)}</strong>${description ? `<small>${escapeHtml(description)}</small>` : ""}</span><span class="choice-mark" aria-hidden="true"></span></button>`;
 }
 
-const seriesReturn = '<a class="series-return" href="../">シリーズ選択へ戻る</a>';
-
 function renderUnpublished() {
   const devPreview = isDevelopmentHost(window.location) && loadState === "preview-empty";
   const title = devPreview ? "開発プレビュー" : "公開準備中です";
@@ -409,7 +407,7 @@ function renderLiveForm(joining) {
     const help = !joining && selectedIntensity === "quiz" ? quizHelp : "";
     app.innerHTML = couplesPage("setup", `
       <p class="page-intro">${intro}</p>${help}
-      ${fields}${submit}${joining ? resumeHint : ""}
+      ${fields}${submit}${termsLink}${joining ? resumeHint : ""}
     `, {
       live: true,
       heading: `${heading}<p class="couples-mode">Omoi Live</p>`,
