@@ -371,7 +371,6 @@ html:has(.series-guide[open]) { overflow: hidden; }
 
 /* Couplesオンライン(開発プレビュー・LAN限定) */
 .us-sr-only { border: 0; clip-path: inset(50%); height: 1px; margin: -1px; overflow: hidden; padding: 0; position: absolute; white-space: nowrap; width: 1px; }
-.online-room-code { color: #9a948c; font-size: 11px; letter-spacing: .04em; margin-left: 10px; }
 .online-resume-note { background: var(--accent-soft); border-radius: 10px; color: #6a6059; margin-top: 14px; padding: 12px 14px; }
 .online-code { align-items: center; background: #f6f5f2; border: 1px solid var(--line); border-radius: 12px; color: #272622; display: flex; font-size: clamp(24px, 7vw, 32px); font-variant-numeric: tabular-nums; font-weight: 700; justify-content: center; letter-spacing: .26em; margin: 16px 0 0; min-height: 68px; padding: 14px; text-indent: .26em; }
 .room-invite { display: grid; gap: 8px; margin-top: 10px; text-align: center; }
@@ -406,13 +405,15 @@ html:has(.series-guide[open]) { overflow: hidden; }
 .online-reason textarea { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: #272622; font-size: 16px; line-height: 1.6; min-height: 84px; padding: 10px 12px; resize: vertical; width: 100%; }
 .online-reason textarea:focus { border-color: #2947ef; outline: none; }
 .couples-form-block { margin-top: 16px; }
+body[data-audience="couples"] .online-reason { gap: 10px; }
+.couples-form-block > .online-reason-label, .online-own-note > .online-reason-label { margin-bottom: 8px; }
 .couples-compare { display: grid; gap: 10px; list-style: none; margin: 10px 0 0; padding: 0; text-align: left; }
 .couples-compare li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .couples-compare strong { display: block; font-size: 15px; margin-bottom: 4px; }
 .couples-entry-text { font-size: 15px; line-height: 1.8; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .online-own-note { background: #f6f5f2; border: 1px solid var(--line); border-radius: 12px; margin-top: 18px; padding: 12px 14px; text-align: left; }
 .online-own-note .couples-entry-text { margin-top: 6px; }
-.online-deep { margin-top: 26px; text-align: left; }
+.online-deep { text-align: left; }
 .deep-question-text { font-size: clamp(22px, 5.6vw, 30px); line-height: 1.6; margin: 8px 0 0; text-align: left; }
 .online-deep .online-reason { margin-top: 20px; }
 .couples-recap { display: grid; gap: 18px; list-style: none; margin: 12px 0 0; padding: 0; text-align: left; }
@@ -538,7 +539,7 @@ html:has(.series-guide[open]) { overflow: hidden; }
   .deep-warning-card, .question-card-face { border-color: var(--line); box-shadow: 0 12px 32px rgb(0 0 0 / 24%); }
 
   /* Couples and Adults Live use this file alone; Us Live also loads online.css. */
-  .online-room-code, .online-resume-note, .online-tag.offline,
+  .online-resume-note, .online-tag.offline,
   .online-reason-label, .recap-deep-prompt { color: var(--muted); }
   .online-code, .online-own-note { background: var(--surface); color: var(--ink); }
   .online-tag.host, .online-tag.stance-pro { background: var(--us-tint); color: var(--us-accent); }

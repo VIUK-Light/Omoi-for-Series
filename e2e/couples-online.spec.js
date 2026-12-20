@@ -211,6 +211,7 @@ test('two partners write, predict each other and get the round revealed together
 test('a deep question runs the stance prediction and two written follow-ups', async ({ browser }) => {
   const { host, partner } = await startLivePair(browser, { deep: true });
 
+  await expect(host.locator('.progress, .online-room-code')).toHaveCount(0);
   // Writing: the case stance and the opinion, no partner prediction yet.
   await expect(host.getByText('この事案に賛成？反対？')).toBeVisible();
   await expect(host.locator('[data-stance="自分の立場"][aria-pressed="true"]')).toHaveCount(0);
@@ -225,23 +226,29 @@ test('a deep question runs the stance prediction and two written follow-ups', as
   await expect(partner.locator('.couples-compare').nth(1)).toContainText('的中');
 
   // Deep follow-ups: text only, one at a time, revealed after both answer.
-  // Some episodes carry three follow-ups after the shared opening, so read the
-  // total from the progress line instead of assuming two.
+  // The host sends the episode's follow-up count when starting the round.
   await expect(host.getByRole('button', { name: '深い問いへ' })).toBeVisible();
   await expect(partner.getByText('ホストが深い問いへ進みます。')).toBeVisible();
-  await host.getByRole('button', { name: '深い問いへ' }).click();
-  await expect(host.getByText(/深い問い 1 \/ \d+/)).toBeVisible({ timeout: 10000 });
-  await expect(host.locator('[data-stance]')).toHaveCount(0);
-  const total = Number((await host.locator('.progress').textContent()).match(/1 \/ (\d+)/)[1]);
+  const start = host.getByRole('button', { name: '深い問いへ' });
+  const total = Number(await start.getAttribute('data-total'));
+  await start.click();
   expect(total).toBeGreaterThanOrEqual(2);
   expect(total).toBeLessThanOrEqual(3);
   const prompts = [];
   for (let index = 1; index <= total; index += 1) {
     if (index > 1) {
       await host.getByRole('button', { name: '次の深い問いへ' }).click();
-      await expect(host.getByText(`深い問い ${index} / ${total}`)).toBeVisible({ timeout: 10000 });
+    }
+    for (const page of [host, partner]) {
+      await expect(page.locator('#couples-deep')).toBeVisible();
+      await expect(page.locator('[data-stance], .progress, .online-room-code')).toHaveCount(0);
+      await expect(page.getByText('深い問い', { exact: true })).toHaveCount(0);
     }
     const prompt = await answerDeep(host, partner, `ホストの深い答え${index}`, `パートナーの深い答え${index}`);
+    for (const page of [host, partner]) {
+      await expect(page.getByRole('heading', { name: 'ふたりの答え' })).toBeVisible();
+      await expect(page.locator('.progress, .online-room-code')).toHaveCount(0);
+    }
     prompts.push(prompt.trim());
     await expect(host.getByText(`ホストの深い答え${index}`)).toBeVisible();
     await expect(partner.getByText(`パートナーの深い答え${index}`)).toBeVisible();
