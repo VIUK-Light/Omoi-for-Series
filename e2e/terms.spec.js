@@ -9,7 +9,16 @@ test('the hub opens the terms on a narrow screen and links back to the series', 
   await terms(page).click();
   await expect(page).toHaveURL('/terms.html');
   await expect(page.getByRole('heading', { level: 1, name: '利用規約' })).toBeVisible();
-  await expect(page.locator('main')).toContainText('Omoi Live');
+  const adults = page.locator('main li').filter({ has: page.getByText('Adults', { exact: true }) });
+  await expect(adults).toContainText('大人向け');
+  await expect(adults).not.toContainText(/\d+歳/);
+  const toc = page.getByRole('navigation', { name: '利用規約の目次' });
+  await toc.locator('summary').click();
+  const targets = await toc.getByRole('link').evaluateAll(links => links.map(link => link.hash.slice(1)));
+  expect(targets).toEqual(await page.locator('main h2').evaluateAll(sections => sections.map(section => section.id)));
+  await toc.getByRole('link', { name: '退出・再接続と保存期間' }).click();
+  await expect(page).toHaveURL('/terms.html#retention');
+  await expect(page.locator('#retention + ol')).toContainText('1時間');
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   await page.getByRole('link', { name: 'シリーズ一覧へ戻る' }).click();
   await expect(page).toHaveURL('/');
