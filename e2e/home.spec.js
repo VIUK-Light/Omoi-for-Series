@@ -8,7 +8,7 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.getByRole('link', { name: /Couples/ }).click();
 
   await expect(page).toHaveURL(/\/couples\/$/);
-  await expect(page.getByRole('heading')).toHaveText('ふたりで、何を話す？');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ゲームを選ぶ');
   await page.getByRole('button', { name: /ふたりの話/ }).click();
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
   await page.getByRole('button', { name: /この端末/ }).click();

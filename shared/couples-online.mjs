@@ -4,7 +4,7 @@
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
-import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-2';
+import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-4';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
