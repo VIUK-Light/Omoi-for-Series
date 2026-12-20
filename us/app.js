@@ -3,7 +3,8 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=invite-2';
+import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
+import { createUsOnlineController } from './us-online.mjs?v=invite-3';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
@@ -176,7 +177,7 @@ function modeChoice() {
     : welcome();
   shell(`${content}
     ${parkedGame ? '<div class="us-actions"><button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button></div>' : ''}
-    <a class="series-return" href="../">シリーズ選択へ戻る</a>`);
+    ${seriesReturn}`);
 }
 
 function setup() {

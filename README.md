@@ -4,7 +4,7 @@
 
 離れた場所にいる人と遊ぶときは、Couples か Us で「Omoi Live」を選んで招待リンクを送ってください。
 
-**[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [画面例](design-qa.md)
+**[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [利用規約](https://omoi-for.viuk-light.org/terms.html) · [画面例](design-qa.md)
 
 | シリーズ | 人数 | できること | 公開版の遊び方 |
 | --- | --- | --- | --- |

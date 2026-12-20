@@ -19,7 +19,7 @@ test('hub, guides and retired Family/Friends links follow the device theme', asy
     links.map(link => getComputedStyle(link).backgroundColor));
   expect(new Set(colors).size).toBe(4);
 
-  for (const path of ['/howto.html', '/adults/howto.html', '/self-care/howto.html', '/couples/howto.html',
+  for (const path of ['/howto.html', '/terms.html', '/adults/howto.html', '/self-care/howto.html', '/couples/howto.html',
     '/family/', '/family/howto.html', '/friends/', '/friends/howto.html', '/us/howto.html']) {
     await page.goto(path);
     await expect(page.locator('body')).toHaveCSS('background-color', pageDark);
