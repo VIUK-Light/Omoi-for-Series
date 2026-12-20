@@ -1,6 +1,11 @@
 // Share only the entry point and the public code, never the host's session.
 export function mountRoomInvite(container, roomId, { path = '', title = document.title } = {}) {
-  const url = new URL(path, location.origin + location.pathname);
+  const base = new URL(location.origin + location.pathname);
+  // Some static servers serve a series directory without redirecting to its trailing slash.
+  if (path && !base.pathname.endsWith('/') && !base.pathname.endsWith('/index.html')) {
+    base.pathname += '/';
+  }
+  const url = new URL(path, base);
   url.searchParams.set('room', roomId);
 
   const invite = document.createElement('div');
