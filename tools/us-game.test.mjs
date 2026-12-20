@@ -4,7 +4,7 @@ import { createGame, advanceGame, mainPlayer, scoreTotals, rankings, restoreGame
 
 const cards = ['family', 'friends'].flatMap(audience => Array.from({ length: 8 }, (_, index) => ({
   id: `${audience}-${index}`, audience, prompt: `${audience}の問い${index}`, condition: `追加条件${index}`,
-  options: [{ id: '1', text: 'ひとつ目' }, { id: '2', text: 'ふたつ目' }, { id: '3', text: 'みっつ目' }],
+  options: [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }],
 })));
 const fixed = () => .99;
 const begin = (count = 4, audience = 'family', deck = cards, rounds = 1) => createGame({ names: Array.from({ length: count }, (_, i) => `人${i + 1}`), audience, rounds }, deck, fixed);

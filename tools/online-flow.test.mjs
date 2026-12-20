@@ -4,7 +4,7 @@ import { createRoom, joinRoom, startGame, handleMessage, viewFor, registerVoiceK
 
 const cards = ['family', 'friends'].flatMap(audience => Array.from({ length: 8 }, (_, index) => ({
   id: `${audience}-${index}`, audience, prompt: `${audience}の問い${index}`, condition: `追加条件${index}`,
-  options: [{ id: '1', text: '賛成' }, { id: '2', text: '反対' }],
+  options: [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }],
 })));
 const fixed = () => .99;
 
@@ -101,7 +101,7 @@ test('the five candidates reach the main player alone, and nobody else sees them
   assert.equal(room.game.screen, 'pick');
 });
 
-test('the main player commits 賛成/反対 with a required brief reason that stays hidden', () => {
+test('the main player commits そう/ちがう with a required brief reason that stays hidden', () => {
   const { room, ids } = started(3);
   picked({ room, ids });
   assert.equal(viewFor(room, ids[0], cards).screen, 'answer');
@@ -121,6 +121,7 @@ test('the main player commits 賛成/反対 with a required brief reason that st
     assert.equal(view.answer, null);
     assert.equal(view.mainReason, null);
     assert.equal(view.card.prompt, cards.find(card => card.id === room.game.questionId).prompt);
+    assert.deepEqual(view.card.options, [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }]);
     assert.ok(!JSON.stringify(view).includes('本音の理由'), 'the main reason stays on the server');
   }
   const mainView = viewFor(room, ids[0], cards);
@@ -133,23 +134,23 @@ test('the main player commits 賛成/反対 with a required brief reason that st
 test('guessers send the choice plus what the main must be thinking; only the reveal opens it all', () => {
   const { room, ids } = started(3);
   picked({ room, ids });
-  answered({ room, ids }, 0, '2', '賛成の理由');
+  answered({ room, ids }, 0, '2', '私にはあてはまらないから');
   assert.equal(handleMessage(room, ids[0], { type: 'guess', choice: '1', reason: 'x' }, cards, fixed).changed, false, 'the main never guesses');
-  assert.equal(guessed({ room, ids }, 1, '2', 'きっと反対だと思う').announce, '');
+  assert.equal(guessed({ room, ids }, 1, '2', 'きっと違うと思う').announce, '');
   assert.equal(handleMessage(room, ids[2], { type: 'guess', choice: '1', reason: 'x'.repeat(101) }, cards, fixed).changed, false, 'over-long predictions are rejected');
-  assert.equal(guessed({ room, ids }, 2, '1', 'いや賛成のはず').announce, '全員の予想がそろいました。主役が答えを公開します。');
+  assert.equal(guessed({ room, ids }, 2, '1', 'あてはまりそう').announce, '全員の予想がそろいました。主役が答えを公開します。');
   const reveal = revealed({ room, ids });
   assert.equal(reveal.changed, true);
   const score = viewFor(room, ids[0], cards);
   assert.equal(score.screen, 'score');
   assert.equal(score.answer, '2');
-  assert.equal(score.mainReason, '賛成の理由');
+  assert.equal(score.mainReason, '私にはあてはまらないから');
   assert.deepEqual(score.correctIds, [ids[1]]);
   const serialized = JSON.stringify(score);
-  assert.ok(serialized.includes('きっと反対だと思う'), 'guess reasons are part of the reveal');
-  assert.ok(serialized.includes('賛成の理由'));
+  assert.ok(serialized.includes('きっと違うと思う'), 'guess reasons are part of the reveal');
+  assert.ok(serialized.includes('私にはあてはまらないから'));
   const advance = advanced({ room, ids });
-  assert.deepEqual(room.game.completedTurns[0], { playerId: ids[0], questionId: room.game.completedTurns[0].questionId, answer: '2', mainReason: '賛成の理由', correctIds: [ids[1]] });
+  assert.deepEqual(room.game.completedTurns[0], { playerId: ids[0], questionId: room.game.completedTurns[0].questionId, answer: '2', mainReason: '私にはあてはまらないから', correctIds: [ids[1]] });
   assert.equal(room.game.screen, 'pick');
   assert.equal(room.game.candidates.length, 5);
   assert.equal(viewFor(room, ids[0], cards).main.id, ids[1]);

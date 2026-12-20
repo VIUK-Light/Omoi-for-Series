@@ -14,6 +14,9 @@ const all = [...adapted.questions, ...everyone.questions];
 
 test('everyone has 8 × 8 original predictions, each with two choices and a different condition', () => {
   assert.equal(all.length, 380);
+  for (const card of everyone.questions) {
+    assert.deepEqual(card.options.map(option => option.text), ['そう', 'ちがう'], card.id);
+  }
   assert.deepEqual(validateEveryoneDataset(everyone, manifest, adapted), []);
   assert.ok(everyone.questions.every(q => q.reviewStatus === 'pending'));
   for (const mutate of [
@@ -29,26 +32,22 @@ test('everyone has 8 × 8 original predictions, each with two choices and a diff
 
 test('everyone is subject to the same review and preview restrictions as the adaptations', () => {
   const release = manifest.series.us;
-  const local = { hostname: '127.0.0.1', protocol: 'http:' };
-  const production = { hostname: 'omoi-for.viuk-light.org', protocol: 'https:' };
-  assert.equal(playableCards(everyone, release, local).cards.length, 64);
-  assert.equal(playableCards(everyone, release, { ...local, hostname: '192.168.1.4' }).cards.length, 64);
-  assert.equal(playableCards(everyone, release, production).available, false);
-  assert.equal(playableCards(everyone, { ...release, draftPreview: false }, local).cards.length, 0);
+  assert.equal(playableCards(everyone, release).cards.length, 64);
+  assert.equal(playableCards(everyone, { ...release, draftPreview: false }).cards.length, 0);
   const published = { ...everyone, publicationStatus: 'published' };
   const changes = { series: { us: { ...release, status: 'published' } } };
   assert.ok(validateEveryoneDataset(published, changes, adapted).some(issue => issue.includes('未承認')));
-  assert.equal(playableCards(published, changes.series.us, production).cards.length, 0);
+  assert.equal(playableCards(published, changes.series.us).cards.length, 0);
 });
 
-test('actual 316-card v3 and v4 saves remain valid without trusting a changed original card', () => {
+test('adding everyone preserves current 316-card saves but earlier wording cannot reuse answers', () => {
   const changed = structuredClone(all);
   changed[0].prompt += '変更';
   for (const audience of ['family', 'friends']) {
     const start = createGame({ names: ['そら', 'りく'], audience, rounds: 1 }, adapted.questions);
     const state = advanceGame(start, { type: 'ANSWER', choice: '1' }, adapted.questions);
-    // Signature calculated by the previous client for the unmodified source pair.
-    assert.equal(state.catalog, '316:1e7163b1');
+    // The earlier agreement deck used the same IDs for different questions.
+    assert.equal(restoreGame(JSON.stringify({ ...state, catalog: '316:1e7163b1' }), all), null);
     const old = { ...state, version: 3 };
     delete old.rounds;
     delete old.initialRounds;

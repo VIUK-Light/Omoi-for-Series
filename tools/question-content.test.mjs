@@ -57,12 +57,10 @@ test('explicitly released records are playable in production while pending addit
     const release=manifest.series[series];
     assert.equal(release.status,'published');
     assert.equal(data.publicationStatus,'published');
-    const local=canPreviewDrafts(release,{protocol:'http:',hostname:'127.0.0.1'});
-    const production=canPreviewDrafts(release,{protocol:'https:',hostname:'omoi-for.viuk-light.org'});
-    assert.equal(local,false);assert.equal(production,false);
-    assert.equal(canShowReviewedContent('pending',{allowDrafts:production}),false);
-    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts:local})).length,SERIES_CONTRACTS[series].total);
-    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts:production})).length,SERIES_CONTRACTS[series].total);
+    const allowDrafts=canPreviewDrafts(release);
+    assert.equal(allowDrafts,false);
+    assert.equal(canShowReviewedContent('pending',{allowDrafts}),false);
+    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts})).length,SERIES_CONTRACTS[series].total);
   }
 });
 

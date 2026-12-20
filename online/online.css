@@ -36,7 +36,6 @@
 .online-waiting li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 14px; gap: 8px; justify-content: space-between; line-height: 1.7; min-height: 36px; }
 .online-waiting .online-mark { color: var(--us-muted); font-size: 12px; }
 .online-waiting .online-mark.is-guessed { color: var(--us-action); font-weight: 700; }
-.online-guess-form { display: grid; gap: 10px; margin: 14px 0 0; }
 .us-options .us-option[aria-pressed="true"] { background: var(--us-action); border-color: var(--us-action); color: var(--page, white); }
 .online-pick-list .us-option { background: var(--us-soft); font-weight: 400; }
 .online-pick-list .us-choice-number { background: var(--paper); }
@@ -54,7 +53,7 @@
 .online-voice-hint { color: var(--us-muted); font-size: 11px; line-height: 1.8; margin: 8px 0 0; }
 .online-guess-list { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; text-align: left; }
 .online-guess-list li { border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; }
-.online-guess-choice { align-items: center; display: flex; font-size: 15px; font-weight: 700; gap: 10px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.online-guess-choice { align-items: center; display: flex; flex-wrap: wrap; font-size: 15px; font-weight: 700; gap: 10px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
 .online-guess-reason { color: #625c54; font-size: 14px; line-height: 1.8; margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
 .online-correct { border-radius: 999px; background: var(--us-soft); color: var(--us-action); flex: none; font-size: 11px; font-weight: 700; line-height: 1; margin-left: auto; padding: 5px 9px; }
 .online-guess-audio { margin-top: 8px; width: 100%; }

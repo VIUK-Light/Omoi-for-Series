@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { assertGameDataset } from '../us/deck.mjs';
+import { assertGameDataset, US_CHOICES } from '../us/deck.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
 const sha256 = value => createHash('sha256').update(value).digest('hex');
@@ -14,12 +14,16 @@ export function readEdits(text, count) {
     if (!line.trim() || line.startsWith('#')) continue;
     const fields = line.split('|').map(field => field.trim());
     const index = Number(fields[0]);
-    if (![5, 6].includes(fields.length) || fields.some(field => !field) || !Number.isInteger(index) || index < 1 || index > count || edits.has(index)) {
-      throw new Error(`改稿表の${lineIndex + 1}行目の対応・項目を確認してください。`);
+    if (fields.length !== 5 || fields.some(field => !field) || US_CHOICES.some((label, i) => fields[i + 2] !== label)
+        || !Number.isInteger(index) || index < 1 || index > count || edits.has(index)) {
+      throw new Error(`改稿表の${lineIndex + 1}行目の対応・項目と「そう」「ちがう」の順番を確認してください。`);
     }
     const authored = value => value.replaceAll('\\n', '\n');
-    const choices = fields.slice(2, -1);
-    edits.set(index, { prompt: authored(fields[1]), options: choices.map((text, i) => ({ id: String(i + 1), text: authored(text) })), condition: authored(fields[fields.length - 1]) });
+    edits.set(index, {
+      prompt: authored(fields[1]),
+      options: US_CHOICES.map((text, i) => ({ id: String(i + 1), text })),
+      condition: authored(fields[4]),
+    });
   }
   if (edits.size !== count) throw new Error(`改稿表は${count}問必要です（現在${edits.size}問）。`);
   return edits;

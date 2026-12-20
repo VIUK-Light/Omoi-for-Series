@@ -5,28 +5,28 @@ import {
 } from '../us/game-engine.mjs';
 import { assertGameDataset } from '../us/deck.mjs';
 
-const card = (id, audience, count = 2) => ({
-  id, audience, prompt: `${id}の問い`, condition: `${id}の条件`,
-  options: Array.from({ length: count }, (_, index) => ({ id: String(index + 1), text: `選択肢${index + 1}` })),
-});
-const choice = card('choice', 'family', 2);
+const pair = [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }];
+const choice = {
+  id: 'choice', audience: 'family', prompt: '家族と散歩するのが好き', condition: '朝早くなら', options: pair,
+};
 const deck = [choice];
 const fixed = () => 0;
 const begin = (count = 2) => createGame({
   names: Array.from({ length: count }, (_, index) => `人${index + 1}`), audience: 'family', rounds: 1,
 }, deck, fixed);
 
-test('the dataset requires 2 or 3 options', () => {
+test('the dataset requires the two personal choices in their fixed order', () => {
   const dataset = options => ({
     schemaVersion: 1, series: 'us', publicationStatus: 'unpublished',
     questions: [{ id: 'x', audience: 'family', prompt: '問い', condition: '条件', options, reviewStatus: 'pending' }],
   });
-  const pair = [{ id: '1', text: 'はい' }, { id: '2', text: 'いいえ' }];
-  const triple = [...pair, { id: '3', text: 'どちらでもない' }];
   assert.doesNotThrow(() => assertGameDataset(dataset(pair)));
-  assert.doesNotThrow(() => assertGameDataset(dataset(triple)));
-  assert.throws(() => assertGameDataset(dataset(pair.slice(0, 1))), /2つか3つ/u);
-  assert.throws(() => assertGameDataset(dataset([...triple, { id: '4', text: 'その他' }])), /2つか3つ/u);
+  for (const invalid of [
+    pair.slice(0, 1),
+    [...pair, { id: '3', text: 'どちらでもない' }],
+    [{ id: '1', text: 'ちがう' }, { id: '2', text: 'そう' }],
+    [{ id: '1', text: 'はい' }, { id: '2', text: 'いいえ' }],
+  ]) assert.throws(() => assertGameDataset(dataset(invalid)), /「そう」「ちがう」/u);
 });
 
 test('a two-choice card commits only 1 or 2 and survives reload', () => {

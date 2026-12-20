@@ -20,7 +20,7 @@ async function previewCases() {
     const report = validateDisplaySources(series, source);
     if (report.issues.length) throw new Error(report.issues.join("\n"));
     const release = manifest.series[series];
-    const allowDrafts = canPreviewDrafts(release, { protocol: "http:", hostname: "127.0.0.1" });
+    const allowDrafts = canPreviewDrafts(release);
     if (release.status !== "published") throw new Error(`${series}: この確認画面では公開済みシリーズを選んでください。`);
     let questions;
     if (source.followUpData) {
