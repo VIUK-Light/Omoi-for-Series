@@ -5,7 +5,6 @@
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
-import { isDevelopmentHost, isPrivateLanHost } from '../shared/question-engine.mjs';
 import { playableCards } from '../us/deck.mjs';
 import manifest from '../shared/series-manifest.json' with { type: 'json' };
 import adultsData from '../shared/questions/adults.json' with { type: 'json' };
@@ -40,12 +39,6 @@ function authenticatedSeat(room, token) {
 }
 
 const bearer = request => request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
-
-// Only Adults Live is limited to the local network.
-export function checkAdultsHost(url, kind) {
-  if (kind !== 'adults' || isDevelopmentHost(url) || isPrivateLanHost(url)) return null;
-  return json({ error: '各自の端末で遊べるのは開発環境か同じLAN内だけです。' }, 403);
-}
 
 export class Room {
   constructor(state, env) {
@@ -92,11 +85,6 @@ export class Room {
       await this.save(true);
       return json({ roomId: code, ...seat });
     }
-
-    // Reconnects and socket upgrades carry no kind. Check the stored room
-    // against the original request host, even if a join omitted its kind.
-    const blocked = checkAdultsHost(url, this.room?.kind);
-    if (blocked) return blocked;
 
     if (url.pathname === '/internal/join' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);

@@ -1,11 +1,16 @@
 import { isDevelopmentHost, isPrivateLanHost } from './question-engine.mjs';
 
+const officialHost = 'omoi-for.viuk-light.org';
+
+export function isLiveHost(page = location) {
+  return page.hostname === officialHost || isDevelopmentHost(page) || isPrivateLanHost(page);
+}
+
 // GitHub Pages serves the official website. The existing Worker handles both
 // HTTPS and WebSocket traffic. Invitation links must not redirect credentials.
 export function liveApiBase({ allowOverride = false, page = location } = {}) {
-  if (page.hostname === 'omoi-for.viuk-light.org') return 'https://omoi-for-us-online.omoi-live.workers.dev';
-  const local = isDevelopmentHost(page) || isPrivateLanHost(page);
-  if (!local) return '';
+  if (page.hostname === officialHost) return 'https://omoi-for-us-online.omoi-live.workers.dev';
+  if (!isLiveHost(page)) return '';
   const localWorker = `${page.protocol}//${page.hostname}:8790`;
   const api = allowOverride && new URLSearchParams(page.search).get('api');
   if (api === 'auto') return localWorker;
