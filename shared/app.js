@@ -1,4 +1,4 @@
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=card-ui-1";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-1";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
@@ -10,8 +10,9 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=us-fit-2";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=live-answers-1";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=cats-4";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=topics-1";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=topics-1";
+import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs";
 import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -144,7 +145,9 @@ const brandMarkup = ({ live = false } = {}) => `<span class="brand-prefix">Omoi 
 const online = series.adultOnly
   ? createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml })
   : { start: startCouplesOnline, resume: resumeCouplesOnline, isActive: isCouplesOnlineActive };
-const selectedPool = () => filterQuestions(questions, { intensity: selectedIntensity });
+const selectedPool = () => couples
+  ? couplesPool(questions, selectedIntensity)
+  : filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => couples && selectedIntensity === "deep";
 const activeConversationStyle = () => conversationStyleForSelection(audience, selectedIntensity, selectedStyle);
 
@@ -285,7 +288,7 @@ function renderEmptyPreview() {
 function modeControls() {
   const heading = (series.solo || series.adultOnly) ? "レベル" : "質問の踏み込み度";
   const styleHeading = series.solo ? "振り返り方" : "会話のスタイル";
-  if (isEpisodeSession()) return '<p class="page-intro">相談を読んで、あなたの考えを話します。</p>';
+  if (isEpisodeSession()) return topicFilterButton();
   const styles = `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">${styleHeading}</h2><div class="choice-list choice-pair" role="group" aria-labelledby="style-heading">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: (series.solo || series.adultOnly) ? "" : mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
   if (couples) return styles;
   const illustrated = ["adults", "self-care"].includes(audience);
@@ -778,10 +781,11 @@ app.addEventListener("submit", event => {
 });
 
 app.addEventListener("click", (event) => {
-  // 入室後の操作はシリーズごとのLive画面が処理する。
-  if (online.isActive()) return;
   const button = event.target.closest("button");
   if (!button || button.disabled) return;
+  if (couples && button.dataset.action === "toggle-topic-filter") return toggleTopicFilter(button);
+  // 入室後の操作はシリーズごとのLive画面が処理する。
+  if (online.isActive()) return;
   if (cardTransitionActive && ["reveal", "revisit", "advance-discussion", "previous-discussion", "next"].includes(button.dataset.action)) return;
 
   if (button.dataset.quiz === "help") {

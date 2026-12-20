@@ -1,4 +1,4 @@
-import { discussionQuestionMarkup } from "./display-copy/discussion.mjs";
+import { discussionQuestionMarkup } from "./display-copy/discussion.mjs?v=topics-1";
 import { questionMarkup } from "./question-text.mjs?v=card-ui-1";
 
 const isEpisode = (id, target) => target === "Couples" && id.startsWith("editorial-couples-episode-");

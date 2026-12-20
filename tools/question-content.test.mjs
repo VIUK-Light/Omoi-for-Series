@@ -81,7 +81,7 @@ test('authored followups stay unique except for the explicitly shared Couples De
       if(shared)sharedCount+=1;
     }
   }
-  assert.equal(sharedCount,12);
+  assert.equal(sharedCount,SERIES_CONTRACTS.couples.modes.deep);
   assert.equal(seen.size,allTotal-sharedCount+1);
 });
 

@@ -1,3 +1,5 @@
+import { topicFilterButton } from "./topic-filter.mjs";
+
 const games = {
   lite: { title: "ふたりの話", art: "cups" },
   deep: { title: "恋の相談室", art: "letter" },
@@ -67,6 +69,7 @@ export function gameMenu(current) {
 
 export function deviceMenu(value) {
   return couplesPage("devices", `
+    ${value === "deep" ? topicFilterButton() : ""}
     <p id="device-prompt">どの端末で遊ぶ？</p>
     <div class="couples-list" role="group" aria-labelledby="device-prompt">
       <button class="couples-row" type="button" data-action="choose-live">

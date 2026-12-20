@@ -7,16 +7,22 @@
 // the exact same code. Lite and Deep clients look up question IDs locally.
 // The separate quiz flow deals a shared prompt and scores the pair on the server.
 import { playQuiz, quizLobbyView, quizView } from './couples-quiz.mjs';
+import { COUPLES_SKIPPABLE_EPISODE } from '../shared/question-engine.mjs';
 
 const MAX_ENTRIES = 200;
 const STANCES = ['賛成', '反対'];
 const MAX_DEEP_QUESTIONS = 3;
 
-function emptyRound(questionId, deep) {
+function emptyRound(questionId, deep, skipTo) {
+  // Only the host supplies the replacement card. Neither player can pick a
+  // different destination when skipping, even if the host has disconnected.
+  const allowSkip = deep === true && questionId === COUPLES_SKIPPABLE_EPISODE
+    && typeof skipTo === 'string' && skipTo.trim() && skipTo.trim() !== questionId;
   return {
     screen: 'writing', // writing | predicting | revealed | deep-writing | deep-revealed
     questionId,
     deep: deep === true,
+    ...(allowSkip ? { skipTo: skipTo.trim() } : {}),
     entries: {}, // playerId -> { thought, stance? }
     predictions: {}, // playerId -> { prediction? , stancePrediction? }
     deepIndex: 0,
@@ -158,14 +164,14 @@ function archiveCurrentRound(room) {
 
 // The host selects the question from the usual Couples UI and hands its id
 // over; the question text lives on the clients, never in the room state.
-export function setQuestion(room, playerId, { questionId, deep } = {}) {
+export function setQuestion(room, playerId, { questionId, deep, skipTo } = {}) {
   const result = { changed: false, announce: '' };
   if (!room || room.hostId !== playerId) return result;
   if (room.game?.screen === 'ended' || room.game?.screen.startsWith('quiz-')) return result;
   if (typeof questionId !== 'string' || !questionId.trim()) return result;
   normalize(room);
   archiveCurrentRound(room);
-  room.game = emptyRound(questionId.trim(), deep);
+  room.game = emptyRound(questionId.trim(), deep, skipTo);
   result.changed = true;
   return result;
 }
@@ -199,6 +205,8 @@ export function handleMessage(room, playerId, msg) {
   normalize(room);
   const game = room.game;
   const type = msg?.type;
+  // A queued submission from the previous letter can arrive just after a skip.
+  if (msg?.forQuestion !== undefined && msg.forQuestion !== game.questionId) return result;
   if (typeof type === 'string' && type.startsWith('quiz-')) {
     result.changed = playQuiz(room, playerId, msg);
     return result;
@@ -206,6 +214,14 @@ export function handleMessage(room, playerId, msg) {
   switch (type) {
     case 'set-question': {
       Object.assign(result, setQuestion(room, playerId, msg));
+      return result;
+    }
+    case 'skip-consultation': {
+      if (!game.skipTo || msg.forQuestion !== game.questionId) return result;
+      // Discard this consultation, including any private submissions.
+      room.game = emptyRound(game.skipTo, true);
+      result.changed = true;
+      result.announce = '次の相談に進みました。';
       return result;
     }
     case 'submit-entry': {
@@ -274,7 +290,7 @@ export function handleMessage(room, playerId, msg) {
       archiveCurrentRound(room);
       if (questionId) {
         // 「次の問いへ」は待機画面を挟まず、そのまま次の問いを始める。
-        room.game = emptyRound(questionId, msg.deep);
+        room.game = emptyRound(questionId, msg.deep, msg.skipTo);
         result.changed = true;
         result.announce = '次の問いです。';
         return result;
@@ -322,6 +338,7 @@ export function viewFor(room, playerId) {
     kind: 'couples',
     questionId: ['waiting', 'ended'].includes(game.screen) ? null : game.questionId ?? null,
     deep: game.deep === true,
+    ...(game.skipTo ? { canSkip: true } : {}),
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
   };

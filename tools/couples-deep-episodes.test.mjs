@@ -6,7 +6,9 @@ import { COUPLES_EPISODE_CURATION, applyCouplesDeepEpisodes } from "./couples-de
 import { COUPLES_LITE_RESTORATIONS, restoreCouplesLiteQuestions } from "./couples-lite-restorations.mjs";
 import { COUPLES_RESEARCH_CURATION, applyResearchedCouplesEpisodes } from "./couples-researched-episodes.mjs";
 import { COUPLES_COMPRESSED_CURATION, applyCompressedCouplesEpisodes } from "./couples-compressed-episodes.mjs";
-import { COUPLES_DEEP_SELECTION, selectCouplesDeepQuestions } from "./couples-deep-selection.mjs";
+import { COUPLES_DEEP_SELECTION, REVIEWED_CONSULTATIONS, appendReviewedConsultations, selectCouplesDeepQuestions } from "./couples-deep-selection.mjs";
+import { consultationMarkup } from "../couples/consultation.mjs";
+import { couplesPool } from "../couples/topic-filter.mjs";
 import { filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from "../shared/question-engine.mjs";
 import { mergeLegacyFollowUps } from "../shared/content-policy.mjs";
 import { hasVerifiedCouplesConsultation } from "./couples-provided-content.mjs";
@@ -28,13 +30,14 @@ const compressedPrompts = { ...researchPrompts, ...Object.fromEntries(COUPLES_CO
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const pairs = (questions, prompts) => questions.map(question => ({ question, prompts: prompts[question.id] ?? [follow.questions[question.id]] }));
 
-test("Deep contains only the ten supplied images and two new references while all 116 Lite pairs stay intact", () => {
+test("Deep keeps the original twelve letters and appends twenty reviewed consultations without changing Lite", () => {
   const deep = filterQuestions(cards, { intensity: "deep" });
   const lite = filterQuestions(cards, { intensity: "lite" });
-  assert.equal(cards.length, 128);
-  assert.equal(deep.length, 12);
+  assert.equal(cards.length, 148);
+  assert.equal(deep.length, 32);
   assert.equal(lite.length, 116);
-  assert.deepEqual(deep.map(q => q.id), [...selection.retainedIds, ...selection.added.map(entry => entry.question.id)]);
+  assert.deepEqual(deep.map(q => q.id), [...selection.retainedIds, ...selection.added.map(entry => entry.question.id),
+    ...REVIEWED_CONSULTATIONS.added.map(entry => entry.question.id)]);
   assert.equal(hash(pairs(lite, {})), selection.unchangedLiteSha256);
   assert.equal(originalLite.length, 100);
   assert.equal(hash(originalLite.map(q => ({ ...q, followUp: follow.questions[q.id] }))), audit.unchangedLiteSha256);
@@ -51,7 +54,10 @@ test("Deep contains only the ten supplied images and two new references while al
 test("editorial history regenerates the exact selected deck and rejects missing or drifted stage inputs", () => {
   assert.equal(audit.rewritten.length, 132);
   assert.equal(new Set(audit.rewritten.map(entry => entry.before.id)).size, 132);
-  assert.deepEqual(restoreCouplesLiteQuestions(selectCouplesDeepQuestions(compressed)), cards);
+  const previous = restoreCouplesLiteQuestions(selectCouplesDeepQuestions(compressed));
+  assert.equal(hash(previous), selection.mainDeckSha256);
+  assert.deepEqual(appendReviewedConsultations(previous), cards);
+  assert.throws(() => appendReviewedConsultations(cards));
   assert.throws(() => applyCouplesDeepEpisodes(originalInput.filter(q => q.id !== audit.rewritten[0].before.id)));
   const drifted = structuredClone(originalInput);
   drifted.find(q => q.level >= 3).text = "一致しない入力";
@@ -63,9 +69,9 @@ test("editorial history regenerates the exact selected deck and rejects missing 
 test("production shows all Deep discussion prompts and keeps Lite follow-ups pending", () => {
   const deep = filterQuestions(cards, { intensity: "deep" });
   assert.equal(Object.keys(follow.questions).length, cards.length);
-  assert.equal(Object.keys(follow.discussionQuestions).length, 12);
+  assert.equal(Object.keys(follow.discussionQuestions).length, 32);
   const expected = Object.fromEntries(selection.retainedIds.map(id => [id, compressedPrompts[id]]));
-  for (const entry of selection.added) expected[entry.question.id] = entry.prompts;
+  for (const entry of [...selection.added, ...REVIEWED_CONSULTATIONS.added]) expected[entry.question.id] = entry.prompts;
   assert.deepEqual(follow.discussionQuestions, expected);
   const preview = mergeLegacyFollowUps(cards, follow, "couples", { allowDrafts: true });
   const production = mergeLegacyFollowUps(cards, follow, "couples");
@@ -95,12 +101,12 @@ test("production shows all Deep discussion prompts and keeps Lite follow-ups pen
     assert.equal(question.followUp, undefined);
     assert.equal(question.followUps, undefined);
   }
-  assert.equal(seen.size, 26);
+  assert.equal(seen.size, 66);
   assert.equal(follow.reviewStatus, "pending");
   assert.equal(follow.discussionReviewStatus, "approved");
 });
 
-test("all twelve discussions open with the requested question and match the current editorial prompts", () => {
+test("the twelve original discussions retain their opening and editorial prompts", () => {
   const entries = [
     ...COUPLES_COMPRESSED_CURATION.rewritten.map(entry => ({ id: entry.after.question.id, prompts: entry.after.prompts, axis: entry.discussionAxis, style: entry.discussionStyle })),
     ...selection.added.map(entry => ({ id: entry.question.id, prompts: entry.prompts, axis: entry.discussionAxis, style: entry.discussionStyle })),
@@ -114,12 +120,28 @@ test("all twelve discussions open with the requested question and match the curr
   }
   for(const entry of COUPLES_COMPRESSED_CURATION.rewritten.filter(entry => !entry.revisionPolicy)) assert.deepEqual(entry.after.prompts.slice(1),entry.previousReflectionPrompts.slice(1));
   for(const entry of selection.added.filter(entry => !entry.revisionPolicy)) assert.deepEqual(entry.prompts.slice(1),entry.previousReflectionPrompts.slice(1));
-  assert.equal(hash(cards), selection.mainDeckSha256);
+  assert.equal(hash(cards), REVIEWED_CONSULTATIONS.mainDeckSha256);
   assert.deepEqual(follow.discussionQuestions["editorial-couples-episode-015"], [
     "あなたはどう考える？",
     "あなたが人を信じられるのは、どんな言葉や行動がある時？",
     "不安になった時、相手にどう接してもらいたい？",
   ]);
+});
+
+test("the approved review numbers match the two display sizes, Live questions and topic filter", () => {
+  const display = read("shared/display-copy/couples.json").questions;
+  const filtered = new Set(couplesPool(cards, "deep", true).map(q => q.id));
+  assert.equal(REVIEWED_CONSULTATIONS.added.length, 20);
+  for (const [index, entry] of REVIEWED_CONSULTATIONS.added.entries()) {
+    const { question, number, liveQuestion, sexualTopics } = entry;
+    assert.equal(number, index + 1);
+    assert.equal(question.id, "editorial-couples-episode-" + (134 + number));
+    assert.equal(filtered.has(question.id), !sexualTopics, question.id);
+    assert.deepEqual(display[question.id].text, { mobile: question.text, desktop: question.text });
+    const html = consultationMarkup({ screen: "writing", questionId: question.id }, { thought: "" }, {}, question.text, []);
+    const title = html.match(/<h1[^>]*>(.*?)<\/h1>/u)[1].replace(/<[^>]+>/gu, "");
+    assert.equal(title, liveQuestion, question.id);
+  }
 });
 
 test("the sixteen serious direct questions remain in Lite with their original levels and provenance", () => {

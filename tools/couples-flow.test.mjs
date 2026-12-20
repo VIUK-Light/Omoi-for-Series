@@ -26,6 +26,65 @@ function revealLite(room, ids, { first = {}, second = {} } = {}) {
   handleMessage(room, ids[1], { type: 'submit-prediction', ...litePrediction({ prediction: 'きっとこう言う' }) });
 }
 
+test('either seat can skip letter 14 without leaking an answer or choosing the replacement', () => {
+  const questionId = 'editorial-couples-episode-148';
+  const skipTo = 'editorial-couples-episode-135';
+  for (const seat of [0, 1]) {
+    const { room, ids } = pair();
+    const [host, guest] = ids;
+    const skip = { type: 'skip-consultation', forQuestion: questionId, skipTo: 'not-the-hosts-choice' };
+    setQuestion(room, host, { questionId, deep: true, skipTo });
+    for (const id of ids) {
+      const view = viewFor(room, id);
+      assert.equal(view.canSkip, true);
+      assert.equal(view.skipTo, undefined);
+    }
+    const late = { type: 'submit-entry', forQuestion: questionId, ...deepEntry({ thought: '非公開の意見' }) };
+    handleMessage(room, host, late);
+    if (seat === 1) {
+      handleMessage(room, guest, late);
+      handleMessage(room, host, { type: 'submit-prediction', ...deepPrediction() });
+    }
+    assert.equal(handleMessage(room, ids[seat], skip).changed, true);
+    assert.equal(handleMessage(room, guest, late).changed, false);
+    assert.equal(handleMessage(room, host, skip).changed, false);
+    assert.deepEqual(room.history, []);
+    assert.doesNotMatch(JSON.stringify(room), /非公開の意見/u);
+    for (const id of ids) {
+      const view = viewFor(room, id);
+      assert.equal(view.screen, 'writing');
+      assert.equal(view.questionId, skipTo);
+      assert.equal(view.deep, true);
+      assert.equal(view.ownEntry, null);
+      assert.equal(view.partnerSubmitted, false);
+      assert.ok(!view.canSkip);
+    }
+  }
+});
+
+test('only the designated Deep letter with a replacement can be skipped, including after a completed round', () => {
+  const { room, ids } = pair();
+  const [host, guest] = ids;
+  const questionId = 'editorial-couples-episode-148';
+  const skipTo = 'editorial-couples-episode-135';
+  for (const options of [{ questionId, deep: false, skipTo }, { questionId, deep: true },
+    { questionId, deep: true, skipTo: questionId }, { questionId: 'ordinary', deep: true, skipTo }]) {
+    setQuestion(room, host, options);
+    assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: options.questionId }).changed, false);
+  }
+  setQuestion(room, host, { questionId: 'earlier' });
+  revealLite(room, ids);
+  handleMessage(room, host, { type: 'next', questionId, deep: true, skipTo });
+  assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: 'earlier' }).changed, false);
+  for (const id of ids) handleMessage(room, id, { type: 'submit-entry', ...deepEntry() });
+  for (const id of ids) handleMessage(room, id, { type: 'submit-prediction', ...deepPrediction() });
+  handleMessage(room, host, { type: 'start-deep', total: 2 });
+  handleMessage(room, host, { type: 'submit-deep', answer: '未公開' });
+  assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: questionId }).changed, true);
+  handleMessage(room, host, { type: 'end' });
+  assert.deepEqual(viewFor(room, guest).rounds.map(round => round.questionId), ['earlier']);
+});
+
 test('the room is two-seat only: the third joiner is rejected', () => {
   const { room } = pair();
   assert.throws(() => joinRoom(room, '三人目'), /ふたり専用/u);

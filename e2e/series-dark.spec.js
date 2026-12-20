@@ -45,6 +45,11 @@ for (const series of ['couples', 'adults', 'self-care']) {
       await expect(game.locator('img')).toHaveCSS('mix-blend-mode', 'screen');
       await game.press('Enter');
       await page.keyboard.press('Tab');
+      const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
+      await expect(filter).toBeFocused();
+      await filter.press('Space');
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
+      await page.keyboard.press('Tab');
       const live = page.locator('[data-action="choose-live"]');
       await expect(live).toBeFocused();
       await expect(live).toHaveCSS('outline-style', 'solid');
