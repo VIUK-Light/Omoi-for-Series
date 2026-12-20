@@ -8,7 +8,7 @@ async function openRoomForm(page, series) {
     await page.getByRole('button', { name: /Omoi Live/ }).click();
     return;
   }
-  if (series !== 'online') await page.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
+  if (series !== 'online') await page.getByRole('button', { name: /Omoi Live/ }).click();
   await page.getByRole('button', { name: /部屋を作る/ }).click();
 }
 
@@ -133,7 +133,7 @@ for (const series of ['couples', 'adults', 'us']) {
   });
 }
 
-for (const series of ['couples', 'us']) {
+for (const series of ['couples', 'adults', 'us']) {
   test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
     let compatible = false;
     await page.route('**/api/config', route => route.fulfill({

@@ -389,13 +389,36 @@ test('Reconnect keeps a draft and retries a finish interrupted before delivery',
   expect(interruptFinish).toBe(false);
 });
 
-test('The static public site keeps Adults offline, including the Deep warning', async ({ page }) => {
-  // Serve local files under a non-LAN origin without reaching the public site.
-  await page.route('https://adults.example/**', route => {
+// Exercise the real hostname checks without contacting the published site.
+async function serveStaticSite(page, origin) {
+  await page.route('https://**/*', route => route.abort());
+  await page.route(origin + '/**', route => {
     const { pathname } = new URL(route.request().url());
     return route.fulfill({ path: require('node:path').join(__dirname, '..', pathname, pathname.endsWith('/') ? 'index.html' : '') });
   });
-  await page.goto('https://adults.example/adults/');
+}
+
+test('The official Adults page offers Omoi Live and opens invitations using the official Worker', async ({ page }) => {
+  const origin = 'https://omoi-for.viuk-light.org';
+  await serveStaticSite(page, origin);
+  await page.route('https://omoi-for-us-online.omoi-live.workers.dev/api/config', route => route.fulfill({
+    headers: { 'Access-Control-Allow-Origin': origin },
+    json: { liveProtocol: 3, turnstileEnabled: false },
+  }));
+  await page.goto(origin + '/adults/');
+  await expect(action(page, 'choose-offline')).toBeVisible();
+  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await expect(page.getByRole('heading', { name: 'Omoi Live' })).toBeVisible();
+  await action(page, 'live-create').click();
+  await expect(action(page, 'start-live-create')).toBeEnabled();
+  await page.goto(origin + '/adults/?room=AB23CD&api=https://other.example');
+  await expect(page.getByLabel('ルームコード')).toHaveValue('AB23CD');
+  await expect(action(page, 'start-live-join')).toBeEnabled();
+});
+
+test('An unrelated static host keeps Adults offline, including the Deep warning', async ({ page }) => {
+  await serveStaticSite(page, 'https://adults.example');
+  await page.goto('https://adults.example/adults/?room=AB23CD');
   await expect(action(page, 'start')).toBeEnabled();
   await expect(action(page, 'choose-live')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'シリーズ選択へ戻る' })).toBeVisible();
