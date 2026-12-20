@@ -471,16 +471,22 @@ function currentCardText() {
 }
 
 function questionActionsMarkup() {
-  const episode = isEpisodeSession() && activeConversationStyle() === "deep-dive";
+  const episode = isEpisodeSession();
   const more = episode && revealed && discussionIndex + 1 < discussionPromptsForQuestion(currentQuestion, audience).length;
   const action = activeConversationStyle() === "deep-dive" && !revealed ? "reveal" : more ? "advance-discussion" : "next";
-  const label = isEpisodeSession() ? (action === "reveal" ? "さらに話す" : more ? "次の問いへ" : "次の出来事へ") : "次へ";
-  return `<button class="primary-button" data-action="${action}" aria-controls="question-card" type="button"><span data-action-label>${label}</span> <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg></button>
-    ${episode ? `<div class="episode-links">
-      ${revealed && discussionIndex > 0 ? '<button class="text-button" data-action="previous-discussion" aria-controls="question-card" type="button">前の問いへ</button>' : ""}
-      ${revealed ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">出来事に戻る</button>' : ""}
-      ${!revealed || more ? '<button class="text-button" data-action="next" aria-controls="question-card" type="button">次の出来事へ</button>' : ""}
-    </div>` : ""}`;
+  const label = episode ? (action === "reveal" ? "さらに話す" : more ? "次の問いへ" : "次の相談へ") : "次へ";
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>';
+  const primary = `<button class="primary-button" data-action="${action}" aria-controls="question-card" type="button"><span data-action-label>${label}</span> ${arrow}</button>`;
+  if (!episode) return primary;
+
+  const previous = revealed && discussionIndex > 0
+    ? `<button class="secondary-button" data-action="previous-discussion" aria-controls="question-card" type="button">${arrow} 前の問いへ</button>` : "";
+  const revisit = revealed
+    ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">相談を読み返す</button>' : "";
+  const skip = action !== "next"
+    ? '<button class="text-button" data-action="next" aria-controls="question-card" type="button">次の相談へ</button>' : "";
+  return `<div class="discussion-actions" role="group" aria-label="問いの移動">${previous}${primary}</div>
+    <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
 
 function refreshQuestionActions() {
@@ -506,12 +512,13 @@ function renderQuestion() {
     return;
   }
   const { text, followUp, followUpLabel, textFormat } = currentCardText();
+  const progress = isEpisodeSession() ? "相談" : "質問";
   const enterClass = cardNeedsEntrance ? " is-entering" : "";
   cardNeedsEntrance = false;
   app.innerHTML = `<div class="site-shell session-shell">
     ${header({ canFinish: true })}
     <main class="session-content">
-      <p class="progress" aria-label="質問 ${questionsAsked}問目">質問 ${questionsAsked}</p>
+      <p class="progress" aria-label="${progress} ${questionsAsked}問目">${progress} ${questionsAsked}</p>
       <div class="card-stage${enterClass}">
         ${questionCardMarkup({ id: question.id, target: series.target, text, followUp, followUpLabel, textFormat, solo: series.solo, revealed })}
       </div>

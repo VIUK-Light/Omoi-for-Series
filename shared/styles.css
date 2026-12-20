@@ -204,7 +204,36 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .card-rule { background: var(--accent); height: 1px; justify-self: center; margin: 0 0 9px; width: 38px; }
 .question-actions { width: 200px; }
 .question-actions .primary-button { gap: 16px; width: 100%; }
-.episode-links { display: flex; flex-wrap: wrap; gap: 12px 18px; justify-content: center; margin-top: 14px; }
+/* Keep navigation within a consultation separate from leaving the current card. */
+.question-actions:has(.discussion-actions) { width: min(100%, 312px); }
+.discussion-actions, .episode-links {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.question-actions .discussion-actions button { gap: 8px; padding-inline: 6px; }
+.discussion-actions button:only-child { max-width: 200px; justify-self: center; }
+.discussion-actions .secondary-button svg { width: 18px; height: 18px; transform: rotate(180deg); }
+.episode-links { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; }
+.episode-links button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  font-size: 13px;
+  color: var(--header-ink, #625c54);
+}
+.episode-links button:hover { color: var(--accent); }
+.episode-links [data-action="revisit"] { text-decoration: underline; text-underline-offset: 4px; }
+.episode-links [data-action="next"]::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("icons/arrow-right.svg") center / contain no-repeat;
+}
 .question-actions .primary-button:disabled { background: #2d2c29; border-color: #2d2c29; color: #d5cec4; cursor: wait; }
 .card-stage.is-entering { animation: card-deal 400ms cubic-bezier(.2,.7,.2,1) both; }
 @keyframes card-deal { from { opacity: 0; transform: translate(12px, 18px) rotate(3deg); } to { opacity: 1; transform: translate(0, 0) rotate(0); } }
@@ -312,6 +341,14 @@ html:has(.series-guide[open]) { overflow: hidden; }
   .session-shell { padding-block: 16px; }
   .session-content { padding-block: 10px; }
   .card-stage { margin-block: 10px 24px; width: min(100%, 84vw, clamp(280px, 46svh, 302px)); }
+}
+@media (max-height: 760px) {
+  .session-content:has(.discussion-actions) { padding-block: 10px; }
+  .session-content:has(.discussion-actions) .card-stage { margin-block: 10px 24px; }
+  .session-content:has(.discussion-actions) .question-card-inner::before {
+    max-height: max(260px, 100svh - 268px);
+  }
+  .episode-links { margin-top: 12px; padding-top: 2px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; scroll-behavior: auto !important; transition: none !important; }
