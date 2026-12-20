@@ -102,6 +102,28 @@ for (const series of ['couples', 'us', 'online']) {
   });
 }
 
+test('invite URLs keep the series directory even without a trailing slash', async ({ page }) => {
+  await page.goto('/');
+  const links = await page.evaluate(async () => {
+    const { mountRoomInvite } = await import('/shared/room-invite.mjs');
+    function link(entry, path) {
+      history.replaceState(null, '', entry + '?private=yes#hidden');
+      const container = document.createElement('div');
+      container.innerHTML = '<div data-room-invite></div>';
+      mountRoomInvite(container, 'AB23CD', { path });
+      return container.querySelector('input').value;
+    }
+    return [
+      link('/couples', 'invite/'),
+      link('/nested/us/index.html', 'invite/'),
+      link('/nested/online/', 'invite/'),
+      link('/adults'),
+    ];
+  });
+  const expected = ['/couples/invite/', '/nested/us/invite/', '/nested/online/invite/', '/adults'];
+  expect(links).toEqual(expected.map(path => new URL(path + '?room=AB23CD', page.url()).href));
+});
+
 test('an invite forwards only a valid room code to its own series', async ({ page }) => {
   await page.goto('/us/invite/?room=ab23cd&api=untrusted#private');
   await expect(page).toHaveURL('/us/?room=AB23CD');
