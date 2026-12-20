@@ -1,0 +1,137 @@
+/* 「恋の相談室」だけ。余白と書体で手紙と回答を区別する。 */
+.live-consultation {
+  --consultation-muted: var(--header-ink, #65625e);
+  --consultation-text: #35332f;
+  --consultation-field: #f5f4f1;
+}
+.live-consultation .site-header .text-button { min-height: 44px; color: var(--consultation-muted); }
+.live-consultation .brand-live { color: var(--consultation-muted); }
+.live-consultation .selection-content {
+  padding: clamp(20px, 5svh, 58px) 0 max(28px, env(safe-area-inset-bottom));
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.live-consultation h1 {
+  margin: 0;
+  font-size: clamp(22px, 4vw, 28px);
+  line-height: 1.55;
+  text-wrap: balance;
+  outline: none;
+}
+.consultation-heading, .consultation-ref, .consultation-reply h2, .consultation-input label {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+.consultation-heading, .consultation-ref { align-items: center; margin: 0 0 24px; }
+.consultation-heading h1 { font-size: clamp(24px, 4vw, 30px); letter-spacing: .035em; }
+.consultation-heading .couples-art { width: 90px; height: 76px; }
+.live-consultation #main-question {
+  font: 400 clamp(16px, 2.6vw, 18px)/1.89 "Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif CJK JP", serif;
+  color: var(--consultation-text);
+  letter-spacing: .015em;
+  line-break: strict;
+  text-wrap: pretty;
+}
+.live-consultation #main-question p { margin: 0; }
+.live-consultation #main-question p + p { margin-top: .96em; }
+.consultation-ref { font-size: 14px; }
+.live-consultation main .text-button {
+  display: block;
+  margin: 14px auto 0;
+  min-height: 44px;
+  color: var(--consultation-muted);
+  font-size: 13px;
+}
+.live-consultation main .consultation-ref .text-button { margin: 0; text-decoration: underline; text-underline-offset: 4px; }
+.live-consultation main .text-button:hover { color: inherit; }
+.live-consultation .primary-button {
+  display: flex;
+  margin: 34px auto 0;
+  width: min(100%, 227px);
+  gap: 17px;
+  border-radius: 10px;
+  font-size: 16px;
+  padding: 10px 16px;
+}
+.live-consultation .primary-button::after {
+  content: "";
+  width: 20px;
+  height: 20px;
+  background: currentColor;
+  mask: url("../shared/icons/arrow-right.svg") center / contain no-repeat;
+}
+.live-consultation .selection-note { text-align: center; font-size: 13px; margin: 14px 0 0; color: var(--consultation-muted); }
+.live-consultation .online-resume-note { margin: 0 0 20px; }
+.consultation-stances { margin: 32px 0 0; padding: 0; min-width: 0; border: 0; }
+.consultation-stances legend, .consultation-input label { margin-bottom: 10px; padding: 0; font-size: 14px; font-weight: 700; }
+.consultation-stances label {
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 53px;
+  padding: 0 3px;
+  cursor: pointer;
+  border-top: 1px solid var(--line);
+}
+.consultation-stances label:last-child { border-bottom: 1px solid var(--line); }
+.consultation-stances input {
+  appearance: none;
+  margin: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--consultation-muted);
+  cursor: pointer;
+  color: inherit;
+}
+.consultation-stances input:checked { border-color: currentColor; background: radial-gradient(circle, currentColor 5px, transparent 5.5px); }
+.consultation-stances input:checked + span { font-weight: 700; }
+.consultation-input { margin-top: 30px; }
+.consultation-count { font-size: 12px; color: var(--consultation-muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.consultation-input textarea {
+  display: block;
+  width: 100%;
+  min-height: 122px;
+  padding: 13px 15px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: inherit;
+  background: var(--consultation-field);
+  font: 400 16px/1.78 var(--font-sans);
+  resize: vertical;
+  field-sizing: content;
+}
+.consultation-input textarea::placeholder { color: var(--consultation-muted); }
+.consultation-input textarea:focus { border-color: var(--consultation-muted); }
+.live-consultation :is(.consultation-input, .consultation-replies, .consultation-stances) + .primary-button { margin-top: 42px; }
+.consultation-reply { margin-top: 32px; }
+.consultation-reply + .consultation-reply { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
+.consultation-reply h2 { font-size: 16px; margin: 0; }
+.consultation-reply h2 span { font-size: 14px; font-weight: 400; color: var(--consultation-muted); flex: none; }
+.consultation-reply .couples-entry-text { color: var(--consultation-text); font-size: 16px; margin-top: 9px; }
+.consultation-guess { margin: 11px 0 0; color: var(--consultation-muted); font-size: 13px; }
+.consultation-wait { padding: 42px 0 0; text-align: center; }
+.consultation-wait .couples-art { height: 71px; margin: 0 auto 21px; }
+.consultation-wait p { margin: 0; }
+.consultation-wait p + p { margin-top: 9px; font-size: 14px; color: var(--consultation-muted); }
+@media (max-width: 640px) {
+  .live-consultation { padding-block: 15px 0; }
+  .live-consultation .selection-content { padding-top: 34px; }
+  .live-consultation .finish-suffix { display: none; }
+  .live-consultation .wordmark { font-size: 17px; }
+  .live-consultation .selection-note { font-size: 12px; }
+}
+@media (max-width: 359px) {
+  .live-consultation .wordmark { font-size: 15px; }
+  .live-consultation h1 { font-size: 20px; }
+  .consultation-heading .couples-art { width: 78px; height: 66px; }
+}
+@media (prefers-color-scheme: dark) {
+  .live-consultation { --consultation-text: #e6e5e1; --consultation-field: var(--surface); }
+}
+@media (forced-colors: active) {
+  .consultation-stances input { appearance: auto; }
+}

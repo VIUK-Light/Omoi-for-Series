@@ -397,17 +397,12 @@ html:has(.series-guide[open]) { overflow: hidden; }
 .online-tag.offline { background: none; border: 1px solid var(--line); color: #77716b; font-weight: 400; }
 .online-tag.stance-pro { background: #eef1fb; color: #2947ef; }
 .online-tag.stance-con { background: #2d2c29; color: #fff; }
-.online-tag.hit { background: var(--accent-soft); color: var(--accent); }
 .couples-players { list-style: none; margin: 18px 0 0; padding: 0; }
 .couples-players li { align-items: center; border-bottom: 1px solid var(--line); display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 2px; }
 .online-reason { display: grid; gap: 6px; margin-top: 16px; }
 .online-reason-label { color: #625c54; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 0; }
 .online-reason textarea { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: #272622; font-size: 16px; line-height: 1.6; min-height: 84px; padding: 10px 12px; resize: vertical; width: 100%; }
 .online-reason textarea:focus { border-color: #2947ef; outline: none; }
-.couples-form-block { display: grid; gap: 12px; margin-top: 16px; }
-.couples-form-block .online-reason-label { line-height: 1.5; }
-.couples-form-block .choice-card { min-height: 60px; padding: 12px 16px; }
-.couples-form-block .choice-mark { top: 50%; transform: translateY(-50%); }
 body[data-audience="couples"] .online-reason { gap: 10px; }
 .online-own-note > .online-reason-label { margin-bottom: 8px; }
 .couples-compare { display: grid; gap: 10px; list-style: none; margin: 10px 0 0; padding: 0; text-align: left; }
@@ -416,9 +411,7 @@ body[data-audience="couples"] .online-reason { gap: 10px; }
 .couples-entry-text { font-size: 15px; line-height: 1.8; margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
 .online-own-note { background: #f6f5f2; border: 1px solid var(--line); border-radius: 12px; margin-top: 18px; padding: 12px 14px; text-align: left; }
 .online-own-note .couples-entry-text { margin-top: 6px; }
-.online-deep { text-align: left; }
 .deep-question-text { font-size: clamp(22px, 5.6vw, 30px); line-height: 1.6; margin: 8px 0 0; text-align: left; }
-.online-deep .online-reason { margin-top: 20px; }
 .couples-recap { display: grid; gap: 18px; list-style: none; margin: 12px 0 0; padding: 0; text-align: left; }
 .couples-recap > li { border-top: 1px solid var(--line); padding-top: 16px; }
 .couples-recap > li:first-child { border-top: 0; padding-top: 0; }

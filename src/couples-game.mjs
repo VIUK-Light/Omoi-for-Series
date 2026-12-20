@@ -355,34 +355,26 @@ export function viewFor(room, playerId) {
       partnerName,
     };
   }
-  if (game.screen === 'revealed') {
+  // Both sides can revisit the published opinions throughout the follow-ups.
+  // Never include the current follow-up answers until both players have sent.
+  if (['revealed', 'deep-writing', 'deep-revealed'].includes(game.screen)) {
     const summary = roundSummary(room, game);
-    return {
+    const revealed = {
       ...view,
       entries: summary?.entries ?? [],
       predictions: summary?.predictions ?? [],
       partnerName,
     };
-  }
-  if (game.screen === 'deep-writing') {
+    if (game.screen === 'revealed') return revealed;
     const index = game.deepIndex;
+    const followUp = { ...revealed, deepIndex: index, deepTotal: game.deepTotal };
+    if (game.screen === 'deep-revealed') {
+      return { ...followUp, deepAnswers: summary?.deepAnswers[index] ?? [] };
+    }
     return {
-      ...view,
-      deepIndex: index,
-      deepTotal: game.deepTotal,
+      ...followUp,
       deepOwnAnswer: game.deepAnswers[index]?.[playerId] ?? null,
       deepPartnerSubmitted: Boolean(game.deepAnswers[index]?.[partnerId]),
-      partnerName,
-    };
-  }
-  if (game.screen === 'deep-revealed') {
-    const index = game.deepIndex;
-    return {
-      ...view,
-      deepIndex: index,
-      deepTotal: game.deepTotal,
-      deepAnswers: roundSummary(room, game)?.deepAnswers[index] ?? [],
-      partnerName,
     };
   }
   return view;
