@@ -2,11 +2,1137 @@
   "schemaVersion": 1,
   "series": "adults",
   "questions": {
+    "adults-closeness-lite-l1-001": {
+      "sourceSha256": "3054c9bf0ad3105df69f1b199c9c2bfbb4f43022b1b080d72417011c365436de",
+      "text": {
+        "mobile": "エッチのあと、\nくっついてたい？\nちょっと離れたい？",
+        "desktop": "エッチのあと、\nくっついてたい？\nちょっと離れたい？"
+      },
+      "followUp": {
+        "mobile": "相手が即寝したら、\n正直どう思う？",
+        "desktop": "相手が即寝したら、\n正直どう思う？"
+      }
+    },
+    "adults-communication-lite-l1-002": {
+      "sourceSha256": "cff129b14f5e0cb743230b429ec39758d5c1a2e6709b320342f66a8d26e90352",
+      "text": {
+        "mobile": "エッチな本音を話すなら\nベッドの中？\n夜中のメッセージ？",
+        "desktop": "エッチな本音を話すなら\nベッドの中？\n夜中のメッセージ？"
+      },
+      "followUp": {
+        "mobile": "口では言えないけど\n文字なら送れそうな\nひと言は？",
+        "desktop": "口では言えないけど\n文字なら送れそうな\nひと言は？"
+      }
+    },
+    "adults-body-lite-l1-003": {
+      "sourceSha256": "05efdc3a36b1e45b60991769394f9ae644b00f5bff9a01550cd56b06d2f2bc99",
+      "text": {
+        "mobile": "裸になるとき、\n部屋の明かりは\nどれくらいが好き？",
+        "desktop": "裸になるとき、\n部屋の明かりは\nどれくらいが好き？"
+      },
+      "followUp": {
+        "mobile": "相手の顔がよく見えると\n燃える？ 照れる？",
+        "desktop": "相手の顔がよく見えると\n燃える？ 照れる？"
+      }
+    },
+    "adults-affection-lite-l1-004": {
+      "sourceSha256": "345f7e6bbe37073a73d93ae18f24f05ce78770280366834d7970c3feac12f2d4",
+      "text": {
+        "mobile": "エッチの最中に\n「好き」って言われたら\n素直に信じる？",
+        "desktop": "エッチの最中に\n「好き」って言われたら\n素直に信じる？"
+      },
+      "followUp": {
+        "mobile": "ベッドを出たあとに\n聞けたらうれしい\nひと言は？",
+        "desktop": "ベッドを出たあとに\n聞けたらうれしい\nひと言は？"
+      }
+    },
+    "adults-boundaries-lite-l1-005": {
+      "sourceSha256": "c456686da62ca8ac4b68aefd97930562f34281cb53c57278c3b6c795e42ef148",
+      "text": {
+        "mobile": "ベッドの中だけの\n呼び名ってアリ？",
+        "desktop": "ベッドの中だけの\n呼び名ってアリ？"
+      },
+      "followUp": {
+        "mobile": "いつもと違う呼び方で\nドキッとするのは\nどんなとき？",
+        "desktop": "いつもと違う呼び方で\nドキッとするのは\nどんなとき？"
+      }
+    },
+    "adults-privacy-lite-l1-006": {
+      "sourceSha256": "1620a2db9f2af3a89b416ec175650dbf29527b0b1f8ab30b1659a8daa7d465c0",
+      "text": {
+        "mobile": "ふたりのエッチな写真、\nスマホに残すのって\nどこまでアリ？",
+        "desktop": "ふたりのエッチな写真、\nスマホに残すのって\nどこまでアリ？"
+      },
+      "followUp": {
+        "mobile": "「撮ったらすぐ消す」\nって約束なら、\n答えは変わる？",
+        "desktop": "「撮ったらすぐ消す」\nって約束なら、\n答えは変わる？"
+      }
+    },
+    "adults-consent-lite-l1-007": {
+      "sourceSha256": "1df6d22937240bad6439587f1f25d2ca0dd5d47bee67c752e823fc1039eb2c59",
+      "text": {
+        "mobile": "キスの前に\n「していい？」って\n聞かれるの、好き？",
+        "desktop": "キスの前に\n「していい？」って\n聞かれるの、好き？"
+      },
+      "followUp": {
+        "mobile": "まだ迷ってるとき、\nどんな返事なら\n口に出せそう？",
+        "desktop": "まだ迷ってるとき、\nどんな返事なら\n口に出せそう？"
+      }
+    },
+    "adults-pace-lite-l1-008": {
+      "sourceSha256": "f1ee553ff097ce68820808a18dc3e11d888c576a6da93e656b60d14bd8ccc545",
+      "text": {
+        "mobile": "エッチした翌朝、\nもう一回誘われたら\nどんな気分？",
+        "desktop": "エッチした翌朝、\nもう一回誘われたら\nどんな気分？"
+      },
+      "followUp": {
+        "mobile": "寝起きのキスの前に\nこれだけは済ませたい\nってこと、ある？",
+        "desktop": "寝起きのキスの前に\nこれだけは済ませたい\nってこと、ある？"
+      }
+    },
+    "adults-affection-lite-l2-001": {
+      "sourceSha256": "cf276dd298ade7c9f5a00af3833dc37b670c5a38493332a0e0edccac170089ef",
+      "text": {
+        "mobile": "触れ合ってなくても\n「今の、エロいな」\nって思うしぐさは？",
+        "desktop": "触れ合ってなくても\n「今の、エロいな」\nって思うしぐさは？"
+      },
+      "followUp": {
+        "mobile": "自分がちょっと\n色気を出したいとき、\nついやることは？",
+        "desktop": "自分がちょっと\n色気を出したいとき、\nついやることは？"
+      }
+    },
+    "adults-communication-lite-l2-002": {
+      "sourceSha256": "3a519c964d172143b3d2834d440d67452f77f5a1f7540ee9ca29da68cdc1aae6",
+      "text": {
+        "mobile": "エッチに誘われて、\n一瞬で冷める\n言い方ってある？",
+        "desktop": "エッチに誘われて、\n一瞬で冷める\n言い方ってある？"
+      },
+      "followUp": {
+        "mobile": "逆に、どんな誘い方なら\nグッとくる？",
+        "desktop": "逆に、どんな誘い方なら\nグッとくる？"
+      }
+    },
+    "adults-body-lite-l2-003": {
+      "sourceSha256": "9e93892bceb8570f0f276a95eea3ece2e68a2541d01a99e6337f288678af180f",
+      "text": {
+        "mobile": "裸になったとき、\nどこを褒められたら\nニヤける？",
+        "desktop": "裸になったとき、\nどこを褒められたら\nニヤける？"
+      },
+      "followUp": {
+        "mobile": "褒め言葉でも\n「そこは触れないで」\nって思うのは？",
+        "desktop": "褒め言葉でも\n「そこは触れないで」\nって思うのは？"
+      }
+    },
+    "adults-boundaries-lite-l2-004": {
+      "sourceSha256": "52598273d4194a5ab6f2f131d23f54cfd9024209a7f1793c09b8104685a83a10",
+      "text": {
+        "mobile": "人前でのキス、\nどこまでなら平気？",
+        "desktop": "人前でのキス、\nどこまでなら平気？"
+      },
+      "followUp": {
+        "mobile": "誰かに見られそうな\nドキドキもアリ？",
+        "desktop": "誰かに見られそうな\nドキドキもアリ？"
+      }
+    },
+    "adults-privacy-lite-l2-005": {
+      "sourceSha256": "ef12f2aca29eb9ebf33230a03af5293338c96b492cef397186616deb11d44054",
+      "text": {
+        "mobile": "ひとりエッチの話、\n相手に聞かれたら\nどこまで話せる？",
+        "desktop": "ひとりエッチの話、\n相手に聞かれたら\nどこまで話せる？"
+      },
+      "followUp": {
+        "mobile": "逆に相手の\nひとりエッチの話、\n何を聞いてみたい？",
+        "desktop": "逆に相手の\nひとりエッチの話、\n何を聞いてみたい？"
+      }
+    },
+    "adults-pace-lite-l2-006": {
+      "sourceSha256": "359747d45964257ba6ae35dc29c45d009bb5fe89dba0fdb2a1d4fe3e973bbef6",
+      "text": {
+        "mobile": "初デートで\nセックスしたくなるのは\nどんなとき？",
+        "desktop": "初デートで\nセックスしたくなるのは\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "その日にあえて\nキスで止めとくなら、\nどんな理由？",
+        "desktop": "その日にあえて\nキスで止めとくなら、\nどんな理由？"
+      }
+    },
+    "adults-consent-lite-l2-007": {
+      "sourceSha256": "53a41700a7dac8b0c13ce6b310686e0d2b711c835bacb96a40dda40d66c38ad5",
+      "text": {
+        "mobile": "エッチを断ったあとも\n抱きしめてほしい？",
+        "desktop": "エッチを断ったあとも\n抱きしめてほしい？"
+      },
+      "followUp": {
+        "mobile": "自分が断られたら、\n本音では何て\n言いたくなりそう？",
+        "desktop": "自分が断られたら、\n本音では何て\n言いたくなりそう？"
+      }
+    },
+    "adults-expectations-lite-l2-008": {
+      "sourceSha256": "002fc3be4c92385827421dfc9c5181cb2c98b4335a43808d6ad77f9c5a08fd7d",
+      "text": {
+        "mobile": "「付き合おう」って、\nエッチする前に\n聞きたい？",
+        "desktop": "「付き合おう」って、\nエッチする前に聞きたい？"
+      },
+      "followUp": {
+        "mobile": "身体の相性を\n確かめてから決めたい\n気持ちもある？",
+        "desktop": "身体の相性を\n確かめてから決めたい\n気持ちもある？"
+      }
+    },
+    "adults-communication-lite-l3-001": {
+      "sourceSha256": "5c3ec84489a936135fd3ac1bc91e8e9b01bb6707b284554d51ead5cd3a9f6374",
+      "text": {
+        "mobile": "相手がベッドで\n急に無口になったら\n何を考えちゃう？",
+        "desktop": "相手がベッドで\n急に無口になったら\n何を考えちゃう？"
+      },
+      "followUp": {
+        "mobile": "自分が黙っちゃうのは\nどんなとき？",
+        "desktop": "自分が黙っちゃうのは\nどんなとき？"
+      }
+    },
+    "adults-body-lite-l3-002": {
+      "sourceSha256": "fbb7249e9ff6d42c05ac6c17aae58a731655b452e8eb05d9b51d45f3b135dda9",
+      "text": {
+        "mobile": "「今日は裸を\n見せたくない」って日、\n何が気になる？",
+        "desktop": "「今日は裸を\n見せたくない」って日、\n何が気になる？"
+      },
+      "followUp": {
+        "mobile": "服を着たまま\nイチャイチャするなら\nどんなのが好き？",
+        "desktop": "服を着たまま\nイチャイチャするなら\nどんなのが好き？"
+      }
+    },
+    "adults-boundaries-lite-l3-003": {
+      "sourceSha256": "9d0ac0fc22329b7541ae050cfd47cffe3d43e44a87721383b57d0eadfa241466",
+      "text": {
+        "mobile": "前は好きだった触り方が\n今日はイマイチ。\nその場で言える？",
+        "desktop": "前は好きだった触り方が\n今日はイマイチ。\nその場で言える？"
+      },
+      "followUp": {
+        "mobile": "「前はよかったのに」\nって返されたら\n何て言う？",
+        "desktop": "「前はよかったのに」\nって返されたら何て言う？"
+      }
+    },
+    "adults-privacy-lite-l3-004": {
+      "sourceSha256": "42448c50ac32c00fa6c461e2c73bbff26edce93181bcec265c3d00ae3f4df35a",
+      "text": {
+        "mobile": "友達にセックスの\n相談をするとしたら、\nどこまで話す？",
+        "desktop": "友達にセックスの\n相談をするとしたら、\nどこまで話す？"
+      },
+      "followUp": {
+        "mobile": "自分のベッドでの癖を\n相手が友達に話したら\nどんな気分？",
+        "desktop": "自分のベッドでの癖を\n相手が友達に話したら\nどんな気分？"
+      }
+    },
+    "adults-pace-lite-l3-005": {
+      "sourceSha256": "c29d692f3cd27130d8cc289fd9f3ef0b15e6d74ba50e1b7645334262f812583b",
+      "text": {
+        "mobile": "疲れてるときほど\nムラムラする？\n性欲なくなる？",
+        "desktop": "疲れてるときほど\nムラムラする？\n性欲なくなる？"
+      },
+      "followUp": {
+        "mobile": "クタクタの夜に\nちょうどいい\nイチャつき方は？",
+        "desktop": "クタクタの夜に\nちょうどいい\nイチャつき方は？"
+      }
+    },
+    "adults-affection-lite-l3-006": {
+      "sourceSha256": "74a255766d852c86ac51464e43f94d852f71f170b3f39620b327bd44b058d9a7",
+      "text": {
+        "mobile": "「かわいい」と\n「エロい」、\nベッドで言われて\nうれしいのは？",
+        "desktop": "「かわいい」と\n「エロい」、\nベッドで言われて\nうれしいのは？"
+      },
+      "followUp": {
+        "mobile": "普段は見せない\nベッドの中だけの\n自分ってどんな感じ？",
+        "desktop": "普段は見せない\nベッドの中だけの\n自分ってどんな感じ？"
+      }
+    },
+    "adults-expectations-lite-l3-007": {
+      "sourceSha256": "6693e7570ece2d2aaee3fc65b46c7f93d7af4bcd4bc11c8c3cae549996b81bbb",
+      "text": {
+        "mobile": "「週に何回してる？」\nって聞かれたら、\nちょっと見栄を張る？",
+        "desktop": "「週に何回してる？」\nって聞かれたら、\nちょっと見栄を張る？"
+      },
+      "followUp": {
+        "mobile": "他のカップルの\nベッド事情、ひとつだけ\n聞けるなら何を聞く？",
+        "desktop": "他のカップルの\nベッド事情、ひとつだけ\n聞けるなら何を聞く？"
+      }
+    },
+    "adults-consent-lite-l3-008": {
+      "sourceSha256": "74f44a556a63233fdbbc1cc62b223902d1b319da500fa214676b82d84074f6dd",
+      "text": {
+        "mobile": "「今夜しよ」って\n朝から誘われると、\nワクワクする？\nプレッシャーになる？",
+        "desktop": "「今夜しよ」って\n朝から誘われると、\nワクワクする？\nプレッシャーになる？"
+      },
+      "followUp": {
+        "mobile": "夜までに送ってほしい\nメッセージはある？",
+        "desktop": "夜までに送ってほしい\nメッセージはある？"
+      }
+    },
+    "adults-closeness-lite-l4-001": {
+      "sourceSha256": "393b8cdb377ad1214a357ec3bb0a762fc42cd667932d729557b190118a75e00b",
+      "text": {
+        "mobile": "セックスのあと、\n相手がすぐスマホを\n見始めたらどう思う？",
+        "desktop": "セックスのあと、\n相手がすぐスマホを\n見始めたらどう思う？"
+      },
+      "followUp": {
+        "mobile": "エッチのあとに\nふたりで話したくなる\nことって何？",
+        "desktop": "エッチのあとに\nふたりで話したくなる\nことって何？"
+      }
+    },
+    "adults-communication-lite-l4-002": {
+      "sourceSha256": "6dade0c6d4b4630cc335ea63f206d1d6483f6122d19fcc52107a9fe6246b778c",
+      "text": {
+        "mobile": "「今日、したいのかな」\nって勘違いしそうな\n相手の行動は？",
+        "desktop": "「今日、したいのかな」\nって勘違いしそうな\n相手の行動は？"
+      },
+      "followUp": {
+        "mobile": "逆に、誘ってると\n誤解されたくない\n甘え方はある？",
+        "desktop": "逆に、誘ってると\n誤解されたくない\n甘え方はある？"
+      }
+    },
+    "adults-body-lite-l4-003": {
+      "sourceSha256": "508136eab3288c27cc59325a407c96434056275a4abecaa3e4b317004d905c4f",
+      "text": {
+        "mobile": "歳を重ねた自分の\nどこに色気が出たら\nうれしい？",
+        "desktop": "歳を重ねた自分の\nどこに色気が出たら\nうれしい？"
+      },
+      "followUp": {
+        "mobile": "相手が歳を取っても\n変わらずドキッと\nしそうなのは何？",
+        "desktop": "相手が歳を取っても\n変わらずドキッと\nしそうなのは何？"
+      }
+    },
+    "adults-boundaries-lite-l4-004": {
+      "sourceSha256": "74a4a72749c73c1a893f0d5248984fd77e0c89734029759135e14e1e2ef27419",
+      "text": {
+        "mobile": "一緒にお風呂に入るのと\n一緒に裸で寝るの、\nどっちが照れる？",
+        "desktop": "一緒にお風呂に入るのと\n一緒に裸で寝るの、\nどっちが照れる？"
+      },
+      "followUp": {
+        "mobile": "いくら仲良くなっても\nお風呂で見られたくない\nことってある？",
+        "desktop": "いくら仲良くなっても\nお風呂で見られたくない\nことってある？"
+      }
+    },
+    "adults-expectations-lite-l4-005": {
+      "sourceSha256": "9d900025cf79af1e71fc478348bd2db8dc9fcb648e623155da63c2dbfba2a637",
+      "text": {
+        "mobile": "セフレと恋人の境目、\nエッチ以外の\nどこに出ると思う？",
+        "desktop": "セフレと恋人の境目、\nエッチ以外の\nどこに出ると思う？"
+      },
+      "followUp": {
+        "mobile": "セフレと朝まで\n抱き合って寝るのって\nアリだと思う？",
+        "desktop": "セフレと朝まで\n抱き合って寝るのって\nアリだと思う？"
+      }
+    },
+    "adults-privacy-lite-l4-006": {
+      "sourceSha256": "8f960bb0401a36de6a5cf1e697bb499e5c09e9889b52f7b2ec856b1651d820ce",
+      "text": {
+        "mobile": "別れた相手との\nエッチなやりとり、\n読み返したくなる？",
+        "desktop": "別れた相手との\nエッチなやりとり、\n読み返したくなる？"
+      },
+      "followUp": {
+        "mobile": "自分が送ったものは\nいつ消してほしい？",
+        "desktop": "自分が送ったものは\nいつ消してほしい？"
+      }
+    },
+    "adults-pace-lite-l4-007": {
+      "sourceSha256": "5e1cf0ff0beb0ec4447ee9f26782f70830bda9fd7987fa383f7ae5b46ef5b9c3",
+      "text": {
+        "mobile": "いつもと違う場所で\nエッチするなら、\nどこがいい？",
+        "desktop": "いつもと違う場所で\nエッチするなら、\nどこがいい？"
+      },
+      "followUp": {
+        "mobile": "その場所だと、\n普段と違うどんな自分が\n出てきそう？",
+        "desktop": "その場所だと、\n普段と違うどんな自分が\n出てきそう？"
+      }
+    },
+    "adults-affection-lite-l4-008": {
+      "sourceSha256": "524957c09bb743576d32fec5a6dd8ff0f25daf24213f58a6fb6cb70cd9989971",
+      "text": {
+        "mobile": "エッチのあとに\n「また会いたい」って\n自分から言える？",
+        "desktop": "エッチのあとに\n「また会いたい」って\n自分から言える？"
+      },
+      "followUp": {
+        "mobile": "次の約束が\n夜ばっかりだったら\nどう思う？",
+        "desktop": "次の約束が\n夜ばっかりだったら\nどう思う？"
+      }
+    },
+    "adults-sexual-values-deep-l1-001": {
+      "sourceSha256": "ec034d273e30d7da4b4909373b6b61ab5b1280ec398fbfbdaaed1f5e33ac5e93",
+      "text": {
+        "mobile": "「セックスの相性が\nいいな」って感じる\n決め手は何？",
+        "desktop": "「セックスの相性が\nいいな」って感じる\n決め手は何？"
+      },
+      "followUp": {
+        "mobile": "どれだけ気持ちよくても\nこれが合わなきゃ\n無理ってことは？",
+        "desktop": "どれだけ気持ちよくても\nこれが合わなきゃ\n無理ってことは？"
+      }
+    },
+    "adults-body-image-deep-l1-002": {
+      "sourceSha256": "eb4d6242a3a3da1b0f2024066b516fcdde9e2738cb11ec03dda75f48506911d1",
+      "text": {
+        "mobile": "ベッドで\n「もっと見せて」って\n言われたら、\nどこまで見せられる？",
+        "desktop": "ベッドで\n「もっと見せて」って\n言われたら、\nどこまで見せられる？"
+      },
+      "followUp": {
+        "mobile": "相手のどんな視線に\n一番ドキッとする？",
+        "desktop": "相手のどんな視線に\n一番ドキッとする？"
+      }
+    },
+    "adults-consent-deep-l1-003": {
+      "sourceSha256": "6e1b814ad27f556a561b7f47811ac36b97e5f7a08c5fe716028d991086b11017",
+      "text": {
+        "mobile": "したくない夜、\n「眠い」と\n「今日はしたくない」、\n口に出しやすいのは？",
+        "desktop": "したくない夜、\n「眠い」と\n「今日はしたくない」、\n口に出しやすいのは？"
+      },
+      "followUp": {
+        "mobile": "断る理由を聞かれたら\nどこまで答えたい？",
+        "desktop": "断る理由を聞かれたら\nどこまで答えたい？"
+      }
+    },
+    "adults-boundaries-deep-l1-004": {
+      "sourceSha256": "eff7b00c319d860f7d54045c517b0d9e41cf9d067899d9897bc68af6c6cdd530",
+      "text": {
+        "mobile": "昔のセックスの話で\n「そこは聞かないで」\nって思うのは何？",
+        "desktop": "昔のセックスの話で\n「そこは聞かないで」\nって思うのは何？"
+      },
+      "followUp": {
+        "mobile": "自分は答えたくないけど\n相手には聞きたいのは？",
+        "desktop": "自分は答えたくないけど\n相手には聞きたいのは？"
+      }
+    },
+    "adults-sexual-values-deep-l1-005": {
+      "sourceSha256": "69eacf2f9f7a842bd6614d8d1a670a962c563256afb2fda18a5e7c8673486db8",
+      "text": {
+        "mobile": "相手の経験人数って、\n正直、気になる？",
+        "desktop": "相手の経験人数って、\n正直、気になる？"
+      },
+      "followUp": {
+        "mobile": "経験人数が多い人って\nやっぱりエッチも\nうまいと思う？",
+        "desktop": "経験人数が多い人って\nやっぱりエッチも\nうまいと思う？"
+      }
+    },
+    "adults-desire-deep-l1-006": {
+      "sourceSha256": "534d1249d5a94f44099f785f6ad6e3f47f99bd150bb08b292f9ca053111e6d02",
+      "text": {
+        "mobile": "ムラムラしてるとき、\n自分から誘う派？\n誘わせる派？",
+        "desktop": "ムラムラしてるとき、\n自分から誘う派？\n誘わせる派？"
+      },
+      "followUp": {
+        "mobile": "今ここで誘うなら、\n何て言う？",
+        "desktop": "今ここで誘うなら、\n何て言う？"
+      }
+    },
+    "adults-communication-deep-l1-007": {
+      "sourceSha256": "7ef99f3deb1d68267734a693d801b57a627e268416c2ea39d5776836cb8b1a85",
+      "text": {
+        "mobile": "やったことないプレイ、\n「初めて」って\n素直に言える？",
+        "desktop": "やったことないプレイ、\n「初めて」って\n素直に言える？"
+      },
+      "followUp": {
+        "mobile": "相手も初めてだったら\n気が楽？ 余計に緊張？",
+        "desktop": "相手も初めてだったら\n気が楽？ 余計に緊張？"
+      }
+    },
+    "adults-privacy-deep-l1-008": {
+      "sourceSha256": "d28f90d09161c1a4f8f9ffbd978bb5764b6fc61da46b7bc39d380a3fef95dc17",
+      "text": {
+        "mobile": "相手からいきなり\n裸の写真が届いたら、\nうれしい？ 困る？",
+        "desktop": "相手からいきなり\n裸の写真が届いたら、\nうれしい？ 困る？"
+      },
+      "followUp": {
+        "mobile": "写真を送る前に\n何て聞いてほしい？",
+        "desktop": "写真を送る前に\n何て聞いてほしい？"
+      }
+    },
+    "adults-desire-deep-l2-001": {
+      "sourceSha256": "dcdb3b644d8ad3490c70304c61b1a99626da2a5f57be990eda4c0316ea8e96f6",
+      "text": {
+        "mobile": "自分は週に１回で十分。\n相手は毎日したい。\nどう折り合いをつける？",
+        "desktop": "自分は週に１回で十分。\n相手は毎日したい。\nどう折り合いをつける？"
+      },
+      "followUp": {
+        "mobile": "逆の立場になったら、\n一番つらいのは何？",
+        "desktop": "逆の立場になったら、\n一番つらいのは何？"
+      }
+    },
+    "adults-body-image-deep-l2-002": {
+      "sourceSha256": "81963b92ce5be58eefe38712b6ef0809586fe7408dd8424349ca923d00588f76",
+      "text": {
+        "mobile": "セックス中、\n自分のお腹やお尻が\n揺れるの、気になる？",
+        "desktop": "セックス中、\n自分のお腹やお尻が\n揺れるの、気になる？"
+      },
+      "followUp": {
+        "mobile": "「そこが好き」って\n言われたら、安心する？\n余計に意識しちゃう？",
+        "desktop": "「そこが好き」って\n言われたら、安心する？\n余計に意識しちゃう？"
+      }
+    },
+    "adults-consent-deep-l2-003": {
+      "sourceSha256": "c5256565b9504726343297ec6958c1a2547e864a8d5e1fb7045ccc223b453133",
+      "text": {
+        "mobile": "セックスの途中で\n気分が変わったら、\n「やっぱりやめたい」\nって言える？",
+        "desktop": "セックスの途中で\n気分が変わったら、\n「やっぱりやめたい」\nって言える？"
+      },
+      "followUp": {
+        "mobile": "やめたあと、\nどんなひと言に\nホッとする？",
+        "desktop": "やめたあと、\nどんなひと言に\nホッとする？"
+      }
+    },
+    "adults-boundaries-deep-l2-004": {
+      "sourceSha256": "f709c32ae7a21a83371443293651aaf824436118f184cdf0e53ad15667c572ea",
+      "text": {
+        "mobile": "ベッドで痛くても\nつい「大丈夫」って\n言っちゃいそう？",
+        "desktop": "ベッドで痛くても\nつい「大丈夫」って\n言っちゃいそう？"
+      },
+      "followUp": {
+        "mobile": "声が出せないときの\nストップの合図、\nふたりなら何にする？",
+        "desktop": "声が出せないときの\nストップの合図、\nふたりなら何にする？"
+      }
+    },
+    "adults-sexual-values-deep-l2-005": {
+      "sourceSha256": "fb87ff27433dba21b0542b1c67fc2abe2e8cc503021eac1edbc328ac85e05adc",
+      "text": {
+        "mobile": "好きな人との\nイマイチなエッチと、\nセフレとの\n最高のエッチ。\n忘れられないのは？",
+        "desktop": "好きな人との\nイマイチなエッチと、\nセフレとの\n最高のエッチ。\n忘れられないのは？"
+      },
+      "followUp": {
+        "mobile": "身体の相性だけで\n恋に落ちることって\nあると思う？",
+        "desktop": "身体の相性だけで\n恋に落ちることって\nあると思う？"
+      }
+    },
+    "adults-communication-deep-l2-006": {
+      "sourceSha256": "ac9da4ecc580b2e2a3360146009c5f1fa766410ba9d0121f46731045f4f6b826",
+      "text": {
+        "mobile": "エッチのダメ出し、\nするなら最中？\n終わってから？",
+        "desktop": "エッチのダメ出し、\nするなら最中？\n終わってから？"
+      },
+      "followUp": {
+        "mobile": "「そこじゃない」って\n言われるのと、\n手を誘導されるの、\nどっちがいい？",
+        "desktop": "「そこじゃない」って\n言われるのと、\n手を誘導されるの、\nどっちがいい？"
+      }
+    },
+    "adults-privacy-deep-l2-007": {
+      "sourceSha256": "3588ec035d3f751cde0ece49a932002a710004cef2b7b22bc998fba51778da48",
+      "text": {
+        "mobile": "ふたりのセックスを\n相手が匿名でSNSに\n書いてたらどう思う？",
+        "desktop": "ふたりのセックスを\n相手が匿名でSNSに\n書いてたらどう思う？"
+      },
+      "followUp": {
+        "mobile": "「最高だった」って\n褒めてる投稿なら\n気持ちは変わる？",
+        "desktop": "「最高だった」って\n褒めてる投稿なら\n気持ちは変わる？"
+      }
+    },
+    "adults-sexual-health-deep-l2-008": {
+      "sourceSha256": "86d411babb195a4ce507d68aaae6f88d1af6c3a8b16be5be452f2f4cb485815a",
+      "text": {
+        "mobile": "セックスの前に\n「最後に性感染症の\n検査をしたのはいつ？」\nって聞ける？",
+        "desktop": "セックスの前に\n「最後に性感染症の\n検査をしたのはいつ？」\nって聞ける？"
+      },
+      "followUp": {
+        "mobile": "「信用してないの？」\nって返されたら\n本音ではどう思う？",
+        "desktop": "「信用してないの？」\nって返されたら\n本音ではどう思う？"
+      }
+    },
+    "adults-desire-deep-l3-001": {
+      "sourceSha256": "5090088b26d7a65a6ebdb329533db4a29beb359af96ace13bf26c4a4981eb013",
+      "text": {
+        "mobile": "セックスよりも\nひとりで済ませたいのは\nどんなとき？",
+        "desktop": "セックスよりも\nひとりで済ませたいのは\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "誘いを断られた夜、\n相手がひとりで\nしてたらどう思う？",
+        "desktop": "誘いを断られた夜、\n相手がひとりで\nしてたらどう思う？"
+      }
+    },
+    "adults-consent-deep-l3-002": {
+      "sourceSha256": "dc8d94884e83ca4547189274957827685d90e73722a0f5cc98eee04f7533be6e",
+      "text": {
+        "mobile": "セックスに誘ったら\n「嫌じゃないよ」って\n返ってきた。\n自分ならどうする？",
+        "desktop": "セックスに誘ったら\n「嫌じゃないよ」って\n返ってきた。\n自分ならどうする？"
+      },
+      "followUp": {
+        "mobile": "相手が本当にしたいか\n確かめるなら、\n何て聞く？",
+        "desktop": "相手が本当にしたいか\n確かめるなら、\n何て聞く？"
+      }
+    },
+    "adults-sexual-values-deep-l3-003": {
+      "sourceSha256": "9f836d393993b079a05118fde0d1f9e39b3c95e8590c9087e1a7e35c1f5c9565",
+      "text": {
+        "mobile": "セックスって、\nふたりともイかないと\n物足りない？",
+        "desktop": "セックスって、\nふたりともイかないと\n物足りない？"
+      },
+      "followUp": {
+        "mobile": "イけなくても\n「最高だった」って\n思えるのはどんな夜？",
+        "desktop": "イけなくても\n「最高だった」って\n思えるのはどんな夜？"
+      }
+    },
+    "adults-body-image-deep-l3-004": {
+      "sourceSha256": "d2d5b398ff63260e830d7eebaf09bd408b14dad633419384f2589362fdb7f65d",
+      "text": {
+        "mobile": "したいのに、\n濡れない。勃たない。\n相手に誤解されたくない\nことって何？",
+        "desktop": "したいのに、\n濡れない。勃たない。\n相手に誤解されたくない\nことって何？"
+      },
+      "followUp": {
+        "mobile": "そんなとき、\n触れててほしい？\nそっとしてほしい？",
+        "desktop": "そんなとき、\n触れててほしい？\nそっとしてほしい？"
+      }
+    },
+    "adults-communication-deep-l3-005": {
+      "sourceSha256": "a4524e0bbeece633ffc72b2ded16c451e19430a56c06f3a6f9f9cc0555bf2368",
+      "text": {
+        "mobile": "相手が自信満々の\nテク、実は微妙。\n何て言う？",
+        "desktop": "相手が自信満々の\nテク、実は微妙。\n何て言う？"
+      },
+      "followUp": {
+        "mobile": "逆に、自分が\nうまいと思ってるのは\nどんなこと？",
+        "desktop": "逆に、自分が\nうまいと思ってるのは\nどんなこと？"
+      }
+    },
+    "adults-boundaries-deep-l3-006": {
+      "sourceSha256": "7f84fb61eaa9069d776f4e8511931cff030f3e7beaea8d27d74430b4cbfa8f10",
+      "text": {
+        "mobile": "前はナシだったのに\n今ならアリかもって\n思うプレイはある？",
+        "desktop": "前はナシだったのに\n今ならアリかもって\n思うプレイはある？"
+      },
+      "followUp": {
+        "mobile": "どんな相手となら\n試してみたくなる？",
+        "desktop": "どんな相手となら\n試してみたくなる？"
+      }
+    },
+    "adults-sexual-health-deep-l3-007": {
+      "sourceSha256": "9efc21cec0b3fa7f78684059dc14e7e3f3a3e4d8a02a871eca53b86bfa4fac3e",
+      "text": {
+        "mobile": "ゴムを用意するのって、\nどっちの役目だと\n思ってる？",
+        "desktop": "ゴムを用意するのって、\nどっちの役目だと\n思ってる？"
+      },
+      "followUp": {
+        "mobile": "いざってときに\nゴムがなかったら、\nその夜はどうする？",
+        "desktop": "いざってときに\nゴムがなかったら、\nその夜はどうする？"
+      }
+    },
+    "adults-expectations-deep-l3-008": {
+      "sourceSha256": "07cfb5b7c597e66460d1ab807329b7f179015baeca836393e0e20886d8729be6",
+      "text": {
+        "mobile": "キスもハグもあるけど\nセックスはずっとない。\n恋人としてやってける？",
+        "desktop": "キスもハグもあるけど\nセックスはずっとない。\n恋人としてやってける？"
+      },
+      "followUp": {
+        "mobile": "一番恋しくなるのは\n快感？ それとも\n求められる感じ？",
+        "desktop": "一番恋しくなるのは\n快感？ それとも\n求められる感じ？"
+      }
+    },
+    "adults-sexual-values-deep-l4-001": {
+      "sourceSha256": "5098ca7680c38d75c029ad9c073bfe5b2d34cc811528347591a4868d794bd4da",
+      "text": {
+        "mobile": "好きな人にこそ\n隠したくなるのは、\n性欲の強さ？ 弱さ？",
+        "desktop": "好きな人にこそ\n隠したくなるのは、\n性欲の強さ？ 弱さ？"
+      },
+      "followUp": {
+        "mobile": "素の自分を見せたら\nどんなふうに\n思われそう？",
+        "desktop": "素の自分を見せたら\nどんなふうに思われそう？"
+      }
+    },
+    "adults-consent-deep-l4-002": {
+      "sourceSha256": "b5d0c6b4eedf8e6025ac2c75189508de398063962b5060a232ada7f8cf53cd23",
+      "text": {
+        "mobile": "「好きならできるよね」\nって迫られたら、\nどんな気持ちになる？",
+        "desktop": "「好きならできるよね」\nって迫られたら、\nどんな気持ちになる？"
+      },
+      "followUp": {
+        "mobile": "断って相手が不機嫌に\nなったら、その場を\nどう切り上げたい？",
+        "desktop": "断って相手が不機嫌に\nなったら、その場を\nどう切り上げたい？"
+      }
+    },
+    "adults-desire-deep-l4-003": {
+      "sourceSha256": "59d299660e56bc446e9feaf92d616045f9fa62887ef5c304550fc3a6a1d4491c",
+      "text": {
+        "mobile": "ぶっちゃけ、\n好きな人とでも\nただヤりたいだけの\n夜ってある？",
+        "desktop": "ぶっちゃけ、\n好きな人とでも\nただヤりたいだけの\n夜ってある？"
+      },
+      "followUp": {
+        "mobile": "相手の「したい」が\n性欲だけだったら、\nどう感じる？",
+        "desktop": "相手の「したい」が\n性欲だけだったら、\nどう感じる？"
+      }
+    },
+    "adults-body-image-deep-l4-004": {
+      "sourceSha256": "1ee9049d4da2fef66466a59276de7a2abde56da906fa944a11cf9fb9cfe1a4c2",
+      "text": {
+        "mobile": "AVに出てくる身体と\n自分の裸を\n比べちゃうことある？",
+        "desktop": "AVに出てくる身体と\n自分の裸を\n比べちゃうことある？"
+      },
+      "followUp": {
+        "mobile": "AVを見て\n「これ、現実じゃ無理」\nって思うのは何？",
+        "desktop": "AVを見て\n「これ、現実じゃ無理」\nって思うのは何？"
+      }
+    },
+    "adults-boundaries-deep-l4-005": {
+      "sourceSha256": "73c9abe2d9e9bf2cb3811b9aea847bb19e6d1288739656092f69b0d281e9dca3",
+      "text": {
+        "mobile": "相手の性癖、\n話を聞くのは平気でも\n付き合えないのは何？",
+        "desktop": "相手の性癖、\n話を聞くのは平気でも\n付き合えないのは何？"
+      },
+      "followUp": {
+        "mobile": "「一回だけでも」って\n頼まれたら、\nどう断る？",
+        "desktop": "「一回だけでも」って\n頼まれたら、どう断る？"
+      }
+    },
+    "adults-communication-deep-l4-006": {
+      "sourceSha256": "db11f7a2df768076b5af760f12a8d43afa41d30257755cc8d7f43ac33db08339",
+      "text": {
+        "mobile": "セックスのあとに\nケンカになったら、\n同じベッドで眠れる？",
+        "desktop": "セックスのあとに\nケンカになったら、\n同じベッドで眠れる？"
+      },
+      "followUp": {
+        "mobile": "仲直りのエッチで\nうやむやにしたくない\nことって何？",
+        "desktop": "仲直りのエッチで\nうやむやにしたくない\nことって何？"
+      }
+    },
+    "adults-expectations-deep-l4-007": {
+      "sourceSha256": "e113e74c2faf4a75d51af06968aae90c1d6f50490d13cd157ae30e5ab14ac7ff",
+      "text": {
+        "mobile": "恋人がいても\n他の人とヤりたいって\n思うのは浮気？",
+        "desktop": "恋人がいても\n他の人とヤりたいって\n思うのは浮気？"
+      },
+      "followUp": {
+        "mobile": "その人に「抱きたい」\nってメッセージを\n送ったらどう？",
+        "desktop": "その人に「抱きたい」\nってメッセージを\n送ったらどう？"
+      }
+    },
+    "adults-sexual-health-deep-l4-008": {
+      "sourceSha256": "df16fc54271fdcdd074a539a69a0d38230b57227ea7b6a55694120c72b716a5f",
+      "text": {
+        "mobile": "性感染症の検査で\n陽性だったら、\n相手に最初に\n何を話す？",
+        "desktop": "性感染症の検査で\n陽性だったら、\n相手に最初に\n何を話す？"
+      },
+      "followUp": {
+        "mobile": "逆の立場なら、\n真っ先に確かめたいのは\nどんなこと？",
+        "desktop": "逆の立場なら、\n真っ先に確かめたいのは\nどんなこと？"
+      }
+    },
+    "adults-desire-lite-l2-009": {
+      "sourceSha256": "240537b2822642a920ec74f1f9824cd5db00f370cd6a5b8b5a8f0d04db1f6548",
+      "text": {
+        "mobile": "触られると\n思わず声が出そうな\n場所ってどこ？",
+        "desktop": "触られると\n思わず声が出そうな\n場所ってどこ？"
+      },
+      "followUp": {
+        "mobile": "そこ、自分から\n触ってほしいって\n言える？",
+        "desktop": "そこ、自分から\n触ってほしいって言える？"
+      }
+    },
+    "adults-body-lite-l2-010": {
+      "sourceSha256": "3ae18649105443fcfbcf5cd99f9242b725f09e0f113475a789380a2d83161283",
+      "text": {
+        "mobile": "濡れたり勃ったり\nしてるのがバレるの、\n恥ずかしい？",
+        "desktop": "濡れたり勃ったり\nしてるのがバレるの、\n恥ずかしい？"
+      },
+      "followUp": {
+        "mobile": "相手にニヤッとされたら\nどんな気分になる？",
+        "desktop": "相手にニヤッとされたら\nどんな気分になる？"
+      }
+    },
+    "adults-communication-lite-l2-011": {
+      "sourceSha256": "bd82b7fedc27b592ca6ffa2b540be0129d885c6bd30c6eb5f46d7b968689b883",
+      "text": {
+        "mobile": "「ここ気持ちいい？」\nって何度も聞かれたら\nどう思う？",
+        "desktop": "「ここ気持ちいい？」\nって何度も聞かれたら\nどう思う？"
+      },
+      "followUp": {
+        "mobile": "気持ちいいとき、\n声より先に出ちゃう\n反応って何？",
+        "desktop": "気持ちいいとき、\n声より先に出ちゃう\n反応って何？"
+      }
+    },
+    "adults-boundaries-lite-l3-009": {
+      "sourceSha256": "57c419d338dac755ed64b554bed148df66e920cd133a84bb1269c9843872a2d2",
+      "text": {
+        "mobile": "「ここは触らないで」\nって、エッチの前に\n言っておきたい場所は？",
+        "desktop": "「ここは触らないで」\nって、エッチの前に\n言っておきたい場所は？"
+      },
+      "followUp": {
+        "mobile": "途中で嫌になったら\n何て声をかける？",
+        "desktop": "途中で嫌になったら\n何て声をかける？"
+      }
+    },
+    "adults-desire-deep-l2-009": {
+      "sourceSha256": "07d8350414bd30d2fa188f7a326ac7f0b864ec6c936474a6e9712fc1241189c2",
+      "text": {
+        "mobile": "フェラやクンニ、\nするのとされるの、\nそれぞれアリ？ ナシ？",
+        "desktop": "フェラやクンニ、\nするのとされるの、\nそれぞれアリ？ ナシ？"
+      },
+      "followUp": {
+        "mobile": "「してもらったら\nお返ししなきゃ」って\n思っちゃう？",
+        "desktop": "「してもらったら\nお返ししなきゃ」って\n思っちゃう？"
+      }
+    },
+    "adults-body-deep-l2-010": {
+      "sourceSha256": "63b2dcf0cfcbcaf4857b8aab0f4d6d904ae23db5591ffc52b29aa4505c4d03d7",
+      "text": {
+        "mobile": "正常位、バック、\n騎乗位。試すなら\nどれが一番気になる？",
+        "desktop": "正常位、バック、\n騎乗位。試すなら\nどれが一番気になる？"
+      },
+      "followUp": {
+        "mobile": "顔が見えるかどうかで\n気持ちよさは変わる？",
+        "desktop": "顔が見えるかどうかで\n気持ちよさは変わる？"
+      }
+    },
+    "adults-communication-deep-l2-011": {
+      "sourceSha256": "754939252604f8e7aca2ca32548b4eb0bad51e15a6c657310b0bf75023fd825c",
+      "text": {
+        "mobile": "「もっと奥まで」とか\n「もっとゆっくり」とか\nベッドで注文できる？",
+        "desktop": "「もっと奥まで」とか\n「もっとゆっくり」とか\nベッドで注文できる？"
+      },
+      "followUp": {
+        "mobile": "細かく指示されると、\n燃える？ 萎える？",
+        "desktop": "細かく指示されると、\n燃える？ 萎える？"
+      }
+    },
+    "adults-desire-deep-l3-009": {
+      "sourceSha256": "292eb628959ba93b3d8b713bc7a100f67d359626a6084ab5d98fa87f762a359b",
+      "text": {
+        "mobile": "ひとりで抜くとき、\n知り合いをおかずに\nするのってアリ？",
+        "desktop": "ひとりで抜くとき、\n知り合いをおかずに\nするのってアリ？"
+      },
+      "followUp": {
+        "mobile": "恋人の妄想の相手が\n自分の友達だったら\nどんな気分？",
+        "desktop": "恋人の妄想の相手が\n自分の友達だったら\nどんな気分？"
+      }
+    },
     "adults-body-image-deep-l3-009": {
       "sourceSha256": "f84b3cc3bbd3bf6d97b44dd7d13d98d6fc2cfe48735fbca158bf358836cb243b",
       "text": {
-        "mobile": "自分の性器の\n見た目や匂いが気になり\n相手に見られたくないと\n感じたことはある？",
-        "desktop": "自分の性器の\n見た目や匂いが気になり\n相手に見られたくないと\n感じたことはある？"
+        "mobile": "自分のアソコの\n見た目や匂い、\nどのくらい気になる？",
+        "desktop": "自分のアソコの\n見た目や匂い、\nどのくらい気になる？"
+      },
+      "followUp": {
+        "mobile": "「舐めたい」って\n言われたら、まず何が\n頭をよぎる？",
+        "desktop": "「舐めたい」って\n言われたら、まず何が\n頭をよぎる？"
+      }
+    },
+    "adults-boundaries-deep-l3-009": {
+      "sourceSha256": "ab09744de94dd10ea49bee64f320df9dfce55dce8ef3ee2a2603f65ac6af6c72",
+      "text": {
+        "mobile": "本当は嫌なのに\nベッドで笑って\nごまかしそうなのは\nどんなとき？",
+        "desktop": "本当は嫌なのに\nベッドで笑って\nごまかしそうなのは\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "「あれ、嫌だった」って\nあとからでも話せるのは\nどんな相手？",
+        "desktop": "「あれ、嫌だった」って\nあとからでも話せるのは\nどんな相手？"
+      }
+    },
+    "adults-desire-deep-l3-010": {
+      "sourceSha256": "d44c1c8138ff1ae7576e4f6853a87da6171ae518c89803689ef43558388518fd",
+      "text": {
+        "mobile": "挿れたまま\n動かずにいる時間、\n好き？ もどかしい？",
+        "desktop": "挿れたまま\n動かずにいる時間、\n好き？ もどかしい？"
+      },
+      "followUp": {
+        "mobile": "くっついてるだけで\n満たされるのは\nどんなとき？",
+        "desktop": "くっついてるだけで\n満たされるのは\nどんなとき？"
+      }
+    },
+    "adults-communication-deep-l3-009": {
+      "sourceSha256": "56735360dcb3a41583fcd92dd8bb71a60d430d0e979c61044a03abfbb0e9aec1",
+      "text": {
+        "mobile": "セックス中、\n気持ちいいフリを\nしたことある？",
+        "desktop": "セックス中、\n気持ちいいフリを\nしたことある？"
+      },
+      "followUp": {
+        "mobile": "正直に言うのと、\n演技するの、\nどっちがしんどい？",
+        "desktop": "正直に言うのと、\n演技するの、\nどっちがしんどい？"
+      }
+    },
+    "adults-sexual-values-deep-l3-009": {
+      "sourceSha256": "481a994ee2df16ac497deff52f244b5f91638d78b63e8ff00356a3804dcbf31b",
+      "text": {
+        "mobile": "相手の昔のセックスに\n嫉妬するとしたら、\nどの話が一番キツい？",
+        "desktop": "相手の昔のセックスに\n嫉妬するとしたら、\nどの話が一番キツい？"
+      },
+      "followUp": {
+        "mobile": "「今のほうがいいよ」\nって言われたら、\n比較されてもうれしい？",
+        "desktop": "「今のほうがいいよ」\nって言われたら、\n比較されてもうれしい？"
+      }
+    },
+    "adults-body-deep-l3-011": {
+      "sourceSha256": "33ce113ac3103dea8bbd8efb74cf8c4ae8a37194b06f981e4d4b016ceca5a9dd",
+      "text": {
+        "mobile": "チンポの大きさって、\n身体の相性に\nどれくらい関係ある？",
+        "desktop": "チンポの大きさって、\n身体の相性に\nどれくらい関係ある？"
+      },
+      "followUp": {
+        "mobile": "サイズ、形、硬さ。\n自分が一番\n気になるのはどれ？",
+        "desktop": "サイズ、形、硬さ。\n自分が一番\n気になるのはどれ？"
+      }
+    },
+    "adults-desire-deep-l4-009": {
+      "sourceSha256": "48d6b1194915efb38450147adb548748803ee4ba86690e7a98dde87258df18f1",
+      "text": {
+        "mobile": "妄想だからこそ\nエロくて、現実では\nやりたくないことは？",
+        "desktop": "妄想だからこそ\nエロくて、現実では\nやりたくないことは？"
+      },
+      "followUp": {
+        "mobile": "「妄想のままでいい」\nって思う一番の理由は？",
+        "desktop": "「妄想のままでいい」\nって思う一番の理由は？"
+      }
+    },
+    "adults-boundaries-deep-l4-009": {
+      "sourceSha256": "3d36ec1e9d378ddbba29276dc14feda116f0f19a834cb05b8b7fc5f15c5a0acb",
+      "text": {
+        "mobile": "どんなに好きでも\nセックスでこれだけは\n絶対しないってことは？",
+        "desktop": "どんなに好きでも\nセックスでこれだけは\n絶対しないってことは？"
+      },
+      "followUp": {
+        "mobile": "その理由まで\n相手に話す必要って\nあると思う？",
+        "desktop": "その理由まで\n相手に話す必要って\nあると思う？"
+      }
+    },
+    "adults-communication-deep-l4-009": {
+      "sourceSha256": "33388d71954f712742b500226787787693cbdeb34ca89a27fa0708c6bc7dd878",
+      "text": {
+        "mobile": "「今まで一度も\nイったことないよ」\nって打ち明けられたら\n最初に何を思う？",
+        "desktop": "「今まで一度も\nイったことないよ」\nって打ち明けられたら\n最初に何を思う？"
+      },
+      "followUp": {
+        "mobile": "次のセックスで\n何を意識しちゃいそう？",
+        "desktop": "次のセックスで\n何を意識しちゃいそう？"
+      }
+    },
+    "adults-body-image-deep-l4-009": {
+      "sourceSha256": "f920f8d9a803a67fc559a43ef1365010e58ef62f4405952ec5cd7522fb4924c6",
+      "text": {
+        "mobile": "セックス中の自分を\n鏡で見たい？\n絶対見たくない？",
+        "desktop": "セックス中の自分を\n鏡で見たい？\n絶対見たくない？"
+      },
+      "followUp": {
+        "mobile": "相手にはどんな自分が\n見えてると思う？",
+        "desktop": "相手にはどんな自分が\n見えてると思う？"
+      }
+    },
+    "adults-desire-lite-l3-012": {
+      "sourceSha256": "c154efde60f764cde2876bd30134922dc8d7aaac867f064c29b59699b22194fa",
+      "text": {
+        "mobile": "エッチのとき、\n「もっとこうして」って\nひとつ頼むなら何？",
+        "desktop": "エッチのとき、\n「もっとこうして」って\nひとつ頼むなら何？"
+      },
+      "followUp": {
+        "mobile": "相手に遠慮して\nつい控えめに\n言っちゃうことは？",
+        "desktop": "相手に遠慮して\nつい控えめに\n言っちゃうことは？"
+      }
+    },
+    "adults-pace-deep-l3-009": {
+      "sourceSha256": "b95f646472d4afc4c67661678dd2d1d4bae2f620ce7f9fde55eb7e7454f64ed2",
+      "text": {
+        "mobile": "週末は毎回エッチ。\n楽しみが義務に変わる\n境目ってどこ？",
+        "desktop": "週末は毎回エッチ。\n楽しみが義務に変わる\n境目ってどこ？"
+      },
+      "followUp": {
+        "mobile": "「今日はしない」って\n決めたら、逆に\nしたくなりそう？",
+        "desktop": "「今日はしない」って\n決めたら、逆に\nしたくなりそう？"
+      }
+    },
+    "adults-desire-deep-l2-013": {
+      "sourceSha256": "a13fc96975adb15fb64b996daa9e76020158dc5cdb7e5a7f466841344ad88c5b",
+      "text": {
+        "mobile": "フェラで喉の奥まで\n入れるのって、\n正直どう思う？",
+        "desktop": "フェラで喉の奥まで\n入れるのって、\n正直どう思う？"
+      },
+      "followUp": {
+        "mobile": "相手が喜んでても\n「ここまで」って\n止めたいのはどこ？",
+        "desktop": "相手が喜んでても\n「ここまで」って\n止めたいのはどこ？"
+      }
+    },
+    "adults-desire-deep-l3-013": {
+      "sourceSha256": "c156d05230109288063d2b31351771db7cbec496d0b22bb882d425272ee0b599",
+      "text": {
+        "mobile": "セックスのあと、\n汗や精液をすぐ\n洗い流したい派？",
+        "desktop": "セックスのあと、\n汗や精液をすぐ\n洗い流したい派？"
+      },
+      "followUp": {
+        "mobile": "セックスのあとの匂い、\n好き？ それとも苦手？",
+        "desktop": "セックスのあとの匂い、\n好き？ それとも苦手？"
+      }
+    },
+    "adults-sexual-values-deep-l3-013": {
+      "sourceSha256": "cad6c293f096461bf61bd1979f2d20383b522eedf2d07a898d0dd6e1d9a1b56c",
+      "text": {
+        "mobile": "キスとフェラ、\n恋人が他の人にしたら\nどっちに嫉妬する？",
+        "desktop": "キスとフェラ、\n恋人が他の人にしたら\nどっちに嫉妬する？"
+      },
+      "followUp": {
+        "mobile": "相手が自分の親友なら、\n恋人と親友、\nどっちに腹が立つ？",
+        "desktop": "相手が自分の親友なら、\n恋人と親友、\nどっちに腹が立つ？"
+      }
+    },
+    "adults-communication-deep-l3-011": {
+      "sourceSha256": "7acea515b8df1c041755c5ed8a477b0c02ecc2bc545334c7549a8dc2428bfbfa",
+      "text": {
+        "mobile": "「精液、飲んで」って\n頼まれたら、\n正直どう感じる？",
+        "desktop": "「精液、飲んで」って\n頼まれたら、\n正直どう感じる？"
+      },
+      "followUp": {
+        "mobile": "どんな言い方だと\nお願いじゃなくて\n命令に聞こえる？",
+        "desktop": "どんな言い方だと\nお願いじゃなくて\n命令に聞こえる？"
+      }
+    },
+    "adults-body-deep-l3-013": {
+      "sourceSha256": "66f3f5e10c365d6dca45617daab871b81a6889513350f5bad025554156ac2de5",
+      "text": {
+        "mobile": "相手がイく瞬間、\n自分もつられて\n気持ちよくなる？",
+        "desktop": "相手がイく瞬間、\n自分もつられて\n気持ちよくなる？"
+      },
+      "followUp": {
+        "mobile": "相手の声、表情、\n身体の反応。\n一番グッとくるのは？",
+        "desktop": "相手の声、表情、\n身体の反応。\n一番グッとくるのは？"
+      }
+    },
+    "adults-desire-deep-l4-012": {
+      "sourceSha256": "e2169ef31270c94cdfda437695153acc83219433c14b635498d7cd3586813995",
+      "text": {
+        "mobile": "セックスにおもちゃを\n使うのって、\nワクワクする？ 複雑？",
+        "desktop": "セックスにおもちゃを\n使うのって、\nワクワクする？ 複雑？"
+      },
+      "followUp": {
+        "mobile": "「おもちゃのほうが\n早くイける」って\n言われたらどう？",
+        "desktop": "「おもちゃのほうが\n早くイける」って\n言われたらどう？"
+      }
+    },
+    "adults-sexual-values-deep-l4-011": {
+      "sourceSha256": "32b8db0b15619c23b02d8b128544849b9ed7c9c3611fa392f487ccdd28d21084",
+      "text": {
+        "mobile": "恋人が他の人と\nヤった直後だと知っても\nキスできる？",
+        "desktop": "恋人が他の人と\nヤった直後だと知っても\nキスできる？"
+      },
+      "followUp": {
+        "mobile": "時間がたっても\n引っかかりそうな\nことはある？",
+        "desktop": "時間がたっても\n引っかかりそうな\nことはある？"
+      }
+    },
+    "adults-boundaries-deep-l3-011": {
+      "sourceSha256": "7dafa7a9ec28d60ba7f93a674ced683aab85273f869d1eb929aed7b5aeeaa268",
+      "text": {
+        "mobile": "フェラはアリでも\n口の中で出すのはナシ。\n自分ならどこまで？",
+        "desktop": "フェラはアリでも\n口の中で出すのはナシ。\n自分ならどこまで？"
+      },
+      "followUp": {
+        "mobile": "その線引きを伝えるなら\nいつが言いやすい？",
+        "desktop": "その線引きを伝えるなら\nいつが言いやすい？"
+      }
+    },
+    "adults-body-image-deep-l3-011": {
+      "sourceSha256": "70cdc4e842d9c8eccbfe53d6f2ad4b32428d5eee50978887fc4ad26930b97755",
+      "text": {
+        "mobile": "イくときの顔、\n相手に見てほしい？\n隠したい？",
+        "desktop": "イくときの顔、\n相手に見てほしい？\n隠したい？"
+      },
+      "followUp": {
+        "mobile": "自分がイく顔を見て\n相手に何て言われたら\n一番照れる？",
+        "desktop": "自分がイく顔を見て\n相手に何て言われたら\n一番照れる？"
+      }
+    },
+    "adults-desire-deep-l2-014": {
+      "sourceSha256": "d93ec8d00787888e37ce84e77dbce0e21a4bdaa4df7906d4f1e9dff12e4b08d5",
+      "text": {
+        "mobile": "イく直前に\n「イきそう」って\n言ってほしい？",
+        "desktop": "イく直前に\n「イきそう」って\n言ってほしい？"
+      },
+      "followUp": {
+        "mobile": "逆に、そのタイミングで\n言われたら冷めるのは？",
+        "desktop": "逆に、そのタイミングで\n言われたら冷めるのは？"
+      }
+    },
+    "adults-desire-deep-l2-017": {
+      "sourceSha256": "57a6777f3beb8dd06132c4c7dc87c6659fdb175a6cc31e279d345a22cd94b37e",
+      "text": {
+        "mobile": "3Pに誘われたら、\n真っ先に何を考える？",
+        "desktop": "3Pに誘われたら、\n真っ先に何を考える？"
+      },
+      "followUp": {
+        "mobile": "3人目が知り合いか\n知らない人かで\n答えは変わる？",
+        "desktop": "3人目が知り合いか\n知らない人かで\n答えは変わる？"
+      }
+    },
+    "adults-desire-deep-l3-016": {
+      "sourceSha256": "06bd497fd521f787a460bc24bd4c2fcdb5466619898f3c099313c4353ab08427",
+      "text": {
+        "mobile": "同性とのセックスを\n想像すると、\nどんな気持ちになる？",
+        "desktop": "同性とのセックスを\n想像すると、\nどんな気持ちになる？"
+      },
+      "followUp": {
+        "mobile": "妄想に出てくる人と\n実際に惹かれる人って\n同じタイプ？",
+        "desktop": "妄想に出てくる人と\n実際に惹かれる人って\n同じタイプ？"
+      }
+    },
+    "adults-desire-deep-l2-018": {
+      "sourceSha256": "db4f2dc5949cffedc90d320f8536a9b36291f7c428a51844a44e0951b3b5ca3c",
+      "text": {
+        "mobile": "アナルで遊ぶことに\n興味はある？",
+        "desktop": "アナルで遊ぶことに\n興味はある？"
+      },
+      "followUp": {
+        "mobile": "触る側と触られる側で\nアリ、ナシは変わる？",
+        "desktop": "触る側と触られる側で\nアリ、ナシは変わる？"
+      }
+    },
+    "adults-sexual-values-deep-l3-015": {
+      "sourceSha256": "d42e0164914f02ef7ea01e9cc3ce39208c9fb230df29fa2d1cb07866f6b35b0c",
+      "text": {
+        "mobile": "恋人が他の人に\n抱かれる妄想で\n興奮するのって、\nわかる？",
+        "desktop": "恋人が他の人に\n抱かれる妄想で\n興奮するのって、\nわかる？"
+      },
+      "followUp": {
+        "mobile": "その場に自分もいたら、\n一番強く出そうな\n感情は何？",
+        "desktop": "その場に自分もいたら、\n一番強く出そうな\n感情は何？"
+      }
+    },
+    "adults-desire-deep-l3-017": {
+      "sourceSha256": "0826bf5a78d573b7fe7ad59c9fbe0889fb49cc5454c82aaaf66e04826bf4190d",
+      "text": {
+        "mobile": "言葉責めや拘束って、\nどこまでならアリ？",
+        "desktop": "言葉責めや拘束って、\nどこまでならアリ？"
+      },
+      "followUp": {
+        "mobile": "言葉責めで\n絶対に言われたくない\nひと言は？",
+        "desktop": "言葉責めで\n絶対に言われたくない\nひと言は？"
+      }
+    },
+    "adults-communication-deep-l3-012": {
+      "sourceSha256": "09219474019089390c7e99bf43afdf6e41d2a6a34675802908924a0796462856",
+      "text": {
+        "mobile": "自分の性癖をひとつ\n打ち明けるなら、\n何から話せそう？",
+        "desktop": "自分の性癖をひとつ\n打ち明けるなら、\n何から話せそう？"
+      },
+      "followUp": {
+        "mobile": "相手のどんな反応で\n「もっと話してもいい」\nって思えそう？",
+        "desktop": "相手のどんな反応で\n「もっと話してもいい」\nって思えそう？"
+      }
+    },
+    "adults-boundaries-deep-l3-013": {
+      "sourceSha256": "4ead4cf9eaee6a3e861410be88029e152bb1b24533c517c66707316600d43ea0",
+      "text": {
+        "mobile": "セックスの途中で\nいきなりされたら\n一発でアウトなことは？",
+        "desktop": "セックスの途中で\nいきなりされたら\n一発でアウトなことは？"
+      },
+      "followUp": {
+        "mobile": "始める前に\n「これだけは聞いて」\nってこと、ある？",
+        "desktop": "始める前に\n「これだけは聞いて」\nってこと、ある？"
+      }
+    },
+    "adults-desire-deep-l4-014": {
+      "sourceSha256": "093a4386965856a17eb25aa3a124c21f24b909c2f3389a730409298aad94bbe8",
+      "text": {
+        "mobile": "ふたりでAVを見るなら\n自分の好みを\n全開にできる？",
+        "desktop": "ふたりでAVを見るなら\n自分の好みを\n全開にできる？"
+      },
+      "followUp": {
+        "mobile": "相手が選んだAVに\n意外な性癖が出てたら、\n何を聞きたい？",
+        "desktop": "相手が選んだAVに\n意外な性癖が出てたら、\n何を聞きたい？"
+      }
+    },
+    "adults-desire-deep-l3-020": {
+      "sourceSha256": "7608da981a62530e0018e6d8143597fb2f6890278b25b2d19fbfc99318168a0a",
+      "text": {
+        "mobile": "「中出ししたい」って\n言葉だけで興奮する？\nそれとも冷める？",
+        "desktop": "「中出ししたい」って\n言葉だけで興奮する？\nそれとも冷める？"
+      },
+      "followUp": {
+        "mobile": "妄想で盛り上がっても\n実際にする前に\n避妊の話は切り出せる？",
+        "desktop": "妄想で盛り上がっても\n実際にする前に\n避妊の話は切り出せる？"
       }
     }
   }

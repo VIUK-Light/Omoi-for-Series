@@ -7,7 +7,7 @@
     "stage": "ai-initial-draft",
     "generatedAt": "2026-10-15"
   },
-  "reviewStatus": "pending",
+  "reviewStatus": "approved",
   "discussionReviewStatus": "approved",
   "questions": {
     "editorial-couples-fit-001": "一緒の予定と別々の予定を、どんなふうに組み合わせたい？",
@@ -137,7 +137,27 @@
     "editorial-couples-fit-074": "すぐに許すか決めずに、考える時間を取れそう？",
     "editorial-couples-fit-025": "断られた側は、どんな返事をすると安心につながりそう？",
     "editorial-couples-episode-133": "あなたはどう考える？",
-    "editorial-couples-episode-134": "あなたはどう考える？"
+    "editorial-couples-episode-134": "あなたはどう考える？",
+    "editorial-couples-episode-135": "あなたはどう考える？",
+    "editorial-couples-episode-136": "あなたはどう考える？",
+    "editorial-couples-episode-137": "あなたはどう考える？",
+    "editorial-couples-episode-138": "あなたはどう考える？",
+    "editorial-couples-episode-139": "あなたはどう考える？",
+    "editorial-couples-episode-140": "あなたはどう考える？",
+    "editorial-couples-episode-141": "あなたはどう考える？",
+    "editorial-couples-episode-142": "あなたはどう考える？",
+    "editorial-couples-episode-143": "あなたはどう考える？",
+    "editorial-couples-episode-144": "あなたはどう考える？",
+    "editorial-couples-episode-145": "あなたはどう考える？",
+    "editorial-couples-episode-146": "あなたはどう考える？",
+    "editorial-couples-episode-147": "あなたはどう考える？",
+    "editorial-couples-episode-148": "あなたはどう考える？",
+    "editorial-couples-episode-149": "あなたはどう考える？",
+    "editorial-couples-episode-150": "あなたはどう考える？",
+    "editorial-couples-episode-151": "あなたはどう考える？",
+    "editorial-couples-episode-152": "あなたはどう考える？",
+    "editorial-couples-episode-153": "あなたはどう考える？",
+    "editorial-couples-episode-154": "あなたはどう考える？"
   },
   "questionSources": {
     "editorial-couples-episode-011": {
@@ -307,6 +327,126 @@
       "model": "GPT-6",
       "stage": "ai-initial-draft",
       "generatedAt": "2026-10-25"
+    },
+    "editorial-couples-episode-135": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-136": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-137": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-138": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-139": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-140": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-141": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-142": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-143": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-144": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-145": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-146": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-147": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-148": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-149": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-150": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-151": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-152": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-153": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-154": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-20"
     }
   },
   "discussionQuestions": {
@@ -370,6 +510,106 @@
       "「大好き」と送ること、個別にDMすること、恋人に隠すこと。どこから引っかかる？",
       "彼氏が完全に理解してくれて、怒らないし関係も壊れないと100%分かっているなら、それでも隠しますか？",
       "自分の恋人が同じことをしていても、「ただの推し活」で納得できる？"
+    ],
+    "editorial-couples-episode-135": [
+      "あなたはどう考える？",
+      "彼が最初から「推し活は続けたい」と言っていたら、どこまでなら受け入れられそう？",
+      "もし明日から連絡をやめたとして、旅行の嘘については何を話しておきたい？"
+    ],
+    "editorial-couples-episode-136": [
+      "あなたはどう考える？",
+      "「もう行かない」と言われたあと、健康面も含めて、まず何を確かめたい？",
+      "「私の見た目のせいかな」と打ち明けたとき、彼にどんな言葉や行動を求めたい？"
+    ],
+    "editorial-couples-episode-137": [
+      "あなたはどう考える？",
+      "「寂しい」と聞いた側が、何かに応じなきゃと思わずに済む言い方ってある？",
+      "触れたくない日でも、ふたりが「好きだよ」と伝え合えることは何だろう？"
+    ],
+    "editorial-couples-episode-138": [
+      "あなたはどう考える？",
+      "次に会う約束ができなかったとしても、「今日の2万円は惜しくなかった」と思えるのはどんな日？",
+      "ふたりで過ごした中で、お金をかけずに特別な思い出になった日はある？"
+    ],
+    "editorial-couples-episode-139": [
+      "あなたはどう考える？",
+      "会える時間が短いのと、自分から誘わないと予定が決まらないのと、どっちが寂しい？",
+      "ふたりの予定と推しの配信が重なったら、どう決めたい？"
+    ],
+    "editorial-couples-episode-140": [
+      "あなたはどう考える？",
+      "自分の好きなものを「何の役に立つの？」と言われたら、どう感じる？",
+      "旅行から帰った彼女に、興味があるふりをせずに聞けそうなことは何？"
+    ],
+    "editorial-couples-episode-141": [
+      "あなたはどう考える？",
+      "事前に「一緒に見たい」と言われていたら、受け止め方はどう変わる？",
+      "その日に気持ちが乗らないとき、相手の体を責めずにどう伝えたい？"
+    ],
+    "editorial-couples-episode-142": [
+      "あなたはどう考える？",
+      "動画を見ることと、投稿した人に直接メッセージを送ること。自分にとってはどんな違いがある？",
+      "無断で撮影して広めた過去について、彼はどんな責任を取る必要があると思う？"
+    ],
+    "editorial-couples-episode-143": [
+      "あなたはどう考える？",
+      "連絡を隠す、手をつなぐ、キスをする。自分が「嫌だ」と思うところと「浮気だ」と思うところは同じ？",
+      "自分がほかの人を好きになりかけたら、そのことを恋人に話す？"
+    ],
+    "editorial-couples-episode-144": [
+      "あなたはどう考える？",
+      "お会計は半分でも、相手がお店を探して予約してくれていたら、気持ちは変わる？",
+      "次の誕生日、自分ならどんなふうに祝ってほしい？"
+    ],
+    "editorial-couples-episode-145": [
+      "あなたはどう考える？",
+      "女友達との付き合い方と、やめてと伝えたのに体を触られること。それぞれ、彼に何を求めたい？",
+      "もし付き合ってまだ3か月だったら、同じことで迷うと思う？"
+    ],
+    "editorial-couples-episode-146": [
+      "あなたはどう考える？",
+      "「考えたい」と言う側なら、まだ答えが出ていない間も、相手に伝えておけることはある？",
+      "次に電話がつながったら、結婚の話と、この1週間のこと、どちらから話したい？"
+    ],
+    "editorial-couples-episode-147": [
+      "あなたはどう考える？",
+      "毎日返事をもらうのと、たまに向こうから話しかけてもらうのと、どっちがうれしい？",
+      "今日あった小さなことをひとつだけ相手に送るなら、何を送る？"
+    ],
+    "editorial-couples-episode-148": [
+      "あなたはどう考える？",
+      "自分だけで楽しむことと、恋人に見せたり参加を求めたりすること。どこで相手の同意が必要になる？",
+      "恋人に「それは嫌だ」と言われたとき、安心してまた本音を言ってもらえるように、まずどう応えたい？"
+    ],
+    "editorial-couples-episode-149": [
+      "あなたはどう考える？",
+      "彼とその女友達のこと、周りの話だけで決める前に、本人に何を聞きたい？",
+      "大事な友達が「それでも別れたくない」と言ったら、そのあと何て声をかける？"
+    ],
+    "editorial-couples-episode-150": [
+      "あなたはどう考える？",
+      "同じ学校で毎日顔を合わせるなら、休み時間や帰り道を誰とどう過ごせたら少し楽になりそう？",
+      "彼が「また前みたいに毎晩電話しよう」と言ったら、今の自分ならどう答える？"
+    ],
+    "editorial-couples-episode-151": [
+      "あなたはどう考える？",
+      "予定が見られて助かったときと、見られるのがしんどいとき。どんな場面が思い浮かぶ？",
+      "今日の嘘について、自分で気づく前に彼が打ち明けてくれたら、気持ちは変わったと思う？"
+    ],
+    "editorial-couples-episode-152": [
+      "あなたはどう考える？",
+      "「今はひとりでいたい」のあとに、どんなひと言があったら安心して待てそう？",
+      "彼がゲームをしたい夜に自分は話したかったら、どんな約束ができそう？"
+    ],
+    "editorial-couples-episode-153": [
+      "あなたはどう考える？",
+      "自分から会いたいと言わない日にも、相手のことが好きだなと感じるのはどんなとき？",
+      "もし一緒に暮らすなら、ひとりで過ごす時間をいつ、どんなふうに取りたい？"
+    ],
+    "editorial-couples-episode-154": [
+      "あなたはどう考える？",
+      "別れたあとに思い出すのが怖くても、今ふたりで好きになりたいものはある？",
+      "家族みたいに落ち着いたなと思うとき、どんな瞬間にもう一度ドキッとする？"
     ]
   },
   "sharedDiscussionOpening": "あなたはどう考える？"

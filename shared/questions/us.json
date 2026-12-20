@@ -1,0 +1,7597 @@
+{
+  "schemaVersion": 1,
+  "series": "us",
+  "publicationStatus": "published",
+  "source": {
+    "kind": "codex",
+    "stage": "editorial-adaptation",
+    "generatedAt": "2026-12-20",
+    "basedOnCommit": "f0042facf16bc8f792a19fa912b3b5fe17618346"
+  },
+  "questions": [
+    {
+      "id": "us-family-001",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-1",
+        "textSha256": "f2ef9c40c14107cbf1ab863c2719fd228d333703b9e723f8902b8c7414e12eaf"
+      },
+      "prompt": "朝、家族に会うとまず今日の予定を聞きたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族がまだ眠そうにしていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-002",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-2",
+        "textSha256": "df8c9fb2e386f449337879b9e297fb236e666e34e0263db558cf42ac219a1137"
+      },
+      "prompt": "家族とゆっくり話すなら、外より家のほうが落ち着く",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家だと片づけが気になってしまう日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-003",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-001",
+        "textSha256": "9f7e8a890e264101e54bba5250d9227525bb6a64a8b5b8eaff0e3602438fb64f"
+      },
+      "prompt": "家族との食事は、みんなでにぎやかに話すのが好き",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一日中、人と話して帰ってきた晩なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-004",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-4",
+        "textSha256": "cc91c0405d973afae7feb7503129fc6fded21c6baef356b24454f5140f5afdd5"
+      },
+      "prompt": "家族と同じ口ぐせが自分にもあると、ちょっとうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達の前で家族と声がそろったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-005",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-5",
+        "textSha256": "be81d6b16c7724a1ab189d35aa21656b4a22378f10033949945508d3c8f56ce8"
+      },
+      "prompt": "家族みんなの予定が空いたら、どこかへ出かけたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "朝から雨が降っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-006",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-002",
+        "textSha256": "10ce34f9ca65938bc80eb6a2e55cf4d8b33ae3ea42a88a6e92ed0d65b15225f3"
+      },
+      "prompt": "家族と映画を見たら、終わってすぐに感想を話したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "最後の場面で自分だけ泣いていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-007",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-003",
+        "textSha256": "5be8bfeea902ad13ba25502525e75c2806a8e0dd5b4531f811882e898f2c2f84"
+      },
+      "prompt": "生活のリズムが違う家族とは、置き手紙でやりとりしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日の朝は一緒にごはんを食べられるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-008",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-8",
+        "textSha256": "0f965e0e213a166f9322df2bf478e903ba68ebb346100390fa7956d78456ba54"
+      },
+      "prompt": "家族からの何気ないメッセージを、後で読み返すことがある",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "短い「おつかれさま」の一言だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-009",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-004",
+        "textSha256": "3a08ff1ffaf1348bb7ce5a57793398006b36bd289619080cf58636c15fc8ac87"
+      },
+      "prompt": "家族で使うテーブルにも、読みかけの本を置いておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そのテーブルでみんなが食事もするなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-010",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-005",
+        "textSha256": "1fcb18ddb199a937b349dab6b27ff5e9da95a62e4aac74960c4f814949e7d22b"
+      },
+      "prompt": "家族旅行では、何も予定を入れない時間をつくりたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "初めて訪れる街に半日しかいられないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-011",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-11",
+        "textSha256": "e7f9e5d690ade54314ea49a4813b2a8b55cedf7d204368e437e9fd3b5a9f051e"
+      },
+      "prompt": "家族に「ありがとう」と思ったら、すぐ声に出すほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "たった今、言い合いをした相手だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-012",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-12",
+        "textSha256": "3cc1b56e18337148ea02fa13a58383e0b14a21ddcf00110bbe916121d178c75b"
+      },
+      "prompt": "「家族と性格がそっくりだね」と言われるとうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "似ているのが、負けず嫌いなところなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-013",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-13",
+        "textSha256": "b84e4f364275a03f5a9fd489e52c3c36f19ca5a2bdbddd069d67ccc4b0004bf6"
+      },
+      "prompt": "家族で初めてのことに挑戦するなら、みんなで山に登りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "朝4時に家を出るなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-014",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-14",
+        "textSha256": "43fa8d7e34290c1b5012b4d15f27491df81133020c965724914167b4866b4983"
+      },
+      "prompt": "自分が変な顔で写った家族写真も、消さずに残したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "同じ場所できれいに撮れた一枚もあったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-015",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-15",
+        "textSha256": "4b65757a64f7179dac75cdd5c87536ce49feb48e72417cb4a3fa8eb0f3277fea"
+      },
+      "prompt": "家族の笑い話は、オチを知っていてもまた聞きたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その話の主役が自分だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-016",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-16",
+        "textSha256": "c6e21e668243f7d5674c55e534159f683a5619b6dfcb9a76cac21616e7abde19"
+      },
+      "prompt": "毎年恒例の家族の集まりは、短い時間でも続けたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今年から自分が準備を引き受けるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-017",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-17",
+        "textSha256": "83eeccb0ff8bb75fa4971b11d69b599cfc2af109958364eff1973b2de18c3dfa"
+      },
+      "prompt": "気に入った本は、家族にも読んでほしくてついすすめる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分がひそかに悩んでいることがテーマなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-018",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-18",
+        "textSha256": "4baadd4e7b5d3adf19113aa68fee657d856ec87f3cfe794a4e5c8b159977b349"
+      },
+      "prompt": "季節の行事は、家族で飾りつけから楽しみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "飾っておけるのが一晩だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-019",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-19",
+        "textSha256": "dee31609666d1ee74d02a1466180dc04a2b8b7012fabf8bc5bdd2fff0816ba4b"
+      },
+      "prompt": "家族と同じ部屋で、黙って別々のことをする時間が好き",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一緒に過ごせるのが週に1時間だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-020",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-20",
+        "textSha256": "cc6a6d94501ef1206e41ccde46858db43c139898640e86be5375a1f203337113"
+      },
+      "prompt": "家族からの「よく頑張ったね」は、文字より声で聞きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "手書きの手紙で伝えてくれるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-021",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-21",
+        "textSha256": "3bd10bf4b243d03e6f7defb2b3f03942f9206460917d08a1946b0d8d85ada1c4"
+      },
+      "prompt": "家族の思い出の料理は、レシピより記憶を頼りに作りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "作ってくれた人の手書きのレシピが見つかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-022",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-006",
+        "textSha256": "14ce3f915318909855af3da44d1e33fa7cf260bb928e3959e2b92bedb4cd954d"
+      },
+      "prompt": "家族の得意なことを習うなら、手順を聞くより隣でまねしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "失敗したらやり直せない作業だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-023",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-25",
+        "textSha256": "e74567cfb73caefcbf267def85476779ff47cf2d76266c8190d98d2016c6086c"
+      },
+      "prompt": "休日に家族と何をするかは、当日の朝に決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前日までに予約すると料金が半額になるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-024",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-007",
+        "textSha256": "f757d61c324eac7adea5157c29e45004d5695da544b72620551d5ae0ef8ad0b7"
+      },
+      "prompt": "家族とお茶をするときは、とりとめのない雑談をしていたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人きりで話せるのが半年ぶりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-025",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-27",
+        "textSha256": "fedb4d86c9a86141a7206e0eee1f2025fe67d4e20dc4564bceb28b02c0ed020f"
+      },
+      "prompt": "家族との散歩は、行き先を決めずに歩くほうが好き",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "あと20分で日が暮れるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-026",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-28",
+        "textSha256": "ca18dd0d78c88194285fba4b52bb78b0b8f6ca4f215571337cda025494138365"
+      },
+      "prompt": "家族の意外な特技を知ると、その場でやって見せてほしくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "周りにその人の友達が大勢いたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-027",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-008",
+        "textSha256": "b3f5d75af460739ccb533144c0374ca914635dd78e02f4743c20c527d56ecb8e"
+      },
+      "prompt": "家族で出かける先に迷ったら、くじ引きで決めてみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一番行きたいお店が今月で閉まるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-028",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-1-35",
+        "textSha256": "612356194f0b1ee5d05ed050c5b9b3d46796bd61be91ab9de019315042121d9f"
+      },
+      "prompt": "自分のちょっとした特技を、家族に披露してみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "まだ3回に1回しか成功しないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-029",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-36",
+        "textSha256": "5b41f383980ecbf38b2d89c372ddcf6b15631283e2a52f34d50e9d37263d5647"
+      },
+      "prompt": "家族との思い出の場所には、同じ顔ぶれでもう一度行きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "当時の建物がすっかり建て替わっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-030",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-37",
+        "textSha256": "4adfa3ce305c6018a613c460058a36165d3c2d47dd4484cac20a90f295bca4e9"
+      },
+      "prompt": "昔の家族写真を見つけると、つい家族を呼びたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分が生まれる前の写真ばかりだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-031",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-38",
+        "textSha256": "a20e786978ce29f7d06c5e6ec3c31ecdd6584e4fa8eaab9c52d7754571ccc0d8"
+      },
+      "prompt": "家族に誕生日を祝ってもらうなら、外食より家での手料理がいい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ずっと行きたかった店の予約が取れたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-032",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-39",
+        "textSha256": "9f0810d75d754d450e6bff468c79c65fb697bd45796d5466394e7a5814db26ca"
+      },
+      "prompt": "子どもの頃に家族がくれた励ましの言葉を、自分も誰かに贈りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その言葉をくれた本人が落ち込んでいたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-033",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-42",
+        "textSha256": "26fd93bc1ca3a0ac11cb33761cfb0b296884207872ecf65bcf2add37c1339046"
+      },
+      "prompt": "昔、家族でよく見ていた番組を、今また一緒に見たい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今も続いていて、出演者は全員入れ替わっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-034",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-44",
+        "textSha256": "a5cbc56d6c641585a8281073561eb818848d7019f312176f8e2de3048eb255cf"
+      },
+      "prompt": "家族と夏の思い出をつくるなら、夜のお祭りに出かけたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その晩は家の窓からも花火が見えるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-035",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-45",
+        "textSha256": "8ae05698f5a2ab13b71612d5ec831cf58c16c1416942eee600eb8df80f02812f"
+      },
+      "prompt": "家族に昔の笑い話をするとき、つい少し盛ってしまう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その場に、当時のことをよく覚えている人がいたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-036",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-46",
+        "textSha256": "200d8b4dbeeede56552ad1bd96a945b5837c07459eff379f0d6ad87acdcbe227"
+      },
+      "prompt": "家族と一緒に作ったものは、写真だけでなく実物も取っておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "しまうのに棚を一段使う大きさだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-037",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-48",
+        "textSha256": "55824eb75cc3cae36413f7da4b01dc057faa7c5471b5eb85f07c91d9d239e5f9"
+      },
+      "prompt": "家族との記念日を思い出すと、まず何を食べたかが浮かぶ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "みんなで旅行に出かけた記念日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-038",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 1,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-1-50",
+        "textSha256": "4cd5c4b741e77cc304a1e773828a969e87e3aadb6aed16a027658be38daee85f"
+      },
+      "prompt": "お気に入りの家族写真は、いつでも目に入る場所に飾りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "お客さんにもよく見える場所だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-039",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-1",
+        "textSha256": "2b57c5697d0b3d0e626d1db90f782c6f2669c76d880e52b3aa2bcaef88ae50b1"
+      },
+      "prompt": "離れて暮らす家族とは、週に一度は連絡を取りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "月に2回は直接会えるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-040",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-2",
+        "textSha256": "0444fc9797778d29dd68ed5943faecd62ae2aff5bb11d1b4ee5748542845b98a"
+      },
+      "prompt": "家族と意見がぶつかったら、少し時間を置いてから話し合いたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今夜のうちに返事が必要な話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-041",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-3",
+        "textSha256": "207d1cbb7a2771b03e8d5ad4fd56c05bc76929702577775d5a331c9002e7f447"
+      },
+      "prompt": "家族に謝るなら、メッセージを送るより顔を見て話したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次に顔を合わせるのが3日後なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-042",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-4",
+        "textSha256": "101ec21242438e33063e93de5d804ddacea5af71b65e5c6b19138fd57fe07dd4"
+      },
+      "prompt": "困ったことがあると、自分の考えがまとまる前に家族に相談する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族も同じことで悩んだ経験があるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-043",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-5",
+        "textSha256": "ca727f1b4fd7434628e30b93b85ff7a218948f1b90ac65c45d464dde4bf6c017"
+      },
+      "prompt": "自分の部屋の模様替えは、家族に相談せずに決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族みんなで使っている本棚も動かすなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-044",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-6",
+        "textSha256": "6cee96e97f0a04ba47210e090f8579c05467aac4ea82df6e428070d27736cd1c"
+      },
+      "prompt": "家族に頼みごとをするときは、まず理由から話すほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手が今にも出かけそうだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-045",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-7",
+        "textSha256": "b909fdaa770fd62d08aa62efe0da314280305fbede34ef5152ab5a1ef0040879"
+      },
+      "prompt": "家族のいいところに気づくと、本人に直接伝えたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "親戚が大勢集まっている席だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-046",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-8",
+        "textSha256": "1a4a383b18f5a63a6975fe1d4bb3eabd214f76027cbcb53b320e68460eb6b6b9"
+      },
+      "prompt": "家族のちょっとした癖が気になったら、その場で伝えるほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前にも一度、同じことを伝えていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-047",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-9",
+        "textSha256": "3282a173d311ac1713c8e8070e125f28a9ee8f3d8248d4574a8134a83e4eb295"
+      },
+      "prompt": "家族に話さず、自分だけで楽しみたい趣味がある",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族の一人も同じ趣味を始めたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-048",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-10",
+        "textSha256": "85b2dca9b8cc975fa1d493cdbba83804f37e09cc199183c7c2d66ace7c91f3bb"
+      },
+      "prompt": "大事な本番の前には、家族に「頑張って」と言ってほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "本番まであと1分のときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-049",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-11",
+        "textSha256": "bc395af5ad4fbaef566fe029523c912719233412636d4dda47783d12dae7413c"
+      },
+      "prompt": "家族と一緒に過ごす時間が続くと、一人で外に出たくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族旅行の最終日だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-050",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-12",
+        "textSha256": "f2ab1ecdcba6348378ccf0042d4f3997f37f676a15c5f1cd8476c46db711b5b2"
+      },
+      "prompt": "自分の失敗は、笑い話にできるようになってから家族に話したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日、家族も同じことに挑戦するなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-051",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-13",
+        "textSha256": "0d649adbe57da75d68546538a7c0768052a7d280cd721a9b1400d0b2378d9c8b"
+      },
+      "prompt": "家族と好みが分かれると、自分とは違う意見をもっと聞きたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分だけが好きな映画の話だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-052",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-14",
+        "textSha256": "623c508c860732bc3d4dad195afce9b7634e7f4fccc8106b8f7a901d652cb728"
+      },
+      "prompt": "家族で贈り物を選ぶなら、最初に予算をはっきり決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "代金を自分一人で出すなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-053",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-15",
+        "textSha256": "659c324fdc8548995bca0a1e95b6c02409f2f73b94d8aa23ec0e99bc25a84f71"
+      },
+      "prompt": "家族と一日なんとなく過ごすより、短くてもじっくり話す時間がほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "久しぶりに家族全員がそろう日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-054",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-16",
+        "textSha256": "2d4474752d78ea17fd92b44479b9aae702fb3443995a0424eb177cf5f2f39a3e"
+      },
+      "prompt": "家族に「期待してるよ」と言われると、やる気が出る",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一度失敗したことにもう一度挑むときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-055",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-010",
+        "textSha256": "f9f4976b3347c94c9b71e461db26e6ae466c17654b96f7ed51d2d577eafa1189"
+      },
+      "prompt": "家族のお出かけの計画は、順番に担当したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "計画を立てるのが大好きな人が一人いるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-056",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-18",
+        "textSha256": "a4d0b6ad340fc5d833a02ff4bfa48edb8511af8d30be90ebe564f59892e616cf"
+      },
+      "prompt": "元気がない家族を見たら、まずはそっとしておくほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その人が自分の隣に座ってきたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-057",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-19",
+        "textSha256": "230489663a9601c5932562d6d1fa2d89617fe9f46a8d466e5dc4babf7514c888"
+      },
+      "prompt": "家族からもらった贈り物が好みに合わなかったら、正直に伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手が「来年もこれにするね」と言ったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-058",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-20",
+        "textSha256": "358ff19dbc7451dc625d591aaa5dda452745cac6406838f69a2d0ee6c122157e"
+      },
+      "prompt": "家族が昔よく食べていたものを買う前に、今も好きか確かめたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "誕生日のサプライズにするなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-059",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-21",
+        "textSha256": "c0a8716efe6a369108ea8d979a990a4f6602b71572a3d88915b689fc14dfd3d3"
+      },
+      "prompt": "家族への連絡は、電話よりメッセージのほうが気楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "待ち合わせ場所でお互いを探していたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-060",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-22",
+        "textSha256": "03e4ac35ba4d129d9f0f56accc69242590a9edf4c407614af11e3edc89b98632"
+      },
+      "prompt": "家族が集まると、自分の話をするより聞き役に回ることが多い",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "久しぶりに帰ってきたのが自分なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-061",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-23",
+        "textSha256": "c1be6a15ca6574407ecf9f7a0393b88fd8490e49257f044a37f9e8c74d5b557c"
+      },
+      "prompt": "出かける前に、何時ごろ帰るか家族に伝えておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日の夕食はそれぞれで済ませるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-062",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-25",
+        "textSha256": "044ef1b91d9c0786c01e02a5ce32d33bb3b318292cfd87356d429a7b0b86143c"
+      },
+      "prompt": "何でもない日に、家族に小さなお礼を贈りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来週、その人の誕生日があるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-063",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-2-26",
+        "textSha256": "ea1e61df12555e7328928f2e48a964590bf2cf3bffcbad1705c98af498a77548"
+      },
+      "prompt": "家族と言い合った後、言いすぎたと思ったらその日のうちに謝りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手がもういつもどおりに話しかけてきたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-064",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-27",
+        "textSha256": "63fba9a04a60a1e1f0f740ac76690cd9d5f3345422ddec3d1dbabe159766b702"
+      },
+      "prompt": "家族に教わったことを人に伝えるときは、元の言い回しを残したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ちょっと古めかしい言い回しだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-065",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-28",
+        "textSha256": "eed7899ba1fa8f5a39a9db7f41b0bfd10c63d22d355c5ed4b11627f4be5fd762"
+      },
+      "prompt": "家族が始めた新しい習慣は、自分も一度まねしてみたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "いつもより30分早く起きる必要があったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-066",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-29",
+        "textSha256": "3876007bf9bb9ecf5c7c331d8f45d262b03288d94421131b8cccb24c39015be5"
+      },
+      "prompt": "家族から急に誘われても、先に決めていた自分の予定を優先したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "遠くに住む家族に会えるのがその日だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-067",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-30",
+        "textSha256": "b87076aef5059f23c9a8a6bacec2942ff878753e66ff0080cbaab7c272cdd1ed"
+      },
+      "prompt": "家族と考え方が違うときは、自分から「私はこう思う」と話すほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分以外のみんなが同じ意見だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-068",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-31",
+        "textSha256": "6589b9a044161672716661a3a8712e6c51c87ec6382a1613ef6bb8e8c419f787"
+      },
+      "prompt": "家族でぜいたくするなら、物を買うより一緒に出かけたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "買いたいのが家族みんなで使えるソファなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-069",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-values-2-32",
+        "textSha256": "b03739738663da7ca1dd321ebb5c853fd7128aa8245b50330de9f203b1541bad"
+      },
+      "prompt": "理由の分からない家の決まりは、一度やめて様子を見たい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分が生まれる前から続いている決まりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-070",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-33",
+        "textSha256": "6361ac7ea3f28bc49f51e4b572507adf8f3c7e2c725f3a58615f1d38ca9c42d6"
+      },
+      "prompt": "家族が疲れているときは、声をかけるより先に黙って手伝う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "本人が手順にこだわっている作業なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-071",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-34",
+        "textSha256": "391de0798f5fb2d573766fb26cd2e861ed1d5ac8a179ff7b10d4e2485748cea4"
+      },
+      "prompt": "家族が喜びそうなことを思いつくと、内緒で準備したくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族に丸一日空けてもらう必要があったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-072",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-35",
+        "textSha256": "f39a6bcc46ee082196335e8c3126a5f1457cc2a7aefcda6b30db75d94f8f45a1"
+      },
+      "prompt": "落ち込んだ日は、家族のほうから何があったか聞いてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ほかの家族もいる食卓で聞かれるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-073",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-care-2-36",
+        "textSha256": "abe78c62d145c9aae0b9f3ad92ae6ec30a6bd34098bfb60bdfe217d3e8ea1490"
+      },
+      "prompt": "家族の体調が気になると、つい何度も具合を聞いてしまう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日は離れていて、連絡はメッセージだけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-074",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-011",
+        "textSha256": "157c57680d6ab96aaa4c90ac1a0324a38ba613e497d00dd786995f543690023b"
+      },
+      "prompt": "家族からの「ありがとう」は、具体的な理由も聞けるとうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "人前でお礼を言われるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-075",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-41",
+        "textSha256": "fca8b84957f885f395e992585387fc5558261c9231fbf7cd78555d6c40083efd"
+      },
+      "prompt": "家族のアドバイスにぴんとこないときは、理由を聞き返すほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手が自分と同じ失敗をしたことがあるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-076",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-42",
+        "textSha256": "f87c8ad49326d11650ee7250084afee4ef7874589eaac9074615a323918c0352"
+      },
+      "prompt": "家族があれこれ口を出してきたら、「自分で決めたい」と伝える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手がその道にとても詳しい人なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-077",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-43",
+        "textSha256": "1be3b3726c5b6b024312601f8eb83092dba9cf2c561c3b941b07ae23fef41849"
+      },
+      "prompt": "家族との約束は、守れるようにカレンダーに書き込んでおきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎週同じ曜日に繰り返す約束だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-078",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-2-44",
+        "textSha256": "2dffb7a623d8dd97236e3d82e96508d7f206e2d4d49518218dcbf7a4a808169d"
+      },
+      "prompt": "家族と過ごす休日にも、一人になれる時間を先に確保しておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "翌日は丸一日、一人で過ごせるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-079",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-45",
+        "textSha256": "becb68a9e3c1042113d41dcf271787a1344d8bd2b24545c837ab54be8c7d556e"
+      },
+      "prompt": "家族とは、休日にまとめて会うより毎日少しずつ顔を合わせたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎日会えるのが朝の5分だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-080",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-46",
+        "textSha256": "124911052d18f51a42ff5552c8e2d18d1f447ae0a8fef7fffb434cb5b65e7c7b"
+      },
+      "prompt": "家族で大皿料理を食べるときは、最初に人数分に取り分けたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "食べたい量が一人ずつ違ったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-081",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-47",
+        "textSha256": "0883b5f42f0682e190c3d38a1bc0751c4a0ba915987e8c052267670a406ec4da"
+      },
+      "prompt": "家族で出かける予定が決まると、当日まで何度もその話をしたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "予定が半年も先だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-082",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-48",
+        "textSha256": "b5abadde902d1e90dbb39caa9c485a5dc955bf1ce819e6dde968945b97edfbfa"
+      },
+      "prompt": "家族と一緒に選んだものは、壊れても直して使いたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "修理代が新品の値段と同じだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-083",
+      "audience": "family",
+      "category": "familyDaily",
+      "level": 2,
+      "origin": {
+        "series": "family",
+        "id": "family-daily-2-50",
+        "textSha256": "a219f5407e5099911dc39b83f730bfc8514fc34cf826f2554f2e1c767d61d877"
+      },
+      "prompt": "家族と分け合うおやつに、小さな幸せを感じる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分が楽しみに取っておいた最後の一個なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-084",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-1",
+        "textSha256": "c64fb12df9218a20f322d7329b071e2317c1b15a2714b91c85ed87975485fd53"
+      },
+      "prompt": "家族に考えが伝わらないと、ついその場で何度も説明する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "翌朝も二人で話す時間があるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-085",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-2",
+        "textSha256": "1d29e60b1796af5687015e941cc5288e3e38c7205d65af927c512f4225e2d367"
+      },
+      "prompt": "何かに夢中になっているときは、家族にそっと見守ってほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族も同じことに夢中だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-086",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-3",
+        "textSha256": "bab4562d6cddec8504cd43fbda7223259e0be56ffa3b0837b997e8bea2cb9c0d"
+      },
+      "prompt": "お金の使い方がまるで違う家族とも、一緒に暮らせそうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎月の食費を一つの財布から出すなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-087",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-4",
+        "textSha256": "8784191ff7c58d83c6525ad9d979b388cccce32e74189a9fcf17fc5f0d98c5aa"
+      },
+      "prompt": "家族が楽しそうにしていると、帰りたくてもつい付き合う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分だけ翌朝が早かったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-088",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-012",
+        "textSha256": "989578946f7b3274e05d602ef80a699d5d720f713d264f5869fb8f27204ba51f"
+      },
+      "prompt": "家族の期待と自分の希望が違うときは、先に家族の話を聞きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "進路の希望を明日までに出すなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-089",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-6",
+        "textSha256": "19e91efa95c9ad41361b88a99741b606e776e5a297eeadb4b0e98b2852e1a218"
+      },
+      "prompt": "家族に本音を話す前に「まずは最後まで聞いて」と頼みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "いつもじっくり話を聞いてくれる相手なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-090",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-7",
+        "textSha256": "31e3d2b461cbb892baf669a594acb2116d901bf5df6c8a49950dc20db336a2fc"
+      },
+      "prompt": "家族と仲直りするきっかけは、一緒に笑えることがいい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "言い合いの原因が冗談のすれ違いだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-091",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-8",
+        "textSha256": "153ddce709428f992633afa598a7d963fa87804027872d656bd7fd715308dcd8"
+      },
+      "prompt": "家族の誰も選んだことのない道に進むのは、ちょっと心細い",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "仲のいい友人も同じ道に進むなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-092",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-9",
+        "textSha256": "1932ad4eb822957f65ae002bc3096fe2f3b64cc47f68dce5a832546bb790e395"
+      },
+      "prompt": "家族が行きたがっていた場所に着くと、自分までわくわくする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分はもう何度も来た場所なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-093",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-10",
+        "textSha256": "78974b47181a5d0cbfdf2534f22a09f9f1a4646cb0c9af49ecb83001ab74972f"
+      },
+      "prompt": "家族に変えてほしいことは、言葉で頼むより先に自分がやってみる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "朝の支度をもう少し早くしてほしいときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-094",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-11",
+        "textSha256": "8395ec4a3ef7b3fed0471ef346ea19501c7b223407d70f532d7e20442850d302"
+      },
+      "prompt": "家族の手伝いを頼まれても、週に一日は自分のために空けたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "手伝いが必要なのは今週だけだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-095",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-12",
+        "textSha256": "8b2615583628998cd8e4fb8e2ece8aa7421289d4a4cb9eaddf97f378cbc73e1a"
+      },
+      "prompt": "家族が今の私と同じ年だった頃、何に夢中だったか聞いてみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その人の幼なじみも一緒にいる席なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-096",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-13",
+        "textSha256": "4579bdaae947a188a16a4b4cdb7e6d0c7f8076a2a17d9d706f55c7e736a51a7b"
+      },
+      "prompt": "昔、家族に言いすぎたことを、今からでも謝りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手がその日のことを覚えていなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-097",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-14",
+        "textSha256": "843ca7ac7f1653076b5bd8d52c7c88e12218e4b76f2566479f31d364e5a7f8b9"
+      },
+      "prompt": "家族の引っ越しを手伝うためなら、友人との食事を延期する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友人と会うのが一年ぶりだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-098",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-15",
+        "textSha256": "3052399afcb03ce2b663fd5873e32a78e9ed8589aeec89a810bfc83f5c3ecd2c"
+      },
+      "prompt": "落ち込んだときは、家族に励まされるよりお茶をいれてもらうとほっとする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日も同じことに挑戦するなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-099",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-16",
+        "textSha256": "cdf9d7c143668711ca0f575d3a0a4c2abc6516a913472968ccc578a8849cf6db"
+      },
+      "prompt": "家族と意見が違っても、理由がわかれば話を切り上げられる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人で一つの案を選ぶ話し合いなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-100",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-17",
+        "textSha256": "3c83643bb8015e9ba094840b4988a14e71ddab6745b1bfe34da8f0a7fd021e80"
+      },
+      "prompt": "家族から教わった料理も、自分好みの味に変えたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "教えてくれた本人に振る舞う日だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-101",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-18",
+        "textSha256": "589337dfaad078deda778e10dbe0f1ef5b6cf7483ccd5faadf8d8cbeb2630308"
+      },
+      "prompt": "家族で集まる日は、帰る時間を自分で決めておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "みんなで一台の車に乗って行くなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-102",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-19",
+        "textSha256": "8461075801c1cd73086910bf6ff72dc6f4d99d1181c95fbbddb91704d7c24afc"
+      },
+      "prompt": "家族に「今日は疲れた」と言うときは、少し甘えたい気持ちがある",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "電話で一日の出来事を話しているときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-103",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-20",
+        "textSha256": "76d68a5c23e040bf17156c35be36306ec83488848bbf14a043440655ffad3f27"
+      },
+      "prompt": "家族と過ごす時間を増やせるなら、一緒に朝ごはんを食べたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "朝食のために30分早く起きるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-104",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-21",
+        "textSha256": "c04784941931747c75e2de428e6f6741a9b49f36708a6b755163538dbfe814ab"
+      },
+      "prompt": "家族に憧れの仕事をしている人がいたら、働き方もまねしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その人が「別の働き方もしたかった」と話していたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-105",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-22",
+        "textSha256": "f11ddb086d4d8768f25213f712e41e6a0671978b2b3ea2baa5f4e3783b952d4b"
+      },
+      "prompt": "家族と同じ料理を注文しそうになると、別のものを試したくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その店でしか食べられない名物料理なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-106",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-23",
+        "textSha256": "936383ad739455d69c9924b5c44bca4781385b6da3e75ba061ff228a40e90ab6"
+      },
+      "prompt": "「家族の中で一番上手だね」と褒められると、素直にうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "比べられた家族も隣で聞いていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-107",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-24",
+        "textSha256": "62915954e79076edb000e31c5fa46e803d67dc4c9c7fe238bdf35b61bf572eb9"
+      },
+      "prompt": "家族に「近くに住んでほしい」と言われても、憧れの街で暮らしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "引っ越すと年に一度しか帰れないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-108",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-values-3-25",
+        "textSha256": "11e265d2164ceb7cf234ed84b18a14202f1f585c26757ca92ada5b71691f60f6"
+      },
+      "prompt": "家族と同じタイミングで笑うと、「うちらしいな」と思う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "周りで笑っているのが自分たちだけだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-109",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-26",
+        "textSha256": "94ef0468d63343bf7b5c706cfc1ae7b17a6abf3fb8883dae9448d8e7d1054ba4"
+      },
+      "prompt": "家族と深い話をするときは、前もって時間を決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日、二人でゆっくり散歩する予定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-110",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-27",
+        "textSha256": "d3b9b073b81df53a6fcab672b4f2c63b4fa8f9847b209e335d8f0e76cd017a74"
+      },
+      "prompt": "家族との食事中に沈黙が続くと、つい話題を探す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人とも大好物を食べているときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-111",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-28",
+        "textSha256": "1263f909161703c4d987ee2cd46ec298a4a5170593a69307ae6a91ccb524e7c0"
+      },
+      "prompt": "自分の手料理に対する家族の本音は、聞くのがちょっと怖い",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来週また同じ料理を作る予定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-112",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-013",
+        "textSha256": "81fd2d566959317354251a8155221f7a783458cd40e9c0c42bb0276972913d67"
+      },
+      "prompt": "家族と言い合った後、もっとやわらかい言い方を考えてしまう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分の言いたいことが初めて伝わったなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-113",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-3-30",
+        "textSha256": "8aa42fa2b532d8a6d0dd4ff404b50970e01e87ea51affc95f1a0e0c6d5370548"
+      },
+      "prompt": "家族との食事でお金の話になると、つい別の話題に変える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次の家族旅行の予算の話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-114",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-31",
+        "textSha256": "72f46881f6a2c5d1ced25e9f82786c652f97611d50ca9238bd7cd1f2fc74d51c"
+      },
+      "prompt": "家族の相談に乗る日も、自分の寝る時間はいつもどおりにしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手がめったに相談してこない人だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-115",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-32",
+        "textSha256": "173e1055206edf18ebe10687af3386d3e9de00587834c2d4ade5a7498e0e4932"
+      },
+      "prompt": "家族のために趣味を休むなら、再開する日を先に決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一緒に趣味を楽しんでいた仲間が待っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-116",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-014",
+        "textSha256": "eaf83e4ebd3f5f4d400cf992f19ccb3c79cf1b40eaaaf7a41c61660bfad9faa9"
+      },
+      "prompt": "弱音を吐かない家族の前では、先に自分の失敗談を話してみる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手が失敗したばかりの日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-117",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-care-3-35",
+        "textSha256": "e893d6d771485f146c64ebeceb81e0dcaf6b0b907eb6886fcc69f0c25784f2ba"
+      },
+      "prompt": "家族のためのちょっとした気遣いも、毎日続くと当番のように感じる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族から毎回違う言葉でお礼を言われたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-118",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-36",
+        "textSha256": "936d23bae9f67c37a483e5d55f3c74dfa5b5f887e50fd5349af79485ebbcb69b"
+      },
+      "prompt": "3年後には、今より気軽に家族に相談できそうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来年から家族と一緒に働くことになったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-119",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-37",
+        "textSha256": "92b6b0cf36efe7ee253af6c0de5cd080426de58534cda87cf68b9d1aa23c8879"
+      },
+      "prompt": "家族と遠く離れて暮らすと、今より連絡がまめになりそうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "時差が12時間ある場所で暮らすなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-120",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-38",
+        "textSha256": "c2d2db5832de7dd3f1297cbb2f06adeecd2f9231aab809793814d970436ef5fe"
+      },
+      "prompt": "家族の旅行先がほぼ決まっていても、行きたい場所があれば言う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "出発まで、あと3日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-121",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-39",
+        "textSha256": "bf830e3bffb0a424571fc77833c9177c226bf5e3a3cd78aecd40ca54afcdb608"
+      },
+      "prompt": "新しい仕事を選ぶときは、家族と過ごせる時間がどう変わるか気になる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その仕事が3か月限定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-122",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-future-3-40",
+        "textSha256": "d654e064f16ff5d87ad694b479543d6a2828d755e914b6620cec2d272c1b143b"
+      },
+      "prompt": "家族で新しい習慣を始めるなら、夕食後に少し歩きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "散歩の途中で好きな店に寄れるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-123",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-41",
+        "textSha256": "f64d877f53cd6adf16cdb97907a1a227f480ba042ac63eec1bea9ae4484e736a"
+      },
+      "prompt": "家族が今の仕事を選んだ決め手を聞いてみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分もその仕事に誘われていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-124",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-42",
+        "textSha256": "b62e3f2c4d597f01fe20571c1ac1ad7eb0ee688932faf3758bd9c1b449773ac3"
+      },
+      "prompt": "古い家族写真に知らない人が写っていたら、その人のことを聞いてみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "写真の裏に自分と同じ名前が書いてあったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-125",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-43",
+        "textSha256": "6a86b7d9903aff139385a8eb430f9d0db0d734b578d54c5b3208c1c48b82b38b"
+      },
+      "prompt": "家族旅行で実は退屈だった時間も、今なら笑って話せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その旅を計画した本人と二人きりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-126",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-44",
+        "textSha256": "47cacbbcdd4c1c7f025a60a5f2fef5b3742b3fd96cddbbbae1ea22b27d4d8fe1"
+      },
+      "prompt": "昔の家族写真を見ると、そのときの音や匂いまでよみがえる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "写真に当時の家の台所が写っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-127",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-3-45",
+        "textSha256": "a0bee5a00f267ce8cf24537e328640b88cc8652d57ccfb2537daa81a114832e1"
+      },
+      "prompt": "家族の昔話が自分の決断の助けになったら、本人に伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その人が失敗談として話したことなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-128",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-46",
+        "textSha256": "b917a5014266d39eb6a4f2b6ea96aa8f8306f745442a87d80e2090e8fd28f76e"
+      },
+      "prompt": "一人で過ごしたくて家族の誘いを断ると、少し申し訳なくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来週も同じ顔ぶれで集まれるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-129",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-47",
+        "textSha256": "2a29b0247674b89b0cde5d8033a427c839eaa77a5a584868d2efee1f0a760ddd"
+      },
+      "prompt": "家の決まりを友達に話すときは、そう決まった理由まで話す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友達が今夜うちに泊まるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-130",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-48",
+        "textSha256": "282c67b0b633808a30db182ef6b6e7e6011a2c249b1a26d65f9e9ff8b9886431"
+      },
+      "prompt": "家族に「今は一人でいたい」とはっきり言えるほうだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "久しぶりに家族がそろった夜なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-131",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-49",
+        "textSha256": "9f2769fc46a3f90c3c3b32ab863fa695b7229fdef6b389082e3e4c986dc6e9cb"
+      },
+      "prompt": "離れて暮らす家族には、用事がなくても日常の写真を送りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "送るたびに長い電話がかかってくるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-132",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-3-50",
+        "textSha256": "3f4e78cde493a145ed5d6949860749f0cf7164f5ea8fb60efa8c73549f1513ad"
+      },
+      "prompt": "家族でも、友人との会話の中身をあれこれ聞かれると戸惑う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友人が家族とも仲良しだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-133",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-1",
+        "textSha256": "5c0fcfccee89ba7cdcfe265f19fb6543bb24f448d4e9527148029b4d9546a1b7"
+      },
+      "prompt": "家族との話し合いに疲れたら、その日は一人で休みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "気心の知れた友人が近くに来ていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-134",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-2",
+        "textSha256": "cc2eea0043744f0f71bd5a8e35f0f3a1614352e264143d9edd7dcdaaacb0ed8c"
+      },
+      "prompt": "約束をうっかり忘れたのが家族なら、友達よりも早く許せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前にも一度、同じことがあったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-135",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-4",
+        "textSha256": "9a81015d8d25215ca91aa3cb6c777da61e7accf64a0f1fc4558ac3ec4e107788"
+      },
+      "prompt": "家族の期待が重く感じるときは、まず家族以外の人に相談したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族に同じ経験をした人がいたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-136",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-5",
+        "textSha256": "53b0cf231a95fbce0eb1f490905726a8050b9186d4d570fae421b3e5b82068a7"
+      },
+      "prompt": "家族と言い合いが続いたら、仲直りの前に数日離れて過ごしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人で楽しみにしていた予定が週末にあるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-137",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-future-4-6",
+        "textSha256": "1d64a915947f73cfb6c3a6de9a0581a351a8a5f02310e9b4518975f4a314a14e"
+      },
+      "prompt": "家族に夢を応援してもらえないと、まず実力を見せたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "成果が出るまでに1年かかるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-138",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-7",
+        "textSha256": "e34fec705a44fc834c878b500bb54d597ad8cbd277953bdbf837ae634e0eb04d"
+      },
+      "prompt": "家族に謝ってほしいときは、自分からそう伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手がすでに行動で埋め合わせてくれていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-139",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-8",
+        "textSha256": "a8b7b83593a1b0b9507ac8b363ce3e7c65b8eb0416675306b9a41e0f3fc9cfb0"
+      },
+      "prompt": "家族に謝る前に、最初の一言を頭の中で練習する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手のほうから「少し話そう」と声をかけられたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-140",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-015",
+        "textSha256": "0408aecad02d6631adb4ff09f675effaff4df8e53daee8ef5a61669c62e6ae33"
+      },
+      "prompt": "家族に言いにくい相談をするなら、向かい合うより横に並んで話したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手の表情を確かめながら話したいことなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-141",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-future-4-10",
+        "textSha256": "9835fe945520e4aee025b7ecae0548128456776276595d668feec860ca69e357"
+      },
+      "prompt": "家族の店を手伝うためなら、転職を半年先に延ばせる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "希望する会社の募集が今年限りだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-142",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-11",
+        "textSha256": "8521abcb2a022f7a27990e33f5afcfb140c69cd8848ebc18d0ce73c61907e156"
+      },
+      "prompt": "いつも家族のお祝いを準備する役なら、たまにはお客さんでいたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "お祝いされる本人から準備を頼まれたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-143",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-12",
+        "textSha256": "727a636b41d6d9d5c3fd8a6ee33358bbd7c230536bd2c7185f520d5d81b20e23"
+      },
+      "prompt": "家族に良さが伝わらなくても、自分が気に入った服なら買う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族写真を撮る日に着る服なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-144",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-care-4-13",
+        "textSha256": "7d66bcf26716599ad3328934c973b532354ec22287732cd3de89c90891333cc4"
+      },
+      "prompt": "家族が忙しそうだと、助けを頼むのをつい後回しにする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "5分で済む頼みごとなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-145",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-14",
+        "textSha256": "86e78c30e828fa67f3f5bb4837781048991e2d2979773db4acf07a39cfbfe2dd"
+      },
+      "prompt": "家族には、結果よりもそこまでの頑張りを知ってほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分でも驚くほどいい結果が出たら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-146",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-future-4-15",
+        "textSha256": "0cf01238d274d1b3f4f2b0a1f6f4bf01b07382150fc3c85c04cbfdf0ba76f417"
+      },
+      "prompt": "しばらく話していない家族に、自分から近況を送りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来週、家族の集まりで会う予定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-147",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-4-17",
+        "textSha256": "ff906f2d60b7b394f67860e49f8a09dd3009f295ea751d6bf9edc7689e935a11"
+      },
+      "prompt": "家族が昔は人見知りだったと知ると、今より親しみが湧く",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今は初対面の人ともすぐ打ち解ける相手なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-148",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-18",
+        "textSha256": "d7a65aeec5401d1a86df1c5af83fe49e6865f57279cf70657f40ae5cfe2caff7"
+      },
+      "prompt": "家族が自分の部屋を片づけてくれると、ちょっと落ち着かない",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分が旅行で留守にしている間なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-149",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-19",
+        "textSha256": "dccea6d91dd4810d94b3ac5acfe4a25c8168395d77579d020223fc577aca2842"
+      },
+      "prompt": "いつも家事をしてくれる家族に、改まってお礼を言いたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "普段からお返しにその人の好きな料理を作っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-150",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-future-4-20",
+        "textSha256": "5b7edb7b3632684788c555c8670f3ffc8e7f2dca6b65ec0542f4e5fe3cce3416"
+      },
+      "prompt": "これからは、家族とお互いの趣味に付き合える関係になりたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手の趣味が自分の苦手なスポーツだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-151",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-22",
+        "textSha256": "7350222d3f55740654b3d845a2db49468012dc36999d931e2417488dcc5f8819"
+      },
+      "prompt": "家族に「しっかりしてるね」と言われると、弱音を吐きづらくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "言ってくれたのが一番よく相談する相手なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-152",
+      "audience": "family",
+      "category": "familyCommunication",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-communication-4-23",
+        "textSha256": "e6f32b34dd489b5f24bd4900b6bd00ab0e80990d2812c9b7d53b6074e71d98d8"
+      },
+      "prompt": "家族と少し気まずいときは、いつもどおり雑談から始めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日からしばらく会えなくなるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-153",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-26",
+        "textSha256": "582d618e5fbaf538037149f4e1b1b937a8966459b3b7923584f9f6e5d706bcdb"
+      },
+      "prompt": "家族の応援が重く感じたら、しばらく結果の報告を休みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "家族と一緒に練習してきたことだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-154",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-boundaries-4-27",
+        "textSha256": "da5e04fed480a525f3f707ed5e477ab7d25d7c41b514b9937aabd1843c289681"
+      },
+      "prompt": "家族と行きたい場所が違ったら、今回は譲って次は自分が選びたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次のお出かけが半年先になりそうなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-155",
+      "audience": "family",
+      "category": "familyBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-016",
+        "textSha256": "aef044e22c241b1fb88fa7bca126d8eabca274f5389790160d704d9c5fcba514"
+      },
+      "prompt": "家族と会う回数を減らしても、誕生日には連絡したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎回そのまま長電話になる相手だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-156",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-31",
+        "textSha256": "1a7485ec4ece59656671bbb5116460f01f501ea7b16e3dd2c5fc40906a54ab26"
+      },
+      "prompt": "家族が信じているおまじないは、半信半疑でも一緒にやってみる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "大事な試験の朝だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-157",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-32",
+        "textSha256": "c656a5582b03f3e8456c29ad9302b8b6f8338babddbb31e6ba7618a39119a76b"
+      },
+      "prompt": "家族に「お祝いは質素に」と言われても、記念日には少し奮発したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "お祝いの費用を家族で出し合うなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-158",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-009",
+        "textSha256": "6cd3aa104fdd21ec8297997f44dc4f101c0f587e23d25be55d3fc99a9fdb0bee"
+      },
+      "prompt": "家族を手伝うために留学を延期するなら、手伝う期間を先に決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ほかに手伝える人がいないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-159",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-34",
+        "textSha256": "818f00ea72d16bee7b1f91bfebc7ef3d58a3119a93a8bf8f539b9d8070702902"
+      },
+      "prompt": "家族の予定を自分だけ後から知ったら、寂しかったと伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日は忙しいと前に伝えていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-160",
+      "audience": "family",
+      "category": "familyValues",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-values-4-35",
+        "textSha256": "5494115254c72b08c6abe4b3541ef3ea7a00faf015356fc1c5fc4434b05c7bc1"
+      },
+      "prompt": "「変わった家だね」と言われると、自分のことを言われた気がする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分でも変わっていると思う家の習慣の話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-161",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-017",
+        "textSha256": "a3488227430ccde75463c874634c4d8b5e0cdaa06ec9e7178dbbb93d9768a33a"
+      },
+      "prompt": "しばらく疎遠だった家族とは、会う前に少しずつ連絡を取り合いたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日、偶然近くを通る予定ができたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-162",
+      "audience": "family",
+      "category": "familyFuture",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-future-4-40",
+        "textSha256": "ea06ea76309e4d99184babacd0df8eea57f277a16e2becb0c08c259eba877828"
+      },
+      "prompt": "いい知らせがあると、家族に会う日を待たずに連絡したくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今日の夕食で家族全員がそろうなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-163",
+      "audience": "family",
+      "category": "familyCare",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-018",
+        "textSha256": "8bf17a49cdf200b442868c5c447e88622f4ed428837b4d519b7a300195ab1d0b"
+      },
+      "prompt": "家族に手伝いを頼まれたら、最初に何時まで手伝えるか伝える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その後の予定を自由にずらせる日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-164",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "editorial-family-fit-019",
+        "textSha256": "4857c9a1b1504a736f0b0e3e3a4a01a472baf75ed073b02ac11af84cf84bfd69"
+      },
+      "prompt": "子どもの頃に楽しかった家族の遊びを、今また一緒にやりたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その遊びが初めての人も加わるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-165",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-4-48",
+        "textSha256": "3d5ccf377e369f0edca0a3fe3edb469e5d5686caf761b96f669923c771dce1ed"
+      },
+      "prompt": "家族に話しにくいことは、先に短いメッセージで伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今ちょうど二人で帰り道を歩いていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-family-166",
+      "audience": "family",
+      "category": "familyMemories",
+      "level": 4,
+      "origin": {
+        "series": "family",
+        "id": "family-memories-4-50",
+        "textSha256": "73d73ba407752b9e6cd5c24e68a00fc0924f78dfc4f62cae3ad2856c806679a0"
+      },
+      "prompt": "家族との複雑な思い出は、まず自分だけのメモに書きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "同じ出来事を覚えている家族が話を聞いてくれるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-001",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-001",
+        "textSha256": "6cfc2f3113b4ebcf5ca41925c660264fe104e1222abb22f52ffb515db67ae2f0"
+      },
+      "prompt": "友達と大笑いした話は、帰り道にもう一度思い出して笑ってしまう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分の勘違いが笑いのきっかけだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-002",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-002",
+        "textSha256": "b9d6184daa4d7dbfdd6ee5c0c5dcc44e0bed4a41078a8b437004f3af74025853"
+      },
+      "prompt": "友達と会うなら、夜よりお昼のほうが気楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "翌日は好きなだけ朝寝坊できるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-003",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-003",
+        "textSha256": "c4d94ee98ae20fd28becc84cf83c2d7a73cf62a45eebc80c2adc91b04ac044e4"
+      },
+      "prompt": "友達とごはんに行くときは、なじみの店を選びがちだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "すぐ隣に新しい店ができたばかりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-004",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-004",
+        "textSha256": "b6ac97a0278e80cb6b4dd8c3271703c3cf4ff19d18456397e5b0cfdd3a908301"
+      },
+      "prompt": "友達と会うと、自分が話すより聞いている時間のほうが長い",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分にもとっておきのニュースがある日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-005",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-005",
+        "textSha256": "8a1a9744dc3927d520a3ba278ad3dba47baf1318e87bbb18864e6fb12d494197"
+      },
+      "prompt": "次の休みは、友達と電車で遠くの町まで行ってみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "電車に片道2時間乗るなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-006",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-006",
+        "textSha256": "ff34767b340fdfddf445eb55acbcd2aabd8af95e03d0fc033e99baa74d75651a"
+      },
+      "prompt": "友達と同じドラマに夢中になったら、続きを一緒に見たい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一緒に見るには1週間待つことになるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-007",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-007",
+        "textSha256": "03b88865ba7f33d87f87e7366d2e2dde55a004c79062474a43c0ca1c00d823a4"
+      },
+      "prompt": "友達とゆっくり話すなら、少しざわざわした店が落ち着く",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "隣の人と肩が触れそうな席なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-008",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-008",
+        "textSha256": "ba152bd957328e606ad42d35183ea130b1004d60a088d85d04c13f567b663eb7"
+      },
+      "prompt": "仲のいい友達の前では、家にいるときよりよくふざける",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その場に初対面の人も一人いたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-009",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-009",
+        "textSha256": "6c540a1c248a94b500bf3fde6711aa120749214a601c2aeb74affff742ed6ed3"
+      },
+      "prompt": "仲のいい友達の口ぐせは、いつの間にか自分にもうつる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "メッセージでしか使わない言い回しなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-010",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-010",
+        "textSha256": "eac44a096b0f711e7e724373f020939f1eebb7ecc1471ac2e4ff9cb79240163e"
+      },
+      "prompt": "友達と撮る写真は、ポーズを決めた一枚より笑い崩れた一枚が好き",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日の写真を1枚だけ飾るなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-011",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-011",
+        "textSha256": "dfcf7283f8e8c09a09089edff2d77e62f2dd6c4aea14e7ef148fc3bf44906eb5"
+      },
+      "prompt": "友達と気軽に散歩に出かけるのを、二人の習慣にしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "お互いに早朝しか時間が合わないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-012",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-012",
+        "textSha256": "3c4841a4080af7fad907419662ca14395378799402ba04f1a6cf1e74664665ad"
+      },
+      "prompt": "友達からは、長い近況報告より日常の短いひと言が届くとうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "1年ぶりに届いたメッセージなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-013",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-013",
+        "textSha256": "6bb181f9b5c93c91c098e843c0340a7836ae47cacf077ee118904ceb4852b8a1"
+      },
+      "prompt": "友達と出かける日は、集合時間だけ決めておけば気が楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "行きたいお店がどこも混みそうな日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-014",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-014",
+        "textSha256": "d6107c2173a1ab01d820734fda8a7f2d220d4081f34ac403351b02ae0e84ccb9"
+      },
+      "prompt": "桜が咲きそうな日を予想して、早めに友達と花見の約束をしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "近所にふらっと寄れる桜並木があるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-015",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-015",
+        "textSha256": "fd235b58f90b85a0891ebb040da3ddfd36a15adb7b895727300d31c616d6028b"
+      },
+      "prompt": "友達と一緒にした失敗は、今なら笑って話せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そのときの様子が動画に残っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-016",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-016",
+        "textSha256": "6da756f9bf4aa9549a1ac9990ba50c47b1b29af4d01b0bde82fcc6f31b54406d"
+      },
+      "prompt": "友達と二人でいて会話が途切れると、つい次の話題を探す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "並んで夕焼けを眺めているときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-017",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-017",
+        "textSha256": "24d6c3c36f7b8d6538a052c0c4b6ef68b9cc73a01fdece188bbbc81527bea10f"
+      },
+      "prompt": "友達に教わる料理は、最初の1回を一緒に作りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が手元を映した動画を送ってくれたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-018",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-018",
+        "textSha256": "bdda825126d30466c0b1d1521cf44da19e42bda014fa14541197681bfe0f9952"
+      },
+      "prompt": "何か月会わなくても、会った瞬間にいつもの調子で話せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その間にお互いの暮らしが大きく変わっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-019",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-019",
+        "textSha256": "8508bb49f3cc238e95b2da3be2d56fc04890ae91d0e013e9fc1718136d96a245"
+      },
+      "prompt": "友達とは「まだ話し足りないな」と思うくらいで別れたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次に会えるのが半年後なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-020",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-020",
+        "textSha256": "d6338bba0eaa0090b3b8aed5a3ed91d53f2d425fa17f5d80c1e21d5612fbd413"
+      },
+      "prompt": "人混みを避けたい日は、友達と会う前にひと言伝えておく",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が楽しみにしていたお祭りに行く日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-021",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-021",
+        "textSha256": "7f035c72e4f88ddb822154feed4754ac4de8f010a89be631406ce09bbb90404c"
+      },
+      "prompt": "友達と新しい遊びを試すなら、全員が初挑戦のものを選びたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "遊べる時間が30分だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-022",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-022",
+        "textSha256": "2cda7564908c80b79e20b4027787f79b529dc513c070e548b325450a858eb0ac"
+      },
+      "prompt": "友達の話が途中で終わると、その日のうちに続きを聞きたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達のほうから話題を変えたなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-023",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-023",
+        "textSha256": "99b399aec902065ecaecb145656f7591a6f40834c1c3f185db3cb7729005bd0e"
+      },
+      "prompt": "友達の趣味を初めて試すときは、まず友達がやるのを見ていたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "失敗してもすぐやり直せる遊びなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-024",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-024",
+        "textSha256": "b60ef3c367e10fd4e69e65a6351ddf53ac1940c1ea776df867c4e785b113fd75"
+      },
+      "prompt": "待ち合わせは、少し遠回りでも迷わず会える駅がいい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そこから店まで20分歩くなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-025",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-025",
+        "textSha256": "52da97866071e02890d3735350a51d6edb04fbd222ee2f8ce1249971adcc96be"
+      },
+      "prompt": "友達と食事をする店は、少し高くても雰囲気で選びたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "食べ終わったらすぐ次の場所に移るなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-026",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-026",
+        "textSha256": "0a636a2b48cacb2567b6b98f9174184794433204494787b0e68d844829542140"
+      },
+      "prompt": "友達とゲームをするなら、対戦より協力プレイのほうが燃える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前の対戦であと一歩のところで負けていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-027",
+      "audience": "friends",
+      "category": "friendsDaily",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-028",
+        "textSha256": "1c1d2fe5ace2ac1a1f2bd0fd43b7b87a5c534d0061f17d8cf3feda974f8a6c19"
+      },
+      "prompt": "友達と思い出話をしていると、つい帰る時間を忘れる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "電車を一本逃すと30分待つなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-028",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-030",
+        "textSha256": "d5ea297500c1f0c94a2e61889b139136333b135bdd6b1ccf9438e834cf0b5b1c"
+      },
+      "prompt": "友達に「その服、あなたらしいね」と言われるとうれしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "いつもと違う自分を見せたくて選んだ服なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-029",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-031",
+        "textSha256": "7061a59de728bf4b0dfdc458c11a5e1711bb5408f7a174a7e2861abfb4ebf6d4"
+      },
+      "prompt": "同じ部屋で友達と別々のことをして過ごすのも楽しい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が遠くから泊まりに来た日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-030",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-032",
+        "textSha256": "470761097a70767a327a9edb2bd006f58b9dfeaa9536c6f2489f1504c10ee8ee"
+      },
+      "prompt": "友達のちょっとした気配りに気づくと、その場で「いいね」と伝える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "みんなの注目がその友達に集まりそうなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-031",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-033",
+        "textSha256": "470a3440401fa98e9ea71d3f3023e99135e0afc143c1ae2606f35943df24a310"
+      },
+      "prompt": "友達と食事に行く店は、交代で決めるのが好きだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "どちらか一人の行きつけの店が近くにあったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-032",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-034",
+        "textSha256": "36b6e120a34f9c7a6accc1b9fbb668790c82a705b60cab42c82efd2c043a6ffb"
+      },
+      "prompt": "落ち込んだ友達には、まず「ごはん行こう」と声をかけたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が忙しくて帰りが遅い時期なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-033",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-035",
+        "textSha256": "445765d86d55feeb9a3bb2dc068c620a726657dbedc2eed7b8ef2bf867bc53c9"
+      },
+      "prompt": "友達が好きだと言っていたお菓子を見つけると、つい買ってしまう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次に会えるのがひと月先なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-034",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-036",
+        "textSha256": "b6fef126335d22823f401c7b120b4ef74d67d6877475a8fea3875538f92267e7"
+      },
+      "prompt": "話の途中で言葉に詰まったら、友達には黙って待っていてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "思い出せないのが映画のタイトルなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-035",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-037",
+        "textSha256": "83a082eb8ca20442825e631d854a3c7bd4ddaae0217e9176b545bab89a418c2e"
+      },
+      "prompt": "友達にお礼を言うなら、帰ってからゆっくり文章にしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次の日の朝にも会う約束があるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-036",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-038",
+        "textSha256": "d47a67f7414cf5feb0d027e9902bd6f23ff9415a4d4e50d1bd2107fb9a7f352a"
+      },
+      "prompt": "いつもより静かな友達には、すぐに「何かあった？」と声をかける",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ほかの友達も同じテーブルにいたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-037",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-039",
+        "textSha256": "6c1aae419e33df476246b3d44d9894c0d87568b81e76361e61a6eac5c30c39b7"
+      },
+      "prompt": "初めて話したときの自分の印象を、今からでも友達に聞いてみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "「今とは全然違ったよ」とだけ言われたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-038",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-040",
+        "textSha256": "361e339fbab04fac26555be2d42d7f6ac60a3bbb95663110a6d731a1b14c8b83"
+      },
+      "prompt": "友達と一緒に喜んだ日は、二人の記念日にしたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "何年もかけて二人で叶えた夢なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-039",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-041",
+        "textSha256": "b2b87c71f3104cd4877404149cbed150cf49b2a38087cf8257c939401a64e1ed"
+      },
+      "prompt": "友達と計画して中止になった旅行は、もう一度企画したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "あれから5年たっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-040",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-042",
+        "textSha256": "e8eed0b5f0c58f3605dded372be2672611f8dcd6e65ac0ef5add948e0c9cf6d7"
+      },
+      "prompt": "友達と写ったお気に入りの写真は、プリントして手元に置きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "スマホの待ち受けにして毎日見られるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-041",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-043",
+        "textSha256": "9198135d324d92a472400999f214da8cd13ee2ca824697e961514bd56d5f9f25"
+      },
+      "prompt": "友達からのメッセージには、空いた時間にまとめて返信するのが楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手からは毎回すぐに返事が来るなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-042",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-044",
+        "textSha256": "13a06a50a1554cd4e90eb7249ecb442c6673ac9ecae995ab1264dc63000809aa"
+      },
+      "prompt": "今は話したくないことを聞かれたら「今日はパス」とひと言で済ませたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が自分のことを心配して聞いてくれたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-043",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 1,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-045",
+        "textSha256": "e2e31c59bd6f9c3ba4d04c688c9db204ecdecbaa180d89bbb7f28908ed5d5a99"
+      },
+      "prompt": "誘いを断ったときは、友達がすぐ別の話題に移ってくれるとほっとする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "別の日ならぜひ行きたいと思っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-044",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-048",
+        "textSha256": "fbf7fc7783f0ac906f170b3bce091932fa5e530294aeb3d7ef090457782a4e86"
+      },
+      "prompt": "友達とは、向かい合うより並んで歩くほうが気楽に話せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "相手の表情が気になる話をするときなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-045",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-049",
+        "textSha256": "528b5b6b2be366f6dd52eac888fe3160e42963390f4f332bb3d6b360bce4c433"
+      },
+      "prompt": "相談するときは、アドバイスがほしいかどうかを最初に聞いてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その場で答えを出す必要がある相談なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-046",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-050",
+        "textSha256": "dbd64c0f2cdb5e4584bdb8e40c34f33ba44365e0b66a394b73fd3d0978ffe9a6"
+      },
+      "prompt": "友達と遊ぶ約束をするときは、解散の時間も先に決めておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達の家にそのまま泊まれるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-047",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-051",
+        "textSha256": "8a30f851e8c532eaa4ff3874f9807d6c1b0cd05cb05c90c39bd99e22c672f64e"
+      },
+      "prompt": "友達がお店の候補を出すと、自分の希望をつい言いそびれる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分の行きたい店が今月で閉店するなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-048",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-052",
+        "textSha256": "83a73d0473b0170e867f896cf4669324802b571a9811d6d10cb516255658d9ae"
+      },
+      "prompt": "友達と意見が分かれたときは、いったん別の話をすると落ち着く",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今日中に二人で一つの案を選ぶなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-049",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-054",
+        "textSha256": "0d0f0509254a72070b3df81c6926ebe2c70b0358b48c97d47331dc617e8936e4"
+      },
+      "prompt": "外で遊ぶ約束の日に自分だけ疲れていたら、家でのんびりしようと誘い直す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達がその日のために新しい靴を買っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-050",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-056",
+        "textSha256": "0c68b3fde6173877adefb98696dd9ca45865e6ba04292b34e3f0d61265ead29f"
+      },
+      "prompt": "友達と気まずくなった後は、いつもどおりの連絡が来るとほっとする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "まだ伝えたいことが自分の中に残っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-051",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-057",
+        "textSha256": "87a2e215a014abdb4d036653f30e04e8b6c547c6b73b25c3a3e36f2c8fd903e1"
+      },
+      "prompt": "急な誘いには、返事をいつまで待てるか添えてもらうと助かる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "待ち合わせ場所が家のすぐ近くなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-052",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-058",
+        "textSha256": "3a91974880f3c2a500c5eefd3196d9d5760154929349acfdb8bc96ddeb3dfbc9"
+      },
+      "prompt": "友達から言いにくい話をされるなら、先に結論を聞きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "メッセージで届くなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-053",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-059",
+        "textSha256": "63e72388902acfb68b6d9a0d70e998acead70d97d003547633bf87f96fa6773b"
+      },
+      "prompt": "挑戦の途中で友達に「最近どう？」と聞かれると励みになる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ここ1か月、手応えがなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-054",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-060",
+        "textSha256": "f186feba941b25414744702a98c9f15be75d6652f331329bb97b7e26c8eff138"
+      },
+      "prompt": "友達と会う回数が減ったら、これからの会い方を一度相談したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来月にはお互いの忙しさが落ち着きそうなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-055",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-061",
+        "textSha256": "3b700233cc0fba2a220631f23a2ffbd1bf77a4a406e8de5bf5d3bfa11ec6b12f"
+      },
+      "prompt": "友達の活躍がうらやましいときは、その人の投稿を見るのを少し休みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分も同じ目標に向かっている途中なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-056",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-062",
+        "textSha256": "c66d7fe98c853b6cf19d84740eb1272a50ec4a1c61978e47dc92d22a79d5e48e"
+      },
+      "prompt": "友達にスマホの写真を見せるときは、自分で一枚ずつめくりたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "旅行の写真だけをまとめたアルバムなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-057",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-063",
+        "textSha256": "19bc7f1dfe581a6b07e9e6e999dff7f966598f1c9bad63d65bedc2420fee6f6f"
+      },
+      "prompt": "一人でできることでも、友達に「ちょっと手伝って」と頼める",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が帰り支度を始めていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-058",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-064",
+        "textSha256": "43046e40726cf1a289e27ce6dd343799537cea29b118c1a1330cdcd5020525ea"
+      },
+      "prompt": "いつも自分が遠くまで会いに行くなら、次は近くに来てほしいと言える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎回、友達がお店を探して予約してくれていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-059",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-065",
+        "textSha256": "610ce8606df91644cdc7e1b8e969e3c3f4be4a983abcf8e8fddcc3bffd63cf5e"
+      },
+      "prompt": "友達から予定変更の連絡をもらうときは、次に会える日も一緒に知りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今度は自分から誘おうと思っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-060",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-066",
+        "textSha256": "c67f2712b402540f8a7d569861e39953d5176d336ed8d8f927b0971e5afa1680"
+      },
+      "prompt": "友達と待ち合わせ場所を勘違いしたら、会ったときにまず笑い話にしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そのせいで映画の始まりに間に合わなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-061",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-067",
+        "textSha256": "0f68b5906d7f86dec0db39663ec223a91557a709baf7d6ea97aac95136fcfe74"
+      },
+      "prompt": "友達から丸一日返信がなくても、忙しいのかなと思って待てる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日の集合時間を決めている途中なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-062",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-068",
+        "textSha256": "1e32849f0fcb85a9a8a74699a1569a94c6c82d3bdfca3f990b73eef371842a65"
+      },
+      "prompt": "友達に初めて打ち明ける話は、別れ際に切り出すほうが気楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その場で友達の考えも聞きたい話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-063",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-069",
+        "textSha256": "0b121c2e08459d070b8502651f96249acd7cec747008f052913e80a0ee42c0e1"
+      },
+      "prompt": "友達があまり知らない趣味の話でも、自分から話し始める",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前に話したときはすぐ別の話題に移っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-064",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-070",
+        "textSha256": "41b257221e5263761181fcde7c910d5607cf365a8a9e458645156abd55f4becc"
+      },
+      "prompt": "友達と話すきっかけに、最近撮った写真をよく見せる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "写真に共通の友達が写っていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-065",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-071",
+        "textSha256": "89f6b7e244181de1a4b706fe6b70be5f1bc016d4cf225cc5cf9175c02b2c39b5"
+      },
+      "prompt": "友達と旅行に行くなら、行き先より先に予算を決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "どこまで行っても交通費が同じ切符を使うなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-066",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-072",
+        "textSha256": "1645dfea1c5f8ed5bb08b7f83c69c7e511df9e05c2c2c92e3924b22bfbb1a75a"
+      },
+      "prompt": "友達の体験談を聞くと、自分には縁がないと思っていたことも試したくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が失敗したときの話も聞いたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-067",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-074",
+        "textSha256": "85ce43cf9bd76b0ae651c86bc60c0c163427f18fcdc430dffef475b426e9d726"
+      },
+      "prompt": "友達が大好きな映画でも、自分には合わなかったと素直に言える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が自分のために選んでくれた映画なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-068",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-075",
+        "textSha256": "9f739dd426d4b01af6c7be28c9096ed944f7a79933f7f43bcdfc81987ea720ca"
+      },
+      "prompt": "友達と大仕事を終えたら、お互いに助かった場面を話して帰りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "一緒に作業した仲間がほかにも10人いたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-069",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-076",
+        "textSha256": "4966b1ce8794ce7d601cb255139d0224d45a18eecfe1edc98afefdfa83a5daec"
+      },
+      "prompt": "友達からのうれしい知らせは、電話で聞きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その瞬間を撮った動画もあるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-070",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-077",
+        "textSha256": "7013075e08819644ce685120864913540f9b7aae10b98af12772eac2fcaa54dd"
+      },
+      "prompt": "弱音を吐くときは、友達にも似たような失敗談を聞かせてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今日は話せる時間があと10分しかなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-071",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-078",
+        "textSha256": "36e8c1548cc6b5c57a8e8f9f2e6a844a0f8af670c5098e72bb58536d013305bd"
+      },
+      "prompt": "髪型を少し変えたときは、友達に気づいてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分では仕上がりがいまひとつだと感じていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-072",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-079",
+        "textSha256": "3528c53ccfdbc444f44ac7b8d04f740dd5fbf045f07d118ad60d71501399f7c1"
+      },
+      "prompt": "友達の話を聞く余裕がないときは、先に「明日なら聞けるよ」と伝える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達から「5分だけ」と言われたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-073",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-081",
+        "textSha256": "86866bc3137030e81fe5006b4bd4fecdcfbf389ae156b947cf4b799600e1f13d"
+      },
+      "prompt": "友達の頼みを断るときは、できない理由から話すほうが言いやすい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その場で代わりの人を紹介できるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-074",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-082",
+        "textSha256": "2cca3a823d9fbe77bc7a6f83f0fbb94cf608b87acec25e2f9bd37f48998f3a2e"
+      },
+      "prompt": "友達と同じ趣味を持つと、どちらが早く上達するか気になる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達のほうが1年先に始めていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-075",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-083",
+        "textSha256": "863dee08c94098a83083a35b5564c53410b92ecf22a59ebb6fe179500dab0c4d"
+      },
+      "prompt": "友達と会う日を、今より月に1回増やしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "会えるのが平日の夜だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-076",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-084",
+        "textSha256": "4f24e07c358465594e15093c18c255ca454eac349af487713791ef6d134a9ef1"
+      },
+      "prompt": "休日を一人で過ごしたいときは、誘われる前に友達に伝えておく",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎週日曜に二人で会うのが習慣だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-077",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-085",
+        "textSha256": "af424fc41957ab97f8beb8a3dd265ed1bd44d9280b695a7c671524ae0169d758"
+      },
+      "prompt": "二人だけの話にしたいときは、最初に「ここだけの話ね」と切り出す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来週にはみんなに知らせる話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-078",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-086",
+        "textSha256": "efbe86664b59fa0be0836ec0fc5bfce522e96b67e16bb560e5d1e8b24d851d4f"
+      },
+      "prompt": "用事もないのに電話が来ると、前より仲良くなれた気がする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "誰にでもよく電話する友達なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-079",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-087",
+        "textSha256": "6f952ecc6d7b8359c214c6416731394ad4f43c523cce2bc00454c14cf56c41b0"
+      },
+      "prompt": "思い出の店に行くなら、当時のメンバー全員がそろう日を待ちたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その店が来月で閉まると分かったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-080",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-088",
+        "textSha256": "8fee09d1884980cbe951ebab56fe5e893d9ebc4795271b1b902fafbdc0fb902c"
+      },
+      "prompt": "友達にもらったうれしい言葉は、そっとメモに残しておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人のメッセージを開けばいつでも読めるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-081",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-090",
+        "textSha256": "393fb2221c79c5c8f77c7e21499e844692cb2f409df6f9a50034395b21128f6c"
+      },
+      "prompt": "会う回数が減ったら、その分メッセージを増やしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次に会う日がもう決まっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-082",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 2,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-091",
+        "textSha256": "6ed16235ea22a29c92f52e51600eeac15d033d83efdf0a915bc96932da3232a0"
+      },
+      "prompt": "昔送ったメッセージがそっけなく見えたら、今からでも言い直したくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その後も毎日のようにやりとりしていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-083",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-092",
+        "textSha256": "74c1f4c34bf86dbf6f425914c59fedbb8c721ea1bd363b912b0ad7a48e5b8a1f"
+      },
+      "prompt": "別々の進路を選んだ友達とも、年に一度は一緒に旅行したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "休みが合うのが年末年始だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-084",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-095",
+        "textSha256": "152b419819f9c09bc8317aa424093c04962db3b9d4bf02d24403bad06d2b88e4"
+      },
+      "prompt": "気分が沈んでいても、友達といるとつい明るく振る舞う",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "帰り道に親友と二人きりになったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-085",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-096",
+        "textSha256": "ac1179f58304142db26dc589886926269fad1224b07c38f07884edf5db0e47b0"
+      },
+      "prompt": "友達が遠くに引っ越しても、週末の夜は一緒にゲームをしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人の住む場所に3時間の時差があったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-086",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-098",
+        "textSha256": "a9fbbed66f1d506964cf34329bf6ba2a03d25ddd8be1765084ebe67764a290b9"
+      },
+      "prompt": "落ち込んでいる友達には、好きなお菓子を差し入れたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "直接会えず、宅配で送ることになるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-087",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-099",
+        "textSha256": "93442896e0d960c6f93cb4e3e2e8764dec14e8e0c51b3d13dacb344fe83a063c"
+      },
+      "prompt": "二人の間で話しづらくなった話題は、友達が切り出すまで待つ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日からしばらく会えないなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-088",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-100",
+        "textSha256": "d6e4769884d2267af79f5437c96d49d849dfe7b6cfdce7bf1fa3111b07f70a58"
+      },
+      "prompt": "行きたい場所が違ったら、会うたびに交代で行き先を決めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人が会えるのが年に一度だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-089",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-102",
+        "textSha256": "68942b7d39c0084e680709e763da4791f526d2da08140e794c6ae10a341b3b22"
+      },
+      "prompt": "友達の一言で考えが変わったら、そのことを本人に伝えたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その一言がけんかの最中に出たものだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-090",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-103",
+        "textSha256": "dfd7840caa25d00a76c9ba84cfaaa1c3a6ccab8ecd059b2c0fe4aefe4ef9a11c"
+      },
+      "prompt": "友達との旅行で楽しみなのは、予定になかった寄り道だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "現地で過ごせるのが半日だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-091",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-104",
+        "textSha256": "dceaf41d59e30b315650827e7dc2db14ade25cd3fd34ea173ba2d7b76864b441"
+      },
+      "prompt": "自分を責めている友達には、話の途中でも「そんなことないよ」と言いたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "最初に「今日は聞いてほしい」と言われていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-092",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-105",
+        "textSha256": "4785061954050b7b0ca05fedae655cadf898449f5ccc45f328734303b9e2c078"
+      },
+      "prompt": "友達の進路に気がかりな点があれば、自分から伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "もう入学の手続きを済ませていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-093",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-106",
+        "textSha256": "1413045162d27f8725a595d1aa524db36a95c6ac7871abf7020d3da3e6af21a3"
+      },
+      "prompt": "お互いに気軽に誘いを断れると、対等な関係だと感じる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "いつも誘うのは自分のほうだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-094",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-107",
+        "textSha256": "c89940f4ae43f2ad7d5c33e2856c1581e4b150ca3368c7402c3548f88bfb4c30"
+      },
+      "prompt": "頼みごとが続いて疲れたら、次に頼まれる前に「少し休みたい」と伝える",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "手伝いが必要なのはあと2日だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-095",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-108",
+        "textSha256": "039c60a7261699589c924433a0c8e4dfb9d78ce488bfff9b8d30dc263c0f86e5"
+      },
+      "prompt": "友達と行ったライブの半券は、思い出に取っておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日の写真が何枚も手元にあるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-096",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-109",
+        "textSha256": "878dd8a2dea0bda0b29f4be86bb94d35b9bc7e86de8937d937f23bf7b6832558"
+      },
+      "prompt": "次に会う日は決めずに、どちらかが会いたくなったら誘う形が好きだ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人の休みが重なるのが月に1日だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-097",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-110",
+        "textSha256": "40eceb5b84d31c0df7d42845fa9719e793d1d754664e3a30bc8af52e2db70ede"
+      },
+      "prompt": "いつもグループで遊ぶ友達と、たまには二人きりで出かけたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人でいると、いつも会話が途切れがちなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-098",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-111",
+        "textSha256": "9e072cec17d948904066c5c7cdf37dda27c8d07cdd112e9cb0e20b06c6156a68"
+      },
+      "prompt": "好きな曲を集めたプレイリストを、友達にも聴いてほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "失恋した頃によく聴いていた曲ばかりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-099",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-112",
+        "textSha256": "ba5702a248ce669105f0838f17eee3a652d65b7038090bc7f6f870e639d01c56"
+      },
+      "prompt": "同じ映画を見た友達と感想がまるで違うと、話すのが面白くなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分が大好きで何度も見た映画なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-100",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-115",
+        "textSha256": "18d512e7488335a2ba4a055fc7f8bd3a80f5404e2eaa7ac96db074a15c79b4a4"
+      },
+      "prompt": "友達の服の好みががらっと変わると、きっかけを聞きたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ほかの友達も大勢いる場なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-101",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-116",
+        "textSha256": "184695aad8215d9aa8940ac1b0eafc00ad9f0f77414ae6dd37c2b71e91dc200e"
+      },
+      "prompt": "相談した後、友達が「任せるよ」と言ってくれると信頼を感じる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人で使うお金の話なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-102",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-117",
+        "textSha256": "edc301e01cd5a92aaea35a447e700fc505f820c254932c83f4c8905c7435ea6c"
+      },
+      "prompt": "友達の相談が重く感じたら、「聞くのがつらくなってきた」と伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "初めてその友達に頼られた日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-103",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-119",
+        "textSha256": "798efc961579da67ad46fd0da162f478a5a04f0be2d37aa49ac3408ee9281ae4"
+      },
+      "prompt": "待ち合わせの行き違いが続いたら、次から前日に電話で確認したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次の待ち合わせがいつもの店なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-104",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-121",
+        "textSha256": "65fd1ee739f37b9ddfa7dc6cb4373c4ac688619ad957eec95b767ee62dca3d05"
+      },
+      "prompt": "お互いの移動を楽にするために、二人の家の中間で会いたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "中間の駅には座れるお店が一軒しかなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-105",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-122",
+        "textSha256": "6a7aab14e087f1a304d6ed94fadfbe2bf9dba7ada99e1011ef3edc67dcbadcf0"
+      },
+      "prompt": "友達との誤解を解く話は、どちらかの家でするほうが落ち着く",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "隣の部屋に家族がいたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-106",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-124",
+        "textSha256": "ef26c26cb0de6af8b3a62d4ffe25450237ba96cd5d8b281928390a79caac398d"
+      },
+      "prompt": "本音を言い出す前に、つい友達の顔色をうかがう",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達のほうから先に本音を話してくれたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-107",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-125",
+        "textSha256": "a0bc6242e4fd8d22ef0c2a65972415e3f3308bb43ec239e2f6d5d3c3dbede998"
+      },
+      "prompt": "趣味で絵を描いたら、仲のいい友達に見せたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "描いたのがその友達の似顔絵なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-108",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-126",
+        "textSha256": "0206c6bcd95b350aec35e8a708a321c20e8a3b319616a906977f43731c9e7ea0"
+      },
+      "prompt": "友達に大事な話をするときは、会う前に「話したいことがある」と伝えておく",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次に会えるのが1か月先なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-109",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-127",
+        "textSha256": "e4f5051cd9bef56283faabb0ffccef03a2b92b4243c88706fc25f0da6ac5e585"
+      },
+      "prompt": "集まりのたびにまとめ役を任されると、たまには誰かに代わってほしくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "次の集まりが自分で提案した旅行なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-110",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-129",
+        "textSha256": "6e2c8d6d16c2cd7752fef017ccd6147654c0cfcf9bbfcca55a0899fef943feb4"
+      },
+      "prompt": "友達の部屋探しを手伝うなら、一緒に候補を絞るところまでがいい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達にとって初めての一人暮らしなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-111",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-130",
+        "textSha256": "9a6c5a4bb93eda37828f219c010a9bb48f94c23c524ae460f1cce45279975b25"
+      },
+      "prompt": "友達と予定を合わせるときは、つい自分の用事を後回しにする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日が見たかった映画の上映最終日なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-112",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-131",
+        "textSha256": "72e7a4f739e9db6c4c0b297a5a147c73dcf0ba2fa62acf49118cc17df2d0acb6"
+      },
+      "prompt": "別れ際につい二人で立ち話が続くと、気が合うなと感じる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "会っている間はほとんど話せなかったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-113",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-132",
+        "textSha256": "37947d8ae5d296d69e2e6b9220b092d505c1941231342d65826dcc2f1e41938b"
+      },
+      "prompt": "近況を伝え合うなら、文章を書くより写真を一枚送るほうが続けやすい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分の近況が写真にしづらい話ばかりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-114",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-133",
+        "textSha256": "6679a4a923ba1b5bf83eb4affe783e0691f225f671e7112b759fcf645600b0a5"
+      },
+      "prompt": "友達と会う日と、一人でのんびりする日は分けたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "休みが週に1日だけだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-115",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-134",
+        "textSha256": "4f81e52cd439dae14b4d66f56cd28bfa64173ac48db92dce9eef034fbca14e6c"
+      },
+      "prompt": "年を重ねても、友達と二人で新しい趣味に挑戦してみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎週決まった時間に通う習い事なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-116",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-136",
+        "textSha256": "224c5173021c2cd59cc7e11572a3e5ba960dacda41e6b19e94571c789f7c8aed"
+      },
+      "prompt": "友達のひと言が冗談だったのか、後からでも本人に確かめたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そのやりとりが5年前のことなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-117",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-137",
+        "textSha256": "87ac0c2a38f2ac5639f77cd172182361e825da8b2afb35beef39421120959786"
+      },
+      "prompt": "昔よく二人で話した将来の夢を、今も気軽に話題にできる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その夢を今も追いかけているのが自分だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-118",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-138",
+        "textSha256": "7cd3c664d071986ea6086622e61d8c1fa42497cd5fe00eda2b8c2538779c9fd6"
+      },
+      "prompt": "友達と撮った昔の写真を見ると、まず服や髪型に目がいく",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今はもうない思い出の場所で撮った一枚なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-119",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 3,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-139",
+        "textSha256": "5839569e740c2cccacb1d620cb077e69fdb264aa5877e7ecdfa2b69dafceb10d"
+      },
+      "prompt": "久しぶりに会う友達は、昔のあだ名で呼びたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "再会したのが新しい職場だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-120",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-140",
+        "textSha256": "cee9e62becb840695dc0d9e772a16f8f9530fdb28df99d7f245ee0d65b089033"
+      },
+      "prompt": "友達の言葉に傷ついたら、返事は一晩置いてからしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日のうちに相手から謝る連絡が来たら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-121",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-141",
+        "textSha256": "add310fbbbb87bb1ed4109f55dfe321a34caba7852977c5c52f0eadf89d89c11"
+      },
+      "prompt": "友達に寂しかったことを伝えるなら、会って話すより文章がいい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今、二人でゆっくり帰り道を歩いていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-122",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-143",
+        "textSha256": "d5c43af9ff26c74532664e8ced620a5fe3307878d11a7fa7fe01fd316026e8fc"
+      },
+      "prompt": "毎年一緒に誕生日を祝う約束は、今年も続けるか二人で確かめたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "今年から遠く離れて暮らすことになったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-123",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-144",
+        "textSha256": "4c058a8a0b8998d3a5a6283f00e6eea74e2db5f6bf4362a17bcd66f95feb869a"
+      },
+      "prompt": "友達のつらい話を電話で聞くときは、最初に何時まで話せるか伝えておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "翌日が二人とも休みなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-124",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-145",
+        "textSha256": "7c04345862f303d9488d1e489b758a38f9c9a12bb770806f1f9c46aadad55bf3"
+      },
+      "prompt": "友達を許せるか迷うときは、いったん会わずに一人で考えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "明日から二人で旅行に行く予定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-125",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-146",
+        "textSha256": "ff8d79ce667b2ed99201c959435f10aa11a6e29f2a95cca840798e3cc4d5a5ef"
+      },
+      "prompt": "別々の道に進むときは、何年か先の再会を約束しておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人の地元が同じなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-126",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-147",
+        "textSha256": "fdd6f5d9180ff866ea99fdaf98a42a795e2fa81eeacda2a2ef7dc233c745fc4a"
+      },
+      "prompt": "友達と会えなくて寂しいときは、素直に「会いたい」と連絡する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前回の誘いを断られたばかりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-127",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-148",
+        "textSha256": "23179fb771cc1e00a9f9d93f034b301ce3147e8efd78c4ef8e1510f3a14a7f31"
+      },
+      "prompt": "友達と少し距離を置きたいときは、直接会って伝えるほうが楽だ",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人で会えるのが昼休みの10分間だけなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-128",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-149",
+        "textSha256": "9b281f15b5b52e60688d6620d7578b999ee762b31e8d0443dd5a9b9c60ca3009"
+      },
+      "prompt": "手伝う余裕がないときは、代わりにできることを提案する",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が今日中に手を借りたいなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-129",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-151",
+        "textSha256": "c821fd0b9a9bfdb81827ea57a17d7c85f4265219c809ef003ebc2e7684b781b6"
+      },
+      "prompt": "友達と意見が分かれそうな進路の話は、自分で決めてから伝えたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友達が同じ進路を選んだことがあったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-130",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-152",
+        "textSha256": "d938326da5394faf593387fc6eeaa3bda1a24f64db1378bd531908b40a84da16"
+      },
+      "prompt": "いつも自分が旅行の予約をしていたら、次は友達に頼みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "自分で予約するとポイントが貯まるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-131",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-153",
+        "textSha256": "1780011d0587167499ed365080ef79313005d1cddcf0747b438b561f10c19cd1"
+      },
+      "prompt": "自分を励ましてくれた言葉を、今度はその友達に贈りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その言葉が二人だけの冗談だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-132",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-154",
+        "textSha256": "185909c6509aedc6192cc35af9814f6738b8dccc161c2aac359b4113e73e177b"
+      },
+      "prompt": "友達と毎年恒例の予定を作るなら、一緒に花火を見に行きたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "来年からは有料の指定席だけになったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-133",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-155",
+        "textSha256": "d195bc4bbe9dec1f72f0185f35a0a7f4c2162d3554d067865615e763e47cf182"
+      },
+      "prompt": "会う回数を減らしてでも、一回ごとにゆっくり話す時間を取りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "毎日10分ずつ電話で話せるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-134",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-156",
+        "textSha256": "ee3bb1940886cfa165ed07a57a248afab1b4bc2e04d6427a92b0b28c8644b019"
+      },
+      "prompt": "友達が「大丈夫」と言ったら、その場ではそれ以上聞かずにいたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "そう言った後も、帰り際に何か言いたそうにしていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-135",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-157",
+        "textSha256": "08893820e975817e8ac8350fb4d1f82111a1fc3fafeae9b04d4e62128af9a519"
+      },
+      "prompt": "昔は言えなかった第一印象を、今なら友達に話したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "第一印象が「ちょっと怖そう」だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-136",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-158",
+        "textSha256": "63f2be72c569e526ec6e967461e4f4cd680a4c30ae508f6a88bdacd8393b0457"
+      },
+      "prompt": "しばらく距離を置いた友達とまた話すなら、二人の昔話から始めたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "前に気まずくなったきっかけが昔話だったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-137",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-159",
+        "textSha256": "41adf260507abb570f8fad932c92e1ddd87b2d03b8ae26fab588c1f7ed1d2621"
+      },
+      "prompt": "友達と長く付き合うなら、気楽さよりも新しい刺激を大事にしたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "忙しくて週末はぐったりしている時期なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-138",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-160",
+        "textSha256": "e1f057ac32b47aaefb9d94109086166b631a026894e61462f98ca502d1a867de"
+      },
+      "prompt": "友達を傷つけたと気づいたら、会う前にまずメッセージで謝りたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "あと10分で二人きりで会えるなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-139",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-161",
+        "textSha256": "f08bcb2c0d4f2921c02bdf9f2aefaf5b4d74518b5aca45b4435f3f913a6450c3"
+      },
+      "prompt": "友達と成績を比べてしまうときは、しばらく点数の話を休みたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "二人で同じ試験に向けて勉強していたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-140",
+      "audience": "friends",
+      "category": "friendsCommunication",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-162",
+        "textSha256": "727ba691eda91015a706e997a1bac2092344560c5c6bd5d0af7442aaf24e13cd"
+      },
+      "prompt": "友達との付き合いを続けるか迷ったら、会った帰り道の気分を大事にする",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その日、会う前から疲れきっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-141",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-163",
+        "textSha256": "f49b7c2524212ab3db5c5fa0730ab938dd696aeaa42de33208145732ecf5303b"
+      },
+      "prompt": "友達にまだ話していない目標は、形になるまで自分の中で温めておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達も同じ目標に向かっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-142",
+      "audience": "friends",
+      "category": "friendsBoundaries",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-165",
+        "textSha256": "50ed1fbd5949a9bf3471233df73199ac9276930828a06ede58b5be3a76a3460b"
+      },
+      "prompt": "友達と少し距離を置くなら、次に連絡する日を先に決めておきたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "1週間後に同じ集まりに出る予定なら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-143",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-166",
+        "textSha256": "90200d0f688697fb14080f2c1a322e34a23fdf331930d2ffb3084c933975edb0"
+      },
+      "prompt": "二人で解決できない行き違いは、共通の友達に相談したい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友達が自分の幼なじみだったら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-144",
+      "audience": "friends",
+      "category": "friendsCare",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-167",
+        "textSha256": "b6bef5abd1530cdf9f06012474f6ec0949ef59d444a576e9c84f490bccfc7972"
+      },
+      "prompt": "弱音を吐いたときは、助言より「わかるよ」の一言がほしい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "友達が同じ悩みを乗り越えたばかりなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-145",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-170",
+        "textSha256": "2ed53d9128b43d31deecb56b8396f16870899eec11433ec14cc90ed1c8f10bdf"
+      },
+      "prompt": "納得できない頼みごとを断るときは、どこが引っかかったかまで話す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "ほかの友達の前で頼まれたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-146",
+      "audience": "friends",
+      "category": "friendsValues",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-172",
+        "textSha256": "464c978e928fcb311e769de6307e52a3719cbb9600f1c88e6de59c0e186784e3"
+      },
+      "prompt": "友達に「しっかり者だね」と言われると、つい自分の失敗談を話す",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "初対面の人にそう紹介されたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-147",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-173",
+        "textSha256": "3fc459939f087aa49c781b04d653b7203212e648dab5f6e11a11f438d764592f"
+      },
+      "prompt": "友達との連絡が自然に減ると、ふと昔の写真を送りたくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "最後のやりとりが自分の送った写真で止まっていたら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-148",
+      "audience": "friends",
+      "category": "friendsFuture",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-174",
+        "textSha256": "d24afb06a497ec8187eadf57c30a129e3b0b8ca4dea28da00bf840c396751866"
+      },
+      "prompt": "10年後の二人に向けて、今の声でメッセージを残してみたい",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "10年後の同窓会でみんなと一緒に聞くなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-149",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-175",
+        "textSha256": "af9ac76ff7e96a605a80d81233768abe4c321483117e0ab880260e32125bcc43"
+      },
+      "prompt": "友達と一度本気で言い合うと、その後は前より本音を言いやすくなる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "別の友達が間に入って仲直りできたなら",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-friends-150",
+      "audience": "friends",
+      "category": "friendsMemories",
+      "level": 4,
+      "origin": {
+        "series": "friends",
+        "id": "editorial-friends-fit-177",
+        "textSha256": "6347090de3e0ea9ab975c515a9a6ac1d758acff238a871e33f70548bc866e93f"
+      },
+      "prompt": "昔からの友達には、出会った頃より気軽に甘えられる",
+      "options": [
+        {
+          "id": "1",
+          "text": "そう"
+        },
+        {
+          "id": "2",
+          "text": "ちがう"
+        }
+      ],
+      "condition": "その友達と二人で会うのが3年ぶりなら",
+      "reviewStatus": "approved"
+    }
+  ]
+}

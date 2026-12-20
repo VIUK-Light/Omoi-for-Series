@@ -1,4 +1,4 @@
-import { intensityForQuestion, isDevelopmentHost, isSharedCouplesDiscussionOpening, COUPLES_SHARED_DISCUSSION_OPENING } from "./question-engine.mjs";
+import { intensityForQuestion, isSharedCouplesDiscussionOpening, COUPLES_SHARED_DISCUSSION_OPENING } from "./question-engine.mjs";
 
 export class QuestionDataError extends Error {
   constructor(message) {
@@ -104,8 +104,8 @@ export function mergeLegacyFollowUps(questions, data, series, { allowDrafts = fa
   });
 }
 
-export function canPreviewDrafts(release, locationLike) {
-  return release?.draftPreview === true && isDevelopmentHost(locationLike);
+export function canPreviewDrafts(release) {
+  return release?.status === 'unpublished' && release.developmentPreview === true && release.draftPreview === true;
 }
 
 export function assertQuestionDataset(data, series, { published = false } = {}) {

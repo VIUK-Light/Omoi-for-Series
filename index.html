@@ -4,26 +4,82 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Omoi for Series — VIUK-Light</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Omoi for Series">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="Omoi for Series｜今日は何話す？">
+  <meta property="og:description" content="ふたりで話す、みんなで遊ぶ、ひとりで振り返る。今の気分に合うシリーズを選ぼう。">
+  <meta property="og:url" content="https://omoi-for.viuk-light.org/">
+  <meta property="og:image" content="https://omoi-for.viuk-light.org/shared/og/series.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="今日は何話す？｜Omoi for Series。Couplesの質問画面。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Omoi for Series｜今日は何話す？">
+  <meta name="twitter:description" content="ふたりで話す、みんなで遊ぶ、ひとりで振り返る。今の気分に合うシリーズを選ぼう。">
+  <meta name="twitter:image" content="https://omoi-for.viuk-light.org/shared/og/series.png">
+  <meta name="twitter:image:alt" content="今日は何話す？｜Omoi for Series。Couplesの質問画面。">
   <meta name="description" content="話す相手に合わせて、会話のきっかけを選ぶOmoi for Series。">
   <link rel="canonical" href="https://omoi-for.viuk-light.org/">
   <link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;display=swap">
-  <link rel="stylesheet" href="shared/styles.css?v=adults-deep-warning-1">
+  <script>
+    const root = document.documentElement;
+    const dark = matchMedia('(prefers-color-scheme: dark)');
+    let preference;
+    try {
+      const saved = localStorage.getItem('omoi-theme');
+      if (saved === 'light' || saved === 'dark') preference = saved;
+    } catch { /* Use the device theme if storage is unavailable. */ }
+    function applyTheme() {
+      root.dataset.theme = preference || (dark.matches ? 'dark' : 'light');
+    }
+    applyTheme();
+  </script>
+  <link rel="stylesheet" href="shared/home.css?v=series-motion-1">
 </head>
-<body class="take-for-hub">
-  <main class="hub-shell">
-    <header class="hub-header-row"><h1>Omoi for Series</h1><a class="text-button text-link" href="howto.html">使い方</a></header>
-    <p class="hub-lead">話す相手に合わせて、会話のきっかけを選ぶ。</p>
-    <div class="hub-links" aria-label="シリーズ一覧">
-      <a class="series-couples" href="couples/"><span class="hub-link-title"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></span><small>ふたりの距離を、少しずつ近づける</small><b aria-hidden="true">→</b></a>
-      <a class="series-family" href="family/"><span class="hub-link-title"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Family</span></span><small>家族のことを、あらためて知る</small><b aria-hidden="true">→</b></a>
-      <a class="series-friends" href="friends/"><span class="hub-link-title"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Friends</span></span><small>友だちと、まだ知らない話をする</small><b aria-hidden="true">→</b></a>
-      <a class="series-adults" href="adults/"><span class="hub-link-title"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Adults</span></span><small>大人向けの話題 · 18歳以上</small><b aria-hidden="true">→</b></a>
-      <a class="series-self-care" href="self-care/"><span class="hub-link-title"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Self-Care</span></span><small>自分の気持ちを、自分のペースで見つめる</small><b aria-hidden="true">→</b></a>
-    </div>
-    <footer class="site-footer"><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
-  </main>
+<body id="top">
+  <div class="sheet">
+    <header>
+      <h1>Omoi for Series</h1>
+      <a href="howto.html">使い方</a>
+      <button type="button" id="modeSwitch" hidden></button>
+    </header>
+    <main id="series">
+      <nav class="hub-links" aria-label="シリーズ一覧">
+        <a href="couples/" class="couples">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>Couples</strong>ふたりで、お互いをもっと知る</span>
+        </a>
+        <a href="us/" class="us">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>Us</strong>2〜6人で遊ぶ会話ゲーム</span>
+        </a>
+        <a href="adults/" class="adults">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>Adults</strong>性や身体について話す · 大人向け</span>
+        </a>
+        <a href="self-care/" class="self-care">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>Self-Care</strong>ひとりで気持ちを整理する</span>
+        </a>
+      </nav>
+    </main>
+    <footer><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
+  </div>
+  <script>
+    const button = document.getElementById('modeSwitch');
+    function updateTheme() {
+      applyTheme();
+      button.setAttribute('aria-label', root.dataset.theme === 'light' ? 'ダークモードに切り替え' : 'ライトモードに切り替え');
+    }
+    button.addEventListener('click', () => {
+      preference = root.dataset.theme === 'light' ? 'dark' : 'light';
+      updateTheme();
+      try { localStorage.setItem('omoi-theme', preference); } catch { /* Keep this tab's theme. */ }
+    });
+    dark.addEventListener('change', updateTheme);
+    updateTheme();
+    button.hidden = false;
+  </script>
 </body>
 </html>

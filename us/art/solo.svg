@@ -1,0 +1,36 @@
+<svg id="private" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>
+    @media (prefers-color-scheme:dark) { svg { color:#ffedce } }
+    .quiet, .surprise { display:none }
+    #private:target .watch, #reveal:target .watch { display:none }
+    #private:target .quiet, #reveal:target .surprise { display:inline }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M81 104q-6 22-24 24M116 101l15 9-6 23"/>
+  </g>
+  <path fill="currentColor" d="M61 124q-5-16-12-12c-8 4-1 23 5 22l8-3zm61 5q19-2 19 7c0 6-17 5-22 2l2-9z"/>
+  <g id="reveal">
+    <g transform="rotate(-10 96 76)">
+      <path fill="#ffb42c" d="M43 40q-1-8 6-3l29 23 18-37q3-6 6 0l17 37 30-24q7-6 6 3l-9 65q-1 8-9 8H61q-8 0-9-8Z"/>
+      <circle fill="#ffb42c" cx="45" cy="36" r="8"/>
+      <circle fill="#ffb42c" cx="99" cy="21" r="8"/>
+      <circle fill="#ffb42c" cx="152" cy="36" r="8"/>
+      <path fill="#ed6c30" d="M51 96q42 3 96-1l-1 9q-1 8-9 8H61q-8 0-9-8Z"/>
+      <g class="watch" fill="#fffdf4">
+        <ellipse cx="100" cy="77" rx="10.8" ry="15.7"/>
+        <ellipse cx="122" cy="76" rx="10.2" ry="15"/>
+      </g>
+      <g class="watch" fill="#21202b">
+        <ellipse cx="105" cy="79" rx="5.3" ry="8.7"/>
+        <ellipse cx="127" cy="78" rx="5" ry="8.4"/>
+      </g>
+      <g stroke="#21202b" stroke-width="5" stroke-linecap="round" fill="none">
+        <path class="quiet" d="M93 78q7 8 14 0m8-1q7 8 14 0"/>
+        <path class="surprise" d="M91 81q7-16 15 0m9-1q7-16 15 0"/>
+      </g>
+    </g>
+    <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="m30 82-12-2m16 15-9 3"/>
+    <path class="surprise" fill="#ed6c30" d="M29 47q1 11 11 12-10 1-11 13-2-12-12-13 10-1 12-12M166 8q1 7 8 8-7 1-8 9-1-8-8-9 7-1 8-8"/>
+    <path fill="#fa7044" d="M171 46q1 13 13 15-12 2-13 16-3-14-14-15 12-3 14-16"/>
+  </g>
+</svg>

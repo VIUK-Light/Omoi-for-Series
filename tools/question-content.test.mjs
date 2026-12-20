@@ -32,7 +32,8 @@ test('all curated legacy cards have contextual followups without mutating their 
       count+=1;
     }
     assert.equal(JSON.stringify(base),before);
-    assert.equal(sidecar.reviewStatus,'pending');
+    assert.equal(sidecar.reviewStatus,series === 'couples' ? 'approved' : 'pending');
+    assert.equal(manifest.series[series].draftPreview,false);
   }
   assert.equal(count,legacyTotal);
 });
@@ -57,12 +58,10 @@ test('explicitly released records are playable in production while pending addit
     const release=manifest.series[series];
     assert.equal(release.status,'published');
     assert.equal(data.publicationStatus,'published');
-    const local=canPreviewDrafts(release,{protocol:'http:',hostname:'127.0.0.1'});
-    const production=canPreviewDrafts(release,{protocol:'https:',hostname:'omoi-for.viuk-light.org'});
-    assert.equal(local,false);assert.equal(production,false);
-    assert.equal(canShowReviewedContent('pending',{allowDrafts:production}),false);
-    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts:local})).length,SERIES_CONTRACTS[series].total);
-    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts:production})).length,SERIES_CONTRACTS[series].total);
+    const allowDrafts=canPreviewDrafts(release);
+    assert.equal(allowDrafts,false);
+    assert.equal(canShowReviewedContent('pending',{allowDrafts}),false);
+    assert.equal(data.questions.filter(q=>canShowReviewedContent(q.reviewStatus,{allowDrafts})).length,SERIES_CONTRACTS[series].total);
   }
 });
 
@@ -83,7 +82,7 @@ test('authored followups stay unique except for the explicitly shared Couples De
       if(shared)sharedCount+=1;
     }
   }
-  assert.equal(sharedCount,12);
+  assert.equal(sharedCount,SERIES_CONTRACTS.couples.modes.deep);
   assert.equal(seen.size,allTotal-sharedCount+1);
 });
 

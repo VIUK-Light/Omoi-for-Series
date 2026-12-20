@@ -12,13 +12,15 @@ const targets = { couples: "Couples", family: "Family", friends: "Friends", adul
 
 async function previewCases() {
   const manifest = JSON.parse(await readFile(resolve(projectRoot, "shared/series-manifest.json"), "utf8"));
+  // Preserve the archived examples for data checks without loading retired decks.
+  const cases = CARD_PREVIEW_CASES.filter(({ series }) => manifest.series[series].status !== "archived");
   const sources = new Map();
-  for (const series of new Set(CARD_PREVIEW_CASES.map((entry) => entry.series))) {
+  for (const series of new Set(cases.map((entry) => entry.series))) {
     const source = readDisplaySources(series);
     const report = validateDisplaySources(series, source);
     if (report.issues.length) throw new Error(report.issues.join("\n"));
     const release = manifest.series[series];
-    const allowDrafts = canPreviewDrafts(release, { protocol: "http:", hostname: "127.0.0.1" });
+    const allowDrafts = canPreviewDrafts(release);
     if (release.status !== "published") throw new Error(`${series}: この確認画面では公開済みシリーズを選んでください。`);
     let questions;
     if (source.followUpData) {
@@ -29,7 +31,7 @@ async function previewCases() {
     }
     sources.set(series, { questions, entries: report.entries });
   }
-  return CARD_PREVIEW_CASES.map((entry) => {
+  return cases.map((entry) => {
     const source = sources.get(entry.series);
     const question = source.questions.find(({ id }) => id === entry.id);
     if (!question || (entry.side === "followUp" && !question.followUp)) throw new Error(`${entry.id}: 確認できる質問がありません。`);

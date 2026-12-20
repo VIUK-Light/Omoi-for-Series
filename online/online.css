@@ -1,0 +1,85 @@
+/* Online-only additions. Card, buttons and layout come from us/game.css. */
+.online-lobby { display: grid; grid-template-columns: min(30%, 110px) minmax(0, 1fr); row-gap: 0; }
+.online-lobby:not(:has(.us-game-art)) { grid-template-columns: minmax(0, 1fr); --edge: var(--us-line); }
+.online-lobby .us-game-art { grid-row: 1 / 3; width: 100%; }
+.online-lobby h1 { align-self: end; font-size: clamp(17px, 4.8vw, 22px); margin: 0; }
+.online-lobby .online-code {
+  align-self: start;
+  justify-content: start;
+  margin: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--us-action);
+  font-size: clamp(23px, 7.5vw, 34px);
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-indent: 0;
+  line-height: 1.5;
+}
+.online-lobby .room-invite { grid-column: 1 / -1; margin-top: 12px; }
+.online-lobby .secondary-button { background: var(--paper); color: var(--us-action); border-color: var(--edge); }
+.online-lobby .secondary-button:hover { border-color: var(--us-action); }
+.online-players { list-style: none; margin: 0; padding: 0; }
+.online-players li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 2px; }
+.online-tag { border-radius: 999px; flex: none; font-size: 11px; font-weight: 700; line-height: 1; padding: 5px 9px; }
+.online-tag.host { background: var(--us-soft); color: var(--us-action); }
+.online-tag.you { background: #2d2c29; color: #fff; }
+.online-tag.offline { background: none; border: 1px solid var(--us-line); color: var(--us-muted); font-weight: 400; }
+.online-join-form { display: grid; gap: 10px; margin-top: 16px; }
+.online-join-form input, .online-reason input, .online-reason textarea { background: #fff; border: 1px solid var(--us-line); border-radius: 8px; color: var(--us-ink); font-size: 16px; line-height: 1.5; min-height: 44px; padding: 8px 10px; width: 100%; }
+.online-join-form input:focus, .online-reason textarea:focus { border-color: var(--us-action); outline: none; }
+#online-code { text-transform: uppercase; }
+.online-room-actions { display: grid; gap: 10px; margin-top: 24px; }
+.online-waiting { display: grid; gap: 6px; list-style: none; margin: 16px 0 0; padding: 0; text-align: left; }
+.online-waiting li { align-items: center; border-bottom: 1px solid var(--us-line); display: flex; font-size: 14px; gap: 8px; justify-content: space-between; line-height: 1.7; min-height: 36px; }
+.online-waiting .online-mark { color: var(--us-muted); font-size: 12px; }
+.online-waiting .online-mark.is-guessed { color: var(--us-action); font-weight: 700; }
+.us-options .us-option[aria-pressed="true"] { background: var(--us-action); border-color: var(--us-action); color: var(--page, white); }
+.online-pick-list .us-option { background: var(--us-soft); font-weight: 400; }
+.online-pick-list .us-choice-number { background: var(--paper); }
+.online-reason { display: grid; gap: 6px; }
+.online-reason textarea { font: inherit; min-height: 88px; resize: vertical; }
+.online-reason-label { color: #625c54; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 6px 0 0; }
+.online-recorder { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.online-record-button { align-items: center; background: #fff; border: 1px solid var(--us-line); border-radius: 999px; color: var(--us-ink); display: inline-flex; font-size: 13px; font-weight: 700; gap: 8px; min-height: 44px; padding: 8px 16px; }
+.online-record-button svg { height: 14px; width: 14px; }
+.online-record-button.is-recording { border-color: #b3261e; color: #b3261e; }
+.online-record-button.is-recording svg { animation: online-record-pulse 1.2s infinite; fill: #b3261e; }
+@keyframes online-record-pulse { 50% { opacity: .25; } }
+.online-record-time { color: var(--us-muted); font-variant-numeric: tabular-nums; font-size: 12px; }
+.online-voice-preview { width: 100%; }
+.online-voice-hint { color: var(--us-muted); font-size: 11px; line-height: 1.8; margin: 8px 0 0; }
+.online-guess-list { display: grid; gap: 10px; list-style: none; margin: 14px 0 0; padding: 0; text-align: left; }
+.online-guess-list li { border: 1px solid var(--edge); border-radius: 12px; padding: 12px 14px; }
+.online-guess-choice { align-items: center; display: flex; flex-wrap: wrap; font-size: 15px; font-weight: 700; gap: 10px; line-height: 1.65; margin: 0; overflow-wrap: anywhere; }
+.online-guess-reason { color: #625c54; font-size: 14px; line-height: 1.8; margin: 6px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.online-correct { border-radius: 999px; background: var(--us-soft); color: var(--us-action); flex: none; font-size: 11px; font-weight: 700; line-height: 1; margin-left: auto; padding: 5px 9px; }
+.online-guess-audio { margin-top: 8px; width: 100%; }
+.online-guess-title { font-size: 16px; line-height: 1.6; margin: 22px 0 0; }
+.online-main-reason { border: 1px solid var(--edge); background: color-mix(in srgb, var(--us-soft) 45%, var(--paper)); border-radius: 12px; margin: 18px auto 0; padding: 12px 14px; text-align: left; width: min(100%, 340px); }
+.online-main-reason-text { font-size: 16px; font-weight: 700; line-break: strict; line-height: 1.75; margin: 6px 0 0; overflow-wrap: anywhere; }
+.online-review-answer { color: #625c54; font-size: 13px; line-height: 1.7; margin: 8px 0 0; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .online-record-button.is-recording svg { animation: none; } }
+
+@media (prefers-color-scheme: dark) {
+  .online-tag.you { background: var(--primary); color: var(--on-primary); }
+  .online-join-form input, .online-reason input, .online-reason textarea, .online-record-button {
+    background: var(--surface);
+    border-color: var(--border);
+  }
+  .online-join-form input:focus-visible, .online-reason input:focus-visible, .online-reason textarea:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 3px;
+  }
+  .online-reason-label, .online-guess-reason, .online-review-answer { color: var(--muted); }
+  .online-record-button.is-recording { border-color: var(--danger); color: var(--danger); }
+  .online-record-button svg, .online-record-button.is-recording svg { fill: currentColor; }
+}
+
+.online-recovery { overflow-wrap: anywhere; text-align: center; }
+.online-recovery p { margin: 0; }
+.online-recovery summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--us-action); padding: 10px 0; }
+.online-recovery .us-primary { margin-top: 12px; }
+.online-recovery .us-text-button { display: block; margin: 5px auto 0; min-height: 44px; }

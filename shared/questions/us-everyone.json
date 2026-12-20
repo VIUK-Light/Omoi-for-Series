@@ -1,0 +1,588 @@
+{
+  "schemaVersion": 1,
+  "series": "us",
+  "publicationStatus": "published",
+  "source": {
+    "kind": "codex",
+    "stage": "ai-initial-draft",
+    "generatedAt": "2026-12-16"
+  },
+  "questions": [
+    {
+      "id": "us-everyone-001",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "朝食のビュッフェでは、気になる料理を全部、少しずつ取りたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "今いちばん食べたいのが、焼きたての大きなパンだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-002",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "お弁当でいちばん好きなおかずは、最後のひと口に残したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "そのおかずが、今はまだサクサクの揚げたてだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-003",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "初めて入った店では、メニューを見る前に店員さんのおすすめを聞きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "おすすめが毎回変わる店で、隣の席には大きなパフェが届いたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-004",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "自分で焼くたこ焼きが一つだけ変な形になったら、自分で食べたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その一つが、偶然ねこの顔に見えたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-005",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "みんなでピザを頼むなら、全員が好きな一種類でそろえたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "一枚の半分だけ、食べたことのない味に変えられるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-006",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "いい香りがするパン屋の前を通ったら、昼ごはんの予定を変えてもいい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "昼ごはんが、週に一度しか開かない店のランチだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-007",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "レシピの「塩少々」も、何グラムか書いておいてほしい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "明日、同じ味の料理をもう一度作ってほしいと頼まれたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-008",
+      "audience": "everyone",
+      "category": "食事",
+      "prompt": "食後のデザートは、食事を注文する時点で決めておきたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "食べ終わるころ、別のケーキがちょうど焼き上がるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-009",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "予定が何もない休日も、いつもと同じ時間に起きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "雨の音を聞きながら、もう一度眠れそうな朝だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-010",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "朝起きて急に海に行きたくなったら、一人でもその日に出かけたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "明日なら、ずっと一緒に海へ行きたかった人も来られるとしたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-011",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "休日に映画を観るなら、家で好きな姿勢で観るより、大きなスクリーンで観たい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "映画館で空いているのが、最前列の真ん中だけだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-012",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "公園で何もせず過ごした午後も、いい休日だったと思える",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "家を出るときに、今日は何か新しいことをしようと決めていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-013",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "休みの日に遠くまで出かけたら、帰りにもう一か所寄りたくなる",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "今帰れば、家でゆっくり夕焼けを眺められるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-014",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "楽しみにしていた外出が雨で中止になったら、すぐ別の予定を立てたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "家に、ずっと開けていなかった画材の箱があったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-015",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "休日の最後の夜は、翌日の準備をすませてから好きなことをしたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "大好きなラジオ番組が、今から生放送で始まるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-016",
+      "audience": "everyone",
+      "category": "休日",
+      "prompt": "図書館で一日過ごすなら、読みたい本を決めずに行きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その日に借りられるのが一冊だけだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-017",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "旅行から帰ったその日に、次の旅行の予定も決めたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "次に会う日だけは、もう決まっていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-018",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "旅先で道に迷ったら、地図を開くより先に誰かに道を聞く",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "道を教えてくれそうな人が、二人で楽しそうに話し込んでいたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-019",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "旅行の荷物は、足りないものが出ても小さなかばん一つに収めたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "行き先が、一日一本しか船が来ない小さな島だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-020",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "宿の部屋を選ぶなら、広さより窓からの眺めを優先したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "宿に着くのが夜遅くで、出発は日の出の直後だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-021",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "知らない町に着いたら、まず地元のスーパーをのぞきたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その町にいられるのが、次の電車を待つ３０分だけだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-022",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "旅先で見つけたお気に入りの場所は、次に行く人にも詳しく教えたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "静かで人が少ないところが、いちばん気に入った理由だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-023",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "旅の途中に半日だけ、みんなが別々に過ごす時間がほしい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "夜に集まって、それぞれが見つけたものを一つ持ち寄るなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-024",
+      "audience": "everyone",
+      "category": "旅",
+      "prompt": "何度も行きたくなる町があったら、毎回同じ宿に泊まりたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "いつも窓から眺めていた向かいの宿に、初めて空きが出たら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-025",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "待ち合わせに早く着いたら、すぐに「着いたよ」と送りたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "相手から「今、家を出たところ」と連絡が来たばかりなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-026",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "自由な時間が３０分できたら、後回しにしていた用事を一つ片づけたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その３０分を過ぎると、夜まで一人になれる時間がなかったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-027",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "楽しい集まりでも、帰る時間は最初に決めておきたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "帰ろうとしたところで、ずっと会いたかった人が来たら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-028",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "長い列に並ぶなら、待ち時間を１分ごとに知りたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "表示が「あと５分」から「あと２０分」に戻ることもあるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-029",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "朝の支度に好きな曲をかけるなら、毎日同じ順番で聴きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "最後の曲が終わったら家を出る、というルールにしたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-030",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "やりたいことが二つあれば、短い時間でも両方に手をつけたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "片方は、始めると時間を忘れてしまうほど好きなことだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-031",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "待ち合わせは「午後２時」より「午後２時ごろ」のほうが気楽だ",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "自分が外で相手を待つ側だとしたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-032",
+      "audience": "everyone",
+      "category": "時間の使い方",
+      "prompt": "待ち時間に本を読むなら、結末を知っている本がいい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "あと５分で呼ばれるか、１時間かかるか、まったくわからなかったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-033",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "知らない路地に「この先、焼きいも」と手書きの看板があったら、曲がってみたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "角を曲がった先に、もう一枚「あと３分、ずっと坂道」とあったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-034",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "一日だけ店を手伝えるなら、お客さんの前に立つ役をやりたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "来る人がみんな、顔見知りだとわかったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-035",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "初めて陶芸をするなら、お手本を見ずに土に触ってみたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "作るものが、毎朝使う自分のマグカップだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-036",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "中身が見えない本の福袋を、袋に書かれた一言だけで選んでみたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その一言が「あなたが普段、選ばない本です」だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-037",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "合奏するなら、曲の途中で一度だけ大きな音を鳴らす役をやってみたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その一音の直前に、会場がしんと静まり返るなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-038",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "降りたことのない駅で途中下車して、次の電車が来るまで散歩したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "駅前に地図が一枚だけあって、歩く間はスマホをしまうなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-039",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "初めて作る料理にも、自分なりのひと工夫を加えたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "同じレシピで作った料理を、みんなで食べ比べる日だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-040",
+      "audience": "everyone",
+      "category": "小さな冒険",
+      "prompt": "一日だけ別の名前で過ごすなら、自分の名前とは全然違う響きがいい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その名前を、今日ここにいる人たちにつけてもらうなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-041",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "メニュー選びで迷っている人には、自分のいちばん好きな一皿をすすめたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "相手が「せっかくだから、二人で違うものを頼もう」と言ったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-042",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "集合写真を撮り終えたら、撮ってくれた人も入れてもう一枚撮りたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その人が「撮るほうが好き」と笑っていたら、どんな声をかける？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-043",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "差し入れのお菓子の最後の一つは、持ってきてくれた人に残したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その人が「自分の分は家にあるよ」と言ったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-044",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "一緒に歩く人が少し遅れたら、立ち止まるより自分もゆっくり歩きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "後ろの人が、道ばたの花を一つずつ写真に撮っていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-045",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "贈り物をその場で開けてもらえると、うれしい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "同じ席にいる人が、一人ずつ順番に贈り物を開けることになったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-046",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "初めて来た人がいる集まりでは、自分のちょっとした失敗談から話し始めたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その人がもう、楽しそうにみんなの話を聞いていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-047",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "相手が言葉を探しているときは、思い当たる言葉があっても少し待ちたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "探しているのが、二人ともよく知っている曲の題名だったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-048",
+      "audience": "everyone",
+      "category": "人への気遣い",
+      "prompt": "人に何かを教えるとき、うまくできたところはその場ですぐ伝えたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "相手が集中して、もう一度同じことに挑戦し始めたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-049",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "楽しかった日の写真を一枚だけ残すなら、みんなが来る前の待ち合わせ場所もいい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その日のにぎやかさを、そこにいなかった人に伝える一枚なら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-050",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "旅の切符は、使い終わっても財布にしばらく入れておきたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "切符の裏に、誰かが描いた小さな似顔絵があったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-051",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "思い出の曲を聴くなら、当時よく聴いていた場所でもう一度聴きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "そこが今は、見違えるほどにぎやかな場所になっていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-052",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "子どものころ好きだったお菓子を見つけたら、今でも買ってみたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "パッケージに「味が新しくなりました」と書いてあったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-053",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "楽しい出来事は、写真を見返す前に誰かと話して思い出したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "同じ場面を、二人が正反対に覚えていたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-054",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "一日だけ昔に戻れるなら、大きな行事の日より何もなかった平日を選ぶ",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その日に撮った写真を一枚だけ、今に持ち帰れるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-055",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "一緒に作ったものは、完成した姿より途中の写真を残したい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "最後のひと筆で、絵の中に隠れていた顔が浮かび上がる作品なら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-056",
+      "audience": "everyone",
+      "category": "思い出",
+      "prompt": "今日のことを一行だけ日記に書くなら、何をしたかより誰かの一言を書きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その日記を、１０年後に今日のメンバーで読むなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-057",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "１０年後の自分に手紙を書くなら、目標より今の一日の過ごし方を書きたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "返事が一言だけ、明日の朝に届くとしたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-058",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "未来の自分の部屋を少しだけのぞけるなら、本棚から見たい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "部屋の中で一つだけ、手に取って確かめられるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-059",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "毎年ひとつは、まったく初めてのことに挑戦する日をつくりたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "来年は誰かと二人で、同じことを始める日になったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-060",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "いつか住む町を選ぶなら、便利な駅より毎日歩きたい道が近くにほしい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その道を歩けるのが、週末の朝だけだとしたら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-061",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "未来の自分の得意なことを、今のうちに一つだけ知っておきたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "それが、今は苦手で避けていることだったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-062",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "一つだけ家事を自動にできるなら、苦手な家事より時間のかかる家事を選ぶ",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "その家事の時間が、好きな音楽をゆっくり聴ける時間でもあったら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-063",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "来年の今日に届く荷物を自分に送るなら、今の自分のお気に入りを一つ入れたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "届くまでの一年間、それを手元に置いておけなくなるなら？",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "us-everyone-064",
+      "audience": "everyone",
+      "category": "未来",
+      "prompt": "このメンバーで一年後にもう一度集まるなら、同じ場所で同じことをしたい",
+      "options": [{ "id": "1", "text": "そう" }, { "id": "2", "text": "ちがう" }],
+      "condition": "全員が、それまでに覚えた遊びを一つずつ持ち寄れるなら？",
+      "reviewStatus": "approved"
+    }
+  ]
+}

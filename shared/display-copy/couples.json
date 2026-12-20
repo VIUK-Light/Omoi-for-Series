@@ -7,13 +7,1099 @@
       "text": {
         "mobile": "休日に出かけるか、\n家で休むか。\n二人の希望が違ったら、\nどう決めたい？",
         "desktop": "休日に出かけるか、\n家で休むか。\n二人の希望が違ったら、\nどう決めたい？"
+      },
+      "followUp": {
+        "mobile": "一緒の予定と\n別々の予定を、\nどんなふうに\n組み合わせたい？",
+        "desktop": "一緒の予定と\n別々の予定を、\nどんなふうに\n組み合わせたい？"
       }
     },
     "values-1-2": {
       "sourceSha256": "c5b676cc579e2164ffb62109a2dcb1c32471ddbd0486dea928b07b7f64b9a982",
       "text": {
-        "mobile": "一緒に行くなら、\n海・山・街のどれがいい？",
-        "desktop": "一緒に行くなら、\n海・山・街のどれがいい？"
+        "mobile": "一緒に行くなら、\n海・山・街の\nどれがいい？",
+        "desktop": "一緒に行くなら、\n海・山・街の\nどれがいい？"
+      },
+      "followUp": {
+        "mobile": "その場所で、\nふたりでどんな時間を\n過ごしてみたい？",
+        "desktop": "その場所で、\nふたりでどんな時間を\n過ごしてみたい？"
+      }
+    },
+    "editorial-couples-fit-002": {
+      "sourceSha256": "c5326f2c976d91732d63df82d11a742ff0dadb0ec69c9d637ec1674c3371ba84",
+      "text": {
+        "mobile": "恋人と食事をするなら、\n一緒に作るのと外食では\nどちらが好き？",
+        "desktop": "恋人と食事をするなら、\n一緒に作るのと外食では\nどちらが好き？"
+      },
+      "followUp": {
+        "mobile": "二人で食事を決める時、\n大切にしたい条件は？",
+        "desktop": "二人で食事を決める時、\n大切にしたい条件は？"
+      }
+    },
+    "editorial-couples-fit-003": {
+      "sourceSha256": "e9cdf9081ff50aacd09b4e17fd3d3a081eba4fa8dbd472beacf01bc768a92702",
+      "text": {
+        "mobile": "二人で出かける予定は、\n前もって決めたい？\n当日の気分で決めたい？",
+        "desktop": "二人で出かける予定は、\n前もって決めたい？\n当日の気分で決めたい？"
+      },
+      "followUp": {
+        "mobile": "相手の希望と違う時、\n先に相談して\nおきたいことは？",
+        "desktop": "相手の希望と違う時、\n先に相談して\nおきたいことは？"
+      }
+    },
+    "editorial-couples-fit-004": {
+      "sourceSha256": "a225fa2c50432867c24f58e68662c86c172b6b28d6174bd3776d06f5caafceef",
+      "text": {
+        "mobile": "恋人と過ごす時間を、\n写真にどのくらい\n残したい？",
+        "desktop": "恋人と過ごす時間を、\n写真にどのくらい\n残したい？"
+      },
+      "followUp": {
+        "mobile": "写真を撮る時間と、\nその場を楽しむ時間は\nどう分けたい？",
+        "desktop": "写真を撮る時間と、\nその場を楽しむ時間は\nどう分けたい？"
+      }
+    },
+    "values-1-7": {
+      "sourceSha256": "d17ae6d8f5fa5290aec6e7ff4132489964e7b6a8fcb606f54e1dac5ae32210c4",
+      "text": {
+        "mobile": "一緒にいるとき、\n話す時間と\nのんびりする時間\nどっちが好き？",
+        "desktop": "一緒にいるとき、\n話す時間と\nのんびりする時間\nどっちが好き？"
+      },
+      "followUp": {
+        "mobile": "のんびりしている時、\nどんな距離感だと\n心地いい？",
+        "desktop": "のんびりしている時、\nどんな距離感だと\n心地いい？"
+      }
+    },
+    "editorial-couples-fit-005": {
+      "sourceSha256": "999854e8cdfdc85d408809dd8816f0f2a9ebc29fe7226820f28969883bf01c3d",
+      "text": {
+        "mobile": "二人の記念日は、\nどんなふうに\n過ごしたい？",
+        "desktop": "二人の記念日は、\nどんなふうに\n過ごしたい？"
+      },
+      "followUp": {
+        "mobile": "お祝いの希望が\n違ったら、\n何から相談したい？",
+        "desktop": "お祝いの希望が\n違ったら、\n何から相談したい？"
+      }
+    },
+    "values-2-1": {
+      "sourceSha256": "2b5d1d0434b8d64ef7c2489d99421fba0204d0effd5b11d5fa5ab6379e229ee0",
+      "text": {
+        "mobile": "恋人にされて嬉しい\n気づかいは？",
+        "desktop": "恋人にされて嬉しい\n気づかいは？"
+      },
+      "followUp": {
+        "mobile": "その気づかいが\nほしい時、\n相手にどう伝えたい？",
+        "desktop": "その気づかいが\nほしい時、\n相手にどう伝えたい？"
+      }
+    },
+    "values-2-3": {
+      "sourceSha256": "987491c160d6aa0cc318af9efc796c351ba325942b9a816ad6a0b51b65d4dd79",
+      "text": {
+        "mobile": "忙しいとき、\n恋人にどう\n接してほしい？",
+        "desktop": "忙しいとき、\n恋人にどう\n接してほしい？"
+      },
+      "followUp": {
+        "mobile": "忙しい日の連絡は、\nどのくらいだと\n負担が少ない？",
+        "desktop": "忙しい日の連絡は、\nどのくらいだと\n負担が少ない？"
+      }
+    },
+    "editorial-couples-fit-006": {
+      "sourceSha256": "750210740cf84ea0e44c007e6725127b43cbd245c038870ff4505f6fcd37a763",
+      "text": {
+        "mobile": "恋人と一緒にいて、\n落ち着いて\n過ごせるのは\nどんな時？",
+        "desktop": "恋人と一緒にいて、\n落ち着いて\n過ごせるのは\nどんな時？"
+      },
+      "followUp": {
+        "mobile": "その落ち着く感じを、\n忙しい日にも作るには？",
+        "desktop": "その落ち着く感じを、\n忙しい日にも作るには？"
+      }
+    },
+    "values-2-6": {
+      "sourceSha256": "1939635c14f0d8228c2a5585f08d1b04775fe6f0e61b1d12d196610b4a2e7c1f",
+      "text": {
+        "mobile": "恋人に求める\n優しさって\nどんなもの？",
+        "desktop": "恋人に求める\n優しさって\nどんなもの？"
+      },
+      "followUp": {
+        "mobile": "そっとしておく優しさと\n声をかける優しさを、\nどう使い分けてほしい？",
+        "desktop": "そっとしておく優しさと\n声をかける優しさを、\nどう使い分けてほしい？"
+      }
+    },
+    "editorial-couples-fit-007": {
+      "sourceSha256": "17ac0843816e92d258d2a18703a84b33940ebf3408233db3d60896c2713b5510",
+      "text": {
+        "mobile": "恋人が自分を\n理解してくれていると\n感じるのは、\nどんな時？",
+        "desktop": "恋人が自分を\n理解してくれていると\n感じるのは、\nどんな時？"
+      },
+      "followUp": {
+        "mobile": "自分のことを\n知ってもらうために、\n伝えておきたい\n小さなことは？",
+        "desktop": "自分のことを\n知ってもらうために、\n伝えておきたい\n小さなことは？"
+      }
+    },
+    "love-1-2": {
+      "sourceSha256": "83169855359bb54740db79f5de4edc3235b3c92b27b9b3fc5602daa012485e32",
+      "text": {
+        "mobile": "好きな人と\n行きたい場所は？",
+        "desktop": "好きな人と\n行きたい場所は？"
+      },
+      "followUp": {
+        "mobile": "そこへ行くなら、\n最初に一緒に\n何をしたい？",
+        "desktop": "そこへ行くなら、\n最初に一緒に\n何をしたい？"
+      }
+    },
+    "editorial-couples-1-1": {
+      "sourceSha256": "7d0684ae1148982de3c0d767c736225b2d2ca6bdcb11fd45c6a68499eacfcbb5",
+      "text": {
+        "mobile": "好きな人には、\n言葉で\n気持ちを伝えたい？\n態度で伝われば十分？",
+        "desktop": "好きな人には、\n言葉で\n気持ちを伝えたい？\n態度で伝われば十分？"
+      },
+      "followUp": {
+        "mobile": "相手からは、\nどんな伝え方で\n気持ちを受け取りたい？",
+        "desktop": "相手からは、\nどんな伝え方で\n気持ちを受け取りたい？"
+      }
+    },
+    "love-1-4": {
+      "sourceSha256": "a57eae68200079808116c7708488b38ffcdffa2116a5b63200f8a6aa9f46b1c8",
+      "text": {
+        "mobile": "手をつなぐなら、\nどんなタイミングが\nいい？",
+        "desktop": "手をつなぐなら、\nどんなタイミングが\nいい？"
+      },
+      "followUp": {
+        "mobile": "手をつなぎたい時、\nどんな確かめ方だと\n自然に感じる？",
+        "desktop": "手をつなぎたい時、\nどんな確かめ方だと\n自然に感じる？"
+      }
+    },
+    "love-1-5": {
+      "sourceSha256": "7ec0cd07ec5dfdf2d0d0369ff9759f3829ca6b89c6bb630671e39866a8f2c623",
+      "text": {
+        "mobile": "一緒に食べたい料理は？",
+        "desktop": "一緒に食べたい料理は？"
+      },
+      "followUp": {
+        "mobile": "その料理を、\nどんな場所で\n一緒に味わいたい？",
+        "desktop": "その料理を、\nどんな場所で\n一緒に味わいたい？"
+      }
+    },
+    "love-1-6": {
+      "sourceSha256": "c95c1df678e0037cfb71423c68b421f2be90305f3893eca0b456d0d133a0c7b9",
+      "text": {
+        "mobile": "恋人に言われて\n嬉しい一言は？",
+        "desktop": "恋人に言われて\n嬉しい一言は？"
+      },
+      "followUp": {
+        "mobile": "その一言を\n言ってもらいたいのは、\nどんな日？",
+        "desktop": "その一言を\n言ってもらいたいのは、\nどんな日？"
+      }
+    },
+    "editorial-couples-fit-011": {
+      "sourceSha256": "a477600c707fea540d1246c5cf04c26fb9e190c70fd35e26970b34ad0f6c576c",
+      "text": {
+        "mobile": "恋人には、\nどんな呼び方を\nしてもらいたい？",
+        "desktop": "恋人には、\nどんな呼び方を\nしてもらいたい？"
+      },
+      "followUp": {
+        "mobile": "ふたりきりの時と\n人前で、\n呼び方の希望は変わる？",
+        "desktop": "ふたりきりの時と\n人前で、\n呼び方の希望は変わる？"
+      }
+    },
+    "love-1-8": {
+      "sourceSha256": "58f8c4dc172bae7cc6a1bf39ba763226259a969820ff66261a7b9755031ca506",
+      "text": {
+        "mobile": "一緒に写真を撮るなら、\nどんな写真がいい？",
+        "desktop": "一緒に写真を撮るなら、\nどんな写真がいい？"
+      },
+      "followUp": {
+        "mobile": "撮った写真は、\nふたりで\nどんなふうに\n楽しみたい？",
+        "desktop": "撮った写真は、\nふたりで\nどんなふうに\n楽しみたい？"
+      }
+    },
+    "editorial-couples-review-026": {
+      "sourceSha256": "e9c87a64869ab14f13b66e83d3b5929dfe5ebb8c8b529e3fd7985167dc312f34",
+      "text": {
+        "mobile": "会えない日に、\nどんなメッセージを\nもらうとうれしい？",
+        "desktop": "会えない日に、\nどんなメッセージを\nもらうとうれしい？"
+      },
+      "followUp": {
+        "mobile": "こちらから送るなら、\nどんな日常を\n伝えてみたい？",
+        "desktop": "こちらから送るなら、\nどんな日常を\n伝えてみたい？"
+      }
+    },
+    "love-1-11": {
+      "sourceSha256": "2f5d1bdf12e3b7af4aa6f0cab8b80f187fa387e19c68057e7214f775ea0d30b9",
+      "text": {
+        "mobile": "恋人と一緒にしたい\nゲームや遊びは？",
+        "desktop": "恋人と一緒にしたい\nゲームや遊びは？"
+      },
+      "followUp": {
+        "mobile": "勝ち負けを楽しむのと\n協力するのでは、\nどちらが好き？",
+        "desktop": "勝ち負けを楽しむのと\n協力するのでは、\nどちらが好き？"
+      }
+    },
+    "editorial-couples-fit-012": {
+      "sourceSha256": "2b95beed1f04f7f558a73c04820161de2a371f5f9b3cb3ba18c24e74160d780d",
+      "text": {
+        "mobile": "恋人と過ごす日常で、\n幸せを感じる瞬間は？",
+        "desktop": "恋人と過ごす日常で、\n幸せを感じる瞬間は？"
+      },
+      "followUp": {
+        "mobile": "その瞬間を増やすなら、\n二人で何ができそう？",
+        "desktop": "その瞬間を増やすなら、\n二人で何ができそう？"
+      }
+    },
+    "love-1-13": {
+      "sourceSha256": "b908dfe0e8652b144cdbfd17a04c55c1a130083f3e495513833a5630a5754a6d",
+      "text": {
+        "mobile": "デートでされると\n嬉しいことは？",
+        "desktop": "デートでされると\n嬉しいことは？"
+      },
+      "followUp": {
+        "mobile": "逆に、デート中は\n自分のペースで\n決めたいことは？",
+        "desktop": "逆に、デート中は\n自分のペースで\n決めたいことは？"
+      }
+    },
+    "love-2-1": {
+      "sourceSha256": "7910bfd9bd1c2aff43f04e9c4923520c83606f9dae64aea5839c35f6104ae2f0",
+      "text": {
+        "mobile": "好きって言葉は\nたくさん言われたい？\nたまにがいい？",
+        "desktop": "好きって言葉は\nたくさん言われたい？\nたまにがいい？"
+      },
+      "followUp": {
+        "mobile": "同じ「好き」でも、\n心に残りやすい\n伝え方はある？",
+        "desktop": "同じ「好き」でも、\n心に残りやすい\n伝え方はある？"
+      }
+    },
+    "editorial-couples-fit-013": {
+      "sourceSha256": "50ae6ca913051aee9192d0ef4f0f527157cbe9271c7e578e17a278308e014e9d",
+      "text": {
+        "mobile": "恋人に甘える時と\n甘えられる時、\nどちらが自分には\n心地いい？",
+        "desktop": "恋人に甘える時と\n甘えられる時、\nどちらが自分には\n心地いい？"
+      },
+      "followUp": {
+        "mobile": "甘えたい気分と\n余裕のない気分を、\nどう伝え合いたい？",
+        "desktop": "甘えたい気分と\n余裕のない気分を、\nどう伝え合いたい？"
+      }
+    },
+    "editorial-couples-fit-014": {
+      "sourceSha256": "9332bb3f3f92f331eff635ed7d75bf6c24f525f5446e44f2f1c8f91215c8cebc",
+      "text": {
+        "mobile": "恋人とは、\nどのくらいの頻度で\n会いたい？",
+        "desktop": "恋人とは、\nどのくらいの頻度で\n会いたい？"
+      },
+      "followUp": {
+        "mobile": "会いたい回数が違う時、\nお互いに無理のない\n予定をどう探したい？",
+        "desktop": "会いたい回数が違う時、\nお互いに無理のない\n予定をどう探したい？"
+      }
+    },
+    "love-2-6": {
+      "sourceSha256": "1d6f00ac86998bee98cd412e65d535689098a1de058090b08ccf1d13d7f04eb6",
+      "text": {
+        "mobile": "落ち込んでるとき、\n恋人にどうしてほしい？",
+        "desktop": "落ち込んでるとき、\n恋人にどうしてほしい？"
+      },
+      "followUp": {
+        "mobile": "話を聞いてほしい時と\n休みたい時を、\nどう伝え分けたい？",
+        "desktop": "話を聞いてほしい時と\n休みたい時を、\nどう伝え分けたい？"
+      }
+    },
+    "love-2-7": {
+      "sourceSha256": "8faa6a94a05140c099daa03ccaa4e37c218bc14e13c8cbba7ce61f320d329785",
+      "text": {
+        "mobile": "恋人に褒められたい\nところは？",
+        "desktop": "恋人に褒められたい\nところは？"
+      },
+      "followUp": {
+        "mobile": "その部分を\n見てもらえたら、\nどんな気持ちに\nなりそう？",
+        "desktop": "その部分を\n見てもらえたら、\nどんな気持ちに\nなりそう？"
+      }
+    },
+    "love-2-8": {
+      "sourceSha256": "6dee1db9e3b42d27692da7666d14dbb76550a66b41674c44a8110da0f0c11721",
+      "text": {
+        "mobile": "恋人のどんなところに\nきゅんとする？",
+        "desktop": "恋人のどんなところに\nきゅんとする？"
+      },
+      "followUp": {
+        "mobile": "その魅力を\n相手に伝えるなら、\n何と言いたい？",
+        "desktop": "その魅力を\n相手に伝えるなら、\n何と言いたい？"
+      }
+    },
+    "love-2-10": {
+      "sourceSha256": "0fd89d1fb229c65d4d99498a304d83cfd85a44a229805d527a45f32fa99d1d40",
+      "text": {
+        "mobile": "2人だけの約束を\n作るなら何がいい？",
+        "desktop": "2人だけの約束を\n作るなら何がいい？"
+      },
+      "followUp": {
+        "mobile": "守れない日が\nあった時は、\nどう声をかけ合いたい？",
+        "desktop": "守れない日が\nあった時は、\nどう声をかけ合いたい？"
+      }
+    },
+    "love-2-12": {
+      "sourceSha256": "97ba3168fff6fe370be4505a9d5c7fa4a6a7b21fb8416b6a36b46b550d3f9540",
+      "text": {
+        "mobile": "恋人に\nしてあげたいことは？",
+        "desktop": "恋人に\nしてあげたいことは？"
+      },
+      "followUp": {
+        "mobile": "相手が本当に喜ぶかを、\nどう確かめてから\nやってみたい？",
+        "desktop": "相手が本当に喜ぶかを、\nどう確かめてから\nやってみたい？"
+      }
+    },
+    "editorial-couples-fit-029": {
+      "sourceSha256": "b1d94743dcd5fa3084135c6ca3bab7e30fe5a8a75ed42795391507dedc6dba47",
+      "text": {
+        "mobile": "恋人の魅力で、\n今いちばん\n伝えたいことは？",
+        "desktop": "恋人の魅力で、\n今いちばん\n伝えたいことは？"
+      },
+      "followUp": {
+        "mobile": "その魅力に気づいた\n場面も添えるなら、\n何を話したい？",
+        "desktop": "その魅力に気づいた\n場面も添えるなら、\n何を話したい？"
+      }
+    },
+    "date-1-3": {
+      "sourceSha256": "e265e46485e79cbe24d810524c2ad8bde1022d88cdf1af31214bc272ca46004b",
+      "text": {
+        "mobile": "ご飯デートと\nお散歩デート、\nどっちが好き？",
+        "desktop": "ご飯デートと\nお散歩デート、\nどっちが好き？"
+      },
+      "followUp": {
+        "mobile": "選んだデートに、\nもう一つ\n楽しみを足すなら？",
+        "desktop": "選んだデートに、\nもう一つ\n楽しみを足すなら？"
+      }
+    },
+    "editorial-couples-fit-032": {
+      "sourceSha256": "d96dd86041b0c69a475c2b85d40e598f505d32cd2757813227efec5550407bf7",
+      "text": {
+        "mobile": "恋人と映画を見る時、\n作品はどう選びたい？",
+        "desktop": "恋人と映画を見る時、\n作品はどう選びたい？"
+      },
+      "followUp": {
+        "mobile": "見たい作品が違ったら、\nどんな決め方が\n楽しそう？",
+        "desktop": "見たい作品が違ったら、\nどんな決め方が\n楽しそう？"
+      }
+    },
+    "editorial-couples-fit-033": {
+      "sourceSha256": "ae071b5c056180e14d20c5dc361319747ee799748a5ffaaec6d9735811d18874",
+      "text": {
+        "mobile": "デート中に\n写真を撮る時、\n相手にどんな配慮を\nしてほしい？",
+        "desktop": "デート中に\n写真を撮る時、\n相手にどんな配慮を\nしてほしい？"
+      },
+      "followUp": {
+        "mobile": "撮ってほしくない時は、\nどんな合図で伝えたい？",
+        "desktop": "撮ってほしくない時は、\nどんな合図で伝えたい？"
+      }
+    },
+    "editorial-couples-fit-034": {
+      "sourceSha256": "88e0389bc922558bf8a8277aa89db06b4ddc611f4314adca0937c2b78b2b9246",
+      "text": {
+        "mobile": "デートの行き先で\n二人の好みが違ったら、\nどう決めたい？",
+        "desktop": "デートの行き先で\n二人の好みが違ったら、\nどう決めたい？"
+      },
+      "followUp": {
+        "mobile": "一度試した後、\n次の行き先は\nどう相談したい？",
+        "desktop": "一度試した後、\n次の行き先は\nどう相談したい？"
+      }
+    },
+    "date-2-1": {
+      "sourceSha256": "d7cb0805bbfe6f865e02136ce50cd7916aa3dfdbe32e9b7e0bc80c6914076e00",
+      "text": {
+        "mobile": "理想のデートは？",
+        "desktop": "理想のデートは？"
+      },
+      "followUp": {
+        "mobile": "そのデートで、\n一番楽しみに\nしたい時間は？",
+        "desktop": "そのデートで、\n一番楽しみに\nしたい時間は？"
+      }
+    },
+    "date-2-2": {
+      "sourceSha256": "9999e84a018d14c3bda09bfd4b6a13d2929e8dc75abb325cace851e3cfa7fe8f",
+      "text": {
+        "mobile": "次に会ったら\n何したい？",
+        "desktop": "次に会ったら\n何したい？"
+      },
+      "followUp": {
+        "mobile": "次に会うまでに、\n相談しておきたい\nことはある？",
+        "desktop": "次に会うまでに、\n相談しておきたい\nことはある？"
+      }
+    },
+    "date-2-3": {
+      "sourceSha256": "cba6414a86e28e2829c031566c640ff924d11a4821bf02c5ac81772042d8068c",
+      "text": {
+        "mobile": "一緒に見たい景色は？",
+        "desktop": "一緒に見たい景色は？"
+      },
+      "followUp": {
+        "mobile": "その景色の中で、\nどんな気持ちを\n分け合いたい？",
+        "desktop": "その景色の中で、\nどんな気持ちを\n分け合いたい？"
+      }
+    },
+    "date-2-6": {
+      "sourceSha256": "229053fd4e4949efffedd2d4793604d1f16507f2add90e98558b0c64a4e0316a",
+      "text": {
+        "mobile": "一緒に長く話すなら\nどんな話題がいい？",
+        "desktop": "一緒に長く話すなら\nどんな話題がいい？"
+      },
+      "followUp": {
+        "mobile": "その話をするなら、\n散歩しながらと\n座りながらの\nどちらがよさそう？",
+        "desktop": "その話をするなら、\n散歩しながらと\n座りながらの\nどちらがよさそう？"
+      }
+    },
+    "editorial-couples-fit-035": {
+      "sourceSha256": "11d2ffefc59c6602f5dc83a9c64a478e997c3d19d96c0320c27f3c93d4a4b355",
+      "text": {
+        "mobile": "恋人と初めて話した時、\nどんな印象を持った？",
+        "desktop": "恋人と初めて話した時、\nどんな印象を持った？"
+      },
+      "followUp": {
+        "mobile": "今あらためて気づく、\nその人らしさはある？",
+        "desktop": "今あらためて気づく、\nその人らしさはある？"
+      }
+    },
+    "editorial-couples-fit-036": {
+      "sourceSha256": "1f5afafeca824202ee25557ef425e65987dfa2fd2630e23a59b9a620ca0ce46c",
+      "text": {
+        "mobile": "恋人への印象は、\n出会った頃から\nどう変わった？",
+        "desktop": "恋人への印象は、\n出会った頃から\nどう変わった？"
+      },
+      "followUp": {
+        "mobile": "印象が変わる\nきっかけになった、\n相手の言葉や行動は？",
+        "desktop": "印象が変わる\nきっかけになった、\n相手の言葉や行動は？"
+      }
+    },
+    "memories-1-3": {
+      "sourceSha256": "e1408aa2b10ee3aca20c41dea7cb7a27d562ae5539e60745e4565507ac70c58f",
+      "text": {
+        "mobile": "付き合ってから\n嬉しかったことは？",
+        "desktop": "付き合ってから\n嬉しかったことは？"
+      },
+      "followUp": {
+        "mobile": "思い浮かぶ\nうれしさがあれば、\n今も続けたい部分は？",
+        "desktop": "思い浮かぶ\nうれしさがあれば、\n今も続けたい部分は？"
+      }
+    },
+    "memories-1-4": {
+      "sourceSha256": "f2dbb89104c79cbeb7bc9b6b7589a9f228f543202b3cbf12a74413e2dd0403c5",
+      "text": {
+        "mobile": "付き合ってから\nびっくりしたことは？",
+        "desktop": "付き合ってから\nびっくりしたことは？"
+      },
+      "followUp": {
+        "mobile": "驚いたことを\n知ってから、\n見方はどう変わった？",
+        "desktop": "驚いたことを\n知ってから、\n見方はどう変わった？"
+      }
+    },
+    "memories-1-5": {
+      "sourceSha256": "d5482d800ea26ce0c2b6384f77f774128e7f0c729bd44ab1a8f026612d6a23df",
+      "text": {
+        "mobile": "今までのデートで\n好きだった場面は？",
+        "desktop": "今までのデートで\n好きだった場面は？"
+      },
+      "followUp": {
+        "mobile": "好きな場面の雰囲気を、\n次のデートに\n取り入れるなら？",
+        "desktop": "好きな場面の雰囲気を、\n次のデートに\n取り入れるなら？"
+      }
+    },
+    "editorial-couples-fit-037": {
+      "sourceSha256": "053e2f1fe6f7e0cf5a84b85058b9b317bfd2b9d70641d0ef8735523ac0a27e66",
+      "text": {
+        "mobile": "二人でしたことの中で、\nもう一度やってみたい\nことはある？",
+        "desktop": "二人でしたことの中で、\nもう一度やってみたい\nことはある？"
+      },
+      "followUp": {
+        "mobile": "次にやるなら、前と\n変えてみたいところは？",
+        "desktop": "次にやるなら、前と\n変えてみたいところは？"
+      }
+    },
+    "editorial-couples-review-016": {
+      "sourceSha256": "2e198e417c8dfde268566b935eda427b810bb4f852cb29e6affee5617e4d51a2",
+      "text": {
+        "mobile": "お互いを意識し始めた\nきっかけは何？",
+        "desktop": "お互いを意識し始めた\nきっかけは何？"
+      },
+      "followUp": {
+        "mobile": "その頃と今で、\n相手にひかれる\nところは変わった？",
+        "desktop": "その頃と今で、\n相手にひかれる\nところは変わった？"
+      }
+    },
+    "memories-2-2": {
+      "sourceSha256": "a7ae823b99f22dc85df62f2ce7808f1e1c36729ae8106ff246b1b13cab0ebbe2",
+      "text": {
+        "mobile": "付き合う前、\n印象に残っている\n会話は？",
+        "desktop": "付き合う前、\n印象に残っている\n会話は？"
+      },
+      "followUp": {
+        "mobile": "覚えている\n会話があれば、\n今ならどんな続きを\n話したい？",
+        "desktop": "覚えている\n会話があれば、\n今ならどんな続きを\n話したい？"
+      }
+    },
+    "memories-2-3": {
+      "sourceSha256": "1d47fc918c67a8a242f80b7be6f1bf4619bcdfe62fe827125c1d8bcde9342c2e",
+      "text": {
+        "mobile": "付き合う前に\n嬉しかったことは？",
+        "desktop": "付き合う前に\n嬉しかったことは？"
+      },
+      "followUp": {
+        "mobile": "その頃のうれしさを、\n今の相手に\n伝えたことはある？",
+        "desktop": "その頃のうれしさを、\n今の相手に\n伝えたことはある？"
+      }
+    },
+    "memories-2-5": {
+      "sourceSha256": "af8cb65b8aff3a035e32965713b099b4e8fa046e7fe8b54035f73045233673fa",
+      "text": {
+        "mobile": "付き合う前に\n緊張した瞬間は？",
+        "desktop": "付き合う前に\n緊張した瞬間は？"
+      },
+      "followUp": {
+        "mobile": "緊張する時には、\nどんな接し方だと\n話しやすい？",
+        "desktop": "緊張する時には、\nどんな接し方だと\n話しやすい？"
+      }
+    },
+    "memories-2-6": {
+      "sourceSha256": "bd13fc611355789949c4fc1e8c2224f35c796d7605543b949ac5b2c5b917cc53",
+      "text": {
+        "mobile": "付き合う前の自分に\n言いたいことは？",
+        "desktop": "付き合う前の自分に\n言いたいことは？"
+      },
+      "followUp": {
+        "mobile": "その頃の自分に、\n今の二人の\nどんなことを\n知らせたい？",
+        "desktop": "その頃の自分に、\n今の二人の\nどんなことを\n知らせたい？"
+      }
+    },
+    "affection-1-1": {
+      "sourceSha256": "13c80d66217cfa1a0c8fc75b71d53f2fb8eb335bbed08b8b47bc44c3b48845e1",
+      "text": {
+        "mobile": "好きって\n言われるのは嬉しい？",
+        "desktop": "好きって\n言われるのは嬉しい？"
+      },
+      "followUp": {
+        "mobile": "言葉で好意を\n伝えられる時、\nどんな伝え方が\n自分には合う？",
+        "desktop": "言葉で好意を\n伝えられる時、\nどんな伝え方が\n自分には合う？"
+      }
+    },
+    "editorial-couples-fit-041": {
+      "sourceSha256": "3adafeb27d2414bfec2b58b60ade749030b9275dd1a40c05d3a019edfce4ae28",
+      "text": {
+        "mobile": "恋人とハグする時、\n先に確かめて\nほしいことは？",
+        "desktop": "恋人とハグする時、\n先に確かめて\nほしいことは？"
+      },
+      "followUp": {
+        "mobile": "今日は\nハグをしたくない時、\nどう伝えられると楽？",
+        "desktop": "今日は\nハグをしたくない時、\nどう伝えられると楽？"
+      }
+    },
+    "editorial-couples-fit-042": {
+      "sourceSha256": "66eb8a88ac41a59c1bdaac2feadacd756f48679328c336d4ebb1b705be61f7c8",
+      "text": {
+        "mobile": "恋人に頭を\nなでられることを、\nどう感じる？",
+        "desktop": "恋人に頭を\nなでられることを、\nどう感じる？"
+      },
+      "followUp": {
+        "mobile": "触れられる場所や\nタイミングの希望を、\nどう共有したい？",
+        "desktop": "触れられる場所や\nタイミングの希望を、\nどう共有したい？"
+      }
+    },
+    "editorial-couples-fit-043": {
+      "sourceSha256": "4184364056db29d1fb1678f59b9f0d680579e1e9bd26ba1bd6cee489521c585e",
+      "text": {
+        "mobile": "恋人に甘えたい時、\n自分から伝えるのは\n得意？苦手？",
+        "desktop": "恋人に甘えたい時、\n自分から伝えるのは\n得意？苦手？"
+      },
+      "followUp": {
+        "mobile": "言葉で伝えにくければ、\n使ってみたい\n小さな合図は？",
+        "desktop": "言葉で伝えにくければ、\n使ってみたい\n小さな合図は？"
+      }
+    },
+    "editorial-couples-fit-044": {
+      "sourceSha256": "eeac69dcce0c7f7e76752f5c33ce652b095fd8d7739c1d12c42497f0430a4ff7",
+      "text": {
+        "mobile": "恋人に褒められるなら、\nどんな伝え方が\nうれしい？",
+        "desktop": "恋人に褒められるなら、\nどんな伝え方が\nうれしい？"
+      },
+      "followUp": {
+        "mobile": "ふたりきりで\n伝えられる時と\n人前では、\n感じ方が変わる？",
+        "desktop": "ふたりきりで\n伝えられる時と\n人前では、\n感じ方が変わる？"
+      }
+    },
+    "editorial-couples-review-015": {
+      "sourceSha256": "474e4d7f897691c65fb7603902dbc80ff4d17f5b7179220ecc49ef7b7ed7d4b8",
+      "text": {
+        "mobile": "恋人として伝えたい、\n相手が\nうれしくなる言葉は？",
+        "desktop": "恋人として伝えたい、\n相手が\nうれしくなる言葉は？"
+      },
+      "followUp": {
+        "mobile": "その言葉を伝えるのに、\n気負わず\n使えそうな場面は？",
+        "desktop": "その言葉を伝えるのに、\n気負わず\n使えそうな場面は？"
+      }
+    },
+    "editorial-couples-fit-045": {
+      "sourceSha256": "6d11e99b25bac29be523ac0049101173df218a795c1b0ca36d7354deb5a1b578",
+      "text": {
+        "mobile": "寂しい時、\n恋人にどんなふうに\n接してほしい？",
+        "desktop": "寂しい時、\n恋人にどんなふうに\n接してほしい？"
+      },
+      "followUp": {
+        "mobile": "自分の寂しさを、\n相手が気づきやすい\n言葉にするなら？",
+        "desktop": "自分の寂しさを、\n相手が気づきやすい\n言葉にするなら？"
+      }
+    },
+    "editorial-couples-fit-051": {
+      "sourceSha256": "e76a6327a3bafd5029c5072a337b2e90e287239661a56de80472888e3c299aa0",
+      "text": {
+        "mobile": "恋人と話すなら、\n電話とメッセージの\nどちらが好き？",
+        "desktop": "恋人と話すなら、\n電話とメッセージの\nどちらが好き？"
+      },
+      "followUp": {
+        "mobile": "大事な話をする時には、\n連絡の方法を変えたい？",
+        "desktop": "大事な話をする時には、\n連絡の方法を変えたい？"
+      }
+    },
+    "editorial-couples-fit-052": {
+      "sourceSha256": "16eff1f4b94829cf409f2ed90214fdb24aba419d47ea68f77b8538aa8b5e2e4f",
+      "text": {
+        "mobile": "恋人とは\n毎日連絡したい？\n必要な時に連絡したい？",
+        "desktop": "恋人とは\n毎日連絡したい？\n必要な時に連絡したい？"
+      },
+      "followUp": {
+        "mobile": "連絡を休みたい日も、\n気軽に\n伝えられる約束は？",
+        "desktop": "連絡を休みたい日も、\n気軽に\n伝えられる約束は？"
+      }
+    },
+    "editorial-couples-fit-053": {
+      "sourceSha256": "ff2a8e0acfca1761bdca6533fcbb6935afc82138678bfcfb75f8274acc3217a0",
+      "text": {
+        "mobile": "恋人と電話をするなら、\nどのくらいの\n長さが心地いい？",
+        "desktop": "恋人と電話をするなら、\nどのくらいの\n長さが心地いい？"
+      },
+      "followUp": {
+        "mobile": "電話を終えたい時、\nどんな言葉なら\n切り出しやすい？",
+        "desktop": "電話を終えたい時、\nどんな言葉なら\n切り出しやすい？"
+      }
+    },
+    "editorial-couples-fit-054": {
+      "sourceSha256": "31948625286cf86a74bd8a09bd935b83ac9e098aa67fa4ed425466f1fb0742dd",
+      "text": {
+        "mobile": "恋人との電話は、\n眠る前に\n区切りをつけたい？\nつないでおきたい？",
+        "desktop": "恋人との電話は、\n眠る前に\n区切りをつけたい？\nつないでおきたい？"
+      },
+      "followUp": {
+        "mobile": "眠くなった日にも、\nお互いの休みを\n大切にするには？",
+        "desktop": "眠くなった日にも、\nお互いの休みを\n大切にするには？"
+      }
+    },
+    "editorial-couples-fit-055": {
+      "sourceSha256": "e64eed0a676b27e2d86f9c0ce52f35406b87a2505f10d1682b67ad1a425c4549",
+      "text": {
+        "mobile": "恋人にメッセージを\n送るなら、\nどんな日常を伝えたい？",
+        "desktop": "恋人にメッセージを\n送るなら、\nどんな日常を伝えたい？"
+      },
+      "followUp": {
+        "mobile": "何気ない報告には、\nどんな返事が\nあるとうれしい？",
+        "desktop": "何気ない報告には、\nどんな返事が\nあるとうれしい？"
+      }
+    },
+    "editorial-couples-fit-056": {
+      "sourceSha256": "c0f877a81c89ba632fa2c591f41acc684f260a53ec001ee71420fd4fd177aa7d",
+      "text": {
+        "mobile": "恋人と電話で話すなら、\nどんな話題が楽しい？",
+        "desktop": "恋人と電話で話すなら、\nどんな話題が楽しい？"
+      },
+      "followUp": {
+        "mobile": "長く話したい日は、\n相手の都合を\nどう確かめたい？",
+        "desktop": "長く話したい日は、\n相手の都合を\nどう確かめたい？"
+      }
+    },
+    "editorial-couples-fit-057": {
+      "sourceSha256": "497ecba6ff681009dd2c5033a784b5d6877a0802a2a99da6d173ea139f62b6e4",
+      "text": {
+        "mobile": "恋人からの返信が\n遅い時、\n不安になることはある？",
+        "desktop": "恋人からの返信が\n遅い時、\n不安になることはある？"
+      },
+      "followUp": {
+        "mobile": "返信を待つ間、\n自分のペースを\n保つために\n何があると助かる？",
+        "desktop": "返信を待つ間、\n自分のペースを\n保つために\n何があると助かる？"
+      }
+    },
+    "editorial-couples-fit-058": {
+      "sourceSha256": "b5d53fcf170c8be69125b75eec62f2da4245cde5a165021ab48cac9e911614f3",
+      "text": {
+        "mobile": "恋人がすぐに\n返信できない時、\nどんな伝え方だと\n安心する？",
+        "desktop": "恋人がすぐに\n返信できない時、\nどんな伝え方だと\n安心する？"
+      },
+      "followUp": {
+        "mobile": "その伝え方を、\n忙しい側にも\n負担の少ない形に\nするなら？",
+        "desktop": "その伝え方を、\n忙しい側にも\n負担の少ない形に\nするなら？"
+      }
+    },
+    "editorial-couples-fit-059": {
+      "sourceSha256": "159c954b66157131dfc41bff2fd8921b1eaecd94c1ddb215299b40759e5e36bf",
+      "text": {
+        "mobile": "恋人と毎日話すなら、\nどんな時間に話したい？",
+        "desktop": "恋人と毎日話すなら、\nどんな時間に話したい？"
+      },
+      "followUp": {
+        "mobile": "話す時間が\n合わない日は、\nどう調整したい？",
+        "desktop": "話す時間が\n合わない日は、\nどう調整したい？"
+      }
+    },
+    "editorial-couples-fit-060": {
+      "sourceSha256": "0d55d069d7772029b7823c9f96f543d85ea236d6f2a02c89b8f299d4a4918f8b",
+      "text": {
+        "mobile": "忙しくて連絡を\n減らしたい時、\n恋人にどう伝えたい？",
+        "desktop": "忙しくて連絡を\n減らしたい時、\n恋人にどう伝えたい？"
+      },
+      "followUp": {
+        "mobile": "連絡のペースを\n戻す時期は、\nどのくらい\n共有しておきたい？",
+        "desktop": "連絡のペースを\n戻す時期は、\nどのくらい\n共有しておきたい？"
+      }
+    },
+    "contact-distance-2-6": {
+      "sourceSha256": "7275ef5e3a3661e1c0cc7983e5f1286080cb859ee11fd6048bab0afcd98695bc",
+      "text": {
+        "mobile": "「会いたい」って\n言うのは得意？",
+        "desktop": "「会いたい」って\n言うのは得意？"
+      },
+      "followUp": {
+        "mobile": "会う予定が\n決められなくても、\n会いたい気持ちは\n伝えたい？",
+        "desktop": "会う予定が\n決められなくても、\n会いたい気持ちは\n伝えたい？"
+      }
+    },
+    "editorial-couples-fit-068": {
+      "sourceSha256": "911446211d1201e21e48d3c2859364abe2193aa377a5509ee75ac500eb93f38f",
+      "text": {
+        "mobile": "恋人に\n嫉妬することはある？",
+        "desktop": "恋人に\n嫉妬することはある？"
+      },
+      "followUp": {
+        "mobile": "その気持ちに\n気づいた時、\nまず自分の\n何を確かめたい？",
+        "desktop": "その気持ちに\n気づいた時、\nまず自分の\n何を確かめたい？"
+      }
+    },
+    "editorial-couples-review-021": {
+      "sourceSha256": "7cebb2beef9a5e193b62e16107ae2dcb0e977c538051864428d9c65246627338",
+      "text": {
+        "mobile": "恋人が嫉妬や\n不安を感じている時、\nどう伝えてもらえると\nうれしい？",
+        "desktop": "恋人が嫉妬や\n不安を感じている時、\nどう伝えてもらえると\nうれしい？"
+      },
+      "followUp": {
+        "mobile": "不安を受け取った時、\n安心のために\n返せそうな言葉は？",
+        "desktop": "不安を受け取った時、\n安心のために\n返せそうな言葉は？"
+      }
+    },
+    "editorial-couples-fit-069": {
+      "sourceSha256": "7687c94e602a354e8bb62d4bd51322bcd0b72d6cdcf7f0cd37f7e0fa6b549b71",
+      "text": {
+        "mobile": "恋人に\n気にかけてもらう時、\nどんな関わり方が\n心地よい？",
+        "desktop": "恋人に\n気にかけてもらう時、\nどんな関わり方が\n心地よい？"
+      },
+      "followUp": {
+        "mobile": "心地よさが変わった時、\n相手にどう知らせたい？",
+        "desktop": "心地よさが変わった時、\n相手にどう知らせたい？"
+      }
+    },
+    "editorial-couples-fit-070": {
+      "sourceSha256": "87ab03971b00a0892be0cec55375efc0be69caa5c48838cc98f3ae4e8bd1c466",
+      "text": {
+        "mobile": "恋人との\nどんなやりとりで、\n嫉妬を感じる\nことがある？",
+        "desktop": "恋人との\nどんなやりとりで、\n嫉妬を感じる\nことがある？"
+      },
+      "followUp": {
+        "mobile": "その場面で、\n自分が安心するために\n聞きたいことは？",
+        "desktop": "その場面で、\n自分が安心するために\n聞きたいことは？"
+      }
+    },
+    "editorial-couples-fit-071": {
+      "sourceSha256": "e096a25047f05fa8bc8586e8588a9598681f38e8488508e5e81bc93445d0ee99",
+      "text": {
+        "mobile": "恋人が自分のことに\n集中している時、\n自分はどう過ごしたい？",
+        "desktop": "恋人が自分のことに\n集中している時、\n自分はどう過ごしたい？"
+      },
+      "followUp": {
+        "mobile": "一緒の時間が\nほしくなったら、\nどんな誘い方をしたい？",
+        "desktop": "一緒の時間が\nほしくなったら、\nどんな誘い方をしたい？"
+      }
+    },
+    "editorial-couples-fit-072": {
+      "sourceSha256": "0dc82c1f14d94d37591bc05371c493c8caf259a7dd6f0100dd987275f0ea884a",
+      "text": {
+        "mobile": "恋人に\n心配してもらうことが、\n負担に\n感じることはある？",
+        "desktop": "恋人に\n心配してもらうことが、\n負担に\n感じることはある？"
+      },
+      "followUp": {
+        "mobile": "自分に\n任せてほしい範囲を、\nどんな言葉で\n伝えたい？",
+        "desktop": "自分に\n任せてほしい範囲を、\nどんな言葉で\n伝えたい？"
+      }
+    },
+    "editorial-couples-fit-073": {
+      "sourceSha256": "d669b3afc9897b808312f612c52e5f487b15c874dbde450ebef9fe15262a417a",
+      "text": {
+        "mobile": "恋人への不安を、\n責めずに伝えるなら\n何と言いたい？",
+        "desktop": "恋人への不安を、\n責めずに伝えるなら\n何と言いたい？"
+      },
+      "followUp": {
+        "mobile": "話を聞いてもらう\n場として、\nどんな時間が\nよさそう？",
+        "desktop": "話を聞いてもらう\n場として、\nどんな時間が\nよさそう？"
+      }
+    },
+    "editorial-couples-fit-076": {
+      "sourceSha256": "76c60cd7a0ecccf973aed8c2ca9ae76844fa4f0ca7f936be71a190267f8e1870",
+      "text": {
+        "mobile": "恋人とけんかをした時、\nすぐ話したい？\n少し時間がほしい？",
+        "desktop": "恋人とけんかをした時、\nすぐ話したい？\n少し時間がほしい？"
+      },
+      "followUp": {
+        "mobile": "話を再開する目安を、\nどう伝えておきたい？",
+        "desktop": "話を再開する目安を、\nどう伝えておきたい？"
+      }
+    },
+    "editorial-couples-fit-077": {
+      "sourceSha256": "aeb6a8015cfc0a8ac80c57b2bac499da5ef4aeb1b625394bdd1cc8d9aec5126b",
+      "text": {
+        "mobile": "恋人との話し合いで\n怒りが強い時、\n落ち着くために\n何をしたい？",
+        "desktop": "恋人との話し合いで\n怒りが強い時、\n落ち着くために\n何をしたい？"
+      },
+      "followUp": {
+        "mobile": "一度話を止めるなら、\nどんな合図が\n使いやすい？",
+        "desktop": "一度話を止めるなら、\nどんな合図が\n使いやすい？"
+      }
+    },
+    "editorial-couples-fit-078": {
+      "sourceSha256": "5ed8ef0b0d807bb8e6e22ac455e045129ffa659ff6c30a0a4031fac38318d558",
+      "text": {
+        "mobile": "恋人に謝る時、\n自分の気持ちを\nどう言葉にしたい？",
+        "desktop": "恋人に謝る時、\n自分の気持ちを\nどう言葉にしたい？"
+      },
+      "followUp": {
+        "mobile": "相手がすぐに\n返事をできない時、\nどんなふうに待ちたい？",
+        "desktop": "相手がすぐに\n返事をできない時、\nどんなふうに待ちたい？"
+      }
+    },
+    "editorial-couples-fit-079": {
+      "sourceSha256": "30ee8f089ea1f37757442e768e1f9414b43fe5edbf26d422447eb4376efd4c95",
+      "text": {
+        "mobile": "恋人に悲しい気持ちを\n知ってほしい時、\nどんな合図を出せそう？",
+        "desktop": "恋人に悲しい気持ちを\n知ってほしい時、\nどんな合図を出せそう？"
+      },
+      "followUp": {
+        "mobile": "理由をまだ\n話せない時にも、\n受け止めて\nほしいことは？",
+        "desktop": "理由をまだ\n話せない時にも、\n受け止めて\nほしいことは？"
+      }
+    },
+    "editorial-couples-fit-080": {
+      "sourceSha256": "44da1156ba982cff7c5729f5527b68809a70464d27a3e21a776e1ff7ebfdf618",
+      "text": {
+        "mobile": "恋人から相談された時、\nどんな役割で聞きたい？",
+        "desktop": "恋人から相談された時、\nどんな役割で聞きたい？"
+      },
+      "followUp": {
+        "mobile": "相手がほしい聞き方を、\n最初にどう確かめたい？",
+        "desktop": "相手がほしい聞き方を、\n最初にどう確かめたい？"
+      }
+    },
+    "editorial-couples-fit-081": {
+      "sourceSha256": "98b5e3d3a349c74267b1f7b83909c26f9d1ad17d7a1274824761d365171d966e",
+      "text": {
+        "mobile": "恋人との会話で、\n避けてもらいたい\n言い方はある？",
+        "desktop": "恋人との会話で、\n避けてもらいたい\n言い方はある？"
+      },
+      "followUp": {
+        "mobile": "その言い方が\nつらいと伝えた時、\nどう受け止めて\nもらいたい？",
+        "desktop": "その言い方が\nつらいと伝えた時、\nどう受け止めて\nもらいたい？"
+      }
+    },
+    "editorial-couples-fit-082": {
+      "sourceSha256": "963fbc58a42eebae2c6b5f88962123520e01543c20a4fe890618445481b426ca",
+      "text": {
+        "mobile": "恋人との冗談で、\n触れてほしくない\n話題はある？",
+        "desktop": "恋人との冗談で、\n触れてほしくない\n話題はある？"
+      },
+      "followUp": {
+        "mobile": "話題の中身を説明せず、\nやめてほしいと\n伝える合図は？",
+        "desktop": "話題の中身を説明せず、\nやめてほしいと\n伝える合図は？"
+      }
+    },
+    "editorial-couples-fit-083": {
+      "sourceSha256": "d9e20c6263745ddaf94e3de409e2282ef8f69a58c163f4d9067a360c2f836cab",
+      "text": {
+        "mobile": "落ち込んでいる時、\n恋人にどんな言葉を\nかけてほしい？",
+        "desktop": "落ち込んでいる時、\n恋人にどんな言葉を\nかけてほしい？"
+      },
+      "followUp": {
+        "mobile": "励ましより\n静かに一緒に\nいてほしい時は、\nどう伝えたい？",
+        "desktop": "励ましより\n静かに一緒に\nいてほしい時は、\nどう伝えたい？"
+      }
+    },
+    "editorial-couples-fit-084": {
+      "sourceSha256": "ca58126ff879a58122d90a77fd4e348ad85b789d9aca976bd5187a4abffbc068",
+      "text": {
+        "mobile": "恋人に相談した時、\n最初にどんな反応が\nあると話しやすい？",
+        "desktop": "恋人に相談した時、\n最初にどんな反応が\nあると話しやすい？"
+      },
+      "followUp": {
+        "mobile": "助言がほしい時と\n聞いてほしい時を、\nどう伝え分けたい？",
+        "desktop": "助言がほしい時と\n聞いてほしい時を、\nどう伝え分けたい？"
+      }
+    },
+    "future-values-1-1": {
+      "sourceSha256": "836c200367ab1b860c96b13811fae952f667c1efd50a776b6c5084dd3fa660c8",
+      "text": {
+        "mobile": "理想のカップル像は？",
+        "desktop": "理想のカップル像は？"
+      },
+      "followUp": {
+        "mobile": "その理想の中で、\n今からふたりに\n合いそうな部分は？",
+        "desktop": "その理想の中で、\n今からふたりに\n合いそうな部分は？"
+      }
+    },
+    "future-values-1-2": {
+      "sourceSha256": "a348c876db97266fd305c70f0835907bbf3be9d2b54e01a7f2137c9638dce54d",
+      "text": {
+        "mobile": "周りから\nどんな二人に\n見られたい？",
+        "desktop": "周りから\nどんな二人に\n見られたい？"
+      },
+      "followUp": {
+        "mobile": "周りからの見え方より、\n自分たちで\n大事にしたい\n雰囲気は？",
+        "desktop": "周りからの見え方より、\n自分たちで\n大事にしたい\n雰囲気は？"
+      }
+    },
+    "editorial-couples-fit-090": {
+      "sourceSha256": "75434a75d71a6d901df21474afd83509fa6cdb8332df4292ec158775e3209ae7",
+      "text": {
+        "mobile": "恋人との間に、\nどんな安心できる\n時間を作りたい？",
+        "desktop": "恋人との間に、\nどんな安心できる\n時間を作りたい？"
+      },
+      "followUp": {
+        "mobile": "その時間は、\n日常のどんな場面に\n取り入れられそう？",
+        "desktop": "その時間は、\n日常のどんな場面に\n取り入れられそう？"
+      }
+    },
+    "future-values-2-1": {
+      "sourceSha256": "b82d2ac6130079797aed01376bf18ecc25eaa49066f978298ba4020fb8af20a1",
+      "text": {
+        "mobile": "付き合う上で\n一番大事なことは？",
+        "desktop": "付き合う上で\n一番大事なことは？"
+      },
+      "followUp": {
+        "mobile": "その大事なことが\nすれ違ったら、\nどう確かめ合いたい？",
+        "desktop": "その大事なことが\nすれ違ったら、\nどう確かめ合いたい？"
+      }
+    },
+    "future-values-2-2": {
+      "sourceSha256": "96de973a528444b09b171d30b8d1fc41a13ed2882692c977fd07fecc09648707",
+      "text": {
+        "mobile": "恋人に求める\n安心感って何？",
+        "desktop": "恋人に求める\n安心感って何？"
+      },
+      "followUp": {
+        "mobile": "安心感のために、\n日常でしてもらいたい\n小さなことは？",
+        "desktop": "安心感のために、\n日常でしてもらいたい\n小さなことは？"
+      }
+    },
+    "editorial-couples-fit-091": {
+      "sourceSha256": "077a187d4a9f4c6ceec89a7856fb80fc29f38ba45b1831b4e1b84276f4a43f45",
+      "text": {
+        "mobile": "恋人との信頼を\n育てるために、\n自分から\n続けたいことは？",
+        "desktop": "恋人との信頼を\n育てるために、\n自分から\n続けたいことは？"
+      },
+      "followUp": {
+        "mobile": "相手にも\n大切にして\nもらいたいことを、\nどう共有したい？",
+        "desktop": "相手にも\n大切にして\nもらいたいことを、\nどう共有したい？"
+      }
+    },
+    "future-values-2-5": {
+      "sourceSha256": "1c6d9a27349c5f25f75ae82c77ec9b57346c2137cb59c54a7924a948e575fc95",
+      "text": {
+        "mobile": "恋人に一番\n守ってほしいことは？",
+        "desktop": "恋人に一番\n守ってほしいことは？"
+      },
+      "followUp": {
+        "mobile": "守ってほしい理由を、\n相手にも分かるように\n伝えるなら？",
+        "desktop": "守ってほしい理由を、\n相手にも分かるように\n伝えるなら？"
+      }
+    },
+    "boundaries-1-4": {
+      "sourceSha256": "5403e357a6b7181153ecfb0780128352fb14d310de299c19913596dbf51826e1",
+      "text": {
+        "mobile": "恋人でも\n聞かれたくない\nことはある？",
+        "desktop": "恋人でも\n聞かれたくない\nことはある？"
+      },
+      "followUp": {
+        "mobile": "聞かれたくないことに、\n理由なしで\n答えなくてもよいと\n思える？",
+        "desktop": "聞かれたくないことに、\n理由なしで\n答えなくてもよいと\n思える？"
+      }
+    },
+    "editorial-couples-fit-096": {
+      "sourceSha256": "6f9d51b78cf5ed474332c75a3c8395b5b927ad7998d9668dd3d2be5d7463f383",
+      "text": {
+        "mobile": "恋人と体について\n話す時、\nどんな配慮が\nあると安心する？",
+        "desktop": "恋人と体について\n話す時、\nどんな配慮が\nあると安心する？"
+      },
+      "followUp": {
+        "mobile": "その話を今日は\nしたくない時、\nどう伝えたい？",
+        "desktop": "その話を今日は\nしたくない時、\nどう伝えたい？"
+      }
+    },
+    "editorial-couples-fit-097": {
+      "sourceSha256": "e01d9c9f87779b47983faee9b7687fe5967b89e3e189810c762574b839dd3fd9",
+      "text": {
+        "mobile": "恋人に外見のことを\n話される時、\n触れてほしくない\n話題はある？",
+        "desktop": "恋人に外見のことを\n話される時、\n触れてほしくない\n話題はある？"
+      },
+      "followUp": {
+        "mobile": "外見以外に、\n気づいてもらえると\nうれしい\n自分の良さは？",
+        "desktop": "外見以外に、\n気づいてもらえると\nうれしい\n自分の良さは？"
+      }
+    },
+    "editorial-couples-fit-098": {
+      "sourceSha256": "d2f97bd9e6bc12b3ad75de29b415094070e76d0e6aa51cef47754682567b6f2d",
+      "text": {
+        "mobile": "恋人との会話で\n苦手な話題になった時、\nどう切り替えたい？",
+        "desktop": "恋人との会話で\n苦手な話題になった時、\nどう切り替えたい？"
+      },
+      "followUp": {
+        "mobile": "話を切り替えたいと\n言われた側は、\nどんな返事をしたい？",
+        "desktop": "話を切り替えたいと\n言われた側は、\nどんな返事をしたい？"
+      }
+    },
+    "boundaries-2-6": {
+      "sourceSha256": "0cd8e46c1324384d7929a499ecf2b813aa71b0d5479460502553c3eea2430f68",
+      "text": {
+        "mobile": "恋人でも\n言っていいことと\n悪いことの違いは？",
+        "desktop": "恋人でも\n言っていいことと\n悪いことの違いは？"
+      },
+      "followUp": {
+        "mobile": "親しさに関わらず、\n言葉を選ぶ時の\n基準にしたいことは？",
+        "desktop": "親しさに関わらず、\n言葉を選ぶ時の\n基準にしたいことは？"
+      }
+    },
+    "predictions-1-8": {
+      "sourceSha256": "d96146bcbbf9d43b07cd26ca2b455bb9469e16bafb3c5a0fef71313633e55dee",
+      "text": {
+        "mobile": "相手が好きそうな\nデートは\nどんなデートだと思う？",
+        "desktop": "相手が好きそうな\nデートは\nどんなデートだと思う？"
+      },
+      "followUp": {
+        "mobile": "予想したデートを\n誘うなら、\n相手が\n選びやすい提案は？",
+        "desktop": "予想したデートを\n誘うなら、\n相手が\n選びやすい提案は？"
+      }
+    },
+    "editorial-couples-fit-104": {
+      "sourceSha256": "19ffea10ec0558856e0d72d00b5ff6b8758ad776e2b6fe55aa2c0e4ab25fc145",
+      "text": {
+        "mobile": "恋人が疲れた時、\nそばにいてほしいかを\nどう確かめたい？",
+        "desktop": "恋人が疲れた時、\nそばにいてほしいかを\nどう確かめたい？"
+      },
+      "followUp": {
+        "mobile": "一人で休みたいと\n言われたら、\nどんな声をかけたい？",
+        "desktop": "一人で休みたいと\n言われたら、\nどんな声をかけたい？"
+      }
+    },
+    "editorial-couples-fit-105": {
+      "sourceSha256": "5426b918dc5abadfb3812d02fd7721eaae5a76f548d2c7aa2c6ffbfb66e37b41",
+      "text": {
+        "mobile": "恋人が本音を\n話しやすいのは、\nどんな聞き方だと思う？",
+        "desktop": "恋人が本音を\n話しやすいのは、\nどんな聞き方だと思う？"
+      },
+      "followUp": {
+        "mobile": "本人にも聞いて、\n話しやすさの希望を\nどう共有したい？",
+        "desktop": "本人にも聞いて、\n話しやすさの希望を\nどう共有したい？"
       }
     },
     "editorial-couples-episode-011": {
@@ -98,6 +1184,322 @@
       "text": {
         "mobile": "彼氏がいるけど、登録者がまだ二桁のイケメン配信者を推しています。「大好き！」って送るし、たまにDMすると返事も来ます。\n\nただの推し活です。本気で付き合いたいわけじゃないし、ちょっと距離が近いだけ。いいだろ、それくらい！！\n\n返信が来たらうれしいし、来ないとちょっと気になります。でも、推しからの返事を楽しみにするのって普通ですよね？　たまにドキドキもしますけど、相手はイケメンなんだし、それくらいしますよ。好きなのは推しとしてであって、恋愛とは違います。これも推し活のうちですよね？\n\n彼氏がこの配信者に嫉妬したこともあります。だから、DMまでしていることは言ってません。彼氏にバレたら終わりだと思うし、やり取りを見られるのも恥ずかしいです。でも、自分では浮気をしているつもりはないんです。\n\nこれって、もうアウトですか？　ただの推し活なら、このまま続けてもいいですよね？",
         "desktop": "彼氏がいるけど、登録者がまだ二桁のイケメン配信者を推しています。「大好き！」って送るし、たまにDMすると返事も来ます。\n\nただの推し活です。本気で付き合いたいわけじゃないし、ちょっと距離が近いだけ。いいだろ、それくらい！！\n\n返信が来たらうれしいし、来ないとちょっと気になります。でも、推しからの返事を楽しみにするのって普通ですよね？　たまにドキドキもしますけど、相手はイケメンなんだし、それくらいしますよ。好きなのは推しとしてであって、恋愛とは違います。これも推し活のうちですよね？\n\n彼氏がこの配信者に嫉妬したこともあります。だから、DMまでしていることは言ってません。彼氏にバレたら終わりだと思うし、やり取りを見られるのも恥ずかしいです。でも、自分では浮気をしているつもりはないんです。\n\nこれって、もうアウトですか？　ただの推し活なら、このまま続けてもいいですよね？"
+      }
+    },
+    "editorial-couples-deep-001": {
+      "sourceSha256": "142c25722a1b6277b847b205469c75de22b1447a3c05e0b1d180995d6824fded",
+      "text": {
+        "mobile": "別れたいと\n思ったことはある？",
+        "desktop": "別れたいと\n思ったことはある？"
+      },
+      "followUp": {
+        "mobile": "その気持ちが\n生まれた時、\n関係について\n何を考えていた？",
+        "desktop": "その気持ちが\n生まれた時、\n関係について\n何を考えていた？"
+      }
+    },
+    "editorial-couples-deep-003": {
+      "sourceSha256": "c4ce581a3f905f49795ec6f5ccc6ad422898fb76b6b7af903fd7a256afaa10e3",
+      "text": {
+        "mobile": "相手に言えずに\n我慢している\nことはある？",
+        "desktop": "相手に言えずに\n我慢している\nことはある？"
+      },
+      "followUp": {
+        "mobile": "今話すなら、\nどんな言葉で\n伝えたい？",
+        "desktop": "今話すなら、\nどんな言葉で\n伝えたい？"
+      }
+    },
+    "editorial-couples-deep-004": {
+      "sourceSha256": "dfd5f18b2b606d001c579389cc4fbceaa3f8a543f0034edf6848fb1d90a580bf",
+      "text": {
+        "mobile": "二人の関係で、\n寂しさを感じるのは\nどんな時？",
+        "desktop": "二人の関係で、\n寂しさを感じるのは\nどんな時？"
+      },
+      "followUp": {
+        "mobile": "その時、\n相手にどう\n関わってほしい？",
+        "desktop": "その時、\n相手にどう\n関わってほしい？"
+      }
+    },
+    "editorial-couples-deep-005": {
+      "sourceSha256": "6888ff1307de0576b91312fcd0c48d554fec6ed014115ab4fc39dfabcf3997b5",
+      "text": {
+        "mobile": "付き合い始めた頃より、\n気持ちが冷めたと\n感じることはある？",
+        "desktop": "付き合い始めた頃より、\n気持ちが冷めたと\n感じることはある？"
+      },
+      "followUp": {
+        "mobile": "その変化について、\n二人で\n確かめたいことは？",
+        "desktop": "その変化について、\n二人で\n確かめたいことは？"
+      }
+    },
+    "editorial-couples-deep-006": {
+      "sourceSha256": "de1010727489d44d79f059a1a6e51fcf9bdced069fe31a522bbb19a819f94934",
+      "text": {
+        "mobile": "相手との将来を\n考える時、\n迷っていることはある？",
+        "desktop": "相手との将来を\n考える時、\n迷っていることはある？"
+      },
+      "followUp": {
+        "mobile": "その迷いを話す時、\n相手にどんなふうに\n聞いてほしい？",
+        "desktop": "その迷いを話す時、\n相手にどんなふうに\n聞いてほしい？"
+      }
+    },
+    "editorial-couples-deep-007": {
+      "sourceSha256": "2dc7c1dd9f8cc459ea3bf0e27c5416b018c1f2dc5d73ef5901771aff5e7f64b7",
+      "text": {
+        "mobile": "相手の言動で、\nまだ心に\n引っかかっている\nことはある？",
+        "desktop": "相手の言動で、\nまだ心に\n引っかかっている\nことはある？"
+      },
+      "followUp": {
+        "mobile": "その時の気持ちを、\n今ならどう伝えたい？",
+        "desktop": "その時の気持ちを、\n今ならどう伝えたい？"
+      }
+    },
+    "editorial-couples-deep-008": {
+      "sourceSha256": "b9130078806e33b13a131e200cebdcb348944e277aef6c17beb98dbee44eb13e",
+      "text": {
+        "mobile": "相手に合わせるうちに、\n自分らしさを\n抑えていると\n感じることはある？",
+        "desktop": "相手に合わせるうちに、\n自分らしさを\n抑えていると\n感じることはある？"
+      },
+      "followUp": {
+        "mobile": "自分のために\n取り戻したい\n時間や選択は？",
+        "desktop": "自分のために\n取り戻したい\n時間や選択は？"
+      }
+    },
+    "editorial-couples-deep-009": {
+      "sourceSha256": "0b647bf4c8fbda476bd5d26161e7f95ed96c9106f521d88cdf8200d6bc734f2a",
+      "text": {
+        "mobile": "二人の関係で、\n不公平だと感じる\n負担はある？",
+        "desktop": "二人の関係で、\n不公平だと感じる\n負担はある？"
+      },
+      "followUp": {
+        "mobile": "その負担を\n分け直すなら、\n何から話したい？",
+        "desktop": "その負担を\n分け直すなら、\n何から話したい？"
+      }
+    },
+    "editorial-couples-deep-010": {
+      "sourceSha256": "c5748476b0249c64ee57185951d968b7313babb6a44b00912b276f2b30a4e222",
+      "text": {
+        "mobile": "これからも\n付き合うなら、\n二人の間で\n変えたいことは？",
+        "desktop": "これからも\n付き合うなら、\n二人の間で\n変えたいことは？"
+      },
+      "followUp": {
+        "mobile": "そのために、\n自分から\nできそうなことは？",
+        "desktop": "そのために、\n自分から\nできそうなことは？"
+      }
+    },
+    "love-4-4": {
+      "sourceSha256": "3122abd9e76443249c618b41bf61bba1297da9988688b57490f573c481ab4445",
+      "text": {
+        "mobile": "浮気って\nどこからだと思う？",
+        "desktop": "浮気って\nどこからだと思う？"
+      },
+      "followUp": {
+        "mobile": "境界の考え方が\n違ったら、\nどこから話し合いたい？",
+        "desktop": "境界の考え方が\n違ったら、\nどこから話し合いたい？"
+      }
+    },
+    "values-4-5": {
+      "sourceSha256": "277dc72900932ef0a904b1ef243f51ba6d41bed54ec3516c84e52f805d1875b7",
+      "text": {
+        "mobile": "自分ばかり\n好きなのかなって\n不安になることはある？",
+        "desktop": "自分ばかり\n好きなのかなって\n不安になることはある？"
+      },
+      "followUp": {
+        "mobile": "不安を感じる時は、\n相手にどんなことを\n知っておいてほしい？",
+        "desktop": "不安を感じる時は、\n相手にどんなことを\n知っておいてほしい？"
+      }
+    },
+    "editorial-couples-fit-009": {
+      "sourceSha256": "e34f30006a42717df016ebbde0421e46d6eb1dd0000abcf51d0103f11abf126e",
+      "text": {
+        "mobile": "恋人に\n気をつかいすぎて、\n疲れることはある？",
+        "desktop": "恋人に\n気をつかいすぎて、\n疲れることはある？"
+      },
+      "followUp": {
+        "mobile": "二人でいる時、\n気を張らずに\n休めるように\n変えたいことは？",
+        "desktop": "二人でいる時、\n気を張らずに\n休めるように\n変えたいことは？"
+      }
+    },
+    "editorial-couples-fit-022": {
+      "sourceSha256": "4d191f9a6d5933f8a1a6be4335270010f443f4054ad06063a0eae1a015bd1f72",
+      "text": {
+        "mobile": "恋人同士でも、\nスマホや\n個人アカウントで\n守りたい\nプライバシーは？",
+        "desktop": "恋人同士でも、\nスマホや\n個人アカウントで\n守りたい\nプライバシーは？"
+      },
+      "followUp": {
+        "mobile": "二人の写真を\n投稿する時、\nどんな確認を\nしておきたい？",
+        "desktop": "二人の写真を\n投稿する時、\nどんな確認を\nしておきたい？"
+      }
+    },
+    "editorial-couples-fit-075": {
+      "sourceSha256": "409d4ab46b6a8f485440e9ebb0648e1a637bfd7b0c5eb153d57b24e0caacad88",
+      "text": {
+        "mobile": "恋人からの\nどんな関わり方を、\n束縛だと感じる？",
+        "desktop": "恋人からの\nどんな関わり方を、\n束縛だと感じる？"
+      },
+      "followUp": {
+        "mobile": "自由を大切にしながら、\n安心のために\n相談できることは？",
+        "desktop": "自由を大切にしながら、\n安心のために\n相談できることは？"
+      }
+    },
+    "editorial-couples-fit-074": {
+      "sourceSha256": "0d2abd4574977648b6bc02d5ab6790f4686f38fd7286fcf93d7976dcfacc366c",
+      "text": {
+        "mobile": "恋人の嘘に気づいた時、\n話し合う前に\n確かめたいことは？",
+        "desktop": "恋人の嘘に気づいた時、\n話し合う前に\n確かめたいことは？"
+      },
+      "followUp": {
+        "mobile": "すぐに許すか決めずに、\n考える時間を取れそう？",
+        "desktop": "すぐに許すか決めずに、\n考える時間を取れそう？"
+      }
+    },
+    "editorial-couples-fit-025": {
+      "sourceSha256": "0fc69d326f8b7b9724621b85c163443b3110573f20ce566a100e7c7a0ca03fcc",
+      "text": {
+        "mobile": "恋人との触れ合いを\n断りたい時、\n言いやすくするには\n何が必要？",
+        "desktop": "恋人との触れ合いを\n断りたい時、\n言いやすくするには\n何が必要？"
+      },
+      "followUp": {
+        "mobile": "断られた側は、\nどんな返事をすると\n安心につながりそう？",
+        "desktop": "断られた側は、\nどんな返事をすると\n安心につながりそう？"
+      }
+    },
+    "editorial-couples-episode-135": {
+      "sourceSha256": "3dd0a1a855ec9b9091b705ac93745482c159ee3da3dd863bd899bdb8b66bd632",
+      "text": {
+        "mobile": "彼と付き合って1年半、結婚を考えて一緒に暮らし始めて半年です。彼には付き合う前から応援しているシンガーソングライターがいます。高いグッズを買ったり、遠くのライブまで行ったり。私が嫌だと伝えたら、彼の方から「もう推し活はやめる」と言いました。\n\nこの前の「友達と旅行」、実はその人のライブでした。最近スマホを隠すようになったと思ったら、通知が見えて、推し本人と毎日連絡を取っていたことも分かりました。\n\nせめて連絡はやめてほしいと頼んでも、「精神安定のために必要だから」と言われます。私が隣でどんな気持ちでいるかは、どうでもいいんでしょうか。",
+        "desktop": "彼と付き合って1年半、結婚を考えて一緒に暮らし始めて半年です。彼には付き合う前から応援しているシンガーソングライターがいます。高いグッズを買ったり、遠くのライブまで行ったり。私が嫌だと伝えたら、彼の方から「もう推し活はやめる」と言いました。\n\nこの前の「友達と旅行」、実はその人のライブでした。最近スマホを隠すようになったと思ったら、通知が見えて、推し本人と毎日連絡を取っていたことも分かりました。\n\nせめて連絡はやめてほしいと頼んでも、「精神安定のために必要だから」と言われます。私が隣でどんな気持ちでいるかは、どうでもいいんでしょうか。"
+      }
+    },
+    "editorial-couples-episode-136": {
+      "sourceSha256": "910a607ed8a3fce14a86d9d3554f7b1917d0b08dbff8c9ae669a1a91d2ad8bb4",
+      "text": {
+        "mobile": "彼がこの3年で、5、6回ほど風俗に行っていたと分かりました。避妊具を使わない行為もできる高級店です。付き合い始めた頃から、私は「風俗には行かないでほしい」と伝えていました。\n\n彼は「興味があったのと、ストレス発散。もう行かない」と言います。結婚も考えていた人なので、信じたい気持ちはあります。\n\nでも、前から自信がなかった自分の見た目が、今はもっと気になります。どうして私が鏡を見るたびにこんな気持ちにならなきゃいけないんでしょう。今度こそ信じていいんでしょうか。",
+        "desktop": "彼がこの3年で、5、6回ほど風俗に行っていたと分かりました。避妊具を使わない行為もできる高級店です。付き合い始めた頃から、私は「風俗には行かないでほしい」と伝えていました。\n\n彼は「興味があったのと、ストレス発散。もう行かない」と言います。結婚も考えていた人なので、信じたい気持ちはあります。\n\nでも、前から自信がなかった自分の見た目が、今はもっと気になります。どうして私が鏡を見るたびにこんな気持ちにならなきゃいけないんでしょう。今度こそ信じていいんでしょうか。"
+      }
+    },
+    "editorial-couples-episode-137": {
+      "sourceSha256": "d8f72105ca7c0fface12c8fe8ab64d406065301d1e628435ee891979cbd08f25",
+      "text": {
+        "mobile": "僕は22歳の大学生で、彼女とは付き合って8か月半です。ふたりで結婚や子どもの話もします。そういう話をしているときは、僕も本当に楽しみなんです。\n\n彼女は触れ合うことが苦手で、性欲もほとんどありません。セックスはこれまでに2回。痛みがあり、あとから怖くなったり、自分が嫌になったりすることもあるそうです。\n\n無理をしてほしくありません。でも僕にとっては、触れ合うのも好きだと伝える方法のひとつです。寂しいと言ったら、それだけで彼女に我慢させてしまいそうで。子どもの話はできるのに、今の寂しさは言えずにいます。",
+        "desktop": "僕は22歳の大学生で、彼女とは付き合って8か月半です。ふたりで結婚や子どもの話もします。そういう話をしているときは、僕も本当に楽しみなんです。\n\n彼女は触れ合うことが苦手で、性欲もほとんどありません。セックスはこれまでに2回。痛みがあり、あとから怖くなったり、自分が嫌になったりすることもあるそうです。\n\n無理をしてほしくありません。でも僕にとっては、触れ合うのも好きだと伝える方法のひとつです。寂しいと言ったら、それだけで彼女に我慢させてしまいそうで。子どもの話はできるのに、今の寂しさは言えずにいます。"
+      }
+    },
+    "editorial-couples-episode-138": {
+      "sourceSha256": "486e086609f86d45f3f5bb26b6031050b5dcf7e883a67b1776e7d708ae9472be",
+      "text": {
+        "mobile": "会うだけで2万円払った相手には、それだけで特別な人に会えたような気がするんです。\n\nでも、マッチングアプリで知り合った人とのデートに同じ2万円を使うとなると、急にもったいなくなります。自分でも、この違いがよく分かりません。\n\nこんなことを考えてしまう僕は、風俗で働いている人としか結婚できないんでしょうか。普通に誰かを好きになったら、お金のことなんて気にならなくなるものですか。",
+        "desktop": "会うだけで2万円払った相手には、それだけで特別な人に会えたような気がするんです。\n\nでも、マッチングアプリで知り合った人とのデートに同じ2万円を使うとなると、急にもったいなくなります。自分でも、この違いがよく分かりません。\n\nこんなことを考えてしまう僕は、風俗で働いている人としか結婚できないんでしょうか。普通に誰かを好きになったら、お金のことなんて気にならなくなるものですか。"
+      }
+    },
+    "editorial-couples-episode-139": {
+      "sourceSha256": "3e7abb7bcfb64c8c535566673f146481d4d3912f0f21d830df47d4dc11fb048c",
+      "text": {
+        "mobile": "彼女に好きな男性アイドルがいることは、付き合う前から知っていました。ライブやイベントの日に会えないのも、ずっと気になりませんでした。\n\n最近は配信があると夜遅くまで見ていて、休みの日も動画やSNSを追っています。ふたりで出かける日が、ずいぶん減りました。\n\nそのことを話したら「付き合い始めた頃からこうだったでしょ」と言われました。確かにそうです。でも、前は次の休みにどこへ行くか、ふたりで考えていたんです。今さら、もう少し僕との時間を作ってほしいと言うのは勝手ですか。",
+        "desktop": "彼女に好きな男性アイドルがいることは、付き合う前から知っていました。ライブやイベントの日に会えないのも、ずっと気になりませんでした。\n\n最近は配信があると夜遅くまで見ていて、休みの日も動画やSNSを追っています。ふたりで出かける日が、ずいぶん減りました。\n\nそのことを話したら「付き合い始めた頃からこうだったでしょ」と言われました。確かにそうです。でも、前は次の休みにどこへ行くか、ふたりで考えていたんです。今さら、もう少し僕との時間を作ってほしいと言うのは勝手ですか。"
+      }
+    },
+    "editorial-couples-episode-140": {
+      "sourceSha256": "19d07dcaefd32d292e5c8d02069bed612d142825fd0a0635eec73fa42ed38782",
+      "text": {
+        "mobile": "彼女はK-POPのアーティストが好きで、韓国語教室に通い、アクスタをたくさん集めています。年に何度も韓国に行って、推しが撮影で訪れた場所を回ります。\n\n本人に会えるわけでもないのに、同じ場所に行って何がうれしいんだろう。アクスタだって、そんなに買ってどうするのか。正直、そう思ってしまいます。\n\n彼女は「自分らしくいられるし、元気になれるよ。あなたも推しを見つけたら？」と言います。楽しそうな彼女は好きです。でも、その楽しさが僕には全然分かりません。分かろうとするにも、どこから始めたらいいんでしょう。",
+        "desktop": "彼女はK-POPのアーティストが好きで、韓国語教室に通い、アクスタをたくさん集めています。年に何度も韓国に行って、推しが撮影で訪れた場所を回ります。\n\n本人に会えるわけでもないのに、同じ場所に行って何がうれしいんだろう。アクスタだって、そんなに買ってどうするのか。正直、そう思ってしまいます。\n\n彼女は「自分らしくいられるし、元気になれるよ。あなたも推しを見つけたら？」と言います。楽しそうな彼女は好きです。でも、その楽しさが僕には全然分かりません。分かろうとするにも、どこから始めたらいいんでしょう。"
+      }
+    },
+    "editorial-couples-episode-141": {
+      "sourceSha256": "e991fb280f94861eba597c6f2dbb38aa74a1394c1183bbc530c773ace60b1f4a",
+      "text": {
+        "mobile": "付き合って4年、同棲中の彼がいます。いつものように彼に誘われて、目隠しをしてセックスをしていたときのことです。途中でアイマスクを外したら、彼がスマホでAVを見ていました。履歴を見ると、5分ほど見ていたようです。\n\nどうしても眠れず、寝ていた彼を起こして聞きました。すると、私のおりものの量や体型、口臭が気になって、勃起できないと思ったからだと言われました。\n\n私が見えない間、彼は別の人を見ていたんだ。ふたりで同じ時間を過ごしていたつもりだったので、だまされたような気持ちです。",
+        "desktop": "付き合って4年、同棲中の彼がいます。いつものように彼に誘われて、目隠しをしてセックスをしていたときのことです。途中でアイマスクを外したら、彼がスマホでAVを見ていました。履歴を見ると、5分ほど見ていたようです。\n\nどうしても眠れず、寝ていた彼を起こして聞きました。すると、私のおりものの量や体型、口臭が気になって、勃起できないと思ったからだと言われました。\n\n私が見えない間、彼は別の人を見ていたんだ。ふたりで同じ時間を過ごしていたつもりだったので、だまされたような気持ちです。"
+      }
+    },
+    "editorial-couples-episode-142": {
+      "sourceSha256": "a4752ea777596f97a4c8d62ef24955cd44f128395decda650809d51836f38314",
+      "text": {
+        "mobile": "彼は以前、元恋人との性行為を無断で撮影して、その映像を他人に広めたことがあります。私たちは、彼が「もうAVは見ない」と約束してから付き合い始めました。\n\n有料サイトへの課金もやめていたようです。でも最近、彼のブックマークにはAV女優や個人が投稿した性的な動画がずらり。投稿者に「更新待ってます」とDMまで送っていました。\n\n彼は「約束どおり、AVは見てないよ。ほかの男だってこれくらいはする」と言います。私は何を約束してもらったつもりだったんだろう、と分からなくなりました。",
+        "desktop": "彼は以前、元恋人との性行為を無断で撮影して、その映像を他人に広めたことがあります。私たちは、彼が「もうAVは見ない」と約束してから付き合い始めました。\n\n有料サイトへの課金もやめていたようです。でも最近、彼のブックマークにはAV女優や個人が投稿した性的な動画がずらり。投稿者に「更新待ってます」とDMまで送っていました。\n\n彼は「約束どおり、AVは見てないよ。ほかの男だってこれくらいはする」と言います。私は何を約束してもらったつもりだったんだろう、と分からなくなりました。"
+      }
+    },
+    "editorial-couples-episode-143": {
+      "sourceSha256": "17ae9d9edd952d93233a0f20361ea83ba5c9ffa2328b3c2840aed80785eb722b",
+      "text": {
+        "mobile": "恋人が私に隠れて、誰かと毎日連絡を取っている。ふたりで会って手をつないだ。キスをした。どこから浮気かと考えたら、私は最初の「隠れて」の時点で、もう嫌だなと思いました。\n\nじゃあ、誰にも連絡せず、会いにも行かず、ただ好きになっただけなら？　何もしていないと言われても、そっちの方がつらいかもしれません。\n\nまだ何かが起きたわけじゃないんです。こんな話、今のうちにふたりでしておいた方がいいでしょうか。",
+        "desktop": "恋人が私に隠れて、誰かと毎日連絡を取っている。ふたりで会って手をつないだ。キスをした。どこから浮気かと考えたら、私は最初の「隠れて」の時点で、もう嫌だなと思いました。\n\nじゃあ、誰にも連絡せず、会いにも行かず、ただ好きになっただけなら？　何もしていないと言われても、そっちの方がつらいかもしれません。\n\nまだ何かが起きたわけじゃないんです。こんな話、今のうちにふたりでしておいた方がいいでしょうか。"
+      }
+    },
+    "editorial-couples-episode-144": {
+      "sourceSha256": "b4b604a39a812c897531fffab6c4181694708f5c6bc5603d377ad6c00e080c50",
+      "text": {
+        "mobile": "彼とは、デート代を毎回きっちり割り勘にしています。普段はそれでいいし、私もその方が気楽です。\n\nでも、私の誕生日の食事も、ふたりの記念日の食事も、いつもと同じように半分ずつでした。そのとき、ちょっと寂しかったんです。一度くらい「今日は俺が出すよ」って言ってほしかった。\n\nそう言ったら、男の人が払って当然だと思っているみたいに聞こえそうで、言えません。自分でも、普段は平気なのにどうしてこの日だけ気になったんだろうと思います。",
+        "desktop": "彼とは、デート代を毎回きっちり割り勘にしています。普段はそれでいいし、私もその方が気楽です。\n\nでも、私の誕生日の食事も、ふたりの記念日の食事も、いつもと同じように半分ずつでした。そのとき、ちょっと寂しかったんです。一度くらい「今日は俺が出すよ」って言ってほしかった。\n\nそう言ったら、男の人が払って当然だと思っているみたいに聞こえそうで、言えません。自分でも、普段は平気なのにどうしてこの日だけ気になったんだろうと思います。"
+      }
+    },
+    "editorial-couples-episode-145": {
+      "sourceSha256": "d97bbba12ef12f87f0eacc151a7661ccaf6cfca0d1e843ff6d1f48263cc1109e",
+      "text": {
+        "mobile": "私は28歳、彼は31歳。付き合って5年です。年内に一緒に住む予定で、お互いの親にも挨拶を済ませました。今になって、引っ越していいのか迷っています。\n\n彼は女友達何人かとテーマパークに行ったり、ふたりきりで食事をしたり、家に招いたりします。「前もって教えてほしい」「ふたりきりはつらい」と伝えて、同じことで4回くらいけんかしました。\n\nそれと、外で人がいるのに、私の胸やお尻を触ってくるんです。やめてと言っても、またやります。\n\n友達には「もうやめた方がいいよ」と言われます。彼のいいところもたくさん知っているし、5年も一緒にいたし。引っ越しの準備をする前に、別れるかどうかを決めた方がいいんでしょうか。",
+        "desktop": "私は28歳、彼は31歳。付き合って5年です。年内に一緒に住む予定で、お互いの親にも挨拶を済ませました。今になって、引っ越していいのか迷っています。\n\n彼は女友達何人かとテーマパークに行ったり、ふたりきりで食事をしたり、家に招いたりします。「前もって教えてほしい」「ふたりきりはつらい」と伝えて、同じことで4回くらいけんかしました。\n\nそれと、外で人がいるのに、私の胸やお尻を触ってくるんです。やめてと言っても、またやります。\n\n友達には「もうやめた方がいいよ」と言われます。彼のいいところもたくさん知っているし、5年も一緒にいたし。引っ越しの準備をする前に、別れるかどうかを決めた方がいいんでしょうか。"
+      }
+    },
+    "editorial-couples-episode-146": {
+      "sourceSha256": "e04f33e0fb556885a03203cac146e74bdab2d5e8598ce5bdb706fef246827319",
+      "text": {
+        "mobile": "名古屋と大阪で、3年半の遠距離恋愛をしています。この前会って結婚の話をしたあと、帰りの車で彼が急に無口になりました。\n\n前は彼の方から、よく将来の話をしてくれました。でも最近は「自分は結婚に向いてないかも」と言うようになっていて。あの日、彼に「いろいろ考えたい」と言われました。それからは何を送っても既読がつくだけです。もう1週間たちました。\n\n考える時間はあげたいです。ただ、次にいつ話せるのかも分からないまま、離れたところで待つのがこんなにつらいとは思いませんでした。",
+        "desktop": "名古屋と大阪で、3年半の遠距離恋愛をしています。この前会って結婚の話をしたあと、帰りの車で彼が急に無口になりました。\n\n前は彼の方から、よく将来の話をしてくれました。でも最近は「自分は結婚に向いてないかも」と言うようになっていて。あの日、彼に「いろいろ考えたい」と言われました。それからは何を送っても既読がつくだけです。もう1週間たちました。\n\n考える時間はあげたいです。ただ、次にいつ話せるのかも分からないまま、離れたところで待つのがこんなにつらいとは思いませんでした。"
+      }
+    },
+    "editorial-couples-episode-147": {
+      "sourceSha256": "5d1bd6dfba4b69ba2f6d9e54b396ed6a6850191120e136c84e0644388ea4aaf5",
+      "text": {
+        "mobile": "遠距離の彼氏に、今日あったことを送ると返事は来ます。でも、私の言ったことをそのまま繰り返すような返事が多くて。そこからまた私が質問するか、別の話を始めるかしないと、会話が続きません。\n\nこの前、いつもなら私がもうひとつ話題を出すところで、やめてみました。最後のメッセージに既読がついて、それから3日、連絡がありません。\n\n私だって彼の一日のことを聞きたいです。たまには私が聞く前に、彼の方から話してほしいんです。次も私から送ったら、また同じことの繰り返しでしょうか。",
+        "desktop": "遠距離の彼氏に、今日あったことを送ると返事は来ます。でも、私の言ったことをそのまま繰り返すような返事が多くて。そこからまた私が質問するか、別の話を始めるかしないと、会話が続きません。\n\nこの前、いつもなら私がもうひとつ話題を出すところで、やめてみました。最後のメッセージに既読がついて、それから3日、連絡がありません。\n\n私だって彼の一日のことを聞きたいです。たまには私が聞く前に、彼の方から話してほしいんです。次も私から送ったら、また同じことの繰り返しでしょうか。"
+      }
+    },
+    "editorial-couples-episode-148": {
+      "sourceSha256": "53a41ee63380ea92d3437ea1a2e71c98e6c2a7fbfb1b3d43e5d1bdd07b889744",
+      "text": {
+        "mobile": "同棲中の彼は、お尻に大人のおもちゃをつけたまま出かけることがあります。家で私に見せてくることもあります。私は衛生面が気になって、せめて手袋をしたいと思う場面もあるのに、それすら言い出せません。\n\n彼は性欲が強くて、これまでの恋人とは、自分が浮気をしたり、ほかの人を好きになったりして別れたそうです。\n\n私が嫌がると「怒るから言えなかった」と言われたり、「もっと好きになるから」と言われたりします。そのたびに、断ったら私もほかの人に乗り換えられるのかな、と考えてしまいます。",
+        "desktop": "同棲中の彼は、お尻に大人のおもちゃをつけたまま出かけることがあります。家で私に見せてくることもあります。私は衛生面が気になって、せめて手袋をしたいと思う場面もあるのに、それすら言い出せません。\n\n彼は性欲が強くて、これまでの恋人とは、自分が浮気をしたり、ほかの人を好きになったりして別れたそうです。\n\n私が嫌がると「怒るから言えなかった」と言われたり、「もっと好きになるから」と言われたりします。そのたびに、断ったら私もほかの人に乗り換えられるのかな、と考えてしまいます。"
+      }
+    },
+    "editorial-couples-episode-149": {
+      "sourceSha256": "25b380344b161d71962fcccb958a596fb8f02a3091de119c834bd0ac3d3b9815",
+      "text": {
+        "mobile": "高校に入ってから付き合い始めた彼氏がいます。もう1年半です。告白されたときは、正直、勢いで「いいよ」って答えました。今は私の方がめちゃくちゃ好きだと思います。\n\n数か月前、彼が女友達とふたりきりで遊びに行ったらしいんです。私にとっては浮気です。友達に相談すると、みんな「そんなの別れなよ」って言います。\n\n自分が相談される側だったら、たぶん私もそう言うと思います。でも、自分のことになると、やっぱり別れたくないんです。こんなに好きなまま、別れた方がいいんでしょうか。",
+        "desktop": "高校に入ってから付き合い始めた彼氏がいます。もう1年半です。告白されたときは、正直、勢いで「いいよ」って答えました。今は私の方がめちゃくちゃ好きだと思います。\n\n数か月前、彼が女友達とふたりきりで遊びに行ったらしいんです。私にとっては浮気です。友達に相談すると、みんな「そんなの別れなよ」って言います。\n\n自分が相談される側だったら、たぶん私もそう言うと思います。でも、自分のことになると、やっぱり別れたくないんです。こんなに好きなまま、別れた方がいいんでしょうか。"
+      }
+    },
+    "editorial-couples-episode-150": {
+      "sourceSha256": "2771f4e6afa522d4a1e83111e10ea2846e3b2f17a660490e34fe34b94b4c3f3c",
+      "text": {
+        "mobile": "高校生です。初めて好きになった人と付き合って1年。毎晩、どっちかが寝ちゃうまで電話するくらい仲がよくて、私たち、けっこううまくいってると思ってました。\n\nふたりでディズニーに行ったすぐあと、彼の浮気相手が学校で彼とのことを自慢し始めて、全部分かりました。付き合い始めた頃から浮気をしていたことも、風俗に行っていたことも。\n\nあれから3か月たつのに、今も夜になると毎日泣いてしまいます。同じ学校だから、彼の顔を見るたびにまた思い出します。それでも別れたくないです。明日も学校で会うのに、どんな顔をしたらいいか分かりません。",
+        "desktop": "高校生です。初めて好きになった人と付き合って1年。毎晩、どっちかが寝ちゃうまで電話するくらい仲がよくて、私たち、けっこううまくいってると思ってました。\n\nふたりでディズニーに行ったすぐあと、彼の浮気相手が学校で彼とのことを自慢し始めて、全部分かりました。付き合い始めた頃から浮気をしていたことも、風俗に行っていたことも。\n\nあれから3か月たつのに、今も夜になると毎日泣いてしまいます。同じ学校だから、彼の顔を見るたびにまた思い出します。それでも別れたくないです。明日も学校で会うのに、どんな顔をしたらいいか分かりません。"
+      }
+    },
+    "editorial-couples-episode-151": {
+      "sourceSha256": "aa5b1d129e0f4d54278120a68b78871611336b4dae50aa9eda8d8582932bdd8f",
+      "text": {
+        "mobile": "私から声をかけたのがきっかけで付き合い始めて、7か月。高校生同士で、お互いに初めての恋人です。\n\n今は、ふたりともSNSでつながっていた異性を全部消して、位置情報もカレンダーも共有しています。ここまでやるのは束縛しすぎだって、自分でも思います。\n\nでも彼は何度も嘘をつきます。今日もまたひとつ、嘘が分かりました。彼が今どこにいて、明日は何をする予定かまで分かるのに、彼の言うことが信じられません。もう別れた方がいいのかな。",
+        "desktop": "私から声をかけたのがきっかけで付き合い始めて、7か月。高校生同士で、お互いに初めての恋人です。\n\n今は、ふたりともSNSでつながっていた異性を全部消して、位置情報もカレンダーも共有しています。ここまでやるのは束縛しすぎだって、自分でも思います。\n\nでも彼は何度も嘘をつきます。今日もまたひとつ、嘘が分かりました。彼が今どこにいて、明日は何をする予定かまで分かるのに、彼の言うことが信じられません。もう別れた方がいいのかな。"
+      }
+    },
+    "editorial-couples-episode-152": {
+      "sourceSha256": "567583abc28131c724c2c3cdb8bc37ab86f6640694897cb532ac83dc4d9b57bc",
+      "text": {
+        "mobile": "私は中学生で、ひとつ上の彼はこの春から高校生です。付き合う前は、彼の方からよく「寂しい」「構って」って連絡が来てました。\n\nそれが、付き合ったとたんにぱったり来なくなりました。彼はずっとゲームをしています。「最近、連絡がなくて不安だよ」って伝えたら、「今はひとりでいたいだけ」って言われました。\n\n今も「大好き」って言ってくれます。私も大好きです。だからこそ、前はあんなに話したがってくれたのに、どうして今は違うんだろうって思っちゃいます。",
+        "desktop": "私は中学生で、ひとつ上の彼はこの春から高校生です。付き合う前は、彼の方からよく「寂しい」「構って」って連絡が来てました。\n\nそれが、付き合ったとたんにぱったり来なくなりました。彼はずっとゲームをしています。「最近、連絡がなくて不安だよ」って伝えたら、「今はひとりでいたいだけ」って言われました。\n\n今も「大好き」って言ってくれます。私も大好きです。だからこそ、前はあんなに話したがってくれたのに、どうして今は違うんだろうって思っちゃいます。"
+      }
+    },
+    "editorial-couples-episode-153": {
+      "sourceSha256": "350d47c82740f63b949f3056243c79ebeb6e8a49a024bb56160cb1da6e7cda37",
+      "text": {
+        "mobile": "大学生です。彼女と付き合ってもうすぐ2年。彼女は付き合い始めた頃から今まで、ずっと僕のことを一番に考えてくれます。\n\n手をつなぎたい、デートしたい、愛してる。彼女はまっすぐ言ってくれます。僕はひとりで過ごす時間も好きで、少し間が空くくらいがちょうどいいんです。「会いたい」と言われて「僕も」と返せない日は、僕は本当にこの人のことが好きなのかな、と分からなくなります。\n\n卒業したら一緒に住もうという話も出ています。彼女と暮らす毎日が、僕にはまだ全然想像できません。",
+        "desktop": "大学生です。彼女と付き合ってもうすぐ2年。彼女は付き合い始めた頃から今まで、ずっと僕のことを一番に考えてくれます。\n\n手をつなぎたい、デートしたい、愛してる。彼女はまっすぐ言ってくれます。僕はひとりで過ごす時間も好きで、少し間が空くくらいがちょうどいいんです。「会いたい」と言われて「僕も」と返せない日は、僕は本当にこの人のことが好きなのかな、と分からなくなります。\n\n卒業したら一緒に住もうという話も出ています。彼女と暮らす毎日が、僕にはまだ全然想像できません。"
+      }
+    },
+    "editorial-couples-episode-154": {
+      "sourceSha256": "9ae50d07484aac512f405ee10b01edca780343c37d59f2b289b8228a4ed32804",
+      "text": {
+        "mobile": "高校で出会った彼と付き合って2年。大学生になった今は遠距離です。\n\n彼の好きなYouTubeの動画を見て、面白いなと思うと、決まって「別れたら、これを見るたびに彼のことを思い出すのかな」って考えます。それで、彼と同じものにハマるのがちょっと怖くなります。\n\n前ほどドキドキしなくなって、今は家族みたいです。自分の「好き」がぼんやりしてきた気もします。でも、電話はするし、「今日の晩ごはん何？」なんて話もします。どうして私は、まだ別れてもいないのに、別れたあとのことばかり考えてしまうんでしょう。",
+        "desktop": "高校で出会った彼と付き合って2年。大学生になった今は遠距離です。\n\n彼の好きなYouTubeの動画を見て、面白いなと思うと、決まって「別れたら、これを見るたびに彼のことを思い出すのかな」って考えます。それで、彼と同じものにハマるのがちょっと怖くなります。\n\n前ほどドキドキしなくなって、今は家族みたいです。自分の「好き」がぼんやりしてきた気もします。でも、電話はするし、「今日の晩ごはん何？」なんて話もします。どうして私は、まだ別れてもいないのに、別れたあとのことばかり考えてしまうんでしょう。"
       }
     }
   }
