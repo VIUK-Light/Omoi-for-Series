@@ -13,7 +13,7 @@ import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs';
-import { mountRoomInvite } from '../shared/room-invite.mjs';
+import { mountRoomInvite } from '../shared/room-invite.mjs?v=invite-2';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
@@ -248,7 +248,9 @@ export function createUsOnlineController({
       </div>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
       ${selection}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
-    if (v.players.length < cfg.maxPlayers) mountRoomInvite(app, session.roomId);
+    if (v.players.length < cfg.maxPlayers) {
+      mountRoomInvite(app, session.roomId, { path: 'invite/', title: 'Omoi for Us｜ルームへの招待' });
+    }
   }
 
   function progress(v) {

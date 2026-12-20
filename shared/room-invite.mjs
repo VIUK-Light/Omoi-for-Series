@@ -1,7 +1,6 @@
 // Share only the entry point and the public code, never the host's session.
-export function mountRoomInvite(container, roomId) {
-  const url = new URL(location.origin);
-  url.pathname = location.pathname;
+export function mountRoomInvite(container, roomId, { path = '', title = document.title } = {}) {
+  const url = new URL(path, location.origin + location.pathname);
   url.searchParams.set('room', roomId);
 
   const invite = document.createElement('div');
@@ -42,7 +41,7 @@ export function mountRoomInvite(container, roomId) {
     link.hidden = true;
     if (navigator.share) {
       try {
-        await navigator.share({ title: document.title, url: url.href });
+        await navigator.share({ title, url: url.href });
         return;
       } catch (error) {
         if (error.name === 'AbortError' || !invite.isConnected) return;
