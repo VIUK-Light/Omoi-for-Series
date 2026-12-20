@@ -2,7 +2,7 @@
 
 **ふたりで話す、みんなで遊ぶ、ひとりで振り返る。**
 
-Omoi for Series は、ブラウザで楽しめる会話ゲームと質問カードを集めたサイトです。4つのシリーズはどれもスマホ1台で始められます。Couples と Us では、各自の端末で同じ部屋に参加する「Omoi Live」も選べます。
+Omoi for Series は、ブラウザで楽しめる会話ゲームと質問カードを集めたサイトです。4つのシリーズはどれもスマホ1台で始められます。Couples・Us・Adults では、各自の端末で同じ部屋に参加する「Omoi Live」も選べます。
 
 **[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [利用規約](https://omoi-for.viuk-light.org/terms.html) · [画面例](design-qa.md)
 
@@ -10,7 +10,7 @@ Omoi for Series は、ブラウザで楽しめる会話ゲームと質問カー�
 | --- | --- | --- | --- |
 | [Couples](https://omoi-for.viuk-light.org/couples/) | 2人 | 恋人とお互いのことを話す、相手の本音を当てる | 1台・Omoi Live |
 | [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と3つのゲームで遊ぶ | 1台・Omoi Live |
-| [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台 |
+| [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
 
 ## Couples
@@ -52,9 +52,11 @@ Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意�
 - **[Adults](https://omoi-for.viuk-light.org/adults/howto.html)** は、Lite 37問・Deep 66問の計103問です。Lite にも性や身体についての直接的な表現があります。お互いが同意した範囲で話してください。
 - **[Self-Care](https://omoi-for.viuk-light.org/self-care/howto.html)** は、日常を振り返る Lite 32問と、気持ちや価値観に向き合う Deep 32問の計64問です。回答の入力は不要です。医療的な診断や治療、心理状態の評価は行いません。
 
+Adults の Omoi Live では、部屋を作る人がレベルと会話のスタイルを選びます。ふたりが「話す」を押すと質問が開きます。回答はふたりが送信するまで相手に見えず、それまでは送信を取り消せます。「パス」は相手が同意すると成立します。下書きは同じタブに一時保存され、次の質問へ進むと前の答えは消えます。
+
 ## Omoi Live の始め方
 
-1. Couples ではゲームを選んでから、Us では最初の画面で「Omoi Live」を選びます。「ふたりクイズ」は直接、部屋の作成画面に進みます。ホストは名前を入力して「部屋を作る」を押します。
+1. Couples ではゲームを選んでから、Us と Adults では最初の画面で「Omoi Live」を選びます。「ふたりクイズ」は直接、部屋の作成画面に進みます。ホストは名前を入力して「部屋を作る」を押します。
 2. 待機画面の「招待リンクを共有」でリンクを送るか、6文字のルームコードを伝えます。参加する人はリンクを開くか、コードを入力して合流します。
 3. メンバーがそろったら始めます。Us ではホストが待機画面でゲームを選びます。[Us のルーム画面](https://omoi-for.viuk-light.org/online/)からも参加できます。
 
@@ -83,10 +85,9 @@ npm ci
 npm run dev
 ```
 
-[Couples](http://127.0.0.1:4174/couples/) または [Us](http://127.0.0.1:4174/us/) を開きます。開発時は同じホストのポート `8790` に接続します。[開発用の設定](wrangler.dev.toml)では Worker が LAN からの接続も受け付けます。
+[Couples](http://127.0.0.1:4174/couples/)・[Us](http://127.0.0.1:4174/us/)・[Adults](http://127.0.0.1:4174/adults/) のいずれかを開きます。開発時は同じホストのポート `8790` に接続します。[開発用の設定](wrangler.dev.toml)では Worker が LAN からの接続も受け付けます。
 
 - **同じ Wi-Fi の端末で試す場合**は、静的サーバーを `node e2e/static-server.mjs 4174 0.0.0.0` で起動します。招待する側も `http://<開発マシンのLAN内IP>:4174/` から開いてください。HTTP 通信は暗号化されないため、信頼できるネットワークで使ってください。
-- **Adults の「各自の端末」** はローカル・LAN 開発用のプレビューです。`/adults/` で試せます。ふたりが送信すると回答を同時に表示します。パスにはふたりの同意が必要です。未送信の下書きは同じタブに一時保存されます。
 - Us の接続先は、ローカル・LAN 開発時に `?api=auto` または `?api=<WorkerのURL>` で指定できます。音声録音の確認には、マイクが使える `localhost` または HTTPS と、開発用の R2 が必要です。
 
 ## テストとデータ管理
@@ -114,6 +115,7 @@ npm run test:e2e
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
 3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に `3`、`turnstileEnabled` に `true` を返すことを確かめます。
-4. 公開後は Couples と Us の両方で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
+4. Adults の Omoi Live を初めて公開するときは、先に Worker を更新してから静的サイトを公開します。旧 Worker も `liveProtocol: 3` を返しますが、Adults の接続をローカル・LAN に限定しています。
+5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
