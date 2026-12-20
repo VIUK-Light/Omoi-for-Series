@@ -499,7 +499,7 @@ test('a lone guest can take over after the host disconnects and invite a new pla
   await expect(guest.locator('[data-action="start"]')).toBeDisabled();
 
   const invite = await guest.locator('.room-invite input').inputValue();
-  expect(invite).toBe(new URL(`/online/?room=${code}`, ONLINE).href);
+  expect(invite).toBe(new URL(`/online/invite/?room=${code}`, ONLINE).href);
   const newcomer = await browser.newPage();
   await newcomer.goto(invite);
   await expect(newcomer.getByPlaceholder('ルームコード')).toHaveValue(code);
