@@ -1,8 +1,7 @@
 // Cloudflare Worker entry point for the series' Live games.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. GitHub Pages serves the static files.
-import { Room, checkAdultsHost } from './room.js';
-export { Room };
+export { Room } from './room.js';
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -102,8 +101,6 @@ async function handleApi(request, env, url) {
   if (path === '/api/room/create' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
     const kind = ['couples', 'adults'].includes(body.kind) ? body.kind : 'us';
-    const blocked = checkAdultsHost(url, body.kind);
-    if (blocked) return blocked;
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
@@ -119,8 +116,6 @@ async function handleApi(request, env, url) {
     const body = await request.json().catch(() => ({}));
     const { roomId, name } = body;
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'ルームコードを確認してください。' }, 400);
-    const blocked = checkAdultsHost(url, body.kind);
-    if (blocked) return blocked;
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'join-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);

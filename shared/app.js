@@ -6,15 +6,14 @@ import {
   discussionPromptsForQuestion,
   conversationStyleForSelection,
   isDevelopmentHost,
-  isPrivateLanHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=invite-3";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-1";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs";
-import { createAdultsOnline } from "./adults-online.mjs?v=live-auth-1";
-import { liveApiBase, checkLiveProtocol } from "./live-api.mjs";
+import { createAdultsOnline } from "./adults-online.mjs?v=adults-live-1";
+import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=adults-live-1";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
 import { seriesPreview, seriesCover, seriesReturn, termsLink } from "./series-menu.mjs?v=terms-1";
@@ -96,8 +95,7 @@ let loadError = "";
 let cardTransitionActive = false;
 let finishCardFlip = null;
 let usedByPool = new Map();
-// Adults Live follows the Worker's local/LAN preview boundary.
-const supportsLive = couples || (series.adultOnly && (isDevelopmentHost(location) || isPrivateLanHost(location)));
+const supportsLive = couples || (series.adultOnly && isLiveHost());
 const MODE_KEY = `omoi-for-${audience}:play-mode:v1`;
 const savedScreen = tabState(`omoi-for-${audience}:screen:v1`);
 const nameField = `#${audience}-online-name`;
@@ -327,8 +325,8 @@ function renderPlayModeChoice() {
       <section class="selection-section" aria-labelledby="play-mode-heading">
         <h2 id="play-mode-heading" class="series-sr-only">あそびかた</h2>
         <div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">
-          ${modeChoiceCard({ action: "choose-live", title: "各自の端末", description: "ふたりの答えを同時に開く" })}
-          ${modeChoiceCard({ action: "choose-offline", title: "一つの端末", description: "ふたりで同じ画面を見る" })}
+          ${modeChoiceCard({ action: "choose-live", title: "Omoi Live", description: "各自の端末で答える" })}
+          ${modeChoiceCard({ action: "choose-offline", title: "この端末", description: "ふたりで同じ画面を見る" })}
         </div>
       </section>
       ${seriesReturn}
@@ -337,7 +335,18 @@ function renderPlayModeChoice() {
 
 function renderLiveActionChoice() {
   const notice = onlineError ? `<p class="error-message" role="alert">${escapeHtml(onlineError)}</p>` : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">各自の端末</h1><p class="page-intro">新しい部屋を作るか、相手の部屋に合流するかを選んでください。</p><section class="selection-section" aria-labelledby="live-action-heading"><h2 id="live-action-heading">ルームの入り方</h2><div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "招待リンクやコードを送る" })}${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}</div></section>${notice}<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">
+    <h1 class="page-title">Omoi Live</h1>
+    <p class="page-intro">ふたりの答えがそろうと同時に開きます。</p>
+    <section class="selection-section" aria-labelledby="live-action-heading">
+      <h2 id="live-action-heading">ルームの入り方</h2>
+      <div class="choice-list mode-choice-pair" role="group" aria-label="ルームの入り方">
+        ${modeChoiceCard({ action: "live-create", title: "部屋を作る", description: "招待リンクやコードを送る" })}
+        ${modeChoiceCard({ action: "live-join", title: "合流する", description: "ルームコードを入力して部屋に入る" })}
+      </div>
+    </section>${notice}
+    <div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div>
+  </main>${footer()}</div>`;
 }
 
 async function mountTurnstileSlots() {
@@ -361,7 +370,7 @@ async function mountTurnstileSlots() {
       .then(response => response.ok ? response.json() : null);
     const cfg = await turnstileConfig;
     if (!slot.isConnected) return;
-    const issue = couples && checkLiveProtocol(cfg);
+    const issue = checkLiveProtocol(cfg);
     if (issue) return failed(issue);
     if (cfg?.turnstileEnabled === false) {
       turnstileToken = "";
