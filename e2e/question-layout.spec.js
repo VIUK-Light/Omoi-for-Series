@@ -76,3 +76,31 @@ test('Couples Deep grows with the consultation and shrinks again on the discussi
   await expect(scenario).toHaveText(original);
   expect((await card.boundingBox()).height).toBe(height);
 });
+
+test('Couples separates moving through prompts from changing consultations', async ({ page }) => {
+  await start(page, 'couples', 'deep');
+  const button = name => page.getByRole('button', { name, exact: true });
+  const prompts = page.getByRole('group', { name: '問いの移動' });
+  const episode = page.getByRole('group', { name: '相談の操作' });
+  await button('さらに話す').click();
+  await expect(button('前の問いへ')).toHaveCount(0);
+  await button('次の問いへ').click();
+  const second = await page.locator('#follow-up-question').textContent();
+  await expect(prompts.getByRole('button')).toHaveText(['前の問いへ', '次の問いへ']);
+  await expect(episode.getByRole('button')).toHaveText(['相談を読み返す', '次の相談へ']);
+  await expect(episode).toBeInViewport({ ratio: 1 });
+  const row = await prompts.boundingBox();
+  expect((await episode.boundingBox()).y).toBeGreaterThan(row.y + row.height);
+  await button('相談を読み返す').click();
+  await button('さらに話す').click();
+  await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
+  await button('前の問いへ').click();
+  await expect(button('前の問いへ')).toHaveCount(0);
+  await button('次の問いへ').click();
+  await button('次の問いへ').click();
+  await expect(button('次の問いへ')).toHaveCount(0);
+  await expect(button('次の相談へ')).toHaveCount(1);
+  await button('次の相談へ').click();
+  await expect(page.locator('.progress')).toHaveText('相談 2');
+  await expect(button('さらに話す')).toBeVisible();
+});
