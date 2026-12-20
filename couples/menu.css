@@ -72,7 +72,14 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.couples-games .couples-link { margin-top: auto; }
+.couples-menu-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin-top: auto;
+}
+.couples-menu-links a { display: inline-flex; align-items: center; }
 .couples-games .couples-list { margin-bottom: 16px; }
 .couples-games .couples-row[aria-pressed=true] { color: var(--accent); background: var(--accent-soft); border-color: var(--accent); }
 .couples-row[aria-pressed=true] strong { text-decoration: underline; text-underline-offset: 5px; }
@@ -202,7 +209,7 @@
     gap: 18px;
     margin-bottom: auto;
   }
-  .couples-games .couples-link { margin-top: 32px; }
+  .couples-menu-links { margin-top: 32px; }
   .couples-games .couples-row {
     position: relative;
     grid-template-columns: minmax(0, 1fr);
@@ -217,7 +224,6 @@
   }
   .couples-games .couples-row > span { margin: 0; }
   .couples-games .couples-row::after { position: absolute; top: 14px; right: 14px; }
-  .couples-games .couples-row small { font-size: clamp(12px, 1.85vw, 14px); word-break: auto-phrase; }
   .couples-heading {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
@@ -257,7 +263,7 @@
   .couples-games h1 { margin-block: 6px; }
   .couples-games .couples-list { margin-bottom: 0; }
   .couples-games .couples-row, .couples-devices .couples-row { padding-block: 6px; min-height: 44px; gap: 6px; }
-  .couples-games .couples-link { margin-top: 8px; }
+  .couples-menu-links { margin-top: 8px; }
   .couples-row .couples-art { height: 52px; }
   .couples-row strong { font-size: 17px; }
   .couples-row small { font-size: 13px; margin-top: 0; }

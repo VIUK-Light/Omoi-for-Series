@@ -92,9 +92,7 @@ body {
   padding: 0;
   gap: 4px 9px;
 }
-.series-cover .choice-copy b { font-size: 12px; color: var(--menu-copy); font-weight: 400; }
 .series-cover .choice-copy strong { order: -1; font-size: clamp(16px, 4.5vw, 19px); letter-spacing: -.02em; line-height: 1.4; }
-.series-cover .choice-copy small { flex-basis: 100%; font-size: clamp(12px, 3.45vw, 14px); line-height: 1.55; }
 .series-cover .choice-mark { position: static; width: 14px; height: 14px; }
 @media (prefers-color-scheme: light) {
   body[data-audience="self-care"] .selection-content { --accent: #9a432e; }
@@ -105,7 +103,6 @@ body {
   .selection-content:has(.series-covers) .choice-card:not(.is-selected):hover { border-color: var(--muted); }
 }
 @media (min-width: 520px) {
-  .series-cover .choice-copy br { display: none; }
 }
 @media (max-width: 355px) {
   .series-cover { padding-block: 10px; }

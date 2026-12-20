@@ -1,7 +1,7 @@
 const games = {
-  lite: { title: "ふたりの話", copy: "お互いのことを、一問ずつ。", art: "cups" },
-  deep: { title: "恋の相談室", copy: "誰かの恋の悩みを、ふたりで。", art: "letter" },
-  quiz: { title: "ふたりクイズ", copy: "本音を当てよう。Live 限定", art: "cards" },
+  lite: { title: "ふたりの話", art: "cups" },
+  deep: { title: "恋の相談室", art: "letter" },
+  quiz: { title: "ふたりクイズ", art: "cards" },
 };
 
 export function couplesPage(screen, content, { heading, action = "back-to-mode", label = "戻る" } = {}) {
@@ -10,7 +10,7 @@ export function couplesPage(screen, content, { heading, action = "back-to-mode",
     : '<a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>';
   return `<div class="site-shell couples-menu">
     <header class="site-header">
-      <a class="wordmark" href="../" aria-label="Omoi for Couples シリーズ選択へ戻る"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></a>
+      <a class="wordmark" href="../" aria-label="Omoi for Couples シリーズ一覧"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></a>
       ${control}
     </header>
     <main class="couples-${screen}">
@@ -36,13 +36,16 @@ export function gameMenu(current) {
       : `data-action="choose-game" data-game="${value}"`;
     return `<button class="couples-row" type="button" ${attrs}>
       ${illustration(game.art)}
-      <span><strong>${game.title}</strong><small>${game.copy}</small></span>
+      <span><strong>${game.title}</strong></span>
     </button>`;
   });
   return couplesPage("games", `
     <h1 tabindex="-1">${current ? "ゲームを変更" : "ふたりで、何を話す？"}</h1>
     <div class="couples-list">${rows.join("")}</div>
-    ${current ? "" : '<button class="couples-link" type="button" data-action="live-join">招待コードで合流</button>'}
+    ${current ? "" : `<div class="couples-menu-links">
+      <button class="couples-link" type="button" data-action="live-join">招待コードで合流</button>
+      <a class="couples-link" href="../">シリーズ選択へ戻る</a>
+    </div>`}
   `, { action: current ? "online-back" : null });
 }
 

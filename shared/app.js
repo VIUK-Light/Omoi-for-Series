@@ -10,12 +10,12 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=us-fit-2";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=cats-2";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=cats-2";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=cats-3";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=cats-3";
 import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
-import { seriesPreview, seriesCover } from "./series-menu.mjs?v=series-menu-1";
+import { seriesPreview, seriesCover } from "./series-menu.mjs?v=series-menu-2";
 import { installSeriesGuide } from "./series-guide.mjs?v=2";
 import { isReloadNavigation } from "./navigation.mjs?v=couples-live-5";
 
@@ -59,7 +59,7 @@ const series = {
     target: "Self-Care",
     title: "Omoi for Self-Care",
     setupHeading: "セルフケア向けの質問カード",
-    setupCopy: "ひとりで考える質問カード。回答の入力は不要です。",
+    setupCopy: "",
     solo: true,
   },
 }[audience];
@@ -283,10 +283,10 @@ function renderEmptyPreview() {
 }
 
 function modeControls() {
-  const heading = series.solo ? "振り返るテーマ" : "質問の踏み込み度";
+  const heading = (series.solo || series.adultOnly) ? "レベル" : "質問の踏み込み度";
   const styleHeading = series.solo ? "振り返り方" : "会話のスタイル";
   if (isEpisodeSession()) return '<p class="page-intro">相談を読んで、あなたの考えを話します。</p>';
-  const styles = `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">${styleHeading}</h2><div class="choice-list choice-pair" role="group" aria-labelledby="style-heading">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
+  const styles = `<section class="selection-section" aria-labelledby="style-heading"><h2 id="style-heading">${styleHeading}</h2><div class="choice-list choice-pair" role="group" aria-labelledby="style-heading">${conversationStyles.map((mode) => choiceButton({ group: "style", value: mode.value, label: mode.name, description: (series.solo || series.adultOnly) ? "" : mode.description, selected: selectedStyle === mode.value })).join("")}</div></section>`;
   if (couples) return styles;
   const illustrated = ["adults", "self-care"].includes(audience);
   const choices = intensities.map((mode) => illustrated
@@ -321,7 +321,7 @@ function renderPlayModeChoice() {
     <main class="content-column selection-content series-devices">
       <h1 class="page-title${series.adultOnly ? "" : " series-sr-only"}">${setupHeading}</h1>
       ${setupIntro}
-      ${seriesPreview(audience)}
+      ${seriesPreview(audience, intensities)}
       <section class="selection-section" aria-labelledby="play-mode-heading">
         <h2 id="play-mode-heading" class="series-sr-only">あそびかた</h2>
         <div class="choice-list mode-choice-pair" role="group" aria-label="あそびかた">
@@ -412,8 +412,8 @@ function renderLiveForm(joining) {
     app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content${joining ? " live-join" : ""}">
       <h1 class="page-title">${title}</h1><p class="page-intro">${intro}</p>
       ${fields}
-      ${joining ? "" : `${setupIntro}<div class="live-settings">${modeControls()}</div>`}
-      ${submit}<div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>
+      ${joining ? "" : `<div class="live-settings">${modeControls()}</div>`}
+      ${submit}<div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${seriesReturn}
     </main>${footer()}</div>`;
   }
   mountTurnstileSlots();
@@ -431,8 +431,8 @@ function renderSelection() {
   }
   const backLink = supportsLive
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
-    : seriesReturn;
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${setupIntro}${modeControls()}${start}${backLink}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
+    : "";
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${modeControls()}${start}${backLink}${seriesReturn}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
 }
 
 function renderDeepWarning() {

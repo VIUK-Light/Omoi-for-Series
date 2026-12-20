@@ -3,8 +3,8 @@ const { test, expect } = require('@playwright/test');
 test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 
 const games = {
-  adults: ['ふたりの好み', '心の奥の話'],
-  'self-care': ['今日の自分', '心の奥を探る'],
+  adults: ['Lite', 'Deep'],
+  'self-care': ['Lite', 'Deep'],
 };
 
 async function checkMenu(page, selector, titles) {
@@ -41,6 +41,9 @@ for (const [series, titles] of Object.entries(games)) {
     expect(await images.evaluateAll(items => items.every(image => image.width <= 60))).toBe(true);
     await expect(images.first()).toHaveCSS('filter', 'grayscale(1)');
     await expect(images.last()).toHaveCSS('filter', 'none');
+    await expect(page.getByRole('group', { name: 'レベル' })).toBeVisible();
+    await expect(page.locator('.selection-content :is(small, .page-intro)')).toHaveCount(0);
+    await expect(page.getByText('シリーズ選択へ戻る')).toHaveAttribute('href', '../');
     if (series === 'self-care') return;
     await page.setViewportSize({ width: 320, height: 650 });
     await page.locator('[data-action="back-to-mode"]').click();
@@ -62,8 +65,8 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   for (const [width, height] of [[320, 568], [360, 740], [390, 844], [667, 375]]) {
     await page.setViewportSize({ width, height });
     await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
-    expect(await page.locator('.couples-row small').evaluateAll(items => items.every(
-      item => item.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight))))).toBe(true);
+    await expect(page.locator('.couples-row small')).toHaveCount(0);
+    await expect(page.getByText('シリーズ選択へ戻る')).toBeInViewport({ ratio: 1 });
   }
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
