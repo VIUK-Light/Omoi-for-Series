@@ -3,7 +3,7 @@ import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlay
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=live-auth-1';
+import { createUsOnlineController } from './us-online.mjs?v=invite-2';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
