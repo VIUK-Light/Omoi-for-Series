@@ -141,7 +141,7 @@ test("episode cards separate the authored event from the final question without 
   assert.ok(markup.includes('<span class="episode-name">アキさん</span>'));
   assert.ok(markup.includes('<span class="episode-name">ユウさん</span>'));
   const mainCopy = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
-  assert.equal(mainCopy.replace(/<[^>]+>/gu, ""), text);
+  assert.equal(mainCopy.replace(/&lt;|&gt;/gu, ""), text);
   const ordinary = questionCardMarkup({ id: "lite", target: "Couples", text, followUp: "もう少し話すなら？" });
   assert.ok(!ordinary.includes('class="episode-scenario"'));
 });
@@ -150,7 +150,7 @@ test("authored episode paragraphs allow semantic line breaks inside the question
   const text = "恋人の二人が\n家計を共有している。\n\n必要な情報を、\nどこまで伝えたい？";
   const markup = questionCardMarkup({ id: "editorial-couples-episode-001", target: "Couples", text, followUp: "別の視点なら？" });
   const mainCopy = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
-  assert.equal(mainCopy.replace(/<[^>]+>/gu, ""), text);
+  assert.equal(mainCopy.replace(/&lt;|&gt;/gu, ""), text);
   assert.ok(mainCopy.includes('<span class="episode-prompt">必要な情報を、\nどこまで伝えたい？</span>'));
 });
 
@@ -159,7 +159,7 @@ test("verbatim and edited consultations render as complete text without splittin
   for (const textFormat of ["verbatim-consultation", "edited-consultation"]) {
     const markup = questionCardMarkup({ id: "editorial-couples-episode-134", target: "Couples", text, followUp: "別の立場なら？", textFormat });
     const main = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
-    assert.equal(main.replace(/<[^>]+>/gu, ""), text);
+    assert.equal(main.replace(/&lt;|&gt;/gu, ""), text);
     assert.ok(main.includes(`class="episode-scenario ${textFormat}"`));
     assert.ok(!main.includes('class="episode-prompt"'));
   }
