@@ -32,7 +32,8 @@ test('all curated legacy cards have contextual followups without mutating their 
       count+=1;
     }
     assert.equal(JSON.stringify(base),before);
-    assert.equal(sidecar.reviewStatus,'pending');
+    assert.equal(sidecar.reviewStatus,series === 'couples' ? 'approved' : 'pending');
+    assert.equal(manifest.series[series].draftPreview,false);
   }
   assert.equal(count,legacyTotal);
 });

@@ -66,7 +66,7 @@ test("editorial history regenerates the exact selected deck and rejects missing 
   assert.throws(() => selectCouplesDeepQuestions([...compressed, { ...compressed.find(q => q.level >= 3), id: "unknown-episode" }]));
 });
 
-test("production shows all Deep discussion prompts and keeps Lite follow-ups pending", () => {
+test("production shows all approved Deep discussion prompts and Lite follow-ups", () => {
   const deep = filterQuestions(cards, { intensity: "deep" });
   assert.equal(Object.keys(follow.questions).length, cards.length);
   assert.equal(Object.keys(follow.discussionQuestions).length, 32);
@@ -94,15 +94,15 @@ test("production shows all Deep discussion prompts and keeps Lite follow-ups pen
     }
     assert.deepEqual(discussionPromptsForQuestion(preview.find(q => q.id === question.id), "couples"), prompts);
     const released = production.find(q => q.id === question.id);
-    assert.equal(released.followUp, undefined);
+    assert.equal(released.followUp, prompts[0]);
     assert.deepEqual(discussionPromptsForQuestion(released, "couples"), prompts);
   }
   for (const question of filterQuestions(production, { intensity: "lite" })) {
-    assert.equal(question.followUp, undefined);
+    assert.equal(question.followUp, follow.questions[question.id]);
     assert.equal(question.followUps, undefined);
   }
   assert.equal(seen.size, 66);
-  assert.equal(follow.reviewStatus, "pending");
+  assert.equal(follow.reviewStatus, "approved");
   assert.equal(follow.discussionReviewStatus, "approved");
 });
 

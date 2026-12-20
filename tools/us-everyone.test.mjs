@@ -18,10 +18,12 @@ test('everyone has 8 × 8 original predictions, each with two choices and a diff
     assert.deepEqual(card.options.map(option => option.text), ['そう', 'ちがう'], card.id);
   }
   assert.deepEqual(validateEveryoneDataset(everyone, manifest, adapted), []);
-  assert.ok(everyone.questions.every(q => q.reviewStatus === 'pending'));
+  assert.equal(everyone.publicationStatus, 'published');
+  assert.ok(everyone.questions.every(q => q.reviewStatus === 'approved'));
   for (const mutate of [
     q => { q.pop(); }, q => { q[0].category = '旅'; }, q => { q[0].audience = 'family'; },
     q => { q[0].prompt = adapted.questions[10].prompt; }, q => { q[1].condition = q[0].condition; },
+    q => { q[0].prompt += '変更'; },
     q => { q[0].options[1].text = 'どちらでも'; }, q => { q[0].origin = adapted.questions[0].origin; },
   ]) {
     const changed = structuredClone(everyone);
@@ -33,11 +35,12 @@ test('everyone has 8 × 8 original predictions, each with two choices and a diff
 test('everyone is subject to the same review and preview restrictions as the adaptations', () => {
   const release = manifest.series.us;
   assert.equal(playableCards(everyone, release).cards.length, 64);
-  assert.equal(playableCards(everyone, { ...release, draftPreview: false }).cards.length, 0);
-  const published = { ...everyone, publicationStatus: 'published' };
-  const changes = { series: { us: { ...release, status: 'published' } } };
-  assert.ok(validateEveryoneDataset(published, changes, adapted).some(issue => issue.includes('未承認')));
-  assert.equal(playableCards(published, changes.series.us).cards.length, 0);
+  const pending = structuredClone(everyone);
+  pending.questions[0].reviewStatus = 'pending';
+  assert.ok(validateEveryoneDataset(pending, manifest, adapted).some(issue => issue.includes('未承認')));
+  const playable = playableCards(pending, { ...release, draftPreview: true, developmentPreview: true });
+  assert.equal(playable.cards.length, 63);
+  assert.ok(playable.cards.every(card => card.reviewStatus === 'approved'));
 });
 
 test('adding everyone preserves current 316-card saves but earlier wording cannot reuse answers', () => {

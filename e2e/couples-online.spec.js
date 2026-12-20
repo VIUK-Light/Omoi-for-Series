@@ -2,18 +2,15 @@ const { test, expect } = require('@playwright/test');
 
 const COUPLES = 'http://127.0.0.1:4174/couples/';
 
-async function newPage(browser, { published = false } = {}) {
+async function newPage(browser, { pendingFollowUps = false } = {}) {
   const context = await browser.newContext();
   const page = await context.newPage();
   await page.setViewportSize({ width: 390, height: 844 });
-  if (published) {
-    // Simulate the published build: no draft follow-ups are merged, so Lite
-    // questions only have the built-in fallback follow-up.
-    await page.route('**/shared/series-manifest.json', async route => {
+  if (pendingFollowUps) {
+    // If future individual follow-ups await review, fall back to the built-in one.
+    await page.route('**/shared/followups/couples.json', async route => {
       const response = await route.fetch();
-      const manifest = await response.json();
-      manifest.series.couples.draftPreview = false;
-      await route.fulfill({ response, json: manifest });
+      await route.fulfill({ response, json: { ...await response.json(), reviewStatus: 'pending' } });
     });
     await page.route('**/shared/display-copy/couples.json', route => route.fulfill({
       json: { schemaVersion: 1, series: 'couples', questions: {} },
@@ -80,6 +77,7 @@ async function submitLiteRound(host, partner, { a = 'わたしはこの意見に
 
   await expect(host.locator('#couples-prediction')).toBeVisible({ timeout: 10000 });
   await expect(partner.locator('#couples-prediction')).toBeVisible();
+  await expect(host.locator('.couples-prediction-status')).toHaveText('まだ送信していません。');
   await expect(host.locator('.online-own-note')).toContainText(a);
   await host.locator('#couples-prediction').fill(pa);
   await host.getByRole('button', { name: '予想を送る' }).click();
@@ -131,13 +129,13 @@ async function answerDeep(host, partner, hostAnswer, partnerAnswer) {
 }
 
 test('a Lite question opens in the published build where draft follow-ups are unavailable', async ({ browser }) => {
-  const host = await newPage(browser, { published: true });
+  const host = await newPage(browser, { pendingFollowUps: true });
   await openCreateRoom(host);
   await host.locator('#couples-online-name').fill('かなと');
   await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
 
-  const partner = await newPage(browser, { published: true });
+  const partner = await newPage(browser, { pendingFollowUps: true });
   await openJoinRoom(partner);
   await partner.locator('#couples-online-name').fill('ユウ');
   await partner.locator('#couples-online-code').fill(code);
@@ -154,24 +152,30 @@ test('a Lite question opens in the published build where draft follow-ups are un
   await expect(partner.locator('#main-question')).toBeVisible({ timeout: 10000 });
 });
 
-test('a partner who leaves mid-session can rejoin by name and continue', async ({ browser }) => {
+test('a name and code cannot reclaim an offline seat, but the original tab can resume', async ({ browser }) => {
   const { host, partner, code } = await startLivePair(browser);
 
-  // Closing the tab drops the connection but keeps the server seat.
-  await partner.close();
-  await expect(host.getByText(/相手は接続を切っています/)).toBeVisible({ timeout: 10000 });
+  // Leave the room without clearing the partner's tab-scoped session.
+  await partner.goto(COUPLES);
+  await expect(host.locator('.online-resume-note')).toContainText('遊んでいたタブ', { timeout: 10000 });
 
-  // The same name + code reclaims the seat without a reload.
-  const returning = await newPage(browser);
-  await openJoinRoom(returning);
-  await returning.locator('#couples-online-name').fill('ユウ');
-  await returning.locator('#couples-online-code').fill(code);
-  await returning.getByRole('button', { name: '合流する' }).click();
-  await expect(returning.locator('#main-question')).toBeVisible({ timeout: 10000 });
-  await expect(host.getByText(/相手は接続を切っています/)).toHaveCount(0, { timeout: 10000 });
+  async function tryJoin(page) {
+    await openJoinRoom(page);
+    await page.locator('#couples-online-name').fill('ユウ');
+    await page.locator('#couples-online-code').fill(code);
+    await page.getByRole('button', { name: '合流する' }).click();
+  }
 
-  // The resumed seat can finish the same question.
-  await submitLiteRound(host, returning, { b: '戻ってきた考え', pb: 'ホストはこう考える' });
+  const stranger = await newPage(browser);
+  await tryJoin(stranger);
+  await expect(stranger.locator('#live-error')).toContainText('その名前は使われています。');
+  await expect(stranger.locator('#main-question')).toHaveCount(0);
+  await expect(host.locator('.online-resume-note')).toBeVisible();
+
+  await tryJoin(partner);
+  await expect(partner.locator('#main-question')).toBeVisible({ timeout: 10000 });
+  await expect(host.locator('.online-resume-note')).toHaveCount(0, { timeout: 10000 });
+  await submitLiteRound(host, partner, { b: '戻ってきた考え', pb: 'ホストはこう考える' });
   await expect(host.getByText('戻ってきた考え')).toBeVisible();
 });
 
@@ -179,6 +183,7 @@ test('the offline Couples flow keeps working after choosing この端末', async
   const page = await newPage(browser);
   await page.locator('[data-game="lite"]').click();
   await page.getByRole('button', { name: /この端末/ }).click();
+  await expect(page.locator('header .brand-live')).toHaveCount(0);
   await expect(page.locator('input')).toHaveCount(0);
   await expect(page.locator('[data-game=quiz]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'はじめる' })).toBeEnabled({ timeout: 15000 });
@@ -198,7 +203,7 @@ test('two partners write, predict each other and get the round revealed together
   await expect(host.locator('#question-card .card-series-name')).toHaveText(['Couples', 'Couples']);
   await expect(partner.locator('#main-question')).toHaveText(prompt);
   await expect(partner.locator('.online-reason textarea')).toHaveCount(1);
-  await expect(host.locator('.couples-writing-status')).toContainText('まだ送信していません');
+  await expect(host.locator('.couples-writing-status')).toHaveText('まだ送信していません。');
 
   await submitLiteRound(host, partner);
 
@@ -497,13 +502,16 @@ test('a fresh navigation does not restore a saved Couples play mode', async ({ p
 });
 
 test('the waiting host can change games without creating another room, then cancel or confirm leaving', async ({ page }) => {
+  const live = page.locator('header .wordmark .brand-live');
   await page.goto(COUPLES);
   await openCreateRoom(page, 'deep');
+  await expect(live).toBeVisible();
   await page.getByLabel('あなたの名前').fill('みく');
   await page.locator('#live-submit').click();
   await expect(page.getByRole('heading')).toHaveText('恋の相談室');
   await expect(page.locator('main img')).toHaveAttribute('src', /couples-waiting\.webp/);
   const code = await page.locator('.online-code').innerText();
+  await expect(live).toBeVisible();
   const change = page.getByRole('button', { name: 'ゲームを変更' });
   for (const [width, height] of [[390, 844], [320, 568], [667, 375]]) {
     await page.setViewportSize({ width, height });
@@ -513,11 +521,14 @@ test('the waiting host can change games without creating another room, then canc
   }
   await change.click();
   await expect(page.locator('[data-online-intensity="deep"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(live).toBeInViewport();
+  await expect(live).toHaveText('Live');
   await page.getByRole('button', { name: '戻る' }).click();
   await changeGame(page, 'lite');
   await page.reload();
   await expect(page.getByRole('heading')).toHaveText('ふたりの話');
   await expect(page.locator('.online-code')).toHaveText(code);
+  await expect(live).toBeVisible();
   await page.getByRole('button', { name: '退出' }).click();
   await page.getByRole('button', { name: '戻る' }).click();
   await expect(page.locator('.online-code')).toHaveText(code);
@@ -526,7 +537,9 @@ test('the waiting host can change games without creating another room, then canc
   await page.getByRole('button', { name: '最初へ戻る' }).click();
   await expect(page).toHaveURL(COUPLES);
   await expect(page.locator('[data-game]')).toHaveCount(3);
+  await expect(live).toHaveCount(0);
   await openJoinRoom(page);
+  await expect(live).toBeVisible();
   await expect(page.getByLabel('あなたの名前')).toHaveValue('');
 });
 

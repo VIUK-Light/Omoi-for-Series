@@ -8,12 +8,13 @@ import {
   isDevelopmentHost,
   isPrivateLanHost,
 } from "./question-engine.mjs";
-import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=us-fit-2";
+import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=topics-1";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=topics-1";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=live-auth-1";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=live-label-1";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs";
-import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
+import { createAdultsOnline } from "./adults-online.mjs?v=live-auth-1";
+import { liveApiBase, checkLiveProtocol } from "./live-api.mjs";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
 import { seriesPreview, seriesCover } from "./series-menu.mjs?v=series-menu-2";
@@ -101,7 +102,7 @@ const MODE_KEY = `omoi-for-${audience}:play-mode:v1`;
 const savedScreen = tabState(`omoi-for-${audience}:screen:v1`);
 const nameField = `#${audience}-online-name`;
 const codeField = `#${audience}-online-code`;
-const apiBase = location.port && location.port !== "8790" ? `${location.protocol}//${location.hostname}:8790` : "";
+const apiBase = liveApiBase();
 const roomParam = supportsLive ? new URLSearchParams(window.location.search).get("room") : null;
 let playMode = supportsLive ? null : "offline";
 let liveAction = null;
@@ -350,18 +351,20 @@ async function mountTurnstileSlots() {
   btn.disabled = true;
   check.innerHTML = `<div class="turnstile-slot" data-action="${action}"></div>`;
   const slot = check.firstElementChild;
-  const failed = () => {
+  const failed = (message = '参加の確認を読み込めませんでした。') => {
     if (!slot.isConnected) return;
     turnstileConfig = null;
     turnstileToken = null;
     btn.disabled = true;
-    check.innerHTML = '<div><p class="selection-note" role="alert">参加の確認を読み込めませんでした。</p><button class="text-button" data-action="retry-check" type="button">もう一度試す</button></div>';
+    check.innerHTML = `<div><p class="selection-note" role="alert">${escapeHtml(message)}</p><button class="text-button" data-action="retry-check" type="button">もう一度試す</button></div>`;
   };
   try {
     turnstileConfig ??= fetch(`${apiBase}/api/config`, { cache: "no-cache", signal: AbortSignal.timeout?.(10000) })
       .then(response => response.ok ? response.json() : null);
     const cfg = await turnstileConfig;
     if (!slot.isConnected) return;
+    const issue = couples && checkLiveProtocol(cfg);
+    if (issue) return failed(issue);
     if (cfg?.turnstileEnabled === false) {
       turnstileToken = "";
       check.remove();
@@ -387,7 +390,7 @@ function renderLiveForm(joining) {
   const joinIntro = series.adultOnly ? "大人向けの質問カードです。"
     : onlineRoomCode ? "名前を入力して、相手の部屋に入ります。" : "相手から届いたルームコードを入力します。";
   const intro = joining ? joinIntro : "招待リンクかルームコードで相手を招きます。";
-  const resumeHint = '<p class="selection-note">接続が切れたときは、<wbr>同じ名前とルームコードで再開できます。</p>';
+  const resumeHint = '<p class="selection-note">接続が切れたら、遊んでいたタブで再読み込みしてください。</p>';
   const err = `<p class="error-message" id="live-error" role="alert" ${onlineError ? "" : "hidden"}>${escapeHtml(onlineError)}</p>`;
   const fields = `
     <form id="live-form" class="selection-section online-start-controls">
@@ -408,6 +411,7 @@ function renderLiveForm(joining) {
       <p class="page-intro">${intro}</p>${help}
       ${fields}${submit}${joining ? resumeHint : ""}
     `, {
+      live: true,
       heading: `${heading}<p class="couples-mode">Omoi Live</p>`,
       action: joining || selectedIntensity === "quiz" ? "back-to-games" : "back-to-mode",
     });

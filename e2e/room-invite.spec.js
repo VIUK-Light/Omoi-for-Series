@@ -98,7 +98,7 @@ for (const series of ['couples', 'us', 'online']) {
 for (const series of ['couples', 'adults', 'us']) {
   test(series + ': retry verification after a failed widget load without losing the name or submitting an expired token', async ({ page }) => {
     await page.route('**/api/config', route => route.fulfill({
-      json: { turnstileEnabled: true, turnstileSiteKey: 'test' },
+      json: { liveProtocol: 3, turnstileEnabled: true, turnstileSiteKey: 'test' },
     }));
     let scripts = 0;
     await page.route('https://challenges.cloudflare.com/turnstile/**', route => {
@@ -128,6 +128,26 @@ for (const series of ['couples', 'adults', 'us']) {
     });
     await expect(submit).toBeDisabled();
     await retry.click();
+    await expect(submit).toBeEnabled();
+    await expect(name).toHaveValue('はな');
+  });
+}
+
+for (const series of ['couples', 'us']) {
+  test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
+    let compatible = false;
+    await page.route('**/api/config', route => route.fulfill({
+      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: 3 } : {}) },
+    }));
+    await page.goto('/' + series + '/');
+    await openRoomForm(page, series);
+    const submit = page.getByRole('button', { name: '部屋を作る' });
+    const name = page.getByPlaceholder('あなたの名前');
+    await expect(page.getByRole('alert')).toContainText('Omoi Liveを更新中です');
+    await expect(submit).toBeDisabled();
+    await name.fill('はな');
+    compatible = true;
+    await page.getByRole('button', { name: 'もう一度試す' }).click();
     await expect(submit).toBeEnabled();
     await expect(name).toHaveValue('はな');
   });

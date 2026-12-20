@@ -1,4 +1,4 @@
-import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=adults-1';
+import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { mountRoomInvite } from './room-invite.mjs';
@@ -304,7 +304,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     seat = saved;
     shell();
     try {
-      const current = await fetchOnlineView({ apiBase, ...seat, privateSeat: true });
+      const current = await fetchOnlineView({ apiBase, roomId: seat.roomId, seatToken: seat.playerId });
       if (current?.kind !== 'adults') leave('部屋の有効期限が切れました。');
       else {
         show(current);

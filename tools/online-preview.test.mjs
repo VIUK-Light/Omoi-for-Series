@@ -10,6 +10,9 @@ const request = (operation, body, origin = preview) => new Request(`${origin}/ap
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
+const viewRequest = (roomId, seatToken) => new Request(`${preview}/api/room/view?roomId=${roomId}`, {
+  headers: { Authorization: `Bearer ${seatToken}` },
+});
 const socket = roomId => new Request(`${preview}/ws/${roomId}`, { headers: { Upgrade: 'websocket' } });
 
 function makeEnv() {
@@ -43,15 +46,17 @@ for (const kind of ['us', 'couples']) {
     const category = kind === 'couples' ? 'quiz' : null;
     const created = await worker.fetch(request('create', { kind, category, name: ' A ', turnstileToken: 'host' }), env);
     assert.equal(created.status, 200);
-    const { roomId, playerId } = await created.json();
+    const { roomId, playerId, seatToken } = await created.json();
     assert.match(roomId, /^[A-Z2-9]{6}$/);
     assert.ok(playerId);
-    const view = async id => {
-      const response = await worker.fetch(new Request(`${preview}/api/room/view?roomId=${roomId}&playerId=${id}`), env);
+    assert.ok(seatToken);
+    assert.notEqual(seatToken, playerId);
+    const view = async token => {
+      const response = await worker.fetch(viewRequest(roomId, token), env);
       assert.equal(response.status, 200);
       return (await response.json()).view;
     };
-    const host = await view(playerId);
+    const host = await view(seatToken);
     assert.equal(host.you.host, true);
     assert.equal(host.you.name, 'A');
     assert.equal(host.players.length, 1);
@@ -61,7 +66,15 @@ for (const kind of ['us', 'couples']) {
 
     const joined = await worker.fetch(request('join', { roomId, name: 'B', turnstileToken: 'guest' }), env);
     assert.equal(joined.status, 200);
-    const guest = await view((await joined.json()).playerId);
+    const guestSeat = await joined.json();
+    assert.notEqual(guestSeat.seatToken, seatToken);
+    const guest = await view(guestSeat.seatToken);
+    for (const token of [seatToken, guestSeat.seatToken]) {
+      assert.ok(!JSON.stringify([guest, await view(seatToken)]).includes(token));
+    }
+    assert.equal((await worker.fetch(viewRequest(roomId, playerId), env)).status, 404);
+    const noBearer = new Request(`${preview}/api/room/view?roomId=${roomId}&playerId=${playerId}`);
+    assert.equal((await worker.fetch(noBearer, env)).status, 404);
     assert.equal(guest.you.host, false);
     assert.deepEqual(guest.players.map(player => player.name), ['A', 'B']);
     assert.deepEqual(checks, ['host', 'guest']);
@@ -91,9 +104,9 @@ for (const kind of ['us', 'couples']) {
     for (const name of ['A', 'B']) {
       const joined = await worker.fetch(request('join', { roomId, name }), env);
       assert.equal(joined.status, 200);
-      const { playerId } = await joined.json();
+      const { playerId, seatToken } = await joined.json();
       players.add(playerId);
-      const reconnect = await worker.fetch(new Request(`${preview}/api/room/view?roomId=${roomId}&playerId=${playerId}`), env);
+      const reconnect = await worker.fetch(viewRequest(roomId, seatToken), env);
       assert.equal(reconnect.status, 200);
       assert.equal((await reconnect.json()).view.you.name, name);
     }
@@ -168,7 +181,8 @@ test('a configured Turnstile check still rejects missing tokens on preview hosts
 
 test('a waking Us room rebuilds presence from sockets and keeps a seat online until its last tab closes', async () => {
   const saved = {
-    code: 'ABC234', gameNumber: 1, hostId: 'p1', category: null,
+    code: 'ABC234', gameNumber: 1, expiresAt: Date.now() + 60_000,
+    seatTokens: { p1: 'seat-a', p2: 'seat-b', p3: 'seat-c' }, hostId: 'p1', category: null,
     players: [
       { id: 'p1', name: 'A', online: true },
       { id: 'p2', name: 'B', online: false },
@@ -182,7 +196,7 @@ test('a waking Us room rebuilds presence from sockets and keeps a seat online un
   const b = socketFor('p2'), anotherB = socketFor('p2'), c = socketFor('p3');
   const room = new Room({
     getWebSockets: () => [b, anotherB, c],
-    storage: { async get() { return structuredClone(saved); }, async put() {} },
+    storage: { async get() { return structuredClone(saved); }, async put() {}, async setAlarm() {} },
   }, {});
   await room.ready;
   room.pushViews();
@@ -194,6 +208,7 @@ test('a waking Us room rebuilds presence from sockets and keeps a seat online un
   await room.webSocketError(anotherB);
   assert.equal(c.latest.canRecover, true);
   await room.webSocketMessage(c, JSON.stringify({ type: 'recover-room', gameNumber: 1, absent: ['p1', 'p2'] }));
+  assert.deepEqual(room.room.seatTokens, { p3: 'seat-c' });
   assert.equal(c.latest.you.host, true);
   assert.deepEqual(c.latest.players.map(p => p.id), ['p3']);
 });

@@ -24,7 +24,7 @@ export function playableCards(data, release) {
   if (!release || !['published', 'unpublished'].includes(release.status) || release.status !== data.publicationStatus) {
     throw new Error('Usの公開設定と質問データが一致していません。');
   }
-  // The v3 review build can be served on any host. Publishing is a separate step.
+  // A published release never includes drafts, even if a preview flag is left on.
   const preview = release.status === 'unpublished' && release.developmentPreview === true;
   if (release.status === 'unpublished' && !preview) return { available: false, cards: [] };
   return { available: true, cards: data.questions.filter(card => card.reviewStatus === 'approved' || (preview && release.draftPreview === true)) };

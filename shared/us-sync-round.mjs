@@ -1,10 +1,12 @@
 import { chooseSessionQuestions, shuffle } from './question-engine.mjs';
-import { SYNC_CARDS, SYNC_HAND_SIZE } from './us-sync-cards.mjs';
+import { SYNC_CARDS, SYNC_HAND_SIZE } from './us-sync-cards.mjs?v=approved-1';
+
+const approvedCards = SYNC_CARDS.filter(card => card.reviewStatus === 'approved');
 
 export const isSyncGame = key => key === 'solo' || key === 'split';
 
 export function deal(category, players, previous = null, random = Math.random) {
-  const { questions, usedIds } = chooseSessionQuestions(SYNC_CARDS, SYNC_HAND_SIZE, new Set(previous?.used), random);
+  const { questions, usedIds } = chooseSessionQuestions(approvedCards, SYNC_HAND_SIZE, new Set(previous?.used), random);
   const game = {
     mode: 'sync', category, hand: questions.map(q => q.id), used: [...usedIds],
     match: (previous?.match ?? 0) + 1, turnIndex: 0, score: 0, streak: 0,
@@ -17,7 +19,7 @@ export function deal(category, players, previous = null, random = Math.random) {
 
 function startRound(game, random, lead) {
   const { category, turnIndex, order, hand } = game;
-  const source = SYNC_CARDS.find(card => card.id === hand[turnIndex]);
+  const source = approvedCards.find(card => card.id === hand[turnIndex]);
   game.screen = 'sync-choose';
   game.picks = {};
   game.card = { prompt: source.prompt, options: source[category] };

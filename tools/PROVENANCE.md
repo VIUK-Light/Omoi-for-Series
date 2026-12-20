@@ -92,3 +92,9 @@ Adultsの`x-inspired`質問は、X上の表現を着想源として再構成し�
 ### 2026-10-17 Couples Deepの追加
 
 ユーザーの依頼でCodex / GPT-6が10組を作成しました。`tools/couples-deep-additions.mjs`の`editorial-couples-deep-001`〜`010`が追加元で、正本701問と従来の公開222問は変更していません。深掘りsidecarの`questionSources`に個別のAI初期案メタデータを保持します。作成元をGrokとは扱いません。
+
+## v3の承認記録（2026-12-20）
+
+ユーザーが `415e2de` 時点のUsの改稿316問と新作64問、心理戦・協力戦の共通カード12枚、Couples Liteの個別の深掘り116問を承認しました。本文・選択肢・生成元は変更していません。Couples Deepの追加質問は従来の承認を維持し、保存用のFamily・Friendsの深掘りは対象外です。
+
+[`series-contracts.mjs`](series-contracts.mjs) に4組のSHA-256を記録しています。Usは各レコードから `reviewStatus` を除いた配列、Couples Liteは主質問の順に並べた `{ id, followUp }` の配列を `JSON.stringify` した結果で照合します。承認の反映やデータ検証によって本番環境が更新されることはありません。

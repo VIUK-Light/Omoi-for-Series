@@ -14,7 +14,7 @@ import { hasValidQuestionSource } from "../shared/content-policy.mjs";
 import { validateDataset } from "./validate-grok-questions.mjs";
 import { textSimilarity } from "./validate-grok-questions.mjs";
 
-import { SERIES_CONTRACTS } from "./series-contracts.mjs";
+import { SERIES_CONTRACTS, matchesApprovedSet } from "./series-contracts.mjs";
 import { seriesFitIssues } from "./series-fit-rules.mjs";
 import { filterQuestions } from "../shared/question-engine.mjs";
 import { hasVerifiedCouplesConsultation } from "./couples-provided-content.mjs";
@@ -121,6 +121,12 @@ for (const audience of Object.keys(expected)) {
   try {
     const followUps = JSON.parse(readFileSync(resolve(root, `shared/followups/${audience}.json`), "utf8"));
     const legacyQuestions = JSON.parse(readFileSync(resolve(root, `shared/questions/${audience}.json`), "utf8"));
+    if (audience === "couples") {
+      if (release?.draftPreview !== false) fail("Couplesの公開時はプレビューを無効にしてください");
+      if (followUps.reviewStatus !== "approved" || followUps.discussionReviewStatus !== "approved") fail("Couplesに未承認の深掘りがあります");
+      const lite = filterQuestions(legacyQuestions, { intensity: "lite" }).map(({ id }) => ({ id, followUp: followUps.questions[id] }));
+      if (!matchesApprovedSet("couplesLite", lite)) fail("Couples Liteの深掘りが承認時の内容と一致しません");
+    }
     const report = validateFollowUpDataset(followUps, legacyQuestions, audience);
     for (const issue of report.issues) if (issue.severity === "error") fail(`${audience}: ${issue.message}`);
   } catch (error) { fail(`${audience}: 深掘り質問データを検証できません: ${error.message}`); }

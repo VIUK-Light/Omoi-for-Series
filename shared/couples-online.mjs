@@ -4,7 +4,7 @@
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
-import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=topics-1';
+import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=live-label-1';
 import { couplesPool, topicFilterButton } from '../couples/topic-filter.mjs';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
@@ -12,7 +12,8 @@ import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=topics-1';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-1';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING, COUPLES_SKIPPABLE_EPISODE } from './question-engine.mjs?v=topics-1';
-import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=heartbeat-2';
+import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
+import { liveApiBase } from './live-api.mjs';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
 const MAX_DEEP_QUESTIONS = 3;
@@ -20,15 +21,11 @@ const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '
 const escapeHtml = escape;
 const quiz = createQuizUI({ escape, send, render });
 
-// Couplesページは静的サーバー(またはhttps)で配信される。2サーバー構成の開発では
-// 同一ホストの8790番(Worker)を、それ以外では同一オリジンを見に行く。Usと同じ規約。
-const apiBase = location.port && location.port !== '8790'
-  ? `${location.protocol}//${location.hostname}:8790`
-  : '';
+const apiBase = liveApiBase();
 
 let app = null;
 let socket = null;
-let session = null; // { roomId, playerId, name, intensity, quizGuideShown? }
+let session = null; // { apiBase, roomId, playerId, seatToken, name, intensity, quizGuideShown? }
 let view = null;
 let questions = []; // 選択対象のプール(app.jsが選択UIで絞り込んだもの)
 let displayCopies = {};
@@ -65,7 +62,7 @@ function header({ canFinish = true } = {}) {
   const playingQuiz = canFinish && view?.screen.startsWith('quiz-');
   const help = playingQuiz ? '<button class="text-button" data-quiz="help" type="button" aria-haspopup="dialog">遊び方</button>' : '';
   const finish = canFinish ? `<button class="text-button" data-action="online-finish" type="button">${playingQuiz ? '終了' : '今日はここまで<span class="finish-suffix">にする</span>'}</button>` : '';
-  return `<header class="site-header"><a class="wordmark" href="../"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span> <span class="brand-live">Live</span></a><span class="header-actions">${help}${finish}</span></header>`;
+  return `<header class="site-header">${couplesWordmark({ live: true })}<span class="header-actions">${help}${finish}</span></header>`;
 }
 function notices() {
   return notice ? `<p class="selection-note" role="status">${escapeHtml(notice)}</p>` : '';
@@ -173,7 +170,7 @@ function waitingScreen(v) {
   const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">ゲームを変更</button>' : '';
   const filter = host && intensity === 'deep' ? topicFilterButton() : '';
   const mode = '<p class="couples-mode">Omoi Live</p>';
-  const options = { action: 'online-finish', label: '退出' };
+  const options = { action: 'online-finish', label: '退出', live: true };
   if (waiting) {
     app.innerHTML = couplesPage('waiting', `
       <p class="couples-wait" role="status">相手の参加を待っています</p>
@@ -219,7 +216,7 @@ function cardMarkup(card, revealed) {
 function partnerConnectionNote(v) {
   const partner = partnerOf(v);
   if (!partner || partner.online) return '';
-  return `<p class="selection-note online-resume-note" role="status">相手は接続を切っています。相手が同じ名前とルームコード（${escape(session.roomId)}）で合流すると、続きから再開できます。</p>`;
+  return `<p class="selection-note online-resume-note" role="status">相手の接続が切れています。相手に、遊んでいたタブで再読み込みしてもらってください。</p>`;
 }
 
 function writingStatusText(v) {
@@ -236,7 +233,7 @@ function writingStatusText(v) {
       : 'あなたの意見は送信済みです。相手の記入を待っています。公開までは送り直せます。';
   }
   if (v.partnerSubmitted) return '相手は送信済みです。あなたが送ると予想の画面へ進みます。';
-  return 'まだ送信していません。ふたりとも送ると、相手の予想を書く画面へ進みます。';
+  return 'まだ送信していません。';
 }
 
 function writingStatusMarkup(v) {
@@ -270,7 +267,7 @@ function predictionStatusText(v) {
       : 'あなたの予想は送信済みです。相手の記入を待っています。公開までは送り直せます。';
   }
   if (v.partnerPredictionSubmitted) return '相手は送信済みです。あなたが送ると公開されます。';
-  return 'まだ送信していません。ふたりとも送ると答えが公開されます。';
+  return 'まだ送信していません。';
 }
 
 function predictionStatusMarkup(v) {
@@ -518,8 +515,13 @@ function saveSession(next) {
   } catch { /* セッションはこのタブのメモリには残る。 */ }
 }
 
-function readSavedSession() {
-  try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+function readSavedSession(roomId) {
+  if (!roomId) return null;
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    if (saved?.apiBase === apiBase && saved.roomId === roomId && saved.playerId && saved.seatToken && typeof saved.name === 'string') return saved;
+  } catch { /* Storage is optional. */ }
+  return null;
 }
 
 function rememberRoomInUrl(roomId) {
@@ -536,19 +538,19 @@ function forgetRoomInUrl() {
 
 async function createOrJoin(code, name, turnstileToken = '') {
   try {
-    const body = code ? { roomId: code, name, turnstileToken }
+    const body = code ? { kind: 'couples', roomId: code, name, turnstileToken }
       : { kind: 'couples', category: intensity, name, turnstileToken };
     const res = await fetch(`${apiBase}/api/room/${code ? 'join' : 'create'}`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
     });
     const data = await res.json().catch(() => ({}));
     const roomId = code || data.roomId;
-    if (!res.ok || !roomId || !data.playerId) {
+    if (!res.ok || !roomId || !data.playerId || !data.seatToken) {
       notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
         : data.error || (code ? '参加に失敗しました。' : 'ルームを作れませんでした。');
       return null;
     }
-    return { roomId, playerId: data.playerId, name: name.trim(), intensity };
+    return { apiBase, roomId, playerId: data.playerId, seatToken: data.seatToken, name: name.trim(), intensity };
   } catch {
     notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
     return null;
@@ -560,6 +562,7 @@ function attachSocket() {
     apiBase,
     roomId: session.roomId,
     playerId: session.playerId,
+    seatToken: session.seatToken,
     onMessage: msg => {
       if (msg.type === 'view') renderView(msg.view, msg.announce);
       else if (msg.type === 'error') { notice = msg.message; render(); }
@@ -743,7 +746,7 @@ function syncSubmitState() {
 
 // オンラインセッションを開始する。code が空ならホストとして部屋を作り、
 // 入力されていればその部屋に参加する。questions/copies/intensity は選択UIの状態。
-export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', quizPreviewed = false, appElement, onStopped, onEnded, turnstileToken = '' }) {
+export async function startCouplesOnline({ code = '', name, questions: pool, copies, selectedIntensity = 'lite', quizPreviewed = false, appElement, onStopped, onEnded, turnstileToken = '' }, saved = readSavedSession(code)) {
   onStop = onStopped ?? null;
   onEnd = onEnded ?? null;
   app = appElement;
@@ -761,7 +764,8 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   clearEndFallback();
   bindInputs();
   shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
-  session = await createOrJoin(code, name, turnstileToken);
+  // A manual return in the original tab uses the same private seat as a reload.
+  session = saved?.name === name.trim() ? saved : await createOrJoin(code, name, turnstileToken);
   if (!session) {
     const err = notice;
     active = false;
@@ -769,19 +773,21 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     onStop?.(err);
     return false;
   }
-  const previous = readSavedSession();
-  const sameSeat = previous?.roomId === session.roomId && previous.playerId === session.playerId;
-  if (sameSeat && ['lite', 'deep', 'quiz'].includes(previous.intensity)) {
-    intensity = previous.intensity;
-    session.intensity = intensity;
-  }
-  if (quizPreviewed || (sameSeat && previous.quizGuideShown)) session.quizGuideShown = true;
+  intensity = session.intensity ?? intensity;
+  if (quizPreviewed) session.quizGuideShown = true;
   saveSession(session);
   rememberRoomInUrl(session.roomId);
-  view = await fetchOnlineView({ apiBase, roomId: session.roomId, playerId: session.playerId });
+  try {
+    view = await fetchOnlineView({ apiBase, roomId: session.roomId, seatToken: session.seatToken });
+  } catch {
+    // A temporary HTTP failure must not discard the only credential for this seat.
+    attachSocket();
+    return true;
+  }
   if (!view) {
+    forgetRoomInUrl();
     stopCouplesOnline();
-    onStop?.('ルームに接続できませんでした。');
+    onStop?.('前のルームに戻れませんでした。新しい部屋を作ってください。', '', true);
     return false;
   }
   adoptDraft(view);
@@ -791,41 +797,12 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   return true;
 }
 
-// 再読み込み時の復帰: 保存済みセッションがあれば同じ座席に戻る。
-export async function resumeCouplesOnline({ questions: pool, copies, selectedIntensity = 'lite', appElement, onStopped, onEnded }) {
-  onStop = onStopped ?? null;
-  onEnd = onEnded ?? null;
-  const saved = readSavedSession();
-  if (!saved?.roomId || !saved?.playerId || saved.roomId !== new URL(location.href).searchParams.get('room')) return false;
-  app = appElement;
-  questions = pool;
-  displayCopies = copies;
-  intensity = saved.intensity ?? selectedIntensity;
-  usedIds = [];
-  lastScreen = null;
-  changingGame = false;
-  notice = '';
-  view = null;
-  active = true;
-  confirmingFinish = false;
-  ending = false;
-  clearEndFallback();
-  session = saved;
-  rememberRoomInUrl(saved.roomId);
-  bindInputs();
-  shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
-  view = await fetchOnlineView({ apiBase, roomId: saved.roomId, playerId: saved.playerId });
-  if (!view) {
-    active = false;
-    session = null;
-    saveSession(null);
-    return false;
-  }
-  adoptDraft(view);
-  if (view.you.host && view.quizSelected) intensity = 'quiz';
-  attachSocket();
-  render();
-  return true;
+// Only a saved credential for this room and API can restore a seat on reload.
+export async function resumeCouplesOnline(options) {
+  const code = new URL(location.href).searchParams.get('room');
+  const saved = readSavedSession(code);
+  if (!saved) return false;
+  return startCouplesOnline({ ...options, code, name: saved.name }, saved);
 }
 
 export function stopCouplesOnline() {

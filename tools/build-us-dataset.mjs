@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { matchesApprovedSet } from './series-contracts.mjs';
 import { assertGameDataset, US_CHOICES } from '../us/deck.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
@@ -43,14 +44,15 @@ export function buildUsDataset() {
         id: `us-${audience}-${String(index + 1).padStart(3, '0')}`,
         audience, category: original.category, level: original.level,
         origin: { series: audience, id: original.id, textSha256: sha256(original.text) },
-        ...edits.get(index + 1), reviewStatus: 'pending',
+        ...edits.get(index + 1),
       });
     });
   }
+  const approved = matchesApprovedSet('adapted', questions);
   const dataset = {
-    schemaVersion: 1, series: 'us', publicationStatus: 'unpublished',
+    schemaVersion: 1, series: 'us', publicationStatus: approved ? 'published' : 'unpublished',
     source: { kind: 'codex', stage: 'editorial-adaptation', generatedAt: contract.generatedAt, basedOnCommit: contract.commit },
-    questions,
+    questions: questions.map(card => ({ ...card, reviewStatus: approved ? 'approved' : 'pending' })),
   };
   assertGameDataset(dataset);
   return dataset;
@@ -58,12 +60,15 @@ export function buildUsDataset() {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const output = resolve(root, 'shared/questions/us.json');
-  const content = `${JSON.stringify(buildUsDataset(), null, 2)}\n`;
+  const data = buildUsDataset();
+  const content = `${JSON.stringify(data, null, 2)}\n`;
   if (process.argv.includes('--check')) {
     if (readFileSync(output, 'utf8').replace(/\r\n/g, '\n') !== content) throw new Error('UsのJSONが改稿記録と一致しません。再生成して差分を確認してください。');
     console.log('PASS: Us 316問 — 改稿記録・原文・生成データが一致');
   } else {
     writeFileSync(output, content);
-    console.log('Us 316問を生成しました。公開・レビュー状態は未承認のままです。');
+    console.log(data.publicationStatus === 'published'
+      ? 'Us 316問を承認記録どおりに再生成しました。'
+      : 'Usの改稿に変更があります。未承認・未公開のデータとして生成しました。');
   }
 }

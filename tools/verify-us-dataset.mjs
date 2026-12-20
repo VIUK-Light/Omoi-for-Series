@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertGameDataset } from '../us/deck.mjs';
-import { US_CONTRACT } from './series-contracts.mjs';
+import { US_CONTRACT, matchesApprovedSet } from './series-contracts.mjs';
 import { SYNC_CARDS, SYNC_HAND_SIZE } from '../shared/us-sync-cards.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
@@ -17,9 +17,10 @@ export function validateUsDataset(data, manifest, originals = { family: read('sh
   const fail = message => issues.push(message);
   try { assertGameDataset(data); } catch (error) { return [error.message]; }
   const release = manifest?.series?.us;
-  if (!release || !['published', 'unpublished'].includes(release.status) || release.questionFile !== 'us.json' || data.publicationStatus !== release.status) fail('Usの公開設定が一致しません。');
-  if (release?.status === 'unpublished' && (release.developmentPreview !== true || release.draftPreview !== true)) fail('Usの開発プレビュー設定を確認してください。');
-  if (release?.status === 'published' && data.questions.some(question => question.reviewStatus !== 'approved')) fail('Usは未承認の改稿データを公開できません。');
+  if (release?.status !== 'published' || release.questionFile !== 'us.json' || data.publicationStatus !== release.status) fail('Usの公開設定が一致しません。');
+  if (release?.developmentPreview !== false || release?.draftPreview !== false) fail('Usの公開時はプレビューを無効にしてください。');
+  if (data.questions.some(question => question.reviewStatus !== 'approved')) fail('Usは未承認の改稿データを公開できません。');
+  if (!matchesApprovedSet('adapted', data.questions)) fail('Usの改稿が承認時の内容と一致しません。');
   if (data.source?.kind !== 'codex' || data.source.stage !== 'editorial-adaptation' || !/^[a-f0-9]{40}$/.test(data.source.basedOnCommit || '')
       || !/^\d{4}-\d{2}-\d{2}$/.test(data.source.generatedAt || '')) fail('Usの改稿元・作成元の記録を確認してください。');
   if (data.questions.length !== US_CONTRACT.adapted) fail(`Usの改稿は${US_CONTRACT.adapted}問必要です（現在${data.questions.length}問）。`);
@@ -53,8 +54,9 @@ export function validateEveryoneDataset(data, manifest, adapted) {
   const issues = [];
   try { assertGameDataset(data); } catch (error) { return [error.message]; }
   const release = manifest?.series?.us;
-  if (release?.status !== data.publicationStatus) issues.push('だれとでもの公開設定が一致しません。');
-  if (release?.status === 'published' && data.questions.some(q => q.reviewStatus !== 'approved')) issues.push('だれとでもの未承認データを公開できません。');
+  if (release?.status !== 'published' || release.status !== data.publicationStatus) issues.push('だれとでもの公開設定が一致しません。');
+  if (data.questions.some(q => q.reviewStatus !== 'approved')) issues.push('だれとでもの未承認データを公開できません。');
+  if (!matchesApprovedSet('everyone', data.questions)) issues.push('だれとでもが承認時の内容と一致しません。');
   if (data.source?.kind !== 'codex' || data.source.stage !== 'ai-initial-draft'
       || !/^\d{4}-\d{2}-\d{2}$/.test(data.source.generatedAt || '')) issues.push('だれとでもの作成記録を確認してください。');
   if (data.questions.length !== US_CONTRACT.everyone || adapted.questions.length + data.questions.length !== US_CONTRACT.total) {
@@ -86,9 +88,10 @@ export function validateUsGames(manifest, cards = SYNC_CARDS) {
     && items.every(value => typeof value === 'string' && normalize(value))
     && new Set(items.map(normalize)).size === count;
   if (cards.some(card => !['pending', 'approved'].includes(card.reviewStatus))) issues.push('カードにレビュー状態が必要です。');
-  if (manifest?.series?.us?.status === 'published' && cards.some(card => card.reviewStatus !== 'approved')) {
+  if (manifest?.series?.us?.status !== 'published' || cards.some(card => card.reviewStatus !== 'approved')) {
     issues.push('未承認のカードを公開できません。');
   }
+  if (!matchesApprovedSet('sync', cards)) issues.push('心理戦・協力戦のカードが承認時の内容と一致しません。');
   if (SYNC_HAND_SIZE !== 5 || ['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 12))
       || cards.some(card => !distinct(card.solo, 3) || !distinct(card.split, 2))) {
     issues.push('12枚それぞれに、ひとりじめの3候補とぴったり半分の2候補が必要です。');

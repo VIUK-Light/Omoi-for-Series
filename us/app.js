@@ -1,17 +1,17 @@
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
-import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=us-fit-2';
+import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { createUsOnlineController } from './us-online.mjs?v=live-room-3';
+import { createUsOnlineController } from './us-online.mjs?v=live-auth-1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
 import { tabState } from '../shared/tab-state.mjs';
-import { isSyncGame } from '../shared/us-sync-round.mjs';
+import { isSyncGame } from '../shared/us-sync-round.mjs?v=approved-1';
 import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=us-menu-2';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=live-room-3';
+import { createTogetherCards } from './play-together.mjs?v=live-auth-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');

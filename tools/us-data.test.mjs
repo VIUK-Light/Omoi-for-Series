@@ -12,6 +12,8 @@ const manifest = read('shared/series-manifest.json');
 
 test('all 316 individual game adaptations reproduce exactly from the preserved source and editorial records', () => {
   assert.deepEqual(buildUsDataset(), data);
+  assert.equal(data.publicationStatus, 'published');
+  assert.ok(data.questions.every(card => card.reviewStatus === 'approved'));
   assert.deepEqual(validateUsDataset(data, manifest), []);
   assert.equal(data.questions.filter(card => card.audience === 'family').length, 166);
   assert.equal(data.questions.filter(card => card.audience === 'friends').length, 150);
@@ -62,6 +64,18 @@ test('publishing cannot include pending adaptations', () => {
   assert.equal(playableCards(published, publishedManifest.series.us).cards.length, 0);
 });
 
+test('the release gate rejects both preview flags and changed content marked as approved', () => {
+  for (const flag of ['developmentPreview', 'draftPreview']) {
+    const changed = structuredClone(manifest);
+    changed.series.us[flag] = true;
+    assert.ok(validateUsDataset(data, changed).some(issue => issue.includes('プレビュー')));
+    assert.equal(playableCards({ ...draft, publicationStatus: 'published' }, changed.series.us).cards.length, 0);
+  }
+  const edited = structuredClone(data);
+  edited.questions[0].condition += '変更';
+  assert.ok(validateUsDataset(edited, manifest).some(issue => issue.includes('承認時')));
+});
+
 test('drifted origins, lost cards and malformed or repeated options are detected', () => {
   for (const alter of [
     value => { value.questions.pop(); },
@@ -91,15 +105,16 @@ test('retired routes keep explicit matching Us links without loading the old que
 
 test('the prize and split sets are complete and cannot be released while pending', () => {
   assert.deepEqual(validateUsGames(manifest), []);
-  assert.ok(SYNC_CARDS.every(card => card.reviewStatus === 'pending'));
-  const approved = structuredClone(manifest);
-  approved.series.us.status = 'published';
-  assert.ok(validateUsGames(approved).some(message => message.includes('未承認')));
+  assert.ok(SYNC_CARDS.every(card => card.reviewStatus === 'approved'));
+  const pending = structuredClone(SYNC_CARDS);
+  pending[0].reviewStatus = 'pending';
+  assert.ok(validateUsGames(manifest, pending).some(message => message.includes('未承認')));
   assert.ok(validateUsGames(manifest, SYNC_CARDS.slice(1)).length);
   for (const mutate of [
     card => { card.solo[1] = card.solo[0]; },
     card => { card.split.pop(); },
     card => { card.prompt = ''; },
+    card => { card.prompt += '変更'; },
     card => { card.reviewStatus = 'invalid'; },
   ]) {
     const cards = structuredClone(SYNC_CARDS);

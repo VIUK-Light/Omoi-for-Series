@@ -5,13 +5,14 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=live-room-3';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=live-auth-1';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
 import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
-import { DECK_LABELS } from './deck.mjs?v=us-fit-2';
+import { DECK_LABELS } from './deck.mjs?v=live-auth-1';
 import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
-import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=heartbeat-2';
+import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
+import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs';
 import { mountRoomInvite } from '../shared/room-invite.mjs';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 
@@ -19,19 +20,6 @@ const SESSION_KEY = 'omoi-for-us:online:v1';
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 const mic = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6"/></svg>';
 const checkSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5L20 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-
-// Two-server development (static files + `npm run dev`) points the page at
-// the Worker origin; ?api=<url> or ?api=auto can set it explicitly. Without a
-// parameter, a page served on any other port (the static preview server) talks
-// to the Worker on the same host's 8790, while the Worker itself and a
-// same-origin deployment stay on relative paths.
-function resolveApiBase() {
-  const apiParam = new URLSearchParams(location.search).get('api');
-  if (apiParam) {
-    return apiParam === 'auto' ? `${location.protocol}//${location.hostname}:8790` : apiParam.replace(/\/$/, '');
-  }
-  return location.port && location.port !== '8790' ? `${location.protocol}//${location.hostname}:8790` : '';
-}
 
 export function createUsOnlineController({
   app,
@@ -42,7 +30,7 @@ export function createUsOnlineController({
   howtoHref = 'howto.html',
   backHref = '../us/',
 }) {
-  const API_BASE = resolveApiBase();
+  const API_BASE = liveApiBase({ allowOverride: true });
   const VOICE_URL = key => `${API_BASE}/api/voice/${key.split('/').map(encodeURIComponent).join('/')}`;
 
   let cfg = { maxPlayers: 6, voiceMaxSeconds: 30, voiceAvailable: false };
@@ -50,7 +38,7 @@ export function createUsOnlineController({
   let active = false;
   let liveAction = null; // null | 'create' | 'join'
   let notice = '';
-  let session = null; // { roomId, playerId, name }
+  let session = null; // { apiBase, roomId, playerId, seatToken, name }
   let view = null;
   let socket = null;
   let connectionLost = false;
@@ -149,8 +137,9 @@ export function createUsOnlineController({
           cfg = { ...cfg, ...data };
           if (active && view?.screen === 'lobby') render();
         }
+        return data;
       })
-      .catch(() => { /* Fall back to default config until room API is called. */ });
+      .catch(() => null);
     return configPromise;
   }
 
@@ -159,21 +148,23 @@ export function createUsOnlineController({
   async function mountTurnstileForUs(action) {
     const btn = app.querySelector(`button[data-action="${action}"]`);
     if (!btn || turnstileToken || submitting) return;
-    await ensureConfig();
+    const config = await ensureConfig();
     if (!btn.isConnected) return;
     const slot = app.querySelector('.turnstile-slot');
-    if (cfg.turnstileEnabled === false) {
-      btn.disabled = false;
-      slot?.closest('fieldset')?.remove();
-      return;
-    }
-    const failed = () => {
+    const failed = (message = '参加の確認を読み込めませんでした。') => {
       if (!slot.isConnected || submitting) return;
       configPromise = null;
       turnstileToken = '';
       btn.disabled = true;
-      slot.outerHTML = '<p role="alert">参加の確認を読み込めませんでした。</p><button class="us-text-button" data-action="retry-check" type="button">もう一度試す</button>';
+      slot.outerHTML = `<p role="alert">${escape(message)}</p><button class="us-text-button" data-action="retry-check" type="button">もう一度試す</button>`;
     };
+    const issue = checkLiveProtocol(config);
+    if (issue) return failed(issue);
+    if (cfg.turnstileEnabled === false) {
+      btn.disabled = false;
+      slot.closest('fieldset')?.remove();
+      return;
+    }
     try {
       if (cfg.turnstileEnabled !== true || !cfg.turnstileSiteKey) return failed();
       await ensureScript();
@@ -480,6 +471,7 @@ export function createUsOnlineController({
       apiBase: API_BASE,
       roomId: session.roomId,
       playerId: session.playerId,
+      seatToken: session.seatToken,
       onMessage: msg => {
         if (msg.type === 'view') renderView(msg.view, msg.announce);
         else if (msg.type === 'announce') announcement.textContent = msg.message;
@@ -496,7 +488,7 @@ export function createUsOnlineController({
   }
 
   async function fetchView() {
-    return fetchOnlineView({ apiBase: API_BASE, roomId: session.roomId, playerId: session.playerId });
+    return fetchOnlineView({ apiBase: API_BASE, roomId: session.roomId, seatToken: session.seatToken });
   }
 
   // --- Room lifecycle -------------------------------------------------------
@@ -510,12 +502,12 @@ export function createUsOnlineController({
   }
 
   async function enterRoom(code = '') {
-    if (submitting || (cfg.turnstileEnabled !== false && !turnstileToken)) return;
+    if (submitting || checkLiveProtocol(cfg) || (cfg.turnstileEnabled !== false && !turnstileToken)) return;
     submitting = true;
     const button = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]');
     button.disabled = true;
     const name = joinName.trim();
-    const body = code ? { roomId: code, name, turnstileToken } : { category: null, name, turnstileToken };
+    const body = code ? { kind: 'us', roomId: code, name, turnstileToken } : { kind: 'us', category: null, name, turnstileToken };
     let data;
     try {
       // The creator's seat is reserved by create. A Turnstile token is single-use.
@@ -523,7 +515,7 @@ export function createUsOnlineController({
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
       });
       data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.playerId || !(code || data.roomId)) {
+      if (!res.ok || !data.playerId || !data.seatToken || !(code || data.roomId)) {
         notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
           : data.error || (code ? '参加に失敗しました。' : 'ルームを作れませんでした。');
         data = null;
@@ -537,7 +529,7 @@ export function createUsOnlineController({
     }
     if (!data) { render(); return; }
     const roomId = code || data.roomId;
-    saveSession({ roomId, playerId: data.playerId, name });
+    saveSession({ apiBase: API_BASE, roomId, playerId: data.playerId, seatToken: data.seatToken, name });
     lastScreen = null;
     const url = new URL(location.href);
     url.searchParams.set('room', roomId);
@@ -638,12 +630,12 @@ export function createUsOnlineController({
     const draft = guessDraft;
     const form = new FormData();
     form.append('roomId', session.roomId);
-    form.append('playerId', session.playerId);
     form.append('audio', new File([blob], 'reason.webm', { type: blob.type || 'audio/webm' }));
     draft.uploading = true;
     render();
     try {
-      const res = await fetch(`${API_BASE}/api/voice/upload`, { method: 'POST', body: form });
+      const headers = { Authorization: `Bearer ${session.seatToken}` };
+      const res = await fetch(`${API_BASE}/api/voice/upload`, { method: 'POST', headers, body: form });
       const data = await res.json();
       if (draft !== guessDraft) return;
       if (res.ok && data.key) draft.voice = data.key;
@@ -831,10 +823,19 @@ export function createUsOnlineController({
     async tryResume() {
       let saved = null;
       try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { /* No saved session. */ }
-      if (!saved?.roomId || !saved?.playerId || saved.roomId !== joinCode) return false;
+      if (!saved?.roomId || !saved.playerId || !saved.seatToken || saved.apiBase !== API_BASE || saved.roomId !== joinCode) return false;
       ensureConfig();
       session = saved;
-      const initialView = await fetchView();
+      let initialView;
+      try {
+        initialView = await fetchView();
+      } catch {
+        // A temporary HTTP failure can still recover over the authenticated socket.
+        active = true;
+        render();
+        connect();
+        return true;
+      }
       if (initialView) {
         active = true;
         joinName = initialView.you?.name || saved.name || '';

@@ -4,7 +4,7 @@
     "couples": {
       "status": "published",
       "questionFile": "couples.json",
-      "draftPreview": true,
+      "draftPreview": false,
       "followUpFile": "couples.json"
     },
     "family": {
@@ -32,10 +32,10 @@
       "draftPreview": false
     },
     "us": {
-      "status": "unpublished",
+      "status": "published",
       "questionFile": "us.json",
-      "developmentPreview": true,
-      "draftPreview": true
+      "developmentPreview": false,
+      "draftPreview": false
     }
   }
 }
