@@ -44,11 +44,20 @@ function letter(text, v, reviewing) {
     ${primary('answer-letter', reviewing ? labels.revealed : labels[v.screen])}`;
 }
 
-function stances(label, group, selected) {
-  return `<fieldset class="consultation-stances"><legend>${escape(label)}</legend>
-    ${['賛成', '反対'].map(value => `<label>
-      <input type="radio" name="stance" data-stance="${group}" value="${value}" ${value === selected ? 'checked' : ''}>
-      <span>${value}</span>
+// Keep the values used by existing rooms and saved rounds.
+const stanceLabels = new Map([['賛成', 'そう思う'], ['反対', 'そう思わない']]);
+
+export function stanceMarkup(value) {
+  const label = stanceLabels.get(value);
+  return label ? `<span class="consultation-stance">「${label}」</span>` : '';
+}
+
+function stances(selected, partner) {
+  const legend = partner ? `<legend>${escape(partner)}はどっちだと思う？</legend>` : '<legend class="us-sr-only">あなたの答え</legend>';
+  return `<fieldset class="consultation-stances">${legend}
+    ${[...stanceLabels].map(([value, title]) => `<label>
+      <input type="radio" name="stance" data-stance="${partner ? '相手の立場' : '自分の立場'}" value="${value}" ${value === selected ? 'checked' : ''}>
+      <span>${title}</span>
     </label>`).join('')}
   </fieldset>`;
 }
@@ -60,26 +69,44 @@ function input(id, label, value) {
   </div>`;
 }
 
-function reply(mine, name, text, stance, prediction) {
-  const predicted = prediction?.stancePrediction;
-  const guess = predicted
-    ? `<p class="consultation-guess">${mine ? escape(prediction.name) + 'さん' : 'あなた'}の予想${predicted === stance ? 'も' : 'は'}「${escape(predicted)}」</p>`
-    : '';
+function reply(mine, name, text, stance) {
   return `<section class="consultation-reply">
-    <h2>${mine ? 'あなた' : escape(name) + 'さん'}${stance ? `<span>${escape(stance)}</span>` : ''}</h2>
-    <p class="couples-entry-text">${escape(text)}</p>${guess}
+    <h2>${mine ? 'あなた' : escape(name) + 'さん'}${stanceMarkup(stance)}</h2>
+    <p class="couples-entry-text">${escape(text)}</p>
   </section>`;
+}
+
+function predictionResult(predictions, [mine, theirs]) {
+  if (!mine || !theirs) return '';
+  const myGuess = predictions?.find(p => p.playerId === mine.playerId)?.stancePrediction;
+  const theirGuess = predictions?.find(p => p.playerId === theirs.playerId)?.stancePrediction;
+  if (!myGuess || !theirGuess) return '';
+  const partner = escape(theirs.name) + 'さん';
+  const iGuessed = myGuess === theirs.stance;
+  const theyGuessed = theirGuess === mine.stance;
+  let result;
+  if (iGuessed && theyGuessed) result = 'ふたりとも、相手の答えを当てました';
+  else if (iGuessed) result = 'あなたの予想が当たりました';
+  else if (theyGuessed) result = `${partner}の予想が当たりました`;
+  else result = 'ふたりとも、相手の答えは予想と違いました';
+  return `<details class="consultation-predictions">
+    <summary>${result}</summary>
+    <dl>
+      <dt>あなたの予想</dt><dd>${partner}は${stanceMarkup(myGuess)}</dd>
+      <dt>${partner}の予想</dt><dd>あなたは${stanceMarkup(theirGuess)}</dd>
+    </dl>
+  </details>`;
 }
 
 function replies(v, followUp = false) {
   const rows = followUp ? v.deepAnswers : v.entries;
   const ordered = [...(rows ?? [])].sort((a, b) => Number(b.playerId === v.you.id) - Number(a.playerId === v.you.id));
-  const answers = ordered.map(row => {
-    const mine = row.playerId === v.you.id;
-    const prediction = followUp ? null : v.predictions?.find(item => item.playerId !== row.playerId);
-    return reply(mine, row.name, followUp ? row.answer : row.thought, row.stance, prediction);
-  }).join('');
-  return `<section aria-label="${followUp ? 'ふたりの答え' : 'ふたりの考え'}" class="consultation-replies">${answers}</section>`;
+  const answers = ordered.map(row =>
+    reply(row.playerId === v.you.id, row.name, followUp ? row.answer : row.thought, row.stance)
+  ).join('');
+  return `<section aria-label="${followUp ? 'ふたりの答え' : 'ふたりの考え'}" class="consultation-replies">
+    ${answers}${followUp ? '' : predictionResult(v.predictions, ordered)}
+  </section>`;
 }
 
 // Also used to refresh only the status when a partner sends during IME input.
@@ -111,15 +138,18 @@ function prediction(v, draft, editing) {
     return `${own}<div class="consultation-wait" role="status">
       <img class="couples-art" src="../shared/art/couples-cups.webp" alt="">
       <p>${escape(partner)}が予想中です</p>
-      <p>あなたの予想は「${escape(v.ownPrediction.stancePrediction)}」</p>
+      <p>${escape(partner)}の答えを${stanceMarkup(v.ownPrediction.stancePrediction)}と予想しました</p>
     </div>${link('edit-prediction', '予想を変更する')}`;
   }
-  return own + stances(partner + 'はどっちだと思う？', '相手の立場', draft.stancePrediction)
+  return own + stances(draft.stancePrediction, partner)
     + submit(v, draft, 'submit-prediction', '予想', v.ownPrediction, 'prediction');
 }
 
 function nextAction(v, prompts, followUp) {
-  if (!v.you.host) return '<p class="selection-note">ホストが次へ進みます。</p>';
+  if (!v.you.host) {
+    const host = v.partnerName ? escape(v.partnerName) + 'さん' : 'ホスト';
+    return `<p class="selection-note consultation-next">${host}が次へ進むのを待っています</p>`;
+  }
   if (!followUp && prompts.length) {
     return primary('start-deep', 'さらに話す', `data-total="${prompts.length}"`) + link('next', '次の相談へ');
   }
@@ -139,7 +169,7 @@ export function consultationMarkup(v, draft, panel, text, prompts) {
     return header + replies(v) + primary('return-to-discussion', v.screen === 'deep-writing' ? '回答に戻る' : 'ふたりの答えに戻る');
   }
   if (v.screen === 'writing') {
-    return header + stances('あなたの立場', '自分の立場', draft.stance)
+    return header + stances(draft.stance)
       + input('couples-thought', 'あなたの意見', draft.thought)
       + submit(v, draft, 'submit-entry', '意見', v.ownEntry, 'writing');
   }
