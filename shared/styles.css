@@ -404,9 +404,12 @@ html:has(.series-guide[open]) { overflow: hidden; }
 .online-reason-label { color: #625c54; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 0; }
 .online-reason textarea { background: #fff; border: 1px solid var(--line); border-radius: 8px; color: #272622; font-size: 16px; line-height: 1.6; min-height: 84px; padding: 10px 12px; resize: vertical; width: 100%; }
 .online-reason textarea:focus { border-color: #2947ef; outline: none; }
-.couples-form-block { margin-top: 16px; }
+.couples-form-block { display: grid; gap: 12px; margin-top: 16px; }
+.couples-form-block .online-reason-label { line-height: 1.5; }
+.couples-form-block .choice-card { min-height: 60px; padding: 12px 16px; }
+.couples-form-block .choice-mark { top: 50%; transform: translateY(-50%); }
 body[data-audience="couples"] .online-reason { gap: 10px; }
-.couples-form-block > .online-reason-label, .online-own-note > .online-reason-label { margin-bottom: 8px; }
+.online-own-note > .online-reason-label { margin-bottom: 8px; }
 .couples-compare { display: grid; gap: 10px; list-style: none; margin: 10px 0 0; padding: 0; text-align: left; }
 .couples-compare li { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
 .couples-compare strong { display: block; font-size: 15px; margin-bottom: 4px; }
