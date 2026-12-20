@@ -1,84 +1,86 @@
-// Start node e2e/static-server.mjs, then run node tools/render-og.mjs.
+// Run node tools/render-og.mjs after installing Playwright Chromium.
+// All artwork and type come from the site. No running game or server needed.
 import { chromium } from '@playwright/test';
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const font = await readFile(new URL('us/fonts/omoi-us-ui-bold.woff2', root), 'base64');
-const pages = [
-  ['couples', 'Couples', '#c13b50', '#ffeded'],
-  ['us', 'Us', '#2947ef', '#edf1ff'],
-  ['adults', 'Adults', '#8056b0', '#f4edff'],
-  ['self-care', 'Self-Care', '#177a62', '#e3f5eb'],
+const themes = {
+  couples: ['Couples', '#bf3e52', 'heart'],
+  us: ['Us', '#2947ef', 'chats'],
+  adults: ['Adults', '#7850a0', 'moon-stars'],
+  'self-care': ['Self-Care', '#177a62', 'plant'],
+};
+const cards = [
+  ['couples', 'couples', '次に会ったら<br>何したい？', 94, 'shared/art/couples-cups.webp'],
+  ['us', 'us', 'かぶったら0点。<br>どれにする？', 88, 'us/art/solo.svg'],
+  ['adults', 'adults', '人前でのキス、<br>どこまでなら平気？', 72, 'shared/art/adults-deep.svg'],
+  ['self-care', 'self-care', '予定のない<br>半日ができたら、<br>どう過ごしたい？', 76, 'shared/art/self-care-deep.svg'],
+  ['online', 'us', 'みんな、<br>なんて答える？', 90, 'us/art/predict.svg'],
+  ['couples-invite', 'couples', '一緒に<br>遊ばない？', 96, 'shared/art/couples-letter.webp'],
+  ['us-invite', 'us', '部屋で<br>待ってるよ', 96, 'us/art/split.svg'],
 ];
+const lineup = ['shared/art/couples-lite.svg', 'us/art/predict.svg', 'shared/art/adults-deep.svg', 'shared/art/self-care-deep.svg'];
 
-async function capture(browser, series) {
-  const page = await browser.newPage({
-    viewport: { width: 390, height: 650 }, deviceScaleFactor: 2,
-    reducedMotion: 'reduce', colorScheme: 'light',
-  });
-  await page.route('https://**/*', route => route.abort());
-  // Keep the same first card as the question layout tests.
-  await page.addInitScript(() => { Math.random = () => 0.99999; });
-  await page.goto(`http://127.0.0.1:4174/${series}/`);
-  if (series === 'us') {
-    await page.waitForSelector('.us-game-list');
-  } else if (series === 'adults') {
-    await page.waitForSelector('[data-action="choose-offline"]');
-  } else {
-    if (series === 'couples') await page.click('[data-action="choose-offline"]');
-    await page.click('[data-intensity="lite"]');
-    await page.click('[data-style="deep-dive"]');
-    await page.click('[data-action="start"]');
-    await page.waitForSelector('#main-question');
-  }
-  const shot = await page.screenshot({ animations: 'disabled' });
-  const card = series === 'couples'
-    ? await page.locator('.question-card-front').screenshot({
-      animations: 'disabled',
-      style: '.card-stage::before, .card-stage::after { display: none } .question-card-face { box-shadow: none }',
-    })
-    : null;
-  await page.close();
-  return { screen: shot.toString('base64'), card: card?.toString('base64') };
+async function artwork(path) {
+  const type = path.endsWith('.svg') ? 'svg+xml' : 'webp';
+  const data = await readFile(new URL(path, root), 'base64');
+  return `<img src="data:image/${type};base64,${data}">`;
 }
+
+const style = `
+  @font-face { font-family: Omoi; src: url(data:font/woff2;base64,${font}); font-weight: 700; }
+  body { margin: 0; display: grid; place-items: center; height: 100vh;
+    background: var(--accent); color: #272622; font: 700 45px/1.2 Omoi, sans-serif; }
+  main { box-sizing: border-box; width: calc(100vw - 40px); height: calc(100vh - 40px);
+    border-radius: 31px; background: white; display: flex; align-items: center; position: relative; }
+  header { letter-spacing: -.035em; display: flex; align-items: center; gap: 18px; }
+  header svg { color: var(--accent); width: 58px; }
+  span { color: var(--accent); }
+  h1 { margin: 46px 0 0; letter-spacing: -.045em; line-height: 1.38; }
+  section { margin-left: 68px; }
+  main > img { position: absolute; right: 38px; width: 438px; max-height: 401px; object-fit: contain; }
+  main > img[src^="data:image/webp"] { right: 68px; width: 390px; }
+  .series { justify-content: center; flex-direction: column; }
+  .series h1 { font-size: 111px; margin: 22px 0 24px; }
+  .series img { width: 217px; }
+  .series div { display: flex; gap: 12px; }
+  .github h1 { margin: 0; }
+  .github p { font-size: 44px; margin: 0 0 45px; }
+`;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
-  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-  const couples = await capture(browser, 'couples');
-  // The series preview features one example card, without the app navigation.
-  await page.setContent(`<!doctype html><html lang="ja"><style>
-    @font-face { font-family: Us; src: url("data:font/woff2;base64,${font}"); font-weight: 700; }
-    body { margin: 0; display: flex; align-items: center; justify-content: space-between;
-      padding: 0 80px; height: 630px; background: white; color: #222; font: 700 43px Us, sans-serif; }
-    main { letter-spacing: -.025em; }
-    h1 { font-size: 77px; letter-spacing: -.045em; line-height: 1.38; margin: 38px 0 0 -.04em; }
-    img { width: 366px; }
-  </style>
-  <main>Omoi for Series<h1>今日は何話す？</h1></main>
-  <img src="data:image/png;base64,${couples.card}"></html>`);
-  await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
-  await writeFile(new URL('shared/og/series.png', root), await page.screenshot());
+  const page = await browser.newPage({ colorScheme: 'light' });
+  async function render(file, accent, body, width = 1200, height = 630) {
+    await page.setViewportSize({ width, height });
+    await page.setContent(`<!doctype html><html lang="ja"><style>${style}</style>
+      <body style="--accent:${accent}">${body}</body></html>`);
+    await page.evaluate(async () => {
+      await Promise.all([...document.images].map(img => img.decode()));
+      await document.fonts.ready;
+    });
+    await page.screenshot({ path: fileURLToPath(new URL(file, root)) });
+  }
 
-  for (const [file, name, accent, paper] of pages) {
-    const { screen } = file === 'couples' ? couples : await capture(browser, file);
-    await page.setContent(`<!doctype html><html lang="ja"><style>
-      @font-face { font-family: Us; src: url("data:font/woff2;base64,${font}"); font-weight: 700; }
-      body { margin: 0; background: ${paper}; color: #272622; font: 700 43px Us, sans-serif; }
-      main { position: absolute; left: 77px; top: 145px; }
-      span { color: ${accent}; }
-      h1 { font-size: 78px; letter-spacing: -.045em; line-height: 1.42; margin: 46px 0 0; }
-      svg { color: ${accent}; width: 358px; display: block; margin: -4px 0 0 5px; }
-      img { position: absolute; width: 338px; right: 100px; top: 33px; border-radius: 31px;
-        transform: rotate(3deg); box-shadow: 0 18px 45px #41261726, 0 0 0 1px #4227270d; }
-    </style>
-    <main>Omoi for <span>${name}</span>
-      <h1>普段話さないこと<br>話さない？</h1>
-      <svg viewBox="0 0 360 25"><path d="M6 19 Q139 -1 354 11" stroke="currentColor" stroke-width="9" fill="none" stroke-linecap="round"/></svg>
-    </main>
-    <img src="data:image/png;base64,${screen}"></html>`);
-    await page.evaluate(() => Promise.all([document.fonts.ready, document.images[0].decode()]));
-    await writeFile(new URL(`shared/og/${file}.png`, root), await page.screenshot());
+  const mascots = (await Promise.all(lineup.map(artwork))).join('');
+  await render('shared/og/series.png', '#e87835', `
+    <main class="series"><header>Omoi for Series</header>
+      <h1>今日、何話す？</h1><div>${mascots}</div></main>`);
+  await render('.github/social-preview.png', '#e87835', `
+    <main class="series github"><h1>Omoi for Series</h1>
+      <p>スマホで遊べる質問カードと会話ゲーム</p><div>${mascots}</div></main>`, 1280, 640);
+
+  for (const [file, theme, question, size, art] of cards) {
+    const [name, color, symbol] = themes[theme];
+    const icon = await readFile(new URL(`shared/icons/${symbol}-duotone.svg`, root), 'utf8');
+    const live = file.endsWith('-invite') || file === 'online';
+    await render(`shared/og/${file}.png`, color, `
+      <main><section>
+        <header>${icon}<div>Omoi for <span>${name}</span>${live ? ' Live' : ''}</div></header>
+        <h1 style="font-size:${size}px">${question}</h1>
+      </section>${await artwork(art)}</main>`);
   }
 } finally {
   await browser.close();

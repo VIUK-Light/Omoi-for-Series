@@ -1,8 +1,8 @@
 # Omoi for Series
 
-**ふたりで話す、みんなで遊ぶ、ひとりで振り返る。**
+スマホ1台で遊べる質問カードと会話ゲームです。下の表からシリーズを選ぶと、ブラウザでそのまま始められます。
 
-Omoi for Series は、ブラウザで楽しめる会話ゲームと質問カードを集めたサイトです。4つのシリーズはどれもスマホ1台で始められます。Couples と Us では、各自の端末で同じ部屋に参加する「Omoi Live」も選べます。
+離れた場所にいる人と遊ぶときは、Couples か Us で「Omoi Live」を選んで招待リンクを送ってください。
 
 **[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [利用規約](https://omoi-for.viuk-light.org/terms.html) · [画面例](design-qa.md)
 
@@ -55,7 +55,7 @@ Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意�
 ## Omoi Live の始め方
 
 1. Couples ではゲームを選んでから、Us では最初の画面で「Omoi Live」を選びます。「ふたりクイズ」は直接、部屋の作成画面に進みます。ホストは名前を入力して「部屋を作る」を押します。
-2. 待機画面の「招待リンクを共有」でリンクを送るか、6文字のルームコードを伝えます。参加する人はリンクを開くか、コードを入力して合流します。
+2. 待機画面で「招待リンクを共有」を押してリンクを送ります。受け取った人は、リンクを開いて名前を入れ、「合流する」を押します。6文字のルームコードを直接伝えても参加できます。
 3. メンバーがそろったら始めます。Us ではホストが待機画面でゲームを選びます。[Us のルーム画面](https://omoi-for.viuk-light.org/online/)からも参加できます。
 
 **接続が切れたら、遊んでいたタブで再読み込みしてください。** 席を復元するキーはそのタブに保存されます。名前とコードだけでは、別の端末から元の席に戻れません。Us では、戻れない人がいるときにホストが「残った人で続ける」を選べます。
@@ -105,6 +105,7 @@ npm run test:e2e
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
 - Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[ほかの2ゲームで共用する12枚](shared/us-sync-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
+- リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
 - 旧 Family・Friends の原文と深掘りは保存しています。[移行前のタグ](https://github.com/VIUK-Light/Omoi-for-Series/tree/archive/family-friends-before-us-v3) · [旧データの管理手順](docs/legacy-data-maintenance.md) · [出典と承認の履歴](tools/PROVENANCE.md)
 
 ## 公開構成
