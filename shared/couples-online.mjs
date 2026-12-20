@@ -213,7 +213,7 @@ function cardMarkup(card, revealed) {
 function partnerConnectionNote(v) {
   const partner = partnerOf(v);
   if (!partner || partner.online) return '';
-  return '<p class="selection-note online-resume-note" role="status">相手は接続を切っています。相手が同じ名前とルームコードで合流すると、続きから再開できます。</p>';
+  return `<p class="selection-note online-resume-note" role="status">相手は接続を切っています。相手が同じ名前とルームコード（${escape(session.roomId)}）で合流すると、続きから再開できます。</p>`;
 }
 
 function writingStatusText(v) {
@@ -246,7 +246,7 @@ function writingScreen(v) {
   const stance = deep
     ? `<div class="couples-form-block"><p class="online-reason-label">この事案に賛成？反対？</p>${stanceButtons('自分の立場', draft.stance)}</div>`
     : '';
-  shell(`<p class="progress" aria-label="オンラインセッション">オンライン<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, false)}
+  shell(`${cardMarkup(card, false)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>${stance}
     <div class="online-reason"><p class="online-reason-label">あなたの意見</p><textarea id="couples-thought" maxlength="200" placeholder="${deep ? 'この事案を、あなたはどう考える？' : 'この問いについて、あなたはどう思っている？'}">${escape(draft.thought)}</textarea></div>
     <div class="selection-actions"><button class="primary-button${v.ownEntry ? ' is-sent' : ''}" data-action="online-submit-entry" type="button">${v.ownEntry ? '意見を送り直す' : '意見を送る'}</button></div>
@@ -291,7 +291,7 @@ function predictingScreen(v) {
   const fields = deep
     ? `<div class="couples-form-block"><p class="online-reason-label">相手の立場の予想</p>${stanceButtons('相手の立場', draft.stancePrediction)}</div>`
     : `<div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
-  shell(`<p class="progress" aria-label="オンラインセッション">相手の予想<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, false)}
+  shell(`${cardMarkup(card, false)}
     <p class="selection-note">ふたりの意見がそろいました。${deep ? '相手の立場を' : '相手の考えを'}予想してみましょう。意見は公開まで隠れています。</p>
     ${own}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}
@@ -316,11 +316,10 @@ function revealedScreen(v) {
       ? `<button class="primary-button" data-action="online-start-deep" data-total="${prompts.length}" type="button">深い問いへ</button>`
       : '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>'
     : `<p class="selection-note">${hasDeep ? 'ホストが深い問いへ進みます。' : 'ホストが次を選びます。'}</p>`;
-  shell(`<p class="progress" aria-label="オンラインセッション">ふたりの答え<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>${cardMarkup(card, true)}
+  shell(`${cardMarkup(card, true)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>
     <section class="us-discoveries" aria-labelledby="couples-thoughts-title"><h2 id="couples-thoughts-title">ふたりの考え</h2><ul class="couples-compare">${rows}</ul></section>
     <section class="us-discoveries" aria-labelledby="couples-predictions-title"><h2 id="couples-predictions-title">お互いの予想</h2><ul class="couples-compare">${predictions}</ul></section>
-    ${hasDeep ? `<p class="selection-note">このあと、深い問いを${prompts.length}問話します。</p>` : ''}
     <div class="selection-actions">${actions}</div>
     ${v.you.host && !hasDeep ? '<div class="selection-subactions"><button class="text-button" data-action="online-change-type" type="button">問いの種類を変えて選ぶ</button></div>' : ''}`);
   app.querySelector('#question-card')?.focus?.({ preventScroll: true });
@@ -354,10 +353,7 @@ function deepWritingScreen(v) {
   const card = cardById(v.questionId);
   const prompts = deepPromptsFor(card);
   const prompt = prompts[v.deepIndex] ?? '';
-  const total = v.deepTotal || prompts.length;
-  shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
-    <section class="online-deep" aria-labelledby="deep-question">
-      <p class="online-reason-label">深い問い</p>
+  shell(`<section class="online-deep" aria-labelledby="deep-question">
       <h1 id="deep-question" class="deep-question-text" tabindex="-1">${discussionQuestionMarkup(prompt)}</h1>
       <div class="online-reason"><p class="online-reason-label">あなたの答え</p><textarea id="couples-deep" maxlength="200" placeholder="この問いについて、あなたはどう考える？">${escape(draft.deepAnswer)}</textarea></div>
       <div class="online-partner-status">${partnerConnectionNote(v)}</div>
@@ -379,8 +375,8 @@ function deepRevealedScreen(v) {
       ? '<button class="primary-button" data-action="online-next-deep" type="button">次の深い問いへ</button>'
       : '<button class="primary-button" data-action="online-next" type="button">次の問いへ</button>'
     : `<p class="selection-note">ホストが${more ? '次の深い問いへ' : '次の問いへ'}進みます。</p>`;
-  shell(`<p class="progress" aria-label="深い問い">深い問い ${v.deepIndex + 1} / ${total}<span class="online-room-code">ルーム ${escape(session.roomId)}</span></p>
-    <h1 class="deep-question-text">${discussionQuestionMarkup(prompt)}</h1>
+  shell(`<h1 class="deep-question-text">${discussionQuestionMarkup(prompt)}</h1>
+    <div class="online-partner-status">${partnerConnectionNote(v)}</div>
     <section class="us-discoveries" aria-labelledby="deep-answers-title"><h2 id="deep-answers-title">ふたりの答え</h2><ul class="couples-compare">${answers}</ul></section>
     <div class="selection-actions">${action}</div>`);
   app.querySelector('.deep-question-text')?.focus?.({ preventScroll: true });
