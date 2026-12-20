@@ -29,7 +29,9 @@ for (const level of ['lite', 'deep']) {
     test(`One device uses the Adults display copy for ${level} / ${style}`, async ({ page }) => {
       await page.goto('/adults/');
       await action(page, 'choose-offline').click();
-      await expect(page.locator('[data-intensity="lite"]')).toContainText('性の好み');
+      const lite = page.locator('[data-intensity="lite"]');
+      await expect(lite).toHaveText('Lite');
+      await expect(lite).toHaveAttribute('title', '性の好みや誘い方');
       await page.locator(`[data-intensity="${level}"]`).click();
       await page.locator(`[data-style="${style}"]`).click();
       await action(page, 'start').click();

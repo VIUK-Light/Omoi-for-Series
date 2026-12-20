@@ -6,19 +6,40 @@ import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
 import { isDevelopmentHost, isPrivateLanHost } from '../shared/question-engine.mjs';
+import { playableCards } from '../us/deck.mjs';
+import manifest from '../shared/series-manifest.json' with { type: 'json' };
 import adultsData from '../shared/questions/adults.json' with { type: 'json' };
 import usData from '../shared/questions/us.json' with { type: 'json' };
 import everyoneData from '../shared/questions/us-everyone.json' with { type: 'json' };
 
-const CARDS = [...usData.questions, ...everyoneData.questions];
+const CARDS = [usData, everyoneData].flatMap(data => playableCards(data, manifest.series.us).cards);
 
-const ADULTS_IDLE_MS = 60 * 60 * 1000;
+const ROOM_IDLE_MS = 60 * 60 * 1000;
 const flowFor = room => room.kind === 'adults' ? adultsGame : room.kind === 'couples' ? couplesGame : usGame;
 const cardsFor = room => room.kind === 'adults' ? adultsData.questions : CARDS;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 }
+
+// Public seat IDs appear in Us and Couples views. Only the joining browser
+// gets the independent credential. Adults already uses private UUID seats.
+function reserveSeat(room, name) {
+  const { playerId } = flowFor(room).joinRoom(room, name);
+  if (room.kind === 'adults') return { playerId };
+  const seatToken = crypto.randomUUID();
+  room.seatTokens[playerId] = seatToken;
+  return { playerId, seatToken };
+}
+
+function authenticatedSeat(room, token) {
+  if (!room || typeof token !== 'string' || !token) return;
+  return room.players.find(({ id }) =>
+    (room.kind === 'adults' ? id : room.seatTokens?.[id]) === token
+  )?.id;
+}
+
+const bearer = request => request.headers.get('Authorization')?.match(/^Bearer (\S+)$/i)?.[1];
 
 // Only Adults Live is limited to the local network.
 export function checkAdultsHost(url, kind) {
@@ -32,14 +53,16 @@ export class Room {
     this.env = env;
     this.sessions = new Map(); // WebSocket -> playerId
     this.room = null;
-    // A sleeping room loses its JS map, but connected sockets keep their seat.
-    for (const ws of state.getWebSockets()) {
-      const playerId = ws.deserializeAttachment()?.playerId;
-      if (playerId) this.sessions.set(ws, playerId);
-    }
-    this.ready = state.storage.get('room').then(saved => {
+    this.ready = state.storage.get('room').then(async saved => {
       if (!saved) return;
       this.room = saved;
+      // Rooms without an expiry predate private seats. Never restore those
+      // sessions or assign their old answers to a new participant.
+      if (!saved.expiresAt || saved.expiresAt <= Date.now()) return this.expire();
+      for (const ws of state.getWebSockets()) {
+        const playerId = ws.deserializeAttachment()?.playerId;
+        if (saved.players.some(p => p.id === playerId)) this.sessions.set(ws, playerId);
+      }
       // A restart can lose a close event. Only attached sockets are still
       // connected, even if the last stored snapshot marked everyone online.
       const connected = new Set(this.sessions.values());
@@ -49,6 +72,7 @@ export class Room {
 
   async fetch(request) {
     await this.ready;
+    if (this.room && this.room.expiresAt <= Date.now()) await this.expire();
     const url = new URL(request.url);
 
     if (url.pathname === '/internal/create' && request.method === 'POST') {
@@ -57,15 +81,16 @@ export class Room {
       if (this.room) return json({ error: 'もう一度部屋を作ってください。' }, 409);
       const game = flowFor(options);
       const room = game.createRoom({ ...options, maxPlayers: kind === 'couples' ? 2 : Number(maxPlayers) || 6 });
+      if (kind !== 'adults') room.seatTokens = {};
       // Older Us and Couples clients omit the name and join separately.
       let seat;
       if (kind === 'adults' || name !== undefined) {
-        try { seat = game.joinRoom(room, name); }
+        try { seat = reserveSeat(room, name); }
         catch (error) { return json({ error: error.message }, 400); }
       }
       this.room = room;
       await this.save(true);
-      return json({ roomId: code, playerId: seat?.playerId });
+      return json({ roomId: code, ...seat });
     }
 
     // Reconnects and socket upgrades carry no kind. Check the stored room
@@ -76,14 +101,15 @@ export class Room {
     if (url.pathname === '/internal/join' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
       const { name, kind } = await request.json().catch(() => ({}));
-      if ((this.room.kind === 'adults') !== (kind === 'adults')) {
+      const series = this.room.kind ?? 'us';
+      if ((kind !== undefined || series === 'adults') && kind !== series) {
         return json({ error: '別のシリーズのルームです。コードを確認してください。' }, 409);
       }
       try {
-        const { playerId } = flowFor(this.room).joinRoom(this.room, name);
+        const seat = reserveSeat(this.room, name);
         await this.save(true);
         this.pushViews();
-        return json({ playerId });
+        return json(seat);
       } catch (error) {
         return json({ error: error.message }, 409);
       }
@@ -91,17 +117,16 @@ export class Room {
 
     if (url.pathname === '/internal/view' && request.method === 'GET') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
-      const playerId = this.room.kind === 'adults'
-        ? request.headers.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1]
-        : url.searchParams.get('playerId');
-      if (!this.room.players.some(player => player.id === playerId)) return json({ error: 'このルームには参加していません。' }, 404);
+      const playerId = authenticatedSeat(this.room, bearer(request));
+      if (!playerId) return json({ error: 'このルームには参加していません。' }, 404);
       const view = flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room));
       return json({ view });
     }
 
     if (url.pathname === '/internal/voice-key' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
-      const { playerId } = await request.json().catch(() => ({}));
+      const playerId = authenticatedSeat(this.room, bearer(request));
+      if (!playerId || !this.room.voiceKeys) return json({ error: 'このルームには参加していません。' }, 404);
       try {
         if (this.room.game?.screen !== 'guess') {
           return json({ error: '予想の受付は終了しました。' }, 409);
@@ -156,24 +181,34 @@ export class Room {
     try { msg = JSON.parse(data); } catch { return; }
     if (typeof msg !== 'object' || msg === null) return;
 
+    if (!this.room) return;
+    if (this.room.expiresAt <= Date.now()) return this.expire();
     let playerId = this.sessions.get(ws);
     if (!playerId) {
-      if (!this.room?.players.some(player => player.id === msg.playerId)) {
+      const token = this.room.kind === 'adults' ? msg.playerId : msg.seatToken;
+      playerId = authenticatedSeat(this.room, token);
+      if (msg.type !== 'auth' || !playerId || playerId !== msg.playerId) {
         ws.send(JSON.stringify({ type: 'room_gone' }));
+        ws.close(1008, 'invalid session');
         return;
       }
-      playerId = msg.playerId;
       ws.serializeAttachment({ playerId });
       this.sessions.set(ws, playerId);
       this.setOnline(playerId, true);
       await this.save();
       this.pushViews();
+      return;
     }
     if (msg.type === 'ping') { ws.send(JSON.stringify({ type: 'pong' })); return; }
 
     const result = flowFor(this.room).handleMessage(this.room, playerId, msg, cardsFor(this.room));
     if (result.error) { ws.send(JSON.stringify({ type: 'error', message: result.error })); return; }
     if (!result.changed) return;
+    if (msg.type === 'recover-room' && this.room.seatTokens) {
+      for (const id of Object.keys(this.room.seatTokens)) {
+        if (!this.room.players.some(p => p.id === id)) delete this.room.seatTokens[id];
+      }
+    }
     await this.save(true);
     await this.deleteVoice(result.voiceKeys);
     this.pushViews(null, result.announce);
@@ -198,8 +233,8 @@ export class Room {
   save(activity = false) {
     const storage = this.state.storage;
     // Heartbeats and reconnects must not keep abandoned answers alive.
-    if (activity && this.room.kind === 'adults') {
-      this.room.expiresAt = Date.now() + ADULTS_IDLE_MS;
+    if (activity) {
+      this.room.expiresAt = Date.now() + ROOM_IDLE_MS;
       return Promise.all([storage.put('room', this.room), storage.setAlarm(this.room.expiresAt)]);
     }
     return storage.put('room', this.room);
@@ -207,25 +242,35 @@ export class Room {
 
   async alarm() {
     await this.ready;
-    if (this.room?.kind !== 'adults') return;
+    if (!this.room) return;
     if (this.room.expiresAt > Date.now()) return this.state.storage.setAlarm(this.room.expiresAt);
+    await this.expire();
+  }
+
+  async expire() {
+    const keys = this.room.voiceKeys;
     this.room = null;
     this.sessions.clear();
     for (const ws of this.state.getWebSockets()) {
       if (ws.readyState !== 1) continue;
-      ws.send(JSON.stringify({ type: 'room_gone' }));
-      ws.close(1000, 'expired');
+      try {
+        ws.send(JSON.stringify({ type: 'room_gone' }));
+        ws.close(1000, 'expired');
+      } catch { /* A disconnected peer cannot prevent storage cleanup. */ }
     }
     await this.state.storage.deleteAll();
+    if (keys?.length && this.env.VOICE) await this.env.VOICE.delete(keys);
   }
 
   async deleteVoice(keys) {
     if (!keys?.length || !this.env.VOICE) return;
+    const room = this.room;
     try {
       await this.env.VOICE.delete(keys);
     } catch {
       return; // Keep the keys registered so a later sweep can retry.
     }
+    if (!room || room !== this.room) return;
     this.room.voiceKeys = this.room.voiceKeys.filter(key => !keys.includes(key));
     await this.save();
   }

@@ -4,7 +4,7 @@
 const RECONNECT_MAX_MS = 10000;
 const OUTBOX_MAX = 20;
 
-export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, onStatus }) {
+export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, onMessage, onStatus }) {
   let ws = null;
   let reconnectAttempt = 0;
   let reconnectTimer = 0;
@@ -16,7 +16,7 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
 
   const rawSend = msg => {
     if (ws?.readyState !== 1) return false;
-    ws.send(JSON.stringify({ ...msg, playerId }));
+    ws.send(JSON.stringify(msg));
     return true;
   };
 
@@ -60,7 +60,8 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
     ws.onopen = () => {
       reconnectAttempt = 0;
       awaitingPong = false;
-      ws.send(JSON.stringify({ type: 'auth', playerId }));
+      // Only this frame carries the credential. The socket stays bound to the seat.
+      ws.send(JSON.stringify({ type: 'auth', playerId, seatToken }));
       flushOutbox();
       startHeartbeat();
       if (lost) {
@@ -75,6 +76,7 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
         awaitingPong = false;
         return;
       }
+      if (msg?.type === 'room_gone') close();
       onMessage?.(msg);
     };
     ws.onclose = () => {
@@ -100,13 +102,12 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, onMessage, 
   return { connect, close, send };
 }
 
-export async function fetchOnlineView({ apiBase = '', roomId, playerId, privateSeat = false }) {
+export async function fetchOnlineView({ apiBase = '', roomId, seatToken }) {
+  if (!seatToken) return null;
   const params = new URLSearchParams({ roomId });
-  const headers = {};
-  if (privateSeat) headers.Authorization = `Bearer ${playerId}`;
-  else params.set('playerId', playerId);
+  const headers = { Authorization: `Bearer ${seatToken}` };
   const res = await fetch(`${apiBase}/api/room/view?${params}`, { cache: 'no-store', headers });
-  if (privateSeat && res.status >= 500) throw new Error('Live room unavailable');
+  if (res.status >= 500) throw new Error('Live room unavailable');
   if (!res.ok) return null;
   return (await res.json()).view;
 }

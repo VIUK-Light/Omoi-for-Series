@@ -105,7 +105,7 @@ export function mergeLegacyFollowUps(questions, data, series, { allowDrafts = fa
 }
 
 export function canPreviewDrafts(release) {
-  return release?.draftPreview === true;
+  return release?.status === 'unpublished' && release.developmentPreview === true && release.draftPreview === true;
 }
 
 export function assertQuestionDataset(data, series, { published = false } = {}) {

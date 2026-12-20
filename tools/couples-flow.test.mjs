@@ -390,12 +390,10 @@ test('a single seat cannot reveal, even when reconnecting to an old single-seat 
   assert.deepEqual(room.history, []);
 });
 
-test('a partner who left mid-session reclaims the same seat by name while offline', () => {
+test('a reserved seat cannot be reclaimed by name even while offline', () => {
   const room = createRoom({ code: 'CP0000' });
   const first = joinRoom(room, 'ふたりの片方').playerId;
-  const returning = joinRoom(room, 'ふたりの片方');
-  assert.equal(returning.playerId, first);
-  assert.equal(returning.rejoined, true);
+  assert.throws(() => joinRoom(room, ' ふたりの片方 '), /使われて/u);
   assert.equal(viewFor(room, first).you.id, 'p1');
   room.players[0].online = true;
   assert.throws(() => joinRoom(room, 'ふたりの片方'), /使われて/u);
@@ -408,9 +406,8 @@ test('a returning host sees the question in progress and can keep playing', () =
   setQuestion(room, ids[0], { questionId: 'editorial-couples-fit-001' });
   handleMessage(room, ids[1], { type: 'submit-entry', ...liteEntry({ thought: '先に書いた考え' }) });
   room.players[0].online = false;
-  const returning = joinRoom(room, 'ふたりの片方');
-  assert.equal(returning.playerId, ids[0]);
-  const view = viewFor(room, returning.playerId);
+  assert.throws(() => joinRoom(room, 'ふたりの片方'), /使われて/u);
+  const view = viewFor(room, ids[0]);
   assert.equal(view.screen, 'writing');
   assert.equal(view.questionId, 'editorial-couples-fit-001');
   assert.equal(view.you.host, true);

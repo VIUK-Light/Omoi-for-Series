@@ -6,13 +6,18 @@ const games = {
   quiz: { title: "ふたりクイズ", art: "cards" },
 };
 
-export function couplesPage(screen, content, { heading, action = "back-to-mode", label = "戻る" } = {}) {
+export function couplesWordmark({ live = false } = {}) {
+  const suffix = live ? ' <span class="brand-live">Live</span>' : "";
+  return `<a class="wordmark" href="../" aria-label="Omoi for Couples${live ? " Live" : ""} シリーズ一覧"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span>${suffix}</a>`;
+}
+
+export function couplesPage(screen, content, { heading, action = "back-to-mode", label = "戻る", live = false } = {}) {
   const control = action
     ? `<button class="text-button" type="button" data-action="${action}">${label}</button>`
     : '<a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>';
   return `<div class="site-shell couples-menu">
     <header class="site-header">
-      <a class="wordmark" href="../" aria-label="Omoi for Couples シリーズ一覧"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></a>
+      ${couplesWordmark({ live })}
       ${control}
     </header>
     <main class="couples-${screen}">
@@ -64,7 +69,7 @@ export function gameMenu(current) {
       <button class="couples-join" type="button" data-action="live-join">招待コードで合流</button>
       <a class="series-return" href="../">シリーズ選択へ戻る</a>
     `}
-  `, { action: current ? "online-back" : null });
+  `, { action: current ? "online-back" : null, live: Boolean(current) });
 }
 
 export function deviceMenu(value) {

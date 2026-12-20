@@ -84,14 +84,8 @@ export function joinRoom(room, name) {
   const label = typeof name === 'string' ? name.trim() : '';
   if (!label) throw new Error('名前を入力してください。');
   if ([...label].length > 16) throw new Error('名前は16文字以内で入力してください。');
-  // A partner who left mid-session can reclaim their own seat by entering the
-  // same room code and name. The seat must be offline, so a live player's name
-  // still cannot be taken over from another device.
-  const returning = room.players.find(player => player.name === label);
-  if (returning) {
-    if (returning.online) throw new Error('その名前は使われています。別の名前にしてください。');
-    return { playerId: returning.id, rejoined: true };
-  }
+  // Only an authenticated reconnect can resume a seat, even while offline.
+  if (room.players.some(player => player.name === label)) throw new Error('その名前は使われています。別の名前にしてください。');
   if (room.players.length >= room.maxPlayers) throw new Error('このルームはふたり専用です。');
   const playerId = `p${room.players.length + 1}`;
   room.players.push({ id: playerId, name: label, online: false });

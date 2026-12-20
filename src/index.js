@@ -1,6 +1,6 @@
-// Cloudflare Worker entry point for the series' Live previews.
+// Cloudflare Worker entry point for the series' Live games.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
-// voice storage. Static files fall through to the ASSETS binding.
+// voice storage. GitHub Pages serves the static files.
 import { Room, checkAdultsHost } from './room.js';
 export { Room };
 
@@ -16,6 +16,16 @@ const ROOM_CODE = /^[A-Z2-9]{6}$/;
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (env.ENVIRONMENT === 'production') {
+      const hosts = turnstileHosts(env);
+      if (!env.TURNSTILE_SECRET || !env.TURNSTILE_SITE_KEY || !hosts.length) {
+        return jsonResponse({ error: '参加の確認を準備中です。' }, 503);
+      }
+      const origin = request.headers.get('Origin');
+      if (origin && !hosts.some(host => origin === `https://${host}`)) {
+        return jsonResponse({ error: '公式サイトから参加してください。' }, 403);
+      }
+    }
     if (request.method === 'OPTIONS') return new Response(null, { headers: CORS_HEADERS });
     if (url.pathname.startsWith('/api/')) return withCors(await handleApi(request, env, url));
     if (url.pathname.startsWith('/ws/')) return handleRoomSocket(request, env, url);
@@ -42,13 +52,15 @@ function handleRoomSocket(request, env, url) {
   return roomStub(env, roomId).fetch(request);
 }
 
+function turnstileHosts(env) {
+  return (env.TURNSTILE_HOSTNAMES || '').split(',').map(h => h.trim()).filter(Boolean);
+}
 
 async function verifyTurnstile(env, token, expectedAction, clientIp) {
   const secret = env.TURNSTILE_SECRET;
   if (!secret) return true; // dev: secret 未設定ならスキップ
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
-  const hostnames = (env.TURNSTILE_HOSTNAMES || '')
-    .split(',').map(h => h.trim()).filter(Boolean);
+  const hostnames = turnstileHosts(env);
   try {
     const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST',
@@ -64,6 +76,7 @@ async function verifyTurnstile(env, token, expectedAction, clientIp) {
     if (result.success !== true) return false;
     // Test keys can omit the action and return a synthetic hostname.
     const testingKey = result?.metadata?.result_with_testing_key === true;
+    if (testingKey && env.ENVIRONMENT === 'production') return false;
     if (!testingKey && hostnames.length > 0 && !hostnames.includes(result.hostname)) return false;
     return result.action === expectedAction || (testingKey && !result.action);
   } catch {
@@ -76,6 +89,7 @@ async function handleApi(request, env, url) {
 
   if (path === '/api/config' && request.method === 'GET') {
     return jsonResponse({
+      liveProtocol: 3,
       maxPlayers: Number(env.MAX_PLAYERS) || 6,
       voiceMaxSeconds: Number(env.VOICE_MAX_SECONDS) || 30,
       voiceAvailable: Boolean(env.VOICE),
@@ -121,9 +135,8 @@ async function handleApi(request, env, url) {
     const roomId = url.searchParams.get('roomId');
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'roomId required' }, 400);
     // Keep private seats out of request URLs and access logs.
-    const playerId = url.searchParams.get('playerId') || '';
     const headers = { Authorization: request.headers.get('Authorization') || '' };
-    return roomStub(env, roomId).fetch(new Request(new URL(`/internal/view?playerId=${encodeURIComponent(playerId)}`, url), { headers }));
+    return roomStub(env, roomId).fetch(new Request(new URL('/internal/view', url), { headers }));
   }
 
   // Voice upload: ephemeral, room-scoped, size-capped
@@ -131,13 +144,13 @@ async function handleApi(request, env, url) {
     if (!env.VOICE) return jsonResponse({ error: '音声の保存先が設定されていません。' }, 503);
     const formData = await request.formData();
     const roomId = formData.get('roomId');
-    const playerId = formData.get('playerId');
     const audio = formData.get('audio');
-    if (!roomId || !ROOM_CODE.test(roomId) || !playerId || !audio) return jsonResponse({ error: 'missing fields' }, 400);
+    if (!roomId || !ROOM_CODE.test(roomId) || !(audio instanceof File)) return jsonResponse({ error: 'missing fields' }, 400);
+    if (!audio.type.startsWith('audio/')) return jsonResponse({ error: '音声ファイルを送ってください。' }, 400);
     if (audio.size > MAX_VOICE_BYTES) return jsonResponse({ error: '音声が大きすぎます。30秒以内で録音し直してください。' }, 413);
     const keyResponse = await roomStub(env, roomId).fetch(new Request('http://internal/internal/voice-key', {
       method: 'POST',
-      body: JSON.stringify({ playerId }),
+      headers: { Authorization: request.headers.get('Authorization') || '' },
     }));
     if (!keyResponse.ok) return jsonResponse({ error: 'ルームに参加していません。' }, 404);
     const { key } = await keyResponse.json();
@@ -163,7 +176,7 @@ async function handleApi(request, env, url) {
 }
 
 function jsonResponse(data, status = 200) {
-  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', ...CORS_HEADERS } });
+  return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', ...CORS_HEADERS } });
 }
 
 function generateRoomCode() {

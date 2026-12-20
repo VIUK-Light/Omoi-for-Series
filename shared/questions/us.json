@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "series": "us",
-  "publicationStatus": "unpublished",
+  "publicationStatus": "published",
   "source": {
     "kind": "codex",
     "stage": "editorial-adaptation",
@@ -31,7 +31,7 @@
         }
       ],
       "condition": "家族がまだ眠そうにしていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-002",
@@ -55,7 +55,7 @@
         }
       ],
       "condition": "家だと片づけが気になってしまう日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-003",
@@ -79,7 +79,7 @@
         }
       ],
       "condition": "一日中、人と話して帰ってきた晩なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-004",
@@ -103,7 +103,7 @@
         }
       ],
       "condition": "友達の前で家族と声がそろったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-005",
@@ -127,7 +127,7 @@
         }
       ],
       "condition": "朝から雨が降っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-006",
@@ -151,7 +151,7 @@
         }
       ],
       "condition": "最後の場面で自分だけ泣いていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-007",
@@ -175,7 +175,7 @@
         }
       ],
       "condition": "明日の朝は一緒にごはんを食べられるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-008",
@@ -199,7 +199,7 @@
         }
       ],
       "condition": "短い「おつかれさま」の一言だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-009",
@@ -223,7 +223,7 @@
         }
       ],
       "condition": "そのテーブルでみんなが食事もするなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-010",
@@ -247,7 +247,7 @@
         }
       ],
       "condition": "初めて訪れる街に半日しかいられないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-011",
@@ -271,7 +271,7 @@
         }
       ],
       "condition": "たった今、言い合いをした相手だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-012",
@@ -295,7 +295,7 @@
         }
       ],
       "condition": "似ているのが、負けず嫌いなところなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-013",
@@ -319,7 +319,7 @@
         }
       ],
       "condition": "朝4時に家を出るなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-014",
@@ -343,7 +343,7 @@
         }
       ],
       "condition": "同じ場所できれいに撮れた一枚もあったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-015",
@@ -367,7 +367,7 @@
         }
       ],
       "condition": "その話の主役が自分だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-016",
@@ -391,7 +391,7 @@
         }
       ],
       "condition": "今年から自分が準備を引き受けるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-017",
@@ -415,7 +415,7 @@
         }
       ],
       "condition": "自分がひそかに悩んでいることがテーマなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-018",
@@ -439,7 +439,7 @@
         }
       ],
       "condition": "飾っておけるのが一晩だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-019",
@@ -463,7 +463,7 @@
         }
       ],
       "condition": "一緒に過ごせるのが週に1時間だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-020",
@@ -487,7 +487,7 @@
         }
       ],
       "condition": "手書きの手紙で伝えてくれるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-021",
@@ -511,7 +511,7 @@
         }
       ],
       "condition": "作ってくれた人の手書きのレシピが見つかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-022",
@@ -535,7 +535,7 @@
         }
       ],
       "condition": "失敗したらやり直せない作業だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-023",
@@ -559,7 +559,7 @@
         }
       ],
       "condition": "前日までに予約すると料金が半額になるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-024",
@@ -583,7 +583,7 @@
         }
       ],
       "condition": "二人きりで話せるのが半年ぶりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-025",
@@ -607,7 +607,7 @@
         }
       ],
       "condition": "あと20分で日が暮れるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-026",
@@ -631,7 +631,7 @@
         }
       ],
       "condition": "周りにその人の友達が大勢いたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-027",
@@ -655,7 +655,7 @@
         }
       ],
       "condition": "一番行きたいお店が今月で閉まるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-028",
@@ -679,7 +679,7 @@
         }
       ],
       "condition": "まだ3回に1回しか成功しないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-029",
@@ -703,7 +703,7 @@
         }
       ],
       "condition": "当時の建物がすっかり建て替わっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-030",
@@ -727,7 +727,7 @@
         }
       ],
       "condition": "自分が生まれる前の写真ばかりだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-031",
@@ -751,7 +751,7 @@
         }
       ],
       "condition": "ずっと行きたかった店の予約が取れたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-032",
@@ -775,7 +775,7 @@
         }
       ],
       "condition": "その言葉をくれた本人が落ち込んでいたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-033",
@@ -799,7 +799,7 @@
         }
       ],
       "condition": "今も続いていて、出演者は全員入れ替わっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-034",
@@ -823,7 +823,7 @@
         }
       ],
       "condition": "その晩は家の窓からも花火が見えるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-035",
@@ -847,7 +847,7 @@
         }
       ],
       "condition": "その場に、当時のことをよく覚えている人がいたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-036",
@@ -871,7 +871,7 @@
         }
       ],
       "condition": "しまうのに棚を一段使う大きさだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-037",
@@ -895,7 +895,7 @@
         }
       ],
       "condition": "みんなで旅行に出かけた記念日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-038",
@@ -919,7 +919,7 @@
         }
       ],
       "condition": "お客さんにもよく見える場所だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-039",
@@ -943,7 +943,7 @@
         }
       ],
       "condition": "月に2回は直接会えるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-040",
@@ -967,7 +967,7 @@
         }
       ],
       "condition": "今夜のうちに返事が必要な話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-041",
@@ -991,7 +991,7 @@
         }
       ],
       "condition": "次に顔を合わせるのが3日後なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-042",
@@ -1015,7 +1015,7 @@
         }
       ],
       "condition": "家族も同じことで悩んだ経験があるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-043",
@@ -1039,7 +1039,7 @@
         }
       ],
       "condition": "家族みんなで使っている本棚も動かすなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-044",
@@ -1063,7 +1063,7 @@
         }
       ],
       "condition": "相手が今にも出かけそうだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-045",
@@ -1087,7 +1087,7 @@
         }
       ],
       "condition": "親戚が大勢集まっている席だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-046",
@@ -1111,7 +1111,7 @@
         }
       ],
       "condition": "前にも一度、同じことを伝えていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-047",
@@ -1135,7 +1135,7 @@
         }
       ],
       "condition": "家族の一人も同じ趣味を始めたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-048",
@@ -1159,7 +1159,7 @@
         }
       ],
       "condition": "本番まであと1分のときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-049",
@@ -1183,7 +1183,7 @@
         }
       ],
       "condition": "家族旅行の最終日だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-050",
@@ -1207,7 +1207,7 @@
         }
       ],
       "condition": "明日、家族も同じことに挑戦するなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-051",
@@ -1231,7 +1231,7 @@
         }
       ],
       "condition": "自分だけが好きな映画の話だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-052",
@@ -1255,7 +1255,7 @@
         }
       ],
       "condition": "代金を自分一人で出すなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-053",
@@ -1279,7 +1279,7 @@
         }
       ],
       "condition": "久しぶりに家族全員がそろう日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-054",
@@ -1303,7 +1303,7 @@
         }
       ],
       "condition": "一度失敗したことにもう一度挑むときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-055",
@@ -1327,7 +1327,7 @@
         }
       ],
       "condition": "計画を立てるのが大好きな人が一人いるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-056",
@@ -1351,7 +1351,7 @@
         }
       ],
       "condition": "その人が自分の隣に座ってきたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-057",
@@ -1375,7 +1375,7 @@
         }
       ],
       "condition": "相手が「来年もこれにするね」と言ったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-058",
@@ -1399,7 +1399,7 @@
         }
       ],
       "condition": "誕生日のサプライズにするなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-059",
@@ -1423,7 +1423,7 @@
         }
       ],
       "condition": "待ち合わせ場所でお互いを探していたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-060",
@@ -1447,7 +1447,7 @@
         }
       ],
       "condition": "久しぶりに帰ってきたのが自分なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-061",
@@ -1471,7 +1471,7 @@
         }
       ],
       "condition": "その日の夕食はそれぞれで済ませるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-062",
@@ -1495,7 +1495,7 @@
         }
       ],
       "condition": "来週、その人の誕生日があるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-063",
@@ -1519,7 +1519,7 @@
         }
       ],
       "condition": "相手がもういつもどおりに話しかけてきたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-064",
@@ -1543,7 +1543,7 @@
         }
       ],
       "condition": "ちょっと古めかしい言い回しだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-065",
@@ -1567,7 +1567,7 @@
         }
       ],
       "condition": "いつもより30分早く起きる必要があったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-066",
@@ -1591,7 +1591,7 @@
         }
       ],
       "condition": "遠くに住む家族に会えるのがその日だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-067",
@@ -1615,7 +1615,7 @@
         }
       ],
       "condition": "自分以外のみんなが同じ意見だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-068",
@@ -1639,7 +1639,7 @@
         }
       ],
       "condition": "買いたいのが家族みんなで使えるソファなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-069",
@@ -1663,7 +1663,7 @@
         }
       ],
       "condition": "自分が生まれる前から続いている決まりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-070",
@@ -1687,7 +1687,7 @@
         }
       ],
       "condition": "本人が手順にこだわっている作業なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-071",
@@ -1711,7 +1711,7 @@
         }
       ],
       "condition": "家族に丸一日空けてもらう必要があったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-072",
@@ -1735,7 +1735,7 @@
         }
       ],
       "condition": "ほかの家族もいる食卓で聞かれるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-073",
@@ -1759,7 +1759,7 @@
         }
       ],
       "condition": "その日は離れていて、連絡はメッセージだけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-074",
@@ -1783,7 +1783,7 @@
         }
       ],
       "condition": "人前でお礼を言われるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-075",
@@ -1807,7 +1807,7 @@
         }
       ],
       "condition": "相手が自分と同じ失敗をしたことがあるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-076",
@@ -1831,7 +1831,7 @@
         }
       ],
       "condition": "相手がその道にとても詳しい人なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-077",
@@ -1855,7 +1855,7 @@
         }
       ],
       "condition": "毎週同じ曜日に繰り返す約束だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-078",
@@ -1879,7 +1879,7 @@
         }
       ],
       "condition": "翌日は丸一日、一人で過ごせるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-079",
@@ -1903,7 +1903,7 @@
         }
       ],
       "condition": "毎日会えるのが朝の5分だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-080",
@@ -1927,7 +1927,7 @@
         }
       ],
       "condition": "食べたい量が一人ずつ違ったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-081",
@@ -1951,7 +1951,7 @@
         }
       ],
       "condition": "予定が半年も先だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-082",
@@ -1975,7 +1975,7 @@
         }
       ],
       "condition": "修理代が新品の値段と同じだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-083",
@@ -1999,7 +1999,7 @@
         }
       ],
       "condition": "自分が楽しみに取っておいた最後の一個なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-084",
@@ -2023,7 +2023,7 @@
         }
       ],
       "condition": "翌朝も二人で話す時間があるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-085",
@@ -2047,7 +2047,7 @@
         }
       ],
       "condition": "家族も同じことに夢中だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-086",
@@ -2071,7 +2071,7 @@
         }
       ],
       "condition": "毎月の食費を一つの財布から出すなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-087",
@@ -2095,7 +2095,7 @@
         }
       ],
       "condition": "自分だけ翌朝が早かったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-088",
@@ -2119,7 +2119,7 @@
         }
       ],
       "condition": "進路の希望を明日までに出すなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-089",
@@ -2143,7 +2143,7 @@
         }
       ],
       "condition": "いつもじっくり話を聞いてくれる相手なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-090",
@@ -2167,7 +2167,7 @@
         }
       ],
       "condition": "言い合いの原因が冗談のすれ違いだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-091",
@@ -2191,7 +2191,7 @@
         }
       ],
       "condition": "仲のいい友人も同じ道に進むなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-092",
@@ -2215,7 +2215,7 @@
         }
       ],
       "condition": "自分はもう何度も来た場所なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-093",
@@ -2239,7 +2239,7 @@
         }
       ],
       "condition": "朝の支度をもう少し早くしてほしいときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-094",
@@ -2263,7 +2263,7 @@
         }
       ],
       "condition": "手伝いが必要なのは今週だけだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-095",
@@ -2287,7 +2287,7 @@
         }
       ],
       "condition": "その人の幼なじみも一緒にいる席なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-096",
@@ -2311,7 +2311,7 @@
         }
       ],
       "condition": "相手がその日のことを覚えていなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-097",
@@ -2335,7 +2335,7 @@
         }
       ],
       "condition": "その友人と会うのが一年ぶりだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-098",
@@ -2359,7 +2359,7 @@
         }
       ],
       "condition": "明日も同じことに挑戦するなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-099",
@@ -2383,7 +2383,7 @@
         }
       ],
       "condition": "二人で一つの案を選ぶ話し合いなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-100",
@@ -2407,7 +2407,7 @@
         }
       ],
       "condition": "教えてくれた本人に振る舞う日だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-101",
@@ -2431,7 +2431,7 @@
         }
       ],
       "condition": "みんなで一台の車に乗って行くなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-102",
@@ -2455,7 +2455,7 @@
         }
       ],
       "condition": "電話で一日の出来事を話しているときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-103",
@@ -2479,7 +2479,7 @@
         }
       ],
       "condition": "朝食のために30分早く起きるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-104",
@@ -2503,7 +2503,7 @@
         }
       ],
       "condition": "その人が「別の働き方もしたかった」と話していたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-105",
@@ -2527,7 +2527,7 @@
         }
       ],
       "condition": "その店でしか食べられない名物料理なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-106",
@@ -2551,7 +2551,7 @@
         }
       ],
       "condition": "比べられた家族も隣で聞いていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-107",
@@ -2575,7 +2575,7 @@
         }
       ],
       "condition": "引っ越すと年に一度しか帰れないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-108",
@@ -2599,7 +2599,7 @@
         }
       ],
       "condition": "周りで笑っているのが自分たちだけだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-109",
@@ -2623,7 +2623,7 @@
         }
       ],
       "condition": "明日、二人でゆっくり散歩する予定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-110",
@@ -2647,7 +2647,7 @@
         }
       ],
       "condition": "二人とも大好物を食べているときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-111",
@@ -2671,7 +2671,7 @@
         }
       ],
       "condition": "来週また同じ料理を作る予定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-112",
@@ -2695,7 +2695,7 @@
         }
       ],
       "condition": "自分の言いたいことが初めて伝わったなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-113",
@@ -2719,7 +2719,7 @@
         }
       ],
       "condition": "次の家族旅行の予算の話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-114",
@@ -2743,7 +2743,7 @@
         }
       ],
       "condition": "相手がめったに相談してこない人だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-115",
@@ -2767,7 +2767,7 @@
         }
       ],
       "condition": "一緒に趣味を楽しんでいた仲間が待っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-116",
@@ -2791,7 +2791,7 @@
         }
       ],
       "condition": "相手が失敗したばかりの日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-117",
@@ -2815,7 +2815,7 @@
         }
       ],
       "condition": "家族から毎回違う言葉でお礼を言われたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-118",
@@ -2839,7 +2839,7 @@
         }
       ],
       "condition": "来年から家族と一緒に働くことになったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-119",
@@ -2863,7 +2863,7 @@
         }
       ],
       "condition": "時差が12時間ある場所で暮らすなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-120",
@@ -2887,7 +2887,7 @@
         }
       ],
       "condition": "出発まで、あと3日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-121",
@@ -2911,7 +2911,7 @@
         }
       ],
       "condition": "その仕事が3か月限定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-122",
@@ -2935,7 +2935,7 @@
         }
       ],
       "condition": "散歩の途中で好きな店に寄れるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-123",
@@ -2959,7 +2959,7 @@
         }
       ],
       "condition": "自分もその仕事に誘われていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-124",
@@ -2983,7 +2983,7 @@
         }
       ],
       "condition": "写真の裏に自分と同じ名前が書いてあったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-125",
@@ -3007,7 +3007,7 @@
         }
       ],
       "condition": "その旅を計画した本人と二人きりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-126",
@@ -3031,7 +3031,7 @@
         }
       ],
       "condition": "写真に当時の家の台所が写っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-127",
@@ -3055,7 +3055,7 @@
         }
       ],
       "condition": "その人が失敗談として話したことなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-128",
@@ -3079,7 +3079,7 @@
         }
       ],
       "condition": "来週も同じ顔ぶれで集まれるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-129",
@@ -3103,7 +3103,7 @@
         }
       ],
       "condition": "その友達が今夜うちに泊まるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-130",
@@ -3127,7 +3127,7 @@
         }
       ],
       "condition": "久しぶりに家族がそろった夜なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-131",
@@ -3151,7 +3151,7 @@
         }
       ],
       "condition": "送るたびに長い電話がかかってくるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-132",
@@ -3175,7 +3175,7 @@
         }
       ],
       "condition": "その友人が家族とも仲良しだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-133",
@@ -3199,7 +3199,7 @@
         }
       ],
       "condition": "気心の知れた友人が近くに来ていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-134",
@@ -3223,7 +3223,7 @@
         }
       ],
       "condition": "前にも一度、同じことがあったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-135",
@@ -3247,7 +3247,7 @@
         }
       ],
       "condition": "家族に同じ経験をした人がいたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-136",
@@ -3271,7 +3271,7 @@
         }
       ],
       "condition": "二人で楽しみにしていた予定が週末にあるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-137",
@@ -3295,7 +3295,7 @@
         }
       ],
       "condition": "成果が出るまでに1年かかるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-138",
@@ -3319,7 +3319,7 @@
         }
       ],
       "condition": "相手がすでに行動で埋め合わせてくれていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-139",
@@ -3343,7 +3343,7 @@
         }
       ],
       "condition": "相手のほうから「少し話そう」と声をかけられたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-140",
@@ -3367,7 +3367,7 @@
         }
       ],
       "condition": "相手の表情を確かめながら話したいことなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-141",
@@ -3391,7 +3391,7 @@
         }
       ],
       "condition": "希望する会社の募集が今年限りだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-142",
@@ -3415,7 +3415,7 @@
         }
       ],
       "condition": "お祝いされる本人から準備を頼まれたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-143",
@@ -3439,7 +3439,7 @@
         }
       ],
       "condition": "家族写真を撮る日に着る服なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-144",
@@ -3463,7 +3463,7 @@
         }
       ],
       "condition": "5分で済む頼みごとなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-145",
@@ -3487,7 +3487,7 @@
         }
       ],
       "condition": "自分でも驚くほどいい結果が出たら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-146",
@@ -3511,7 +3511,7 @@
         }
       ],
       "condition": "来週、家族の集まりで会う予定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-147",
@@ -3535,7 +3535,7 @@
         }
       ],
       "condition": "今は初対面の人ともすぐ打ち解ける相手なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-148",
@@ -3559,7 +3559,7 @@
         }
       ],
       "condition": "自分が旅行で留守にしている間なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-149",
@@ -3583,7 +3583,7 @@
         }
       ],
       "condition": "普段からお返しにその人の好きな料理を作っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-150",
@@ -3607,7 +3607,7 @@
         }
       ],
       "condition": "相手の趣味が自分の苦手なスポーツだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-151",
@@ -3631,7 +3631,7 @@
         }
       ],
       "condition": "言ってくれたのが一番よく相談する相手なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-152",
@@ -3655,7 +3655,7 @@
         }
       ],
       "condition": "明日からしばらく会えなくなるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-153",
@@ -3679,7 +3679,7 @@
         }
       ],
       "condition": "家族と一緒に練習してきたことだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-154",
@@ -3703,7 +3703,7 @@
         }
       ],
       "condition": "次のお出かけが半年先になりそうなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-155",
@@ -3727,7 +3727,7 @@
         }
       ],
       "condition": "毎回そのまま長電話になる相手だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-156",
@@ -3751,7 +3751,7 @@
         }
       ],
       "condition": "大事な試験の朝だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-157",
@@ -3775,7 +3775,7 @@
         }
       ],
       "condition": "お祝いの費用を家族で出し合うなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-158",
@@ -3799,7 +3799,7 @@
         }
       ],
       "condition": "ほかに手伝える人がいないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-159",
@@ -3823,7 +3823,7 @@
         }
       ],
       "condition": "その日は忙しいと前に伝えていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-160",
@@ -3847,7 +3847,7 @@
         }
       ],
       "condition": "自分でも変わっていると思う家の習慣の話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-161",
@@ -3871,7 +3871,7 @@
         }
       ],
       "condition": "明日、偶然近くを通る予定ができたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-162",
@@ -3895,7 +3895,7 @@
         }
       ],
       "condition": "今日の夕食で家族全員がそろうなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-163",
@@ -3919,7 +3919,7 @@
         }
       ],
       "condition": "その後の予定を自由にずらせる日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-164",
@@ -3943,7 +3943,7 @@
         }
       ],
       "condition": "その遊びが初めての人も加わるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-165",
@@ -3967,7 +3967,7 @@
         }
       ],
       "condition": "今ちょうど二人で帰り道を歩いていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-family-166",
@@ -3991,7 +3991,7 @@
         }
       ],
       "condition": "同じ出来事を覚えている家族が話を聞いてくれるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-001",
@@ -4015,7 +4015,7 @@
         }
       ],
       "condition": "自分の勘違いが笑いのきっかけだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-002",
@@ -4039,7 +4039,7 @@
         }
       ],
       "condition": "翌日は好きなだけ朝寝坊できるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-003",
@@ -4063,7 +4063,7 @@
         }
       ],
       "condition": "すぐ隣に新しい店ができたばかりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-004",
@@ -4087,7 +4087,7 @@
         }
       ],
       "condition": "自分にもとっておきのニュースがある日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-005",
@@ -4111,7 +4111,7 @@
         }
       ],
       "condition": "電車に片道2時間乗るなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-006",
@@ -4135,7 +4135,7 @@
         }
       ],
       "condition": "一緒に見るには1週間待つことになるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-007",
@@ -4159,7 +4159,7 @@
         }
       ],
       "condition": "隣の人と肩が触れそうな席なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-008",
@@ -4183,7 +4183,7 @@
         }
       ],
       "condition": "その場に初対面の人も一人いたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-009",
@@ -4207,7 +4207,7 @@
         }
       ],
       "condition": "メッセージでしか使わない言い回しなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-010",
@@ -4231,7 +4231,7 @@
         }
       ],
       "condition": "その日の写真を1枚だけ飾るなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-011",
@@ -4255,7 +4255,7 @@
         }
       ],
       "condition": "お互いに早朝しか時間が合わないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-012",
@@ -4279,7 +4279,7 @@
         }
       ],
       "condition": "1年ぶりに届いたメッセージなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-013",
@@ -4303,7 +4303,7 @@
         }
       ],
       "condition": "行きたいお店がどこも混みそうな日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-014",
@@ -4327,7 +4327,7 @@
         }
       ],
       "condition": "近所にふらっと寄れる桜並木があるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-015",
@@ -4351,7 +4351,7 @@
         }
       ],
       "condition": "そのときの様子が動画に残っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-016",
@@ -4375,7 +4375,7 @@
         }
       ],
       "condition": "並んで夕焼けを眺めているときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-017",
@@ -4399,7 +4399,7 @@
         }
       ],
       "condition": "友達が手元を映した動画を送ってくれたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-018",
@@ -4423,7 +4423,7 @@
         }
       ],
       "condition": "その間にお互いの暮らしが大きく変わっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-019",
@@ -4447,7 +4447,7 @@
         }
       ],
       "condition": "次に会えるのが半年後なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-020",
@@ -4471,7 +4471,7 @@
         }
       ],
       "condition": "友達が楽しみにしていたお祭りに行く日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-021",
@@ -4495,7 +4495,7 @@
         }
       ],
       "condition": "遊べる時間が30分だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-022",
@@ -4519,7 +4519,7 @@
         }
       ],
       "condition": "友達のほうから話題を変えたなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-023",
@@ -4543,7 +4543,7 @@
         }
       ],
       "condition": "失敗してもすぐやり直せる遊びなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-024",
@@ -4567,7 +4567,7 @@
         }
       ],
       "condition": "そこから店まで20分歩くなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-025",
@@ -4591,7 +4591,7 @@
         }
       ],
       "condition": "食べ終わったらすぐ次の場所に移るなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-026",
@@ -4615,7 +4615,7 @@
         }
       ],
       "condition": "前の対戦であと一歩のところで負けていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-027",
@@ -4639,7 +4639,7 @@
         }
       ],
       "condition": "電車を一本逃すと30分待つなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-028",
@@ -4663,7 +4663,7 @@
         }
       ],
       "condition": "いつもと違う自分を見せたくて選んだ服なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-029",
@@ -4687,7 +4687,7 @@
         }
       ],
       "condition": "友達が遠くから泊まりに来た日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-030",
@@ -4711,7 +4711,7 @@
         }
       ],
       "condition": "みんなの注目がその友達に集まりそうなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-031",
@@ -4735,7 +4735,7 @@
         }
       ],
       "condition": "どちらか一人の行きつけの店が近くにあったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-032",
@@ -4759,7 +4759,7 @@
         }
       ],
       "condition": "友達が忙しくて帰りが遅い時期なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-033",
@@ -4783,7 +4783,7 @@
         }
       ],
       "condition": "次に会えるのがひと月先なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-034",
@@ -4807,7 +4807,7 @@
         }
       ],
       "condition": "思い出せないのが映画のタイトルなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-035",
@@ -4831,7 +4831,7 @@
         }
       ],
       "condition": "次の日の朝にも会う約束があるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-036",
@@ -4855,7 +4855,7 @@
         }
       ],
       "condition": "ほかの友達も同じテーブルにいたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-037",
@@ -4879,7 +4879,7 @@
         }
       ],
       "condition": "「今とは全然違ったよ」とだけ言われたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-038",
@@ -4903,7 +4903,7 @@
         }
       ],
       "condition": "何年もかけて二人で叶えた夢なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-039",
@@ -4927,7 +4927,7 @@
         }
       ],
       "condition": "あれから5年たっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-040",
@@ -4951,7 +4951,7 @@
         }
       ],
       "condition": "スマホの待ち受けにして毎日見られるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-041",
@@ -4975,7 +4975,7 @@
         }
       ],
       "condition": "相手からは毎回すぐに返事が来るなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-042",
@@ -4999,7 +4999,7 @@
         }
       ],
       "condition": "友達が自分のことを心配して聞いてくれたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-043",
@@ -5023,7 +5023,7 @@
         }
       ],
       "condition": "別の日ならぜひ行きたいと思っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-044",
@@ -5047,7 +5047,7 @@
         }
       ],
       "condition": "相手の表情が気になる話をするときなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-045",
@@ -5071,7 +5071,7 @@
         }
       ],
       "condition": "その場で答えを出す必要がある相談なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-046",
@@ -5095,7 +5095,7 @@
         }
       ],
       "condition": "友達の家にそのまま泊まれるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-047",
@@ -5119,7 +5119,7 @@
         }
       ],
       "condition": "自分の行きたい店が今月で閉店するなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-048",
@@ -5143,7 +5143,7 @@
         }
       ],
       "condition": "今日中に二人で一つの案を選ぶなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-049",
@@ -5167,7 +5167,7 @@
         }
       ],
       "condition": "友達がその日のために新しい靴を買っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-050",
@@ -5191,7 +5191,7 @@
         }
       ],
       "condition": "まだ伝えたいことが自分の中に残っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-051",
@@ -5215,7 +5215,7 @@
         }
       ],
       "condition": "待ち合わせ場所が家のすぐ近くなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-052",
@@ -5239,7 +5239,7 @@
         }
       ],
       "condition": "メッセージで届くなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-053",
@@ -5263,7 +5263,7 @@
         }
       ],
       "condition": "ここ1か月、手応えがなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-054",
@@ -5287,7 +5287,7 @@
         }
       ],
       "condition": "来月にはお互いの忙しさが落ち着きそうなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-055",
@@ -5311,7 +5311,7 @@
         }
       ],
       "condition": "自分も同じ目標に向かっている途中なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-056",
@@ -5335,7 +5335,7 @@
         }
       ],
       "condition": "旅行の写真だけをまとめたアルバムなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-057",
@@ -5359,7 +5359,7 @@
         }
       ],
       "condition": "友達が帰り支度を始めていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-058",
@@ -5383,7 +5383,7 @@
         }
       ],
       "condition": "毎回、友達がお店を探して予約してくれていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-059",
@@ -5407,7 +5407,7 @@
         }
       ],
       "condition": "今度は自分から誘おうと思っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-060",
@@ -5431,7 +5431,7 @@
         }
       ],
       "condition": "そのせいで映画の始まりに間に合わなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-061",
@@ -5455,7 +5455,7 @@
         }
       ],
       "condition": "明日の集合時間を決めている途中なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-062",
@@ -5479,7 +5479,7 @@
         }
       ],
       "condition": "その場で友達の考えも聞きたい話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-063",
@@ -5503,7 +5503,7 @@
         }
       ],
       "condition": "前に話したときはすぐ別の話題に移っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-064",
@@ -5527,7 +5527,7 @@
         }
       ],
       "condition": "写真に共通の友達が写っていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-065",
@@ -5551,7 +5551,7 @@
         }
       ],
       "condition": "どこまで行っても交通費が同じ切符を使うなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-066",
@@ -5575,7 +5575,7 @@
         }
       ],
       "condition": "友達が失敗したときの話も聞いたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-067",
@@ -5599,7 +5599,7 @@
         }
       ],
       "condition": "友達が自分のために選んでくれた映画なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-068",
@@ -5623,7 +5623,7 @@
         }
       ],
       "condition": "一緒に作業した仲間がほかにも10人いたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-069",
@@ -5647,7 +5647,7 @@
         }
       ],
       "condition": "その瞬間を撮った動画もあるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-070",
@@ -5671,7 +5671,7 @@
         }
       ],
       "condition": "今日は話せる時間があと10分しかなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-071",
@@ -5695,7 +5695,7 @@
         }
       ],
       "condition": "自分では仕上がりがいまひとつだと感じていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-072",
@@ -5719,7 +5719,7 @@
         }
       ],
       "condition": "友達から「5分だけ」と言われたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-073",
@@ -5743,7 +5743,7 @@
         }
       ],
       "condition": "その場で代わりの人を紹介できるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-074",
@@ -5767,7 +5767,7 @@
         }
       ],
       "condition": "友達のほうが1年先に始めていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-075",
@@ -5791,7 +5791,7 @@
         }
       ],
       "condition": "会えるのが平日の夜だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-076",
@@ -5815,7 +5815,7 @@
         }
       ],
       "condition": "毎週日曜に二人で会うのが習慣だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-077",
@@ -5839,7 +5839,7 @@
         }
       ],
       "condition": "来週にはみんなに知らせる話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-078",
@@ -5863,7 +5863,7 @@
         }
       ],
       "condition": "誰にでもよく電話する友達なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-079",
@@ -5887,7 +5887,7 @@
         }
       ],
       "condition": "その店が来月で閉まると分かったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-080",
@@ -5911,7 +5911,7 @@
         }
       ],
       "condition": "二人のメッセージを開けばいつでも読めるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-081",
@@ -5935,7 +5935,7 @@
         }
       ],
       "condition": "次に会う日がもう決まっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-082",
@@ -5959,7 +5959,7 @@
         }
       ],
       "condition": "その後も毎日のようにやりとりしていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-083",
@@ -5983,7 +5983,7 @@
         }
       ],
       "condition": "休みが合うのが年末年始だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-084",
@@ -6007,7 +6007,7 @@
         }
       ],
       "condition": "帰り道に親友と二人きりになったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-085",
@@ -6031,7 +6031,7 @@
         }
       ],
       "condition": "二人の住む場所に3時間の時差があったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-086",
@@ -6055,7 +6055,7 @@
         }
       ],
       "condition": "直接会えず、宅配で送ることになるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-087",
@@ -6079,7 +6079,7 @@
         }
       ],
       "condition": "明日からしばらく会えないなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-088",
@@ -6103,7 +6103,7 @@
         }
       ],
       "condition": "二人が会えるのが年に一度だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-089",
@@ -6127,7 +6127,7 @@
         }
       ],
       "condition": "その一言がけんかの最中に出たものだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-090",
@@ -6151,7 +6151,7 @@
         }
       ],
       "condition": "現地で過ごせるのが半日だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-091",
@@ -6175,7 +6175,7 @@
         }
       ],
       "condition": "最初に「今日は聞いてほしい」と言われていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-092",
@@ -6199,7 +6199,7 @@
         }
       ],
       "condition": "もう入学の手続きを済ませていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-093",
@@ -6223,7 +6223,7 @@
         }
       ],
       "condition": "いつも誘うのは自分のほうだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-094",
@@ -6247,7 +6247,7 @@
         }
       ],
       "condition": "手伝いが必要なのはあと2日だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-095",
@@ -6271,7 +6271,7 @@
         }
       ],
       "condition": "その日の写真が何枚も手元にあるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-096",
@@ -6295,7 +6295,7 @@
         }
       ],
       "condition": "二人の休みが重なるのが月に1日だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-097",
@@ -6319,7 +6319,7 @@
         }
       ],
       "condition": "二人でいると、いつも会話が途切れがちなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-098",
@@ -6343,7 +6343,7 @@
         }
       ],
       "condition": "失恋した頃によく聴いていた曲ばかりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-099",
@@ -6367,7 +6367,7 @@
         }
       ],
       "condition": "自分が大好きで何度も見た映画なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-100",
@@ -6391,7 +6391,7 @@
         }
       ],
       "condition": "ほかの友達も大勢いる場なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-101",
@@ -6415,7 +6415,7 @@
         }
       ],
       "condition": "二人で使うお金の話なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-102",
@@ -6439,7 +6439,7 @@
         }
       ],
       "condition": "初めてその友達に頼られた日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-103",
@@ -6463,7 +6463,7 @@
         }
       ],
       "condition": "次の待ち合わせがいつもの店なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-104",
@@ -6487,7 +6487,7 @@
         }
       ],
       "condition": "中間の駅には座れるお店が一軒しかなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-105",
@@ -6511,7 +6511,7 @@
         }
       ],
       "condition": "隣の部屋に家族がいたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-106",
@@ -6535,7 +6535,7 @@
         }
       ],
       "condition": "友達のほうから先に本音を話してくれたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-107",
@@ -6559,7 +6559,7 @@
         }
       ],
       "condition": "描いたのがその友達の似顔絵なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-108",
@@ -6583,7 +6583,7 @@
         }
       ],
       "condition": "次に会えるのが1か月先なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-109",
@@ -6607,7 +6607,7 @@
         }
       ],
       "condition": "次の集まりが自分で提案した旅行なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-110",
@@ -6631,7 +6631,7 @@
         }
       ],
       "condition": "友達にとって初めての一人暮らしなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-111",
@@ -6655,7 +6655,7 @@
         }
       ],
       "condition": "その日が見たかった映画の上映最終日なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-112",
@@ -6679,7 +6679,7 @@
         }
       ],
       "condition": "会っている間はほとんど話せなかったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-113",
@@ -6703,7 +6703,7 @@
         }
       ],
       "condition": "自分の近況が写真にしづらい話ばかりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-114",
@@ -6727,7 +6727,7 @@
         }
       ],
       "condition": "休みが週に1日だけだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-115",
@@ -6751,7 +6751,7 @@
         }
       ],
       "condition": "毎週決まった時間に通う習い事なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-116",
@@ -6775,7 +6775,7 @@
         }
       ],
       "condition": "そのやりとりが5年前のことなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-117",
@@ -6799,7 +6799,7 @@
         }
       ],
       "condition": "その夢を今も追いかけているのが自分だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-118",
@@ -6823,7 +6823,7 @@
         }
       ],
       "condition": "今はもうない思い出の場所で撮った一枚なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-119",
@@ -6847,7 +6847,7 @@
         }
       ],
       "condition": "再会したのが新しい職場だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-120",
@@ -6871,7 +6871,7 @@
         }
       ],
       "condition": "その日のうちに相手から謝る連絡が来たら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-121",
@@ -6895,7 +6895,7 @@
         }
       ],
       "condition": "今、二人でゆっくり帰り道を歩いていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-122",
@@ -6919,7 +6919,7 @@
         }
       ],
       "condition": "今年から遠く離れて暮らすことになったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-123",
@@ -6943,7 +6943,7 @@
         }
       ],
       "condition": "翌日が二人とも休みなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-124",
@@ -6967,7 +6967,7 @@
         }
       ],
       "condition": "明日から二人で旅行に行く予定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-125",
@@ -6991,7 +6991,7 @@
         }
       ],
       "condition": "二人の地元が同じなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-126",
@@ -7015,7 +7015,7 @@
         }
       ],
       "condition": "前回の誘いを断られたばかりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-127",
@@ -7039,7 +7039,7 @@
         }
       ],
       "condition": "二人で会えるのが昼休みの10分間だけなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-128",
@@ -7063,7 +7063,7 @@
         }
       ],
       "condition": "友達が今日中に手を借りたいなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-129",
@@ -7087,7 +7087,7 @@
         }
       ],
       "condition": "その友達が同じ進路を選んだことがあったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-130",
@@ -7111,7 +7111,7 @@
         }
       ],
       "condition": "自分で予約するとポイントが貯まるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-131",
@@ -7135,7 +7135,7 @@
         }
       ],
       "condition": "その言葉が二人だけの冗談だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-132",
@@ -7159,7 +7159,7 @@
         }
       ],
       "condition": "来年からは有料の指定席だけになったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-133",
@@ -7183,7 +7183,7 @@
         }
       ],
       "condition": "毎日10分ずつ電話で話せるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-134",
@@ -7207,7 +7207,7 @@
         }
       ],
       "condition": "そう言った後も、帰り際に何か言いたそうにしていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-135",
@@ -7231,7 +7231,7 @@
         }
       ],
       "condition": "第一印象が「ちょっと怖そう」だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-136",
@@ -7255,7 +7255,7 @@
         }
       ],
       "condition": "前に気まずくなったきっかけが昔話だったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-137",
@@ -7279,7 +7279,7 @@
         }
       ],
       "condition": "忙しくて週末はぐったりしている時期なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-138",
@@ -7303,7 +7303,7 @@
         }
       ],
       "condition": "あと10分で二人きりで会えるなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-139",
@@ -7327,7 +7327,7 @@
         }
       ],
       "condition": "二人で同じ試験に向けて勉強していたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-140",
@@ -7351,7 +7351,7 @@
         }
       ],
       "condition": "その日、会う前から疲れきっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-141",
@@ -7375,7 +7375,7 @@
         }
       ],
       "condition": "友達も同じ目標に向かっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-142",
@@ -7399,7 +7399,7 @@
         }
       ],
       "condition": "1週間後に同じ集まりに出る予定なら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-143",
@@ -7423,7 +7423,7 @@
         }
       ],
       "condition": "その友達が自分の幼なじみだったら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-144",
@@ -7447,7 +7447,7 @@
         }
       ],
       "condition": "友達が同じ悩みを乗り越えたばかりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-145",
@@ -7471,7 +7471,7 @@
         }
       ],
       "condition": "ほかの友達の前で頼まれたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-146",
@@ -7495,7 +7495,7 @@
         }
       ],
       "condition": "初対面の人にそう紹介されたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-147",
@@ -7519,7 +7519,7 @@
         }
       ],
       "condition": "最後のやりとりが自分の送った写真で止まっていたら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-148",
@@ -7543,7 +7543,7 @@
         }
       ],
       "condition": "10年後の同窓会でみんなと一緒に聞くなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-149",
@@ -7567,7 +7567,7 @@
         }
       ],
       "condition": "別の友達が間に入って仲直りできたなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     },
     {
       "id": "us-friends-150",
@@ -7591,7 +7591,7 @@
         }
       ],
       "condition": "その友達と二人で会うのが3年ぶりなら",
-      "reviewStatus": "pending"
+      "reviewStatus": "approved"
     }
   ]
 }

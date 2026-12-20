@@ -54,7 +54,7 @@ export function joinRoom(room, name) {
 
 export function registerVoiceKey(room, playerId) {
   if (!room || !room.players.some(player => player.id === playerId)) throw new Error('ルームに参加していません。');
-  const key = `voice/${room.code}/${playerId}/${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}.webm`;
+  const key = `voice/${room.code}/${playerId}/${crypto.randomUUID()}.webm`;
   room.voiceKeys.push(key);
   return { key };
 }

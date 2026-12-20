@@ -4,11 +4,8 @@ compatibility_date = "2026-11-28"
 
 # Omoi for Seriesの静的サイトはGitHub Pages(omoi-for.viuk-light.org)が配信する。
 # このWorkerはオンライン対戦のAPI専用(/api と /ws)。ページは配信しない。
-# デプロイにはこのMacに保存済みのCloudflareアカウント(zoudouriwei@gmail.com)
-# を使ってよい(ユーザー確認済み)。リソース(Worker・R2バケット・DO)はOmoi for用
-# として新規に作る。R2はアカウントで未有効化のため、ダッシュボードでの有効化が先。
-# v3の評価中はUs・Couplesのルーム作成と参加をWorkerのホスト名で制限しない。
-# Turnstileの許可ホストは下記の TURNSTILE_HOSTNAMES で別に設定する。
+# 公式サイトはこのWorkerのworkers.dev URLを使用。静的サイトとDNSは更新しない。
+workers_dev = true
 
 [durable_objects]
 bindings = [
@@ -19,7 +16,7 @@ bindings = [
 tag = "v1"
 new_sqlite_classes = ["Room"]
 
-# Ephemeral room-scoped voice recordings. Never deployed until Us is approved.
+# Ephemeral room-scoped voice recordings. Optional, disabled in production.
 # R2 (音声録音の共有) はアカウントで未有効化のため一時的に無効化。
 # 有効化後は下記を元に戻す。
 # [[r2_buckets]]
@@ -27,7 +24,7 @@ new_sqlite_classes = ["Room"]
 # bucket_name = "omoi-for-us-voice"
 
 [vars]
-ENVIRONMENT = "development"
+ENVIRONMENT = "production"
 MAX_PLAYERS = "6"
 VOICE_MAX_SECONDS = "30"
 # Turnstile (bot 検出)。本番ではダッシュボードで作成したサイトキーとホスト名を設定する。

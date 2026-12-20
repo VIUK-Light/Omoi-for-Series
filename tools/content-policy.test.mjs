@@ -13,10 +13,13 @@ test('Grok and Codex sources remain distinct and must use real dates', () => {
   assert.equal(hasValidAiSource({...source,generatedAt:'2026-02-31'}),false);
 });
 test('draft preview requires explicit opt-in in the series manifest', () => {
-  assert.equal(canPreviewDrafts({draftPreview:true}),true);
-  assert.equal(canPreviewDrafts({draftPreview:false}),false);
+  const preview = {status:'unpublished',developmentPreview:true,draftPreview:true};
+  assert.equal(canPreviewDrafts(preview),true);
+  assert.equal(canPreviewDrafts({...preview,status:'published'}),false);
+  assert.equal(canPreviewDrafts({...preview,developmentPreview:false}),false);
+  assert.equal(canPreviewDrafts({...preview,draftPreview:false}),false);
   assert.equal(canPreviewDrafts({}),false);
-  assert.equal(canPreviewDrafts({draftPreview:'true'}),false);
+  assert.equal(canPreviewDrafts({...preview,draftPreview:'true'}),false);
   assert.equal(canShowReviewedContent('pending'),false);
   assert.equal(canShowReviewedContent('approved'),true);
   assert.equal(canShowReviewedContent('pending',{allowDrafts:true}),true);
