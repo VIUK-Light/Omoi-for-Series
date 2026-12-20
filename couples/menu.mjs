@@ -30,22 +30,38 @@ export function gameHeading(value, { waiting = false } = {}) {
 }
 
 export function gameMenu(current) {
-  const rows = Object.entries(games).map(([value, game]) => {
+  function gameButton(value) {
+    const game = games[value];
     const attrs = current
       ? `data-online-intensity="${value}" aria-pressed="${current === value}"`
       : `data-action="choose-game" data-game="${value}"`;
     return `<button class="couples-row" type="button" ${attrs}>
       ${illustration(game.art)}
-      <span><strong>${game.title}</strong></span>
+      <span>
+        <strong>${game.title}</strong>
+        ${value === "quiz" && !current ? '<span class="couples-live-only">Live 限定</span>' : ""}
+      </span>
     </button>`;
-  });
+  }
   return couplesPage("games", `
-    <h1 tabindex="-1">${current ? "ゲームを変更" : "ふたりで、何を話す？"}</h1>
-    <div class="couples-list">${rows.join("")}</div>
-    ${current ? "" : `<div class="couples-menu-links">
-      <button class="couples-link" type="button" data-action="live-join">招待コードで合流</button>
-      <a class="couples-link" href="../">シリーズ選択へ戻る</a>
-    </div>`}
+    <h1 id="game-prompt" tabindex="-1">${current ? "ゲームを変更" : "ゲームを選ぶ"}</h1>
+    <div class="couples-list" role="group" aria-labelledby="game-prompt">
+      <div role="group" aria-labelledby="talk-prompt">
+        <h2 id="talk-prompt">質問や相談に答える</h2>
+        <div class="couples-options">
+          ${gameButton("lite")}
+          ${gameButton("deep")}
+        </div>
+      </div>
+      <div role="group" aria-labelledby="quiz-prompt">
+        <h2 id="quiz-prompt">3択で本音を当てる</h2>
+        <div class="couples-options">${gameButton("quiz")}</div>
+      </div>
+    </div>
+    ${current ? "" : `
+      <button class="couples-join" type="button" data-action="live-join">招待コードで合流</button>
+      <a class="series-return" href="../">シリーズ選択へ戻る</a>
+    `}
   `, { action: current ? "online-back" : null });
 }
 

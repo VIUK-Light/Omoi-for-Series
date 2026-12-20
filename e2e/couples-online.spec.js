@@ -20,7 +20,7 @@ async function newPage(browser, { published = false } = {}) {
     }));
   }
   await page.goto(COUPLES);
-  await expect(page.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading', { name: 'ゲームを選ぶ' })).toBeVisible({ timeout: 15000 });
   return page;
 }
 
@@ -279,11 +279,11 @@ test('今日はここまで warns first, shows the round recap, then resets both
 
   // Returning to the start clears the saved mode and shows the chooser.
   await host.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(host.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'ゲームを選ぶ' })).toBeVisible();
   await partner.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(partner.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
+  await expect(partner.getByRole('heading', { name: 'ゲームを選ぶ' })).toBeVisible();
   await host.reload();
-  await expect(host.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible({ timeout: 15000 });
+  await expect(host.getByRole('heading', { name: 'ゲームを選ぶ' })).toBeVisible({ timeout: 15000 });
 });
 
 test('ending while a partner is still writing never reveals the first opinion', async ({ browser }) => {
@@ -346,7 +346,7 @@ test('a fresh navigation does not restore a saved Couples play mode', async ({ p
   await page.goto(COUPLES);
   await openCreateRoom(page);
   await page.goto(COUPLES);
-  await expect(page.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ゲームを選ぶ' })).toBeVisible();
   await expect(page.getByLabel('あなたの名前')).toHaveCount(0);
   await page.reload();
   await expect(page.locator('[data-game]')).toHaveCount(3);

@@ -57,16 +57,33 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   const actions = name => page.locator(`[data-action="${name}"]`);
   const name = page.getByLabel('あなたの名前');
   await page.goto('/couples/');
+  const games = page.getByRole('group', { name: 'ゲームを選ぶ' });
+  await expect(games.getByRole('button')).toHaveCount(3);
+  const talk = games.getByRole('group', { name: '質問や相談に答える' });
+  await expect(talk.getByRole('button')).toHaveText(['ふたりの話', '恋の相談室']);
+  await expect(games.getByRole('button', { name: /ふたりクイズ.*Live 限定/ })).toBeVisible();
   await checkMenu(page, '.couples-list', ['ふたりの話', '恋の相談室', 'ふたりクイズ']);
   await page.setViewportSize({ width: 1464, height: 828 });
   await expect(page.locator('.couples-list')).toHaveCSS('width', '696px');
-  const rowTops = await page.locator('.couples-row').evaluateAll(rows => rows.map(row => row.offsetTop));
-  expect(new Set(rowTops).size).toBe(1);
-  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [667, 375]]) {
+  const quiz = games.getByRole('group', { name: '3択で本音を当てる' });
+  const pairBox = await talk.boundingBox();
+  const quizBox = await quiz.boundingBox();
+  expect(quizBox.y).toBe(pairBox.y);
+  expect(quizBox.x).toBeGreaterThan(pairBox.x + pairBox.width);
+  const buttons = await talk.getByRole('button').evaluateAll(rows => rows.map(row => row.offsetTop));
+  expect(buttons[0]).toBe(buttons[1]);
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [568, 320], [667, 375]]) {
     await page.setViewportSize({ width, height });
+    if (width < 540) {
+      const pair = await talk.boundingBox();
+      expect((await quiz.boundingBox()).y).toBeGreaterThan(pair.y + pair.height);
+    }
     await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('.couples-row small')).toHaveCount(0);
-    await expect(page.getByText('シリーズ選択へ戻る')).toBeInViewport({ ratio: 1 });
+    const back = page.getByText('シリーズ選択へ戻る');
+    await expect(back).toBeInViewport({ ratio: 1 });
+    const joinBox = await actions('live-join').boundingBox();
+    expect((await back.boundingBox()).y).toBeGreaterThan(joinBox.y + joinBox.height);
   }
   await page.setViewportSize({ width: 320, height: 568 });
   await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
