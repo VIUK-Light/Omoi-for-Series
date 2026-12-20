@@ -4,7 +4,7 @@
 
 Omoi for Series は、ブラウザで楽しめる会話ゲームと質問カードを集めたサイトです。4つのシリーズはどれもスマホ1台で始められます。Couples と Us では、各自の端末で同じ部屋に参加する「Omoi Live」も選べます。
 
-**[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [画面例](design-qa.md)
+**[シリーズを選ぶ](https://omoi-for.viuk-light.org/)** · [使い方](https://omoi-for.viuk-light.org/howto.html) · [利用規約](https://omoi-for.viuk-light.org/terms.html) · [画面例](design-qa.md)
 
 | シリーズ | 人数 | できること | 公開版の遊び方 |
 | --- | --- | --- | --- |
