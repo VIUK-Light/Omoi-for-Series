@@ -34,18 +34,31 @@ for (const series of ['couples', 'adults', 'self-care']) {
   test(series + ': dark settings, warning and both card faces; switching back keeps the card', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/' + series + '/');
-    if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
+    if (series === 'couples') {
+      const game = page.locator('[data-game="deep"]');
+      await expect(game).toHaveCSS('color', ink);
+      await expect(game.locator('img')).toHaveCSS('mix-blend-mode', 'screen');
+      await game.press('Enter');
+      await page.keyboard.press('Tab');
+      const live = page.locator('[data-action="choose-live"]');
+      await expect(live).toBeFocused();
+      await expect(live).toHaveCSS('outline-style', 'solid');
+      await page.locator('[data-action="choose-offline"]').click();
+      await expect(page.getByRole('heading')).toHaveText('恋の相談室');
+    } else {
+      if (series === 'adults') await page.locator('[data-action="choose-offline"]').click();
+      const deep = page.locator('[data-intensity="deep"]');
+      await deep.press('Enter');
+      await expect(deep).toHaveCSS('outline-style', 'solid');
+      const lite = page.locator('[data-intensity="lite"]');
+      await expect(deep).toHaveAttribute('aria-pressed', 'true');
+      await expect(lite).toHaveAttribute('aria-pressed', 'false');
+      await expect(deep).toHaveCSS('background-color', 'rgb(22, 57, 52)');
+      await expect(lite).toHaveCSS('background-color', 'rgb(64, 43, 37)');
+      await expect(deep.locator('small')).toHaveCSS('color', 'rgb(226, 223, 228)');
+    }
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
-    const deep = page.locator('[data-intensity="deep"]');
-    await deep.press('Enter');
-    await expect(deep).toHaveCSS('outline-style', 'solid');
-    const lite = page.locator('[data-intensity="lite"]');
-    await expect(deep).toHaveAttribute('aria-pressed', 'true');
-    await expect(lite).toHaveAttribute('aria-pressed', 'false');
-    await expect(deep).toHaveCSS('background-color', 'rgb(22, 57, 52)');
-    await expect(lite).toHaveCSS('background-color', 'rgb(64, 43, 37)');
-    await expect(deep.locator('small')).toHaveCSS('color', 'rgb(226, 223, 228)');
     const tint = {
       couples: 'rgb(59, 43, 36)',
       adults: 'rgb(55, 43, 59)',

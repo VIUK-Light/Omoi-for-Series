@@ -1,8 +1,3 @@
-.choice-card:is([data-intensity="quiz"], [data-online-intensity="quiz"]) {
-  grid-column: 1 / -1;
-  min-height: 82px;
-  padding-block: 15px;
-}
 .couples-quiz, .quiz-guide, .quiz-help, .quiz-settings, .header-actions:has([data-quiz]) {
   --quiz-accent: #a44b26;
   --quiz-muted: #665f59;

@@ -367,8 +367,8 @@ test.describe('v3 review on an isolated hostname', () => {
   test('Couples Lite reveals its own follow-up on one device', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}/couples/`);
+    await page.locator('[data-game="lite"]').click();
     await page.locator('[data-action="choose-offline"]').click();
-    await page.locator('[data-intensity="lite"]').click();
     await page.locator('[data-style="deep-dive"]').click();
     await page.locator('[data-action="start"]').click();
     const id = await page.locator('#question-card').getAttribute('data-question-id');
@@ -429,6 +429,7 @@ test('keyboard play covers private answer, reveal and optional discussion with r
 test('Couples, Adults and Self-Care retain their existing card flows', async ({ page }) => {
   for (const series of ['couples', 'adults', 'self-care']) {
     await page.goto(`/${series}/`);
+    if (series === 'couples') await page.locator('[data-game="lite"]').click();
     if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     await expect(page.locator('[data-action="start"]')).toBeEnabled();
     if (series === 'adults') await page.locator('[data-intensity="deep"]').click();

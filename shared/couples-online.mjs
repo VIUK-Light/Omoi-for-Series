@@ -1,9 +1,10 @@
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
-// 「各自の端末」を選ぶと、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
+// 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
-import { mountRoomInvite } from './room-invite.mjs';
+import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
+import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-1';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
@@ -41,6 +42,7 @@ let viewportBound = false;
 let announcer = null;
 let onStop = null; // Couplesオンラインをやめた時にapp.jsへ再描画してもらう
 let onEnd = null; // 保存済みのあそびかた(play-mode)を消してもらう
+let changingGame = false;
 let confirmingFinish = false;
 let ending = false;
 let endTimer = null;
@@ -127,7 +129,11 @@ function render() {
 }
 
 function finishWarningScreen() {
-  shell(`<h1 class="page-title">今日はここまでにしますか？</h1>
+  if (view.screen === 'waiting') {
+    shell(`<h1 class="page-title">退出しますか？</h1>
+      <p class="page-intro">このルームを終了します。招待リンクとルームコードは使えなくなります。</p>
+      <div class="finish-actions"><button class="primary-button" data-action="online-confirm-finish" type="button">退出する</button><button class="text-button" data-action="online-cancel-finish" type="button">戻る</button></div>`, { canFinish: false });
+  } else shell(`<h1 class="page-title">今日はここまでにしますか？</h1>
     <p class="page-intro">ルームを終了します。結果画面では、公開済みの答えだけをふたりで振り返れます。</p>
     <div class="finish-actions"><button class="primary-button" data-action="online-confirm-finish" type="button">今日はここまでにする</button><button class="text-button" data-action="online-cancel-finish" type="button">まだ続ける</button></div>`, { canFinish: false });
   app.querySelector('[data-action="online-cancel-finish"]')?.focus({ preventScroll: true });
@@ -145,27 +151,46 @@ function quizSettings(v) {
 }
 
 function waitingScreen(v) {
+  const host = v.you.host;
+  if (changingGame && host) {
+    app.innerHTML = gameMenu(intensity);
+    return;
+  }
   const partner = partnerOf(v);
-  const joined = v.players.length >= 2;
-  const partnerRow = partner
-    ? `<li><span>${escape(partner.name)}</span>${partner.online ? '' : '<span class="online-tag offline">未接続</span>'}</li>`
-    : '<li><span class="couples-entry-text">相手の参加を待っています…</span></li>';
-  const modePicker = v.you.host
-    ? `<section class="selection-section" aria-labelledby="online-intensity-heading"><h2 id="online-intensity-heading">質問の種類</h2><div class="choice-list choice-pair" role="group" aria-label="質問の種類">${[
-        ['lite', 'Lite', '二人のことを話す'],
-        ['deep', 'Deep', '第三者の出来事を考える'],
-        ['quiz', 'ふたりクイズ', '本音を当てて、おとりで引っかける'],
-      ].map(([value, label, desc]) => `<button class="choice-card${intensity === value ? ' is-selected' : ''}" data-online-intensity="${value}" type="button" aria-pressed="${intensity === value}"><span class="choice-copy"><strong>${label}</strong><small>${desc}</small></span><span class="choice-mark" aria-hidden="true"></span></button>`).join('')}</div></section>`
-    : '';
-  shell(`<h1 class="page-title">ふたりのルーム</h1><p class="online-code" aria-label="ルームコード">${escape(session.roomId)}</p>
-    ${joined ? '<p class="selection-note">ふたりそろいました。</p>' : ''}
-    <ul class="couples-players"><li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${v.you.host ? '<span class="online-tag host">ホスト</span>' : ''}</li>${partnerRow}</ul>
-    ${modePicker}
-    ${quizSettings(v)}
-    ${partnerConnectionNote(v)}
-    ${joined && v.you.host ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>` : ''}
-    ${joined && !v.you.host ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>' : ''}`);
-  if (!joined && v.you.host) mountRoomInvite(app, session.roomId);
+  const code = `<span class="online-code">${escape(session.roomId)}</span>`;
+  const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">ゲームを変更</button>' : '';
+  const mode = '<p class="couples-mode">Omoi Live</p>';
+  if (!partner && host) {
+    app.innerHTML = couplesPage('waiting', `
+      ${gameHeading(intensity, { waiting: true })}${mode}
+      <p class="couples-wait" role="status">相手の参加を待っています</p>
+      ${notices()}
+      <div data-room-invite></div>
+      <div class="couples-code">ルームコード ${code}
+        <button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>
+      </div>
+      ${quizSettings(v)}${change}
+    `, 'online-finish', '退出');
+    mountRoomInvite(app, session.roomId);
+  } else {
+    // The server only announces the quiz selection before the first card.
+    const heading = host || v.quizSelected
+      ? gameHeading(host ? intensity : 'quiz')
+      : '<h1 tabindex="-1">ふたりのルーム</h1>';
+    const start = host
+      ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>`
+      : '<p class="selection-note">ホストが選ぶまでお待ちください。</p>';
+    app.innerHTML = couplesPage('setup', `
+      ${heading}${mode}
+      <div class="couples-code">ルームコード ${code}</div>
+      ${partner?.online ? '<p class="page-intro" role="status">ふたりそろいました。</p>' : ''}
+      <ul class="couples-players">
+        <li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${host ? '<span class="online-tag host">ホスト</span>' : ''}</li>
+        ${partner ? `<li><span>${escape(partner.name)}</span>${partner.online ? '' : '<span class="online-tag offline">未接続</span>'}</li>` : ''}
+      </ul>
+      ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${start}${change}
+    `, 'online-finish', '退出');
+  }
   if (v.quizSelected) showQuizGuide({ automatic: true });
 }
 
@@ -475,6 +500,7 @@ function renderView(next, announce) {
     intensity = next.quizSelected ? 'quiz' : 'lite';
     saveSession({ ...session, intensity });
   }
+  if (next.screen !== 'waiting') changingGame = false;
   view = next;
   notice = '';
   if (keepQuiz) return refreshPartnerStatus(next);
@@ -670,13 +696,14 @@ function bindInputs() {
       quiz.handle(view, button.dataset.quiz, Number(button.dataset.index));
       return;
     }
-    if (button.dataset.onlineIntensity) {
+    if (button.dataset.onlineIntensity && changingGame && view.you.host) {
+      changingGame = false;
       const wasQuiz = intensity === 'quiz';
       intensity = button.dataset.onlineIntensity;
       if (wasQuiz !== (intensity === 'quiz')) send({ type: 'quiz-select', selected: intensity === 'quiz' });
       if (session) saveSession({ ...session, intensity });
       render();
-      app.querySelector(`[data-online-intensity="${intensity}"]`)?.focus({ preventScroll: true });
+      app.querySelector('h1')?.focus();
       return;
     }
     if (button.dataset.stance) {
@@ -692,6 +719,14 @@ function bindInputs() {
       return;
     }
     switch (button.dataset.action) {
+      case 'online-change-game':
+      case 'online-back':
+        if (view?.screen !== 'waiting' || !view.you.host) return;
+        changingGame = button.dataset.action === 'online-change-game';
+        render();
+        window.scrollTo(0, 0);
+        app.querySelector(changingGame ? 'h1' : '[data-action="online-change-game"]')?.focus();
+        return;
       case 'online-draw':
         if (view?.players.length >= 2 && view.you.host) {
           if (intensity === 'quiz') send({ type: 'quiz-start' });
@@ -747,6 +782,7 @@ function bindInputs() {
       case 'online-cancel-finish':
         confirmingFinish = false;
         render();
+        app.querySelector('[data-action="online-finish"]')?.focus();
         return;
       case 'online-confirm-finish':
         confirmingFinish = false;
@@ -808,9 +844,10 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   app = appElement;
   questions = pool;
   displayCopies = copies;
-  intensity = selectedIntensity;
+  intensity = code ? 'lite' : selectedIntensity;
   usedIds = [];
   lastScreen = null;
+  changingGame = false;
   notice = '';
   view = null;
   active = true;
@@ -829,6 +866,10 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   }
   const previous = readSavedSession();
   const sameSeat = previous?.roomId === session.roomId && previous.playerId === session.playerId;
+  if (sameSeat && ['lite', 'deep', 'quiz'].includes(previous.intensity)) {
+    intensity = previous.intensity;
+    session.intensity = intensity;
+  }
   if (quizPreviewed || (sameSeat && previous.quizGuideShown)) session.quizGuideShown = true;
   saveSession(session);
   rememberRoomInUrl(session.roomId);
@@ -856,6 +897,7 @@ export async function resumeCouplesOnline({ questions: pool, copies, selectedInt
   intensity = saved.intensity ?? selectedIntensity;
   usedIds = [];
   lastScreen = null;
+  changingGame = false;
   notice = '';
   view = null;
   active = true;
@@ -891,6 +933,7 @@ export function stopCouplesOnline() {
   active = false;
   notice = '';
   lastScreen = null;
+  changingGame = false;
   confirmingFinish = false;
   ending = false;
   clearEndFallback();

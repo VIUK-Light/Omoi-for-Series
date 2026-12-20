@@ -2,6 +2,16 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 
+async function openRoomForm(page, series) {
+  if (series === 'couples') {
+    await page.getByRole('button', { name: /恋の相談室/ }).click();
+    await page.getByRole('button', { name: /Omoi Live/ }).click();
+    return;
+  }
+  if (series !== 'online') await page.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
+  await page.getByRole('button', { name: /部屋を作る/ }).click();
+}
+
 for (const series of ['couples', 'us', 'online']) {
   test(`${series}: a shared link opens the same room without the host's other URL parameters`, async ({ page: host, context }) => {
     // The Playwright Worker runs locally. Simulate only the external widget,
@@ -23,8 +33,7 @@ for (const series of ['couples', 'us', 'online']) {
       };
     });
     await host.goto(`/${series}/?personal=hidden#private`);
-    if (series !== 'online') await host.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
-    await host.getByRole('button', { name: /部屋を作る/ }).click();
+    await openRoomForm(host, series);
     await host.getByPlaceholder('あなたの名前').fill('はな');
     const created = host.waitForResponse(r => r.url().endsWith('/api/room/create') && r.request().method() === 'POST');
     await host.getByRole('button', { name: '部屋を作る' }).click();
@@ -56,8 +65,18 @@ for (const series of ['couples', 'us', 'online']) {
     const url = await host.evaluate(() => window.copied);
     expect(url).toBe(new URL(`/${series}/?room=${code}`, host.url()).href);
 
+    if (series === 'couples') {
+      await host.getByRole('button', { name: 'ルームコードをコピー' }).click();
+      await expect(host.getByText('ルームコードをコピーしました')).toBeVisible();
+      expect(await host.evaluate(() => window.copied)).toBe(code);
+    }
+
     // A phone on plain HTTP may have neither browser API.
     await host.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }));
+    if (series === 'couples') {
+      await host.getByRole('button', { name: 'ルームコードをコピー' }).click();
+      expect(await host.evaluate(() => getSelection().toString())).toBe(code);
+    }
     await button.click();
     await expect(input).toHaveValue(url);
     expect(await input.evaluate(el => el.selectionEnd - el.selectionStart)).toBe(url.length);
@@ -93,8 +112,7 @@ for (const series of ['couples', 'adults', 'us']) {
       ` });
     });
     await page.goto('/' + series + '/');
-    await page.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
-    await page.getByRole('button', { name: /部屋を作る/ }).click();
+    await openRoomForm(page, series);
     const submit = page.getByRole('button', { name: '部屋を作る' });
     const retry = page.getByRole('button', { name: 'もう一度試す' });
     const name = page.getByPlaceholder('あなたの名前');
