@@ -20,34 +20,32 @@ async function newPage(browser, { published = false } = {}) {
     }));
   }
   await page.goto(COUPLES);
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible({ timeout: 15000 });
   return page;
 }
 
-async function openLiveChoice(page) {
-  await page.getByRole('button', { name: /各自の端末/ }).click();
-  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /合流する/ })).toBeVisible();
-  await expect(page.locator('.wordmark .brand-live')).toHaveText('Live');
-}
-
-async function openCreateRoom(page) {
-  await openLiveChoice(page);
-  await page.getByRole('button', { name: /部屋を作る/ }).click();
+async function openCreateRoom(page, game = 'lite') {
+  await page.locator(`[data-game="${game}"]`).click();
+  if (game !== 'quiz') {
+    await expect(page.locator('input')).toHaveCount(0);
+    await page.getByRole('button', { name: /Omoi Live/ }).click();
+  }
   await expect(page.getByRole('button', { name: '部屋を作る' })).toBeEnabled({ timeout: 15000 });
 }
 
 async function openJoinRoom(page) {
-  await openLiveChoice(page);
-  await page.getByRole('button', { name: /合流する/ }).click();
+  await page.getByRole('button', { name: '招待コードで合流' }).click();
   await expect(page.getByRole('button', { name: '合流する' })).toBeEnabled({ timeout: 15000 });
+}
+
+async function changeGame(page, game) {
+  await page.getByRole('button', { name: 'ゲームを変更' }).click();
+  await page.locator(`[data-online-intensity="${game}"]`).click();
 }
 
 async function startLivePair(browser, { deep = false } = {}) {
   const host = await newPage(browser);
-  await openCreateRoom(host);
-  if (deep) await host.getByRole('button', { name: 'Deep' }).click();
+  await openCreateRoom(host, deep ? 'deep' : 'lite');
   await host.locator('#couples-online-name').fill('かなと');
   await host.getByRole('button', { name: '部屋を作る' }).click();
   const code = (await host.locator('.online-code').textContent()).trim();
@@ -164,10 +162,12 @@ test('a partner who leaves mid-session can rejoin by name and continue', async (
   await expect(host.getByText('戻ってきた考え')).toBeVisible();
 });
 
-test('the offline Couples flow keeps working after choosing 一つの端末', async ({ browser }) => {
+test('the offline Couples flow keeps working after choosing この端末', async ({ browser }) => {
   const page = await newPage(browser);
-  await page.getByRole('button', { name: /一つの端末/ }).click();
-  await expect(page.locator('[data-intensity=quiz]')).toHaveCount(0);
+  await page.locator('[data-game="lite"]').click();
+  await page.getByRole('button', { name: /この端末/ }).click();
+  await expect(page.locator('input')).toHaveCount(0);
+  await expect(page.locator('[data-game=quiz]')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'はじめる' })).toBeEnabled({ timeout: 15000 });
   await page.getByRole('button', { name: 'はじめる' }).click();
   await expect(page.locator('#question-card')).toBeVisible();
@@ -279,11 +279,11 @@ test('今日はここまで warns first, shows the round recap, then resets both
 
   // Returning to the start clears the saved mode and shows the chooser.
   await host.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await expect(host.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
   await partner.getByRole('button', { name: '最初へ戻る' }).click();
-  await expect(partner.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await expect(partner.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
   await host.reload();
-  await expect(host.getByRole('button', { name: /一つの端末/ })).toBeVisible({ timeout: 15000 });
+  await expect(host.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible({ timeout: 15000 });
 });
 
 test('ending while a partner is still writing never reveals the first opinion', async ({ browser }) => {
@@ -320,7 +320,7 @@ test('ending mid-Deep keeps the main reveal and only the completed follow-ups', 
   }
 });
 
-test('Couples 各自の端末 validates errors on join and supports back navigation', async ({ browser }) => {
+test('Couples Live validates errors on join and supports back navigation', async ({ browser }) => {
   const page = await newPage(browser);
   await openJoinRoom(page);
   await page.locator('#couples-online-name').fill('ユウ');
@@ -328,37 +328,76 @@ test('Couples 各自の端末 validates errors on join and supports back navigat
   await page.getByRole('button', { name: '合流する' }).click();
   await expect(page.locator('.error-message')).toContainText('見つかりません');
 
-  await page.getByRole('button', { name: /ルームの入り方に戻る/ }).click();
-  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
-  await page.getByRole('button', { name: /あそびかたに戻る/ }).click();
-  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await page.getByRole('button', { name: '戻る' }).click();
+  await expect(page.getByRole('button', { name: '招待コードで合流' })).toBeFocused();
+  await expect(page.locator('input')).toHaveCount(0);
 });
 
 test('Couples and Adults offer a device choice while Self-Care stays offline', async ({ page }) => {
   for (const series of ['couples', 'adults', 'self-care']) {
     await page.goto(`/${series}/`);
     await expect(page.locator('#take-for-app')).toHaveAttribute('data-question-count', /^[1-9]/);
-    await expect(page.getByRole('button', { name: /各自の端末/ })).toHaveCount(series === 'self-care' ? 0 : 1);
+    if (series === 'couples') await page.locator('[data-game="lite"]').click();
+    await expect(page.locator('[data-action="choose-live"]')).toHaveCount(series === 'self-care' ? 0 : 1);
   }
 });
 
 test('a fresh navigation does not restore a saved Couples play mode', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: /各自の端末/ }).click();
-  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible();
-  // Fresh navigation (not a reload) must not auto-jump into the saved choice.
-  await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
-  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
+  await page.goto(COUPLES);
+  await openCreateRoom(page);
+  await page.goto(COUPLES);
+  await expect(page.getByRole('heading', { name: 'ふたりで、何を話す？' })).toBeVisible();
+  await expect(page.getByLabel('あなたの名前')).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('[data-game]')).toHaveCount(3);
 });
 
-test('reloading restores the saved Couples play mode', async ({ page }) => {
-  await page.goto('http://127.0.0.1:4174/couples/');
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible({ timeout: 15000 });
-  await page.getByRole('button', { name: /各自の端末/ }).click();
+test('the waiting host can change games without creating another room, then cancel or confirm leaving', async ({ page }) => {
+  await page.goto(COUPLES);
+  await openCreateRoom(page, 'deep');
+  await page.getByLabel('あなたの名前').fill('みく');
+  await page.locator('#live-submit').click();
+  await expect(page.getByRole('heading')).toHaveText('恋の相談室');
+  await expect(page.locator('main img')).toHaveAttribute('src', /couples-waiting\.webp/);
+  const code = await page.locator('.online-code').innerText();
+  const change = page.getByRole('button', { name: 'ゲームを変更' });
+  for (const [width, height] of [[390, 844], [320, 568], [667, 375]]) {
+    await page.setViewportSize({ width, height });
+    await expect(change).toBeInViewport({ ratio: 1 });
+    await expect(page.getByRole('button', { name: '招待リンクを共有' })).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+  await change.click();
+  await expect(page.locator('[data-online-intensity="deep"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: '戻る' }).click();
+  await changeGame(page, 'lite');
   await page.reload();
-  await expect(page.getByRole('button', { name: /部屋を作る/ })).toBeVisible({ timeout: 15000 });
+  await expect(page.getByRole('heading')).toHaveText('ふたりの話');
+  await expect(page.locator('.online-code')).toHaveText(code);
+  await page.getByRole('button', { name: '退出' }).click();
+  await page.getByRole('button', { name: '戻る' }).click();
+  await expect(page.locator('.online-code')).toHaveText(code);
+  await page.getByRole('button', { name: '退出' }).click();
+  await page.getByRole('button', { name: '退出する' }).click();
+  await page.getByRole('button', { name: '最初へ戻る' }).click();
+  await expect(page).toHaveURL(COUPLES);
+  await expect(page.locator('[data-game]')).toHaveCount(3);
+  await openJoinRoom(page);
+  await expect(page.getByLabel('あなたの名前')).toHaveValue('');
+});
+
+test('reloading restores the chosen game, device step and Live setup', async ({ page }) => {
+  await page.goto(COUPLES);
+  await page.locator('[data-game="deep"]').click();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '恋の相談室' })).toBeVisible();
+  await expect(page.locator('input')).toHaveCount(0);
+  await page.getByRole('button', { name: /Omoi Live/ }).click();
+  await page.getByLabel('あなたの名前').fill('さき');
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '恋の相談室' })).toBeVisible();
+  await expect(page.getByLabel('あなたの名前')).toHaveValue('さき');
+  await expect(page.getByRole('button', { name: '部屋を作る' })).toBeEnabled();
 });
 
 const quizAction = (page, action) => page.locator(`[data-quiz="${action}"]`).click();
@@ -368,8 +407,7 @@ const openGuide = page => page.getByRole('button', { name: '遊び方', exact: t
 
 async function quizPair(browser, selectOnCreate = true) {
   const host = await newPage(browser);
-  await openCreateRoom(host);
-  if (selectOnCreate) await host.locator('[data-intensity="quiz"]').click();
+  await openCreateRoom(host, selectOnCreate ? 'quiz' : 'lite');
   await host.locator('#couples-online-name').fill('かなと');
   await host.locator('#live-submit').click();
   const code = await host.locator('.online-code').innerText();
@@ -387,12 +425,13 @@ async function quizPair(browser, selectOnCreate = true) {
 
 test('previewing quiz practice before creating a room counts only for that host', async ({ browser }) => {
   const page = await newPage(browser);
-  await page.getByRole('button', { name: /一つの端末/ }).click();
-  await expect(page.locator('[data-intensity="quiz"], [data-quiz="help"]')).toHaveCount(0);
+  await page.locator('[data-game="lite"]').click();
+  await page.getByRole('button', { name: /この端末/ }).click();
+  await expect(page.locator('input')).toHaveCount(0);
+  await expect(page.locator('[data-game="quiz"], [data-quiz="help"]')).toHaveCount(0);
   await page.goto(COUPLES);
-  await openCreateRoom(page);
+  await openCreateRoom(page, 'quiz');
   await page.locator('#couples-online-name').fill('さき');
-  await page.locator('[data-intensity="quiz"]').click();
   await quizAction(page, 'help');
   const example = guide(page);
   await expect(example).toContainText('遊び方　1 / 3');
@@ -430,13 +469,13 @@ test('previewing quiz practice before creating a room counts only for that host'
 test('switching a waiting room to quiz opens practice only once and manual help stays available', async ({ browser }) => {
   const { host, partner } = await quizPair(browser, false);
   for (const page of [host, partner]) await expect(guide(page)).toHaveCount(0);
-  await host.locator('[data-online-intensity="quiz"]').click();
+  await changeGame(host, 'quiz');
   for (const page of [host, partner]) await expect(guide(page)).toBeVisible();
   await skipGuide(host);
-  await host.locator('[data-online-intensity="lite"]').click();
+  await changeGame(host, 'lite');
   await expect(guide(partner)).toHaveCount(0);
   await expect(partner.locator('[data-quiz="help"]')).toHaveCount(0);
-  await host.locator('[data-online-intensity="quiz"]').click();
+  await changeGame(host, 'quiz');
   for (const page of [host, partner]) {
     await expect(page.locator('.quiz-settings')).toBeVisible();
     await expect(guide(page)).toHaveCount(0);
@@ -512,9 +551,8 @@ test('quiz practice stays dismissed when a seat rejoins, and opens in a new room
   await host.locator('[data-action="online-finish"]').click();
   await host.locator('[data-action="online-confirm-finish"]').click();
   await partner.getByRole('button', { name: '最初へ戻る' }).click();
-  await openCreateRoom(partner);
+  await openCreateRoom(partner, 'quiz');
   await partner.locator('#couples-online-name').fill('ユウ');
-  await partner.locator('[data-intensity="quiz"]').click();
   await partner.locator('#live-submit').click();
   await expect(lesson).toBeVisible();
   await expect(partner.locator('.online-code')).not.toHaveText(code);
@@ -620,7 +658,7 @@ test('quiz bulk input accepts partial answers, keeping a typed miss and filling 
 test('Live quiz opens on entry, hides answer sources, scores both roles and replays', async ({ browser }) => {
   test.setTimeout(90000);
   const { host, partner } = await quizPair(browser);
-  await expect(host.locator('[data-online-intensity="quiz"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.locator('main h1')).toHaveText('ふたりクイズ');
   for (const page of [host, partner]) {
     await expect(guide(page)).toBeVisible();
     await expect(guide(page)).toContainText('遊び方　1 / 3');

@@ -12,13 +12,31 @@ export function mountRoomInvite(container, roomId) {
     </button>
     <span role="status"></span>
     <input class="online-join-input" type="text" aria-label="招待リンク" readonly hidden>`;
-  container.querySelector('.online-code').after(invite);
+  const slot = container.querySelector('[data-room-invite]');
+  if (slot) slot.replaceWith(invite);
+  else container.querySelector('.online-code').after(invite);
 
   const button = invite.querySelector('button');
   const status = invite.querySelector('[role="status"]');
   const link = invite.querySelector('input');
   link.value = url.href;
   link.addEventListener('click', () => link.select());
+  container.querySelector('[data-copy-room-code]')?.addEventListener('click', async () => {
+    status.textContent = '';
+    link.hidden = true;
+    try {
+      await navigator.clipboard.writeText(roomId);
+      status.textContent = 'ルームコードをコピーしました';
+    } catch {
+      if (!invite.isConnected) return;
+      const range = document.createRange();
+      range.selectNodeContents(container.querySelector('.online-code'));
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      status.textContent = '選択したルームコードをコピーしてください';
+    }
+  });
   button.addEventListener('click', async () => {
     status.textContent = '';
     link.hidden = true;

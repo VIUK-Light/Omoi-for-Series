@@ -8,18 +8,18 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.getByRole('link', { name: /Couples/ }).click();
 
   await expect(page).toHaveURL(/\/couples\/$/);
-  await expect(page.getByRole('button', { name: /各自の端末/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: /一つの端末/ })).toBeVisible();
-  await page.getByRole('button', { name: /一つの端末/ }).click();
-  await expect(page.getByRole('heading', { name: 'カップルのための質問カード' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Lite' })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Deep' })).toBeVisible();
+  await expect(page.getByRole('heading')).toHaveText('ふたりで、何を話す？');
+  await page.getByRole('button', { name: /ふたりの話/ }).click();
+  await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
+  await page.getByRole('button', { name: /この端末/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ふたりの話');
+  await expect(page.locator('[data-style]')).toHaveCount(2);
 });
 
 test('each series entry has a direct way back to the series selection', async ({ page }) => {
   for (const series of ['couples', 'us', 'adults', 'self-care']) {
     await page.goto(`/${series}/`);
-    const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
+    const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
     await expect(back).toHaveAttribute('href', '../');
     await back.click();
     await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
@@ -34,6 +34,7 @@ test('Self-Care shows its question card heading', async ({ page }) => {
 for (const series of ['adults', 'self-care', 'couples']) {
   test(`${series}: keyboard focus follows setup choices`, async ({ page }) => {
     await page.goto(`/${series}/`);
+    if (series === 'couples') await page.locator('[data-game="lite"]').click();
     if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
@@ -45,12 +46,25 @@ for (const series of ['adults', 'self-care', 'couples']) {
     await page.keyboard.press('Tab');
     await expect(page.locator('[data-style="deep-dive"]')).toBeFocused();
 
+    if (series === 'couples') {
+      await page.locator('[data-action="back-to-mode"]').press('Enter');
+      await expect(page.locator('[data-action="choose-offline"]')).toBeFocused();
+      await page.locator('[data-action="back-to-games"]').press('Enter');
+      await expect(page.locator('[data-game="lite"]')).toBeFocused();
+      await page.keyboard.press('Tab');
+      await page.keyboard.press('Space');
+      await expect(page.getByRole('heading')).toHaveText('恋の相談室');
+      await page.locator('[data-action="choose-offline"]').press('Enter');
+      await page.keyboard.press('Tab');
+      await expect(start).toBeFocused();
+      return;
+    }
     const deep = page.locator('[data-intensity="deep"]');
     await deep.press('Space');
     await expect(deep).toHaveAttribute('aria-pressed', 'true');
     await expect(deep).toBeFocused();
     await page.keyboard.press('Tab');
-    await expect(series === 'couples' ? start : normal).toBeFocused();
+    await expect(normal).toBeFocused();
   });
 }
 

@@ -18,6 +18,7 @@ async function openGuide(page) {
 for (const series of ['adults', 'couples', 'self-care']) {
   test(`${series}: closing the guide and reloading keep the current card, side and progress`, async ({ page }) => {
     await page.goto(`/${series}/`);
+    if (series === 'couples') await page.locator('[data-game="lite"]').click();
     if (series !== 'self-care') await action(page, 'choose-offline').click();
     await action(page, 'start').click();
     await action(page, 'reveal').click();

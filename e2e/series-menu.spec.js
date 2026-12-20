@@ -3,7 +3,6 @@ const { test, expect } = require('@playwright/test');
 test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 
 const games = {
-  couples: ['ふたりの話', '恋の相談室', 'ふたりクイズ'],
   adults: ['ふたりの好み', '心の奥の話'],
   'self-care': ['今日の自分', '心の奥を探る'],
 };
@@ -39,9 +38,68 @@ for (const [series, titles] of Object.entries(games)) {
     await page.locator('[data-action="choose-live"]').click();
     await page.locator('[data-action="live-create"]').click();
     await checkMenu(page, '.series-covers', titles);
-    if (series === 'couples') {
-      await page.locator('[data-intensity="quiz"]').click();
-      await expect(selected).toHaveText(titles[2]);
-    }
   });
 }
+
+test('Couples starts with three illustrated games and only asks for a name in Live', async ({ page }) => {
+  const actions = name => page.locator(`[data-action="${name}"]`);
+  const name = page.getByLabel('あなたの名前');
+  await page.goto('/couples/');
+  await checkMenu(page, '.couples-list', ['ふたりの話', '恋の相談室', 'ふたりクイズ']);
+  for (const [width, height] of [[320, 568], [360, 740], [390, 844], [667, 375]]) {
+    await page.setViewportSize({ width, height });
+    await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
+    expect(await page.locator('.couples-row small').evaluateAll(items => items.every(
+      item => item.offsetHeight <= Math.ceil(parseFloat(getComputedStyle(item).lineHeight))))).toBe(true);
+  }
+  await page.setViewportSize({ width: 320, height: 568 });
+  await expect(actions('live-join')).toBeInViewport({ ratio: 1 });
+  await expect(actions('choose-live')).toHaveCount(0);
+  await expect(name).toHaveCount(0);
+  for (const [game, title] of [['lite', 'ふたりの話'], ['deep', '恋の相談室']]) {
+    const row = page.locator(`[data-game="${game}"]`);
+    await row.click();
+    await expect(page.getByRole('heading')).toHaveText(title);
+    await expect(page.getByText('どの端末で遊ぶ？')).toBeVisible();
+    await expect(page.locator('input')).toHaveCount(0);
+    await expect(actions('choose-offline')).toBeInViewport({ ratio: 1 });
+    await actions('choose-offline').click();
+    await expect(page.locator('input')).toHaveCount(0);
+    await expect(actions('start')).toBeEnabled();
+    await actions('back-to-mode').click();
+    await actions('choose-live').click();
+    await expect(name).toBeVisible();
+    await expect(page.locator('#couples-online-code')).toHaveCount(0);
+    await actions('back-to-mode').click();
+    await expect(name).toHaveCount(0);
+    await actions('back-to-games').click();
+    await expect(row).toBeFocused();
+  }
+  await page.locator('[data-game="quiz"]').click();
+  await expect(actions('choose-offline')).toHaveCount(0);
+  await expect(actions('start-live-create')).toBeEnabled();
+  await expect(name).toBeVisible();
+  await actions('back-to-games').click();
+  await actions('live-join').click();
+  await expect(name).toBeVisible();
+  await expect(page.getByLabel('ルームコード')).toBeVisible();
+  await expect(actions('start-live-join')).toBeEnabled();
+  await name.press('Enter');
+  await expect(name).toBeFocused();
+  await expect(name).toHaveAccessibleDescription('名前とルームコードを入力してください。');
+  await expect(name).toBeInViewport({ ratio: 1 });
+  await name.fill('はる');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('Couples invitation back clears the URL and never restores a name on the device chooser', async ({ page }) => {
+  await page.goto('/couples/?room=AB23CD');
+  await expect(page.getByLabel('ルームコード')).toHaveValue('AB23CD');
+  await page.getByLabel('あなたの名前').fill('りん');
+  await page.getByRole('button', { name: '戻る' }).click();
+  await expect(page).toHaveURL('/couples/');
+  await page.locator('[data-game="deep"]').click();
+  await page.reload();
+  await expect(page.locator('input')).toHaveCount(0);
+  await expect(page.getByRole('heading')).toHaveText('恋の相談室');
+});

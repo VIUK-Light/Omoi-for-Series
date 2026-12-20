@@ -10,10 +10,15 @@ test.beforeEach(async ({ page }) => {
 
 async function start(page, series, intensity) {
   await page.goto('/' + series + '/');
+  if (series === 'couples') await page.locator(`[data-game="${intensity}"]`).click();
   if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('header .wordmark')).toBeVisible();
-  await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
-  await page.locator(`[data-intensity="${intensity}"]`).click();
+  if (series === 'couples') {
+    await expect(page.locator('.site-footer')).toHaveCount(0);
+  } else {
+    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
+    await page.locator(`[data-intensity="${intensity}"]`).click();
+  }
   if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
   await page.locator('[data-action="start"]').click();
   await expect(page.locator('#main-question')).toBeVisible();

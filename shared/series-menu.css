@@ -48,7 +48,6 @@ body {
 }
 .series-preview img { display: block; width: min(65%, 76px); height: auto; margin: 0 auto clamp(8px, 1.6svh, 16px); }
 .series-preview strong { display: block; font-size: clamp(12.5px, 3.8vw, 16px); line-height: 1.4; letter-spacing: -.035em; }
-.series-preview small { display: block; margin-top: 5px; font-size: 11px; color: var(--menu-copy); }
 .series-devices .selection-section { margin: 24px 0 auto; }
 .series-devices .series-return { margin-top: 20px; }
 .series-devices .mode-choice-pair { grid-template-columns: minmax(0, 1fr); gap: clamp(10px, 2svh, 18px); }
@@ -68,7 +67,6 @@ body {
 /* The whole cover selects the game. The mark repeats that state without relying on color. */
 .series-cover[data-intensity="lite"] { --cover: #ffe7dc; --edge: #f9bfaa; --tone: #a03522; }
 .series-cover[data-intensity="deep"] { --cover: #dcf5ef; --edge: #a0dcce; --tone: #0d685b; }
-.series-cover[data-intensity="quiz"] { --cover: #ebe7ff; --edge: #c9c1f3; --tone: #553ba0; }
 .series-covers { gap: 14px; grid-template-columns: minmax(0, 1fr); }
 .series-covers .series-cover {
   display: grid;
@@ -118,5 +116,4 @@ body {
   body { --menu-copy: #d3d0ca; --cover-copy: #e2dfe4; }
   .series-cover[data-intensity="lite"] { --cover: #402b25; --edge: #825642; --tone: #ffb89e; }
   .series-cover[data-intensity="deep"] { --cover: #163934; --edge: #41756c; --tone: #8bdfcf; }
-  .series-cover[data-intensity="quiz"] { --cover: #332d4a; --edge: #625884; --tone: #cabaff; }
 }
