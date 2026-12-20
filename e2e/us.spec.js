@@ -77,7 +77,9 @@ test('the main player commits on screen and the guess screen reveals no selected
   await expect(page.locator('#question-card .card-series-name')).toHaveText(['Us', 'Us']);
   await expect(page.locator('#main-question .question-line').first()).toBeVisible();
   await expect(page.locator('.us-instruction')).toContainText('さんだけが画面を見て');
-  const labels = await page.locator('[data-choice] .us-option-text').allTextContents();
+  await expect(page.locator('.us-perspective')).toHaveText('自分にあてはまる？');
+  const labels = ['そう', 'ちがう'];
+  await expect(page.locator('[data-choice] .us-option-text')).toHaveText(labels);
   await page.locator('[data-choice="2"]').click();
   expect((await snapshot(page)).answer).toBe('2');
   expect((await snapshot(page)).screen).toBe('handoff');
@@ -87,12 +89,12 @@ test('the main player commits on screen and the guess screen reveals no selected
   await expect(page.locator('[data-choice] .us-option-text')).toHaveText(labels);
   await page.locator('[data-choice="1"]').click();
   await page.locator('[data-action="receive"]').click();
-  await expect(page.locator('[data-prediction]')).toHaveText(labels.map(label => label + 'と予想'));
+  await expect(page.locator('.us-perspective')).toHaveText('主役にあてはまる？');
   expect((await snapshot(page)).screen).toBe('guess');
   await expect(page.locator('[data-choice], .us-revealed')).toHaveCount(0);
   await expect(page.locator('#question-card [aria-pressed="true"], #question-card [aria-selected="true"]')).toHaveCount(0);
   // The shared controls show both possible predictions with no clue to the private answer.
-  await expect(page.locator('[data-prediction]')).toHaveText(['賛成と予想', '反対と予想']);
+  await expect(page.locator('[data-prediction]')).toHaveText(['そうと予想', 'ちがうと予想']);
   await expect(page.locator('.question-card-front .us-option')).toHaveCount(0);
   await expect(page.locator('#question-card .us-reason').first()).toContainText('予想してみよう');
   await page.reload();
@@ -102,6 +104,7 @@ test('the main player commits on screen and the guess screen reveals no selected
   await expect(page.locator('[data-action="reselect"]')).toHaveCount(0);
   await page.locator('[data-prediction="1"]').click();
   await expect(page.locator('.us-revealed .us-choice-number')).toHaveText('1');
+  await expect(page.locator('.us-revealed .us-option-text')).toHaveText('そう');
   await expect(page.locator('[data-action="reselect"], [data-choice]')).toHaveCount(0);
 });
 
@@ -137,6 +140,7 @@ test('the optional condition flips the same card and adds neither a second guess
   expect(await page.locator('.question-card-front').evaluate(face => face.inert)).toBe(true);
   await expect.poll(() => page.locator('.question-card-inner').evaluate(inner => Math.abs(new DOMMatrix(getComputedStyle(inner).transform).m11 + 1))).toBeLessThan(.001);
   await expect(page.locator('.question-card-back [data-choice]')).toHaveCount(0);
+  await expect(page.locator('.us-public-answer .us-option-text')).toHaveText('ちがう');
   await page.reload(); await expect(page.locator('.us-condition')).toBeVisible();
   expect((await snapshot(page)).conditionOpen).toBe(true);
   await page.locator('[data-action="toggle-condition"]').click();
@@ -268,7 +272,7 @@ test('a Live invitation does not discard or get blocked by a saved offline game'
 test('two players can resume a revealed answer and replay', async ({ page }) => {
   await start(page); await reveal(page);
   await page.reload();
-  await expect(page.locator('.us-revealed .us-choice-number')).toBeVisible();
+  await expect(page.locator('.us-revealed .us-option-text')).toHaveText('ちがう');
   await page.locator('[data-action="advance"]').click();
   await complete(page);
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
@@ -335,9 +339,54 @@ test('blocked storage still permits in-memory private choice and reveal', async 
   await expect(page.locator('.us-notice')).toContainText('再読み込みするとゲームが終了します');
 });
 
-test('production cannot play the pending dataset', async ({ page, baseURL }) => {
-  await page.route('https://omoi-for.viuk-light.org/**', async route => { const url = new URL(route.request().url()); const response = await route.fetch({ url: new URL(url.pathname + url.search, baseURL).href }); await route.fulfill({ response }); });
-  await page.goto('https://omoi-for.viuk-light.org/us/'); await expect(page.getByRole('heading', { name: '公開準備中です。', exact: true })).toBeVisible();
+test.describe('v3 review on an isolated hostname', () => {
+  const origin = 'https://v3-review.test';
+
+  test.beforeEach(async ({ page, baseURL }) => {
+    // Only the checkout is served at this non-LAN origin, including the real review data.
+    await page.route('**/*', async route => {
+      const url = new URL(route.request().url());
+      if (url.origin !== origin) return route.abort();
+      const response = await route.fetch({ url: baseURL + url.pathname + url.search });
+      await route.fulfill({ response });
+    });
+  });
+
+  for (const deck of ['everyone', 'family', 'friends']) test(`Us can play the ${deck} deck offline`, async ({ page }) => {
+    await openSetup(page, `${origin}/us/`);
+    await chooseSettings(page, deck, 2, 1);
+    await expect(page.locator(`[data-deck="${deck}"]`)).toHaveAttribute('aria-pressed', 'true');
+    await page.locator('[data-action="start"]').click();
+    await skipGuide(page);
+    await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', new RegExp(`^us-${deck}-`));
+    await expect(page.locator('[data-choice] .us-option-text')).toHaveText(['そう', 'ちがう']);
+    await reveal(page, '1');
+    await expect(page.locator('.us-revealed .us-option-text')).toHaveText('そう');
+  });
+
+  test('Couples Lite reveals its own follow-up on one device', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto(`${origin}/couples/`);
+    await page.locator('[data-action="choose-offline"]').click();
+    await page.locator('[data-intensity="lite"]').click();
+    await page.locator('[data-style="deep-dive"]').click();
+    await page.locator('[data-action="start"]').click();
+    const id = await page.locator('#question-card').getAttribute('data-question-id');
+    const followUps = require('../shared/followups/couples.json').questions;
+    const copies = require('../shared/display-copy/couples.json').questions;
+    const expected = copies[id]?.followUp?.mobile ?? followUps[id];
+    expect(expected).toBeTruthy();
+    await page.locator('[data-action="reveal"]').click();
+    await expect(page.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
+    await expect(page.locator('#follow-up-question')).toHaveText(expected);
+  });
+
+  test('Us Live opens the room chooser', async ({ page }) => {
+    await page.route(`${origin}/api/config`, route => route.fulfill({ json: { voiceAvailable: false } }));
+    await page.goto(`${origin}/online/`);
+    await expect(page.locator('[data-action="live-create"]')).toBeVisible();
+    await expect(page.locator('[data-action="live-join"]')).toBeVisible();
+  });
 });
 
 for (const width of [320, 390, 768, 1280]) test(`all game states including entrance motion fit ${width}px`, async ({ page }) => {
@@ -556,7 +605,7 @@ test('the prediction card keeps its cover art and both choices within reach on a
   await expect(page.locator('[data-action="pass"]')).toBeInViewport({ ratio: 1 });
   await page.locator('[data-prediction="1"]').click();
   await expect(art).toHaveCSS('background-image', /predict[.]svg.*#reveal/);
-  await expect(page.locator('.us-revealed')).toContainText('反対');
+  await expect(page.locator('.us-revealed .us-option-text')).toHaveText('ちがう');
   await expect(page.locator('.us-goal')).toContainText('はずれ');
 });
 

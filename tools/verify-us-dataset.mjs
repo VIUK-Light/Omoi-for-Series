@@ -71,9 +71,6 @@ export function validateEveryoneDataset(data, manifest, adapted) {
     if (q.audience !== 'everyone' || !/^us-everyone-\d{3}$/.test(q.id) || ids.has(q.id) || q.origin) {
       issues.push(`${q.id}: 新作のID・デッキ・出典を確認してください。`);
     }
-    if (q.options.length !== 2 || q.options[0].text !== '賛成' || q.options[1].text !== '反対') {
-      issues.push(`${q.id}: 賛成・反対の2択が必要です。`);
-    }
     for (const value of [q.prompt, q.condition]) {
       const text = normalize(value);
       if (!text || texts.has(text) || [...value].length > 100) issues.push(`${q.id}: 問いか条件の重複・長さを確認してください。`);

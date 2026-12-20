@@ -16,38 +16,50 @@ test('all 316 individual game adaptations reproduce exactly from the preserved s
   assert.equal(data.questions.filter(card => card.audience === 'family').length, 166);
   assert.equal(data.questions.filter(card => card.audience === 'friends').length, 150);
   assert.equal(new Set(data.questions.map(card => `${card.origin.series}/${card.origin.id}`)).size, 316);
-  assert.ok(data.questions.every(card => card.reviewStatus === 'pending'));
+  assert.equal(playableCards(data, manifest.series.us).cards.length, 316);
+  for (const card of data.questions) {
+    assert.deepEqual(card.options, [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }], card.id);
+    assert.doesNotMatch(card.prompt, /べき/u, card.id);
+  }
 });
 
 test('adaptation tables reject missing rows, duplicate origins and incomplete choices instead of generating filler', () => {
-  const row = '1|問い|選択1|選択2|選択3|追加条件';
+  const row = '1|問い|そう|ちがう|追加条件';
   assert.equal(readEdits(row, 1).size, 1);
-  assert.equal(readEdits('1|最初。\\n次の文。|選択1|選択2|選択3|条件の文。', 1).get(1).prompt, '最初。\n次の文。');
-  const binary = readEdits('1|問い|はい|いいえ|追加条件', 1).get(1);
-  assert.deepEqual(binary.options, [{ id: '1', text: 'はい' }, { id: '2', text: 'いいえ' }]);
+  assert.equal(readEdits('1|最初。\\n次の文。|そう|ちがう|条件の文。', 1).get(1).prompt, '最初。\n次の文。');
+  const binary = readEdits(row, 1).get(1);
+  assert.deepEqual(binary.options, [{ id: '1', text: 'そう' }, { id: '2', text: 'ちがう' }]);
   assert.equal(binary.condition, '追加条件');
+  assert.throws(() => readEdits('1|問い|ちがう|そう|追加条件', 1), /順番/u);
   assert.throws(() => readEdits(row, 2), /2問/u);
   assert.throws(() => readEdits(`${row}\n${row}`, 1), /対応/u);
-  assert.throws(() => readEdits('1|問い|選択1|選択2||追加条件', 1), /対応/u);
-  assert.throws(() => readEdits('1|問い|選択1|追加条件', 1), /対応/u);
-  assert.throws(() => readEdits('1|問い|選択1|選択2|選択3|選択4|追加条件', 1), /対応/u);
+  assert.throws(() => readEdits('1|問い|そう|ちがう||追加条件', 1), /対応/u);
+  assert.throws(() => readEdits('1|問い|そう|追加条件', 1), /対応/u);
+  assert.throws(() => readEdits('1|問い|そう|ちがう|その他|追加条件', 1), /対応/u);
 });
 
-test('draft play is local-only, explicit, and cannot leak pending adaptations into a published release', () => {
-  const release = manifest.series.us;
-  for (const hostname of ['localhost', '127.0.0.1', '::1', '192.168.1.25', '10.0.0.5', 'macbook.local']) {
-    const result = playableCards(data, release, { protocol: 'http:', hostname });
-    assert.equal(result.available, true);
-    assert.equal(result.cards.length, 316);
-  }
-  for (const hostname of ['omoi-for.viuk-light.org', '127.0.0.1.example.com']) {
-    assert.equal(playableCards(data, release, { protocol: 'https:', hostname }).available, false);
-  }
-  assert.equal(playableCards(data, { ...release, draftPreview: false }, { protocol: 'http:', hostname: 'localhost' }).cards.length, 0);
-  const published = { ...data, publicationStatus: 'published' };
-  const publishedManifest = structuredClone(manifest); publishedManifest.series.us.status = 'published';
+// Exercise drafts independently of the current release decision.
+const draft = {
+  ...data, publicationStatus: 'unpublished',
+  questions: data.questions.map(card => ({ ...card, reviewStatus: 'pending' })),
+};
+
+test('v3 preview includes every pending card without changing its release status', () => {
+  const release = { status: 'unpublished', developmentPreview: true, draftPreview: true };
+  const preview = playableCards(draft, release);
+  assert.equal(preview.available, true);
+  assert.equal(preview.cards.length, 316);
+  assert.ok(preview.cards.every(card => card.reviewStatus === 'pending'));
+  assert.equal(playableCards(draft, { ...release, draftPreview: false }).cards.length, 0);
+  assert.equal(playableCards(draft, { ...release, developmentPreview: false }).available, false);
+});
+
+test('publishing cannot include pending adaptations', () => {
+  const published = { ...draft, publicationStatus: 'published' };
+  const publishedManifest = structuredClone(manifest);
+  publishedManifest.series.us.status = 'published';
   assert.ok(validateUsDataset(published, publishedManifest).some(issue => issue.includes('未承認')));
-  assert.equal(playableCards(published, publishedManifest.series.us, { protocol: 'https:', hostname: 'omoi-for.viuk-light.org' }).cards.length, 0);
+  assert.equal(playableCards(published, publishedManifest.series.us).cards.length, 0);
 });
 
 test('drifted origins, lost cards and malformed or repeated options are detected', () => {

@@ -8,7 +8,7 @@ import {
   isDevelopmentHost,
   isPrivateLanHost,
 } from "./question-engine.mjs";
-import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=couples-deep-review-1";
+import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=us-fit-2";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
 import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=card-ui-1";
 import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
@@ -587,7 +587,7 @@ async function loadQuestions() {
     if (!release || !["published", "unpublished"].includes(release.status)) throw new QuestionDataError("シリーズ公開設定がありません。");
 
     const developmentPreview = release.status === "unpublished" && release.developmentPreview === true && isDevelopmentHost(window.location);
-    const allowDrafts = canPreviewDrafts(release, window.location);
+    const allowDrafts = canPreviewDrafts(release);
     if (release.status === "unpublished" && !developmentPreview) {
       loadState = "unpublished";
       render();

@@ -7,7 +7,8 @@ compatibility_date = "2026-11-28"
 # デプロイにはこのMacに保存済みのCloudflareアカウント(zoudouriwei@gmail.com)
 # を使ってよい(ユーザー確認済み)。リソース(Worker・R2バケット・DO)はOmoi for用
 # として新規に作る。R2はアカウントで未有効化のため、ダッシュボードでの有効化が先。
-# 未承認データのため、部屋を作れるのはループバックとプライベートLANからだけ。
+# v3の評価中はUs・Couplesのルーム作成と参加をWorkerのホスト名で制限しない。
+# Turnstileの許可ホストは下記の TURNSTILE_HOSTNAMES で別に設定する。
 
 [durable_objects]
 bindings = [

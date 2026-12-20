@@ -5,9 +5,10 @@
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
-import adultsData from '../shared/questions/adults.json';
-import usData from '../shared/questions/us.json';
-import everyoneData from '../shared/questions/us-everyone.json';
+import { isDevelopmentHost, isPrivateLanHost } from '../shared/question-engine.mjs';
+import adultsData from '../shared/questions/adults.json' with { type: 'json' };
+import usData from '../shared/questions/us.json' with { type: 'json' };
+import everyoneData from '../shared/questions/us-everyone.json' with { type: 'json' };
 
 const CARDS = [...usData.questions, ...everyoneData.questions];
 
@@ -17,6 +18,12 @@ const cardsFor = room => room.kind === 'adults' ? adultsData.questions : CARDS;
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+}
+
+// Only Adults Live is limited to the local network.
+export function checkAdultsHost(url, kind) {
+  if (kind !== 'adults' || isDevelopmentHost(url) || isPrivateLanHost(url)) return null;
+  return json({ error: '各自の端末で遊べるのは開発環境か同じLAN内だけです。' }, 403);
 }
 
 export class Room {
@@ -56,6 +63,11 @@ export class Room {
       await this.save();
       return json({ ok: true });
     }
+
+    // Reconnects and socket upgrades carry no kind. Check the stored room
+    // against the original request host, even if a join omitted its kind.
+    const blocked = checkAdultsHost(url, this.room?.kind);
+    if (blocked) return blocked;
 
     if (url.pathname === '/internal/join' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
@@ -104,6 +116,10 @@ export class Room {
       // acceptWebSocket enables hibernation; incoming frames are delivered to
       // the webSocketMessage/webSocketClose handlers below, not to listeners.
       this.state.acceptWebSocket(server);
+      if (!this.room) {
+        server.send(JSON.stringify({ type: 'room_gone' }));
+        server.close(1000, 'missing');
+      }
       return new Response(null, { status: 101, webSocket: client });
     }
 

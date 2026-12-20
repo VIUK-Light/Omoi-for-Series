@@ -23,6 +23,11 @@ async function chooseGame(host, category) {
   await expect(game).toHaveAttribute('aria-pressed', 'true');
 }
 
+async function expectFitChoices(page, mode) {
+  await expect(page.locator('.us-perspective')).toHaveText(mode === 'guess' ? '主役にあてはまる？' : '自分にあてはまる？');
+  await expect(page.locator(`[data-${mode}-choice] .us-option-text`)).toHaveText(['そう', 'ちがう']);
+}
+
 async function startRoom(browser, hostName = 'ホスト') {
   const host = await newPlayer(browser);
   await host.getByRole('button', { name: /部屋を作る/ }).click();
@@ -65,12 +70,12 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(host.locator('header .us-brand')).toHaveText('Omoi for Us Live');
   await expect(host.locator('#question-card .card-series-name')).toHaveText(['Us', 'Us']);
 
-  // The host commits 賛成/反対 with a reason that never leaves the server.
-  await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
+  // Only the host sees their answer and reason before the reveal.
+  await expectFitChoices(host, 'answer');
   await expect(guest.locator('[data-answer-choice]')).toHaveCount(0);
   await expect(guest.locator('.us-instruction')).toContainText('答えを書いています');
   await host.locator('[data-answer-choice="2"]').click();
-  await host.locator('#online-reason').fill('そうは思わないから');
+  await host.locator('#online-reason').fill('自分はいつも逆だから');
   const menu = host.getByRole('button', { name: 'ゲームメニュー' });
   await expect(host.locator('.us-text-size')).toBeHidden();
   await menu.click();
@@ -82,13 +87,15 @@ test('two players complete one round and the answer stays hidden until the revea
   await menu.click();
   await host.locator('[data-size="standard"]').click();
   await expect(host.locator('#main-question')).toHaveCSS('font-size', '22px');
-  await expect(host.locator('#online-reason')).toHaveValue('そうは思わないから');
+  await expect(host.locator('[data-answer-choice="2"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(host.locator('#online-reason')).toHaveValue('自分はいつも逆だから');
   await host.getByRole('button', { name: '答えを送る' }).click();
   // The main moves to the waiting screen; their committed answer is not shown.
   await expect(host.locator('[data-action="reveal"]')).toBeVisible();
 
   // The guest predicts the choice and what the host must be thinking.
-  await guest.waitForSelector('[data-guess-choice]');
+  await expectFitChoices(guest, 'guess');
+  await expect(guest.locator('#main-question')).toHaveText(prompt);
   await expect(guest.locator('.us-instruction')).toContainText('ホストさんの答え');
   await guest.getByRole('button', { name: 'ゲームメニュー' }).click();
   await expect(guest.locator('.us-progress')).toBeVisible();
@@ -97,7 +104,7 @@ test('two players complete one round and the answer stays hidden until the revea
   await menu.click();
   await host.locator('[data-size="standard"]').focus();
   await guest.locator('[data-guess-choice="1"]').click();
-  await guest.locator('#online-reason').fill('賛成のはず');
+  await guest.locator('#online-reason').fill('前にもそうしていたから');
   await guest.getByRole('button', { name: '予想を送る' }).click();
   await expect(guest.locator('.us-helper')).toContainText('送信済み');
   await expect(host.locator('.online-mark.is-guessed')).toHaveCount(1);
@@ -108,15 +115,18 @@ test('two players complete one round and the answer stays hidden until the revea
   // Nothing secret is in the DOM before the reveal.
   await expect(host.locator('.us-revealed')).toHaveCount(0);
   const hidden = await host.content();
-  expect(hidden).not.toContain('そうは思わないから');
-  expect(hidden).not.toContain('賛成のはず');
+  expect(hidden).not.toContain('自分はいつも逆だから');
+  expect(hidden).not.toContain('前にもそうしていたから');
 
   await host.getByRole('button', { name: '答えを公開' }).click();
   await expect(host.locator('.us-revealed')).toBeVisible();
-  await expect(host.locator('.online-main-reason-text')).toHaveText('そうは思わないから');
-  await expect(guest.locator('.online-main-reason-text')).toHaveText('そうは思わないから');
-  await expect(host.locator('.online-guess-reason')).toHaveText('賛成のはず');
-  await expect(guest.locator('.online-guess-reason')).toHaveText('賛成のはず');
+  await expect(host.locator('.online-main-reason-text')).toHaveText('自分はいつも逆だから');
+  await expect(guest.locator('.online-main-reason-text')).toHaveText('自分はいつも逆だから');
+  await expect(host.locator('.online-guess-reason')).toHaveText('前にもそうしていたから');
+  await expect(guest.locator('.online-guess-reason')).toHaveText('前にもそうしていたから');
+  await expect(host.locator('.us-revealed .us-option-text')).toHaveText('ちがう');
+  await expect(guest.locator('.online-guess-choice .us-option-text')).toHaveText('そう');
+  await expect(host.locator('.online-guess-choice')).toContainText('ゲストさん');
   await expect(host.locator('.online-correct')).toHaveCount(0);
 
   await host.getByRole('button', { name: '次の人へ' }).click();
@@ -126,14 +136,14 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(guest.locator('[data-pick]')).toHaveCount(5);
   await expect(host.locator('[data-pick]')).toHaveCount(0);
   await guest.locator('[data-pick]').last().click();
-  await expect(guest.locator('[data-answer-choice]')).toHaveCount(2);
+  await expectFitChoices(guest, 'answer');
   await expect(host.locator('[data-answer-choice]')).toHaveCount(0);
   await guest.locator('[data-answer-choice="1"]').click();
-  await guest.locator('#online-reason').fill('そっちのほうがいい');
+  await guest.locator('#online-reason').fill('よくあることだから');
   await guest.getByRole('button', { name: '答えを送る' }).click();
-  await host.waitForSelector('[data-guess-choice]');
+  await expectFitChoices(host, 'guess');
   await host.locator('[data-guess-choice="1"]').click();
-  await host.locator('#online-reason').fill('同じ意見のはず');
+  await host.locator('#online-reason').fill('ゲストらしいから');
   await host.getByRole('button', { name: '予想を送る' }).click();
   await guest.getByRole('button', { name: '答えを公開' }).click();
   await expect(host.locator('.online-correct')).toHaveCount(1);
@@ -142,7 +152,7 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(host.getByText('今回の結果')).toBeVisible();
   await expect(guest.getByText('今回の結果')).toBeVisible();
   await host.getByText('問いを振り返る').click();
-  await expect(host.getByText('そうは思わないから')).toBeVisible();
+  await expect(host.locator('.online-review-answer')).toHaveText(['ちがう — 自分はいつも逆だから', 'そう — よくあることだから']);
   await expect(host.getByRole('button', { name: '同じメンバーで最初から' })).toBeVisible();
   await expect(guest.getByText('ホストが次を選びます。')).toBeVisible();
   expect(prompt).toBeTruthy();
@@ -152,7 +162,7 @@ test('two players complete one round and the answer stays hidden until the revea
   for (const page of [host, guest]) {
     await expect(page.locator('.online-code')).toHaveText(code);
     await expect(page.locator('.online-players .us-option-text')).toHaveText(['ホスト', 'ゲスト']);
-    await expect(page.locator('main')).not.toContainText('そうは思わないから');
+    await expect(page.locator('main')).not.toContainText('自分はいつも逆だから');
   }
   await chooseGame(host, 'solo');
   await expect(guest.locator('h1')).toHaveText('ひとりじめ');
@@ -173,17 +183,17 @@ test('a reloaded player rejoins the same room and keeps their view', async ({ br
   await skipGuide(host, guest);
   await expect(host.locator('[data-pick]')).toHaveCount(5);
   await host.locator('[data-pick]').first().click();
-  await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
+  await expectFitChoices(host, 'answer');
   await host.locator('[data-answer-choice]').first().click();
   await host.locator('#online-reason').fill('reloadingでも残る理由');
   await host.getByRole('button', { name: '答えを送る' }).click();
   await expect(host.locator('[data-action="reveal"]')).toBeVisible();
 
   // The guest reloads mid-turn and must land back on the guess screen.
-  await guest.waitForSelector('[data-guess-choice]');
+  await expectFitChoices(guest, 'guess');
   await guest.reload();
   await expect(guest.locator('.us-progress')).toContainText('ホストの番');
-  await expect(guest.locator('[data-guess-choice]')).toHaveCount(2);
+  await expectFitChoices(guest, 'guess');
 
   await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
   await guest.locator('[data-action="guess-pass"]').click();
@@ -208,7 +218,7 @@ test('passing is the main player’s call and redraws the candidates without rec
   await skipGuide(host, guest);
   await expect(host.locator('[data-pick]')).toHaveCount(5);
   await host.locator('[data-pick]').first().click();
-  await expect(host.locator('[data-answer-choice]')).toHaveCount(2);
+  await expectFitChoices(host, 'answer');
 
   // The guest has no pass button and the server ignores a guest pass.
   await expect(guest.locator('[data-action="pass"]')).toHaveCount(0);
@@ -306,7 +316,7 @@ test('everyone is the Live default and opening a condition is private to that de
   await host.locator('#online-reason').fill('まずやってみたいから');
   await host.getByRole('button', { name: '答えを送る' }).click();
   await third.locator('[data-guess-choice="2"]').click();
-  const typing = third.getByLabel('主役の考えの予想');
+  const typing = third.getByLabel('そう予想した理由');
   await typing.fill('きっと');
   const field = await typing.elementHandle();
   await guest.locator('[data-guess-choice="1"]').click();
@@ -324,6 +334,8 @@ test('everyone is the Live default and opening a condition is private to that de
   }
   await host.getByRole('button', { name: '答えを公開' }).click();
   await expect(host.locator('.us-score-title')).toBeFocused();
+  await expect(host.locator('.online-guess-choice')).toContainText(['ゲストさん', '三人目さん']);
+  await expect(host.locator('.online-guess-choice .us-option-text')).toHaveText(['そう', 'ちがう']);
   await expect(host.locator('.online-guess-reason')).toContainText('きっと…');
   await expect(guest.locator('.us-score-title')).toBeFocused();
   const toggle = page => page.locator('[data-action="toggle-condition"]');
@@ -341,7 +353,7 @@ test('everyone is the Live default and opening a condition is private to that de
   await expect(guest.locator('[data-pick^="us-everyone-"]')).toHaveCount(5);
   await expect(toggle(host)).toHaveCount(0);
   await guest.locator('[data-pick]').first().click();
-  await expect(guest.locator('[data-answer-choice]')).toHaveCount(2);
+  await expectFitChoices(guest, 'answer');
   expect((await guest.locator('.card-stage').boundingBox()).width).toBeLessThanOrEqual(340);
 });
 

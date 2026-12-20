@@ -1,7 +1,8 @@
 // Cloudflare Worker entry point for the series' Live previews.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. Static files fall through to the ASSETS binding.
-export { Room } from './room.js';
+import { Room, checkAdultsHost } from './room.js';
+export { Room };
 
 const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
@@ -10,11 +11,6 @@ const CORS_HEADERS = {
 };
 
 const MAX_VOICE_BYTES = 1024 * 1024;
-// Live rooms exist on loopback and on the operator's
-// own private LAN (192.168.x.x, 10.x.x.x, 172.16-31.x.x, *.local) so a group
-// can play from phones on the same Wi-Fi. Public origins stay blocked.
-const DEV_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '::1']);
-const DEV_HOST = /^(?:10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)(?:\d{1,3}\.){0,3}\d{1,3}$|^[a-z0-9-]+\.local$/i;
 const ROOM_CODE = /^[A-Z2-9]{6}$/;
 
 export default {
@@ -36,19 +32,11 @@ function withCors(response) {
   return new Response(response.body, { status: response.status, headers });
 }
 
-// Live rooms only ever exist on loopback or a private LAN.
-function ensureDevHost(url) {
-  if (DEV_HOSTNAMES.has(url.hostname) || DEV_HOST.test(url.hostname)) return null;
-  return jsonResponse({ error: '各自の端末で遊べるのは開発環境か同じLAN内だけです。' }, 403);
-}
-
 function roomStub(env, roomId) {
   return env.ROOM.get(env.ROOM.idFromName(roomId));
 }
 
 function handleRoomSocket(request, env, url) {
-  const blocked = ensureDevHost(url);
-  if (blocked) return blocked;
   const roomId = url.pathname.split('/')[2];
   if (!roomId || !ROOM_CODE.test(roomId)) return new Response('Room ID required', { status: 400 });
   return roomStub(env, roomId).fetch(request);
@@ -100,10 +88,10 @@ async function handleApi(request, env, url) {
 
   // Adults reserves the creator's private seat in the same request.
   if (path === '/api/room/create' && request.method === 'POST') {
-    const blocked = ensureDevHost(url);
-    if (blocked) return blocked;
     const body = await request.json().catch(() => ({}));
     const kind = ['couples', 'adults'].includes(body.kind) ? body.kind : 'us';
+    const blocked = checkAdultsHost(url, body.kind);
+    if (blocked) return blocked;
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
@@ -118,15 +106,15 @@ async function handleApi(request, env, url) {
 
   // Join room
   if (path === '/api/room/join' && request.method === 'POST') {
-    const blocked = ensureDevHost(url);
-    if (blocked) return blocked;
     const body = await request.json().catch(() => ({}));
     const { roomId, name } = body;
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'ルームコードを確認してください。' }, 400);
+    const blocked = checkAdultsHost(url, body.kind);
+    if (blocked) return blocked;
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'join-room', ip);
     if (!ok) return jsonResponse({ error: 'bot check failed' }, 403);
-    return roomStub(env, roomId).fetch(new Request('http://internal/internal/join', {
+    return roomStub(env, roomId).fetch(new Request(new URL('/internal/join', url), {
       method: 'POST',
       body: JSON.stringify({ name, kind: body.kind }),
     }));
@@ -134,14 +122,12 @@ async function handleApi(request, env, url) {
 
   // The caller's own sanitized view (used on load and after reconnects)
   if (path === '/api/room/view' && request.method === 'GET') {
-    const blocked = ensureDevHost(url);
-    if (blocked) return blocked;
     const roomId = url.searchParams.get('roomId');
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'roomId required' }, 400);
     // Keep private seats out of request URLs and access logs.
     const playerId = url.searchParams.get('playerId') || '';
     const headers = { Authorization: request.headers.get('Authorization') || '' };
-    return roomStub(env, roomId).fetch(new Request(`http://internal/internal/view?playerId=${encodeURIComponent(playerId)}`, { headers }));
+    return roomStub(env, roomId).fetch(new Request(new URL(`/internal/view?playerId=${encodeURIComponent(playerId)}`, url), { headers }));
   }
 
   // Voice upload: ephemeral, room-scoped, size-capped
