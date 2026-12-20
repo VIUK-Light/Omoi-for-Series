@@ -56,6 +56,12 @@ for (const series of ['adults', 'self-care', 'couples']) {
       await expect(page.getByRole('heading')).toHaveText('恋の相談室');
       await page.locator('[data-action="choose-offline"]').press('Enter');
       await page.keyboard.press('Tab');
+      const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
+      await expect(filter).toBeFocused();
+      await page.keyboard.press('Space');
+      await expect(filter).toHaveAttribute('aria-pressed', 'true');
+      await expect(filter).toBeFocused();
+      await page.keyboard.press('Tab');
       await expect(start).toBeFocused();
       return;
     }

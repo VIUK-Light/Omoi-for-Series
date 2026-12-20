@@ -125,6 +125,36 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
+test('Couples Deep remembers the filter and draws only the twenty eligible letters offline', async ({ page }) => {
+  const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
+  await page.goto('/couples/');
+  await page.locator('[data-game="lite"]').click();
+  await expect(filter).toHaveCount(0);
+  await page.locator('[data-action="back-to-games"]').click();
+  await page.locator('[data-game="deep"]').click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+  await filter.click();
+  await page.reload();
+  await expect(filter).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-action="choose-offline"]').click();
+  await filter.click();
+  await expect(filter).toHaveAttribute('aria-pressed', 'false');
+  await filter.click();
+  await page.locator('[data-action="start"]').click();
+  const seen = [];
+  const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154'];
+  for (let i = 0; i < eligible.length; i++) {
+    if (i === 3) await page.reload();
+    const card = page.locator('#question-card');
+    const id = await card.getAttribute('data-question-id');
+    seen.push(id);
+    await page.locator('[data-action="next"]').click();
+    await expect(card).not.toHaveAttribute('data-question-id', id);
+  }
+  expect(seen.sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
+  expect(seen).toContain(await page.locator('#question-card').getAttribute('data-question-id'));
+});
+
 test('Couples invitation back clears the URL and never restores a name on the device chooser', async ({ page }) => {
   await page.goto('/couples/?room=AB23CD');
   await expect(page.getByLabel('ルームコード')).toHaveValue('AB23CD');

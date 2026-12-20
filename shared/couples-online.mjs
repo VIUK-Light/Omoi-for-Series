@@ -4,13 +4,14 @@
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
-import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-4';
+import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=topics-1';
+import { couplesPool, topicFilterButton } from '../couples/topic-filter.mjs';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
-import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
+import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=live-answers-1';
-import { discussionQuestionMarkup } from './display-copy/discussion.mjs';
-import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=topics-1';
+import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-1';
+import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING, COUPLES_SKIPPABLE_EPISODE } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=heartbeat-2';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
@@ -170,12 +171,13 @@ function waitingScreen(v) {
     ${waiting ? '<button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>' : ''}
   </div>`;
   const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">ゲームを変更</button>' : '';
+  const filter = host && intensity === 'deep' ? topicFilterButton() : '';
   const mode = '<p class="couples-mode">Omoi Live</p>';
   const options = { action: 'online-finish', label: '退出' };
   if (waiting) {
     app.innerHTML = couplesPage('waiting', `
       <p class="couples-wait" role="status">相手の参加を待っています</p>
-      ${notices()}${quizSettings(v)}${change}
+      ${notices()}${quizSettings(v)}${filter}${change}
     `, {
       ...options,
       heading: `${gameHeading(intensity, { waiting: true })}${mode}${code}<div data-room-invite></div>`,
@@ -195,7 +197,7 @@ function waitingScreen(v) {
         <li><span>${escape(v.you.name)}</span><span class="online-tag you">あなた</span>${host ? '<span class="online-tag host">ホスト</span>' : ''}</li>
         ${partner ? `<li><span>${escape(partner.name)}</span>${partner.online ? '' : '<span class="online-tag offline">未接続</span>'}</li>` : ''}
       </ul>
-      ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${start}${change}
+      ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${filter}${start}${change}
     `, { ...options, heading: heading + mode + code });
   }
   if (v.quizSelected) showQuizGuide({ automatic: true });
@@ -430,7 +432,7 @@ function renderView(next, announce) {
     if (announce) announceOnline(announce);
     return;
   }
-  const changed = next.screen !== lastScreen || predictionSent;
+  const changed = !sameTurn || next.screen !== lastScreen || predictionSent;
   lastScreen = next.screen;
   const focusedLength = app.querySelector('[data-quiz="length"]:focus')?.dataset.index;
   render();
@@ -450,21 +452,25 @@ function renderView(next, announce) {
 // --- 送受信 -----------------------------------------------------------------
 
 function send(msg) {
-  socket?.send(msg);
+  if (view?.deep && view.questionId && msg.type !== 'end') {
+    socket?.send({ ...msg, forQuestion: view.questionId });
+  } else socket?.send(msg);
 }
 
-function nextQuestionSelection() {
+function drawQuestion(type = 'set-question') {
+  const pool = couplesPool(questions, intensity);
   const seen = new Set(usedIds);
-  // On rejoin the room still knows the current card, even if the browser lost its history.
+  // On rejoin or a skip the current card may not be in the browser's history.
   if (view?.questionId) seen.add(view.questionId);
-  return chooseSessionQuestions(filterQuestions(questions, { intensity }), 1, seen);
-}
-
-function drawQuestion() {
-  const selection = nextQuestionSelection();
+  const selection = chooseSessionQuestions(pool, 1, seen);
   if (!selection.questions.length) { notice = '問いのプールが空です。'; render(); return; }
   usedIds = selection.usedIds;
-  send({ type: 'set-question', questionId: selection.questions[0].id, deep: intensity === 'deep' });
+  const questionId = selection.questions[0].id;
+  const message = { type, questionId, deep: intensity === 'deep' };
+  if (questionId === COUPLES_SKIPPABLE_EPISODE) {
+    message.skipTo = chooseSessionQuestions(pool, 1, usedIds).questions[0]?.id;
+  }
+  send(message);
 }
 
 // --- 終了 -------------------------------------------------------------------
@@ -678,13 +684,12 @@ function bindInputs() {
       case 'online-next-deep':
         if (view?.screen === 'deep-revealed' && view.you.host) send({ type: 'next-deep' });
         return;
-      case 'online-next': {
-        const selection = nextQuestionSelection();
-        if (!selection.questions.length) { notice = '問いのプールが空です。'; render(); return; }
-        usedIds = selection.usedIds;
-        send({ type: 'next', questionId: selection.questions[0].id, deep: intensity === 'deep' });
+      case 'online-skip-consultation':
+        if (view?.canSkip) send({ type: 'skip-consultation' });
         return;
-      }
+      case 'online-next':
+        if (view?.you.host) drawQuestion('next');
+        return;
       case 'online-change-type':
         send({ type: 'next' });
         return;

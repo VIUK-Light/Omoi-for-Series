@@ -1,6 +1,6 @@
 // Couples Live – the room syncs answers, each reader controls their own place.
 import { questionMarkup as escape } from '../shared/question-text.mjs?v=card-ui-1';
-import { discussionQuestionMarkup } from '../shared/display-copy/discussion.mjs';
+import { discussionQuestionMarkup } from '../shared/display-copy/discussion.mjs?v=topics-1';
 
 // Short, two-sided questions for the stance picker. Keep the full letter intact.
 const topics = {
@@ -16,6 +16,26 @@ const topics = {
   'editorial-couples-episode-029': ['恋愛感情がなければ、', '浮気にはならない？'],
   'editorial-couples-episode-133': ['恋人がいても、好みの顔の', '推しを見ていていい？'],
   'editorial-couples-episode-134': ['恋人に内緒で', '推しとDMを続けていい？'],
+  'editorial-couples-episode-135': ['恋人が嫌がったら、', '推しとの個人的な連絡は', 'やめるべき？'],
+  'editorial-couples-episode-136': ['今は、結婚の話を', 'いったん止めた方がいい？'],
+  'editorial-couples-episode-137': ['彼女に「触れ合えなくて', '寂しい」と伝えてもいい？'],
+  'editorial-couples-episode-138': ['お金を払ったからこそ、', '相手が特別に', '見えることはある？'],
+  'editorial-couples-episode-139': ['ふたりの時間のために、', '推し活を少し減らしてと', '頼んでもいい？'],
+  'editorial-couples-episode-140': ['恋人の趣味のよさが', '分からなくても、', '応援はできる？'],
+  'editorial-couples-episode-141': ['セックス中にAVを見るなら、', '先に相手に聞く必要がある？'],
+  'editorial-couples-episode-142': ['SNSの性的な動画も', '「AVは見ない」の', '約束に含まれる？'],
+  'editorial-couples-episode-143': ['ほかの人を', '好きになっただけでも、', '浮気になる？'],
+  'editorial-couples-episode-144': ['普段は割り勘でも、', '誕生日はお祝いする側が', 'ごちそうした方がいい？'],
+  'editorial-couples-episode-145': ['今は同棲を', '延期した方がいい？'],
+  'editorial-couples-episode-146': ['今、次に話す日だけでも', '決めてほしいと頼んでいい？'],
+  'editorial-couples-episode-147': ['今度は彼から', '連絡が来るまで', '待ってみてもいい？'],
+  'editorial-couples-episode-148': ['この相談で', 'いちばん気になるのは、', '断ったあとの彼の反応？'],
+  'editorial-couples-episode-149': ['友達に反対されても、', '今は「別れたくない」を', '優先していい？'],
+  'editorial-couples-episode-150': ['別れるか決める前に、', 'しばらく彼と', '距離を置いてもいい？'],
+  'editorial-couples-episode-151': ['彼をまだ信じきれなくても、', '位置情報の共有は', 'やめた方がいい？'],
+  'editorial-couples-episode-152': ['付き合って安心すると、', '好きなままでも', '連絡は減るもの？'],
+  'editorial-couples-episode-153': ['会いたい頻度が違っても、', '好きな気持ちは', '同じくらいってことはある？'],
+  'editorial-couples-episode-154': ['「晩ごはん何？」と', '電話したくなるのも', '「好き」のうち？'],
 };
 
 function primary(action, label, extra = '') {
@@ -26,7 +46,7 @@ function link(action, label) {
   return `<button type="button" class="text-button" data-action="online-${action}">${label}</button>`;
 }
 
-function letter(text, v, reviewing) {
+function letter(text, v, reviewing, skip) {
   const labels = {
     writing: v.ownEntry ? '意見に戻る' : '意見を書く',
     predicting: '予想に戻る',
@@ -37,7 +57,7 @@ function letter(text, v, reviewing) {
   // Keep paragraph breaks, but let the wider letter wrap the short card lines.
   const paragraphs = text.split(/\n{2,}/u).map(p => `<p>${escape(p.replaceAll('\n', ''))}</p>`).join('');
   return `<div class="consultation-heading">
-      <h1 tabindex="-1">恋の相談室</h1>
+      <div><h1 tabindex="-1">恋の相談室</h1>${skip}</div>
       <img class="couples-art" src="../shared/art/couples-letter.webp" alt="">
     </div>
     <article id="main-question">${paragraphs}</article>
@@ -158,7 +178,8 @@ function nextAction(v, prompts, followUp) {
 }
 
 export function consultationMarkup(v, draft, panel, text, prompts) {
-  if (panel.reading && text) return letter(text, v, panel.reviewing);
+  const skip = v.canSkip ? link('skip-consultation', 'この相談を飛ばす') : '';
+  if (panel.reading && text) return letter(text, v, panel.reviewing, skip);
   const followUp = v.screen.startsWith('deep-') && !panel.reviewing;
   const title = followUp ? discussionQuestionMarkup(prompts[v.deepIndex] ?? '')
     : (topics[v.questionId] ?? ['この相談をどう思う？']).map(part => `<span class="question-line">${escape(part)}</span>`).join('');
@@ -166,18 +187,18 @@ export function consultationMarkup(v, draft, panel, text, prompts) {
     ${text ? link('read-letter', '相談を読み返す') : ''}</div>
     <h1 tabindex="-1"${followUp ? ' class="deep-question-text"' : ''}>${title}</h1>`;
   if (panel.reviewing) {
-    return header + replies(v) + primary('return-to-discussion', v.screen === 'deep-writing' ? '回答に戻る' : 'ふたりの答えに戻る');
+    return header + replies(v) + primary('return-to-discussion', v.screen === 'deep-writing' ? '回答に戻る' : 'ふたりの答えに戻る') + skip;
   }
   if (v.screen === 'writing') {
     return header + stances(draft.stance)
       + input('couples-thought', 'あなたの意見', draft.thought)
-      + submit(v, draft, 'submit-entry', '意見', v.ownEntry, 'writing');
+      + submit(v, draft, 'submit-entry', '意見', v.ownEntry, 'writing') + skip;
   }
-  if (v.screen === 'predicting') return header + prediction(v, draft, panel.editingPrediction);
+  if (v.screen === 'predicting') return header + prediction(v, draft, panel.editingPrediction) + skip;
   const review = followUp && v.entries?.length ? link('review-opinions', 'ふたりの意見を見返す') : '';
   if (v.screen === 'deep-writing') {
     return header + input('couples-deep', 'あなたの答え', draft.deepAnswer)
-      + submit(v, draft, 'submit-deep', '答え', v.deepOwnAnswer, 'deep') + review;
+      + submit(v, draft, 'submit-deep', '答え', v.deepOwnAnswer, 'deep') + review + skip;
   }
-  return header + replies(v, followUp) + nextAction(v, prompts, followUp) + review;
+  return header + replies(v, followUp) + nextAction(v, prompts, followUp) + review + (v.you.host ? '' : skip);
 }

@@ -43,7 +43,7 @@ async function changeGame(page, game) {
   await page.locator(`[data-online-intensity="${game}"]`).click();
 }
 
-async function startLivePair(browser, { deep = false } = {}) {
+async function joinLivePair(browser, { deep = false } = {}) {
   const host = await newPage(browser);
   await openCreateRoom(host, deep ? 'deep' : 'lite');
   await host.locator('#couples-online-name').fill('かなと');
@@ -58,6 +58,11 @@ async function startLivePair(browser, { deep = false } = {}) {
   await partner.getByRole('button', { name: '合流する' }).click();
 
   await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
+  return { host, partner, code };
+}
+
+async function startLivePair(browser, options) {
+  const { host, partner, code } = await joinLivePair(browser, options);
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
   await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
   return { host, partner, code, prompt: await host.locator('#main-question').textContent() };
@@ -214,6 +219,62 @@ test('two partners write, predict each other and get the round revealed together
   await expect(partner.locator('#main-question')).toHaveText(await host.locator('#main-question').textContent());
   await expect(host.getByText('ふたりのルーム')).toHaveCount(0);
   await expect(partner.getByText('ふたりのルーム')).toHaveCount(0);
+});
+
+test('a guest can skip the sensitive consultation while the other seat is writing', async ({ browser }) => {
+  const { host, partner } = await joinLivePair(browser, { deep: true });
+  // Move the 26th letter (review No. 14) to the front of the shuffle.
+  await host.evaluate(() => {
+    let remaining = 32;
+    Math.random = () => remaining-- === 26 ? 0 : 0.99999;
+  });
+  await host.getByRole('button', { name: '問いを選ぶ' }).click();
+  const skip = { name: 'この相談を飛ばす' };
+  for (const page of [host, partner]) {
+    await expect(page.locator('#main-question')).toContainText('せめて手袋をしたい');
+    await expect(page.getByRole('button', skip)).toBeInViewport();
+  }
+  await host.getByRole('button', { name: '意見を書く' }).click();
+  await host.getByRole('radio', { name: 'そう思う' }).check();
+  await host.locator('#couples-thought').fill('飛ばした相談への意見');
+  await host.getByRole('button', { name: '意見を送る' }).click();
+  await expect(host.locator('.couples-writing-status')).toContainText('送信済み');
+  await expect(host.getByRole('button', skip)).toBeVisible();
+  await partner.reload();
+  await partner.getByRole('button', skip).click();
+  for (const page of [host, partner]) {
+    await expect(page.locator('#main-question')).toContainText('名字をからかわれて');
+    await expect(page.getByRole('button', skip)).toHaveCount(0);
+    await page.getByRole('button', { name: '意見を書く' }).click();
+    await expect(page.locator('#couples-thought')).toHaveValue('');
+    await expect(page.locator('input:checked')).toHaveCount(0);
+  }
+  await submitDeepMain(host, partner);
+  await host.locator('[data-action="online-finish"]').click();
+  await host.locator('[data-action="online-confirm-finish"]').click();
+  for (const page of [host, partner]) {
+    await expect(page.locator('.couples-recap > li')).toHaveCount(1);
+    await expect(page.locator('main')).not.toContainText('飛ばした相談への意見');
+  }
+});
+
+test('the host filters both initial and subsequent Live consultations for the pair', async ({ browser }) => {
+  const { host, partner } = await joinLivePair(browser);
+  const option = { name: '性的な話題を含む質問を排除' };
+  await expect(host.getByRole('button', option)).toHaveCount(0);
+  await changeGame(host, 'deep');
+  await host.getByRole('button', option).click();
+  await expect(partner.getByRole('button', option)).toHaveCount(0);
+  await host.reload();
+  await expect(host.getByRole('button', option)).toHaveAttribute('aria-pressed', 'true');
+  // With an unfiltered deck this shuffle would pick episode 013, then 014.
+  await host.evaluate(() => { Math.random = () => 0; });
+  await host.getByRole('button', { name: '問いを選ぶ' }).click();
+  for (const page of [host, partner]) await expect(page.locator('#main-question')).toContainText('学生の頃は、地味で');
+  await openLetters(host, partner);
+  await submitDeepMain(host, partner);
+  await host.getByRole('button', { name: '次の相談へ' }).click();
+  for (const page of [host, partner]) await expect(page.locator('#main-question')).toContainText('元カノが、僕とは正反対の');
 });
 
 test('a consultation keeps predictions private through edits and rejoining, then lets the host skip follow-ups', async ({ browser }) => {

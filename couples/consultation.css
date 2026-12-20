@@ -45,6 +45,7 @@
   font-size: 13px;
 }
 .live-consultation main .consultation-ref .text-button { margin: 0; text-decoration: underline; text-underline-offset: 4px; }
+.live-consultation main .consultation-heading .text-button { margin: 0; text-decoration: underline; text-underline-offset: 4px; }
 .live-consultation main .text-button:hover { color: inherit; }
 .live-consultation .primary-button {
   display: flex;
