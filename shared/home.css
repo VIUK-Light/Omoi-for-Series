@@ -1,0 +1,145 @@
+/* The bundled BIZ UDPGothic subset includes the full wordmark. */
+@font-face {
+  font-family: "BIZ UDPGothic";
+  src: url("../us/fonts/omoi-us-ui-bold.woff2?v=us-games-4") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --paper: #fff;
+  --ink: #272622;
+  --muted: #655f59;
+  --line: #dedbd5;
+  --theme-icon: url("icons/moon.svg");
+  --heart: #c44a5c;
+  --chats: #2947ef;
+  --moon: #8056b0;
+  --plant: #177a62;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #16181b;
+  --ink: #f0f0ee;
+  --muted: #b9b9b5;
+  --line: #383d44;
+  --theme-icon: url("icons/sun.svg");
+  --heart: #ff9aa7;
+  --chats: #a7bdff;
+  --moon: #c7a7ef;
+  --plant: #79d3b7;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 15px/1.5 system-ui, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+}
+.sheet {
+  background: var(--paper);
+}
+a, button { color: inherit; text-decoration: none; touch-action: manipulation; }
+:is(a, button):focus-visible { outline: 2px solid var(--chats); outline-offset: 4px; }
+main { width: min(90%, 560px); margin: clamp(20px, 4svh, 40px) auto 0; }
+header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 696px;
+  margin: auto;
+  padding: 26px 32px 0;
+}
+h1 {
+  margin: 0 auto 0 0;
+  font-family: "BIZ UDPGothic", "BIZ UDGothic", -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: normal;
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 640px) {
+  header { padding: 18px 22px 0; }
+  h1 { font-size: 17px; }
+}
+@media (max-width: 380px) {
+  header { padding-inline: 18px; }
+  h1 { font-size: 15px; }
+}
+header a, footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 14px;
+  color: var(--muted);
+}
+button {
+  background: none;
+  border: 0;
+  padding: 10px;
+  margin-right: -10px;
+  cursor: pointer;
+}
+button::before, .hub-links a::after, .series-icon {
+  content: "";
+  display: block;
+  background-color: currentColor;
+  mask: var(--symbol) center / contain no-repeat;
+}
+button::before { width: 24px; height: 24px; --symbol: var(--theme-icon); }
+
+.couples { --accent: var(--heart); --symbol: url("icons/heart-duotone.svg"); }
+.us { --accent: var(--chats); --symbol: url("icons/chats-duotone.svg"); }
+.adults { --accent: var(--moon); --symbol: url("icons/moon-stars-duotone.svg"); }
+.self-care { --accent: var(--plant); --symbol: url("icons/plant-duotone.svg"); }
+.hub-links { border-bottom: 1px solid var(--line); }
+.hub-links a {
+  display: grid;
+  grid-template-columns: clamp(34px, 10vw, 44px) 1fr 22px;
+  align-items: center;
+  gap: clamp(12px, 4.5vw, 24px);
+  padding: clamp(12px, 3.1svh, 30px) 0;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+.series-icon { aspect-ratio: 1; color: var(--accent); }
+.hub-links strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: clamp(21px, 5.8vw, 26px);
+  letter-spacing: -.035em;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.hub-links a::after { --symbol: url("icons/arrow-right.svg"); aspect-ratio: 1; }
+footer { text-align: center; padding: clamp(10px, 2.5svh, 32px) 0; }
+footer a { font-size: 12px; }
+@media (hover: hover) {
+  header a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  button:hover { color: var(--chats); }
+  .hub-links a:hover strong, .hub-links a:hover::after { color: var(--accent); }
+}
+.hub-links a:is(:active, :focus-visible) strong { color: var(--accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes series-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  .hub-links a { animation: series-in 230ms cubic-bezier(.2,.75,.25,1) backwards; }
+  .hub-links a:nth-child(2) { animation-delay: 35ms; }
+  .hub-links a:nth-child(3) { animation-delay: 70ms; }
+  .hub-links a:nth-child(4) { animation-delay: 105ms; }
+  .hub-links strong, .hub-links a::after, .series-icon, #modeSwitch::before {
+    transition: color 160ms ease, transform 180ms ease;
+  }
+  .hub-links a:is(:focus-visible, :active)::after { transform: translateX(4px); }
+  .hub-links a:active .series-icon, #modeSwitch:active::before { transform: scale(.92); }
+  @media (hover: hover) {
+    .hub-links a:hover::after { transform: translateX(4px); }
+    .hub-links a:hover .series-icon { transform: translateY(-2px); }
+  }
+}

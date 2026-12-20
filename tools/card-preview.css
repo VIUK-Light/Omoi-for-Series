@@ -3,7 +3,7 @@
 #review-layout { color: var(--muted); font-size: 12px; white-space: nowrap; }
 .review-controls { display: grid; gap: 10px; margin: 24px 0 0; }
 .review-controls label { color: var(--muted); font-size: 12px; }
-.review-controls select { background: white; border: 1px solid var(--line); border-radius: 8px; color: inherit; font: inherit; font-size: 13px; max-width: 100%; min-height: 44px; padding: 10px; width: 100%; }
+.review-controls select { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; color: inherit; font: inherit; font-size: 13px; max-width: 100%; min-height: 44px; padding: 10px; width: 100%; }
 .review-navigation { display: flex; gap: 10px; }
 .review-navigation button { flex: 1; font-size: 12px; min-height: 40px; padding: 8px 12px; }
 #review-status { font-size: 13px; line-height: 1.6; margin: 12px 0 0; }
@@ -17,3 +17,7 @@
 #review-prompts { gap: 12px; margin-top: 12px; width: min(100%, 340px); }
 #review-prompts[hidden] { display: none; }
 #review-prompts:not([hidden]) { display: flex; }
+
+@media (prefers-color-scheme: dark) {
+  #review-status[role="alert"] { color: var(--danger, #f0a6a6); }
+}

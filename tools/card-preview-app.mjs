@@ -1,4 +1,4 @@
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "/shared/question-card.mjs?v=couples-context-3";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "/shared/question-card.mjs?v=card-3";
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from "/shared/display-copy.mjs";
 import { followUpForQuestion, discussionPromptsForQuestion } from "/shared/question-engine.mjs";
 
@@ -42,7 +42,7 @@ function render() {
     id: entry.id, target: entry.target, textFormat: entry.question.textFormat,
     text: displayTextForQuestion(entry.question, "text", entry.entries, viewport.matches),
     followUp: displayTextForQuestion(entry.question, "followUp", entry.entries, viewport.matches) ?? followUpForQuestion(entry.question, entry.series),
-    solo: entry.series === "self-care", contentNotes: entry.question.contentNotes || [], revealed,
+    solo: entry.series === "self-care", revealed,
   });
   flip.textContent = revealed ? "表を見る" : "裏を見る";
   document.querySelector("#review-position").textContent = `${index + 1} / ${cases.length} · ${entry.target} · ${entry.side === "text" ? "主質問" : "深掘り"}`;

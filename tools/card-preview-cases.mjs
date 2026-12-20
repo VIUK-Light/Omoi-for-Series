@@ -1,3 +1,5 @@
+import { REVIEWED_CONSULTATIONS } from "./couples-deep-selection.mjs";
+
 // Focused examples for authored mobile and desktop question-card copy.
 export const CARD_PREVIEW_CASES = [
   {
@@ -72,6 +74,9 @@ export const CARD_PREVIEW_CASES = [
     "side": "text",
     "label": "配信者とのDM"
   },
+  ...REVIEWED_CONSULTATIONS.added.map(({ question, title }) => ({
+    series: "couples", id: question.id, side: "text", label: title,
+  })),
   {
     "series": "couples",
     "id": "editorial-couples-fit-001",
@@ -112,7 +117,7 @@ export const CARD_PREVIEW_CASES = [
     "series": "adults",
     "id": "adults-body-image-deep-l3-009",
     "side": "text",
-    "label": "提供原文を保った長い質問"
+    "label": "身体についての本音（提供原文を保持）"
   },
   {
     "series": "self-care",

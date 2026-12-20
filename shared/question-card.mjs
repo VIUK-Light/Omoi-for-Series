@@ -1,25 +1,14 @@
-import { questionMarkup } from "./question-text.mjs?v=card-reform-1";
-
-const categoryLabels = {
-  values: "価値観", romance: "恋愛", spicy: "いろいろ", daily: "日常", date: "デート",
-  schoolLife: "学校", schoolSelf: "自分", studyFuture: "努力・将来", friendship: "友達",
-  teacherReport: "先生・相談", bullying: "学校生活の悩み", memories: "思い出", affection: "愛情",
-  contactDistance: "距離感", jealousy: "不安", conflictSupport: "本音", futureValues: "将来",
-  boundaries: "境界線", ethics: "倫理", ethicsMax: "倫理Max", predictions: "予想",
-  schoolPredictions: "学校予想", elementaryPredictions: "小学校予想", beforeDating: "付き合う前",
-  reassurance: "安心感", affectionStyle: "甘え方", misunderstandings: "すれ違い", specialness: "特別感",
-  commitment: "本気度", familyDaily: "日常", familyMemories: "思い出", familyValues: "価値観",
-  familyCare: "支え合い", familyFuture: "これから", familyCommunication: "会話", familyBoundaries: "距離感",
-  friendsDaily: "日常", friendsMemories: "思い出", friendsValues: "価値観", friendsCare: "支え合い",
-  friendsFuture: "これから", friendsCommunication: "会話", friendsBoundaries: "距離感",
-  intimacy: "親密さ", "body-image": "身体への考え", communication: "コミュニケーション",
-  consent: "同意", relationship: "関係", relationships: "関係", emotions: "気持ち", emotion: "気持ち", "daily-life": "日常",
-  stress: "負担やストレス", memory: "思い出", memories: "思い出", "self-understanding": "自己理解", future: "これから",
-};
+import { discussionQuestionMarkup } from "./display-copy/discussion.mjs?v=topics-1";
+import { questionMarkup } from "./question-text.mjs?v=card-ui-1";
 
 const isEpisode = (id, target) => target === "Couples" && id.startsWith("editorial-couples-episode-");
 // These two authored character names stay intact even on narrow screens.
-const episodeMarkup = text => questionMarkup(text).replace(/アキさん|ユウさん/gu, name => `<span class="episode-name">${name}</span>`);
+const episodeMarkup = text => discussionQuestionMarkup(text).replace(/アキさん|ユウさん/gu, name => `<span class="episode-name">${name}</span>`);
+
+function followUpMarkup(id, target, text) {
+  if (isEpisode(id, target)) return episodeMarkup(text);
+  return target === "Couples" ? discussionQuestionMarkup(text) : questionMarkup(text);
+}
 
 function mainQuestionMarkup({ id, target, text, textFormat }) {
   if (["verbatim-consultation", "edited-consultation"].includes(textFormat)) {
@@ -38,30 +27,37 @@ function mainQuestionMarkup({ id, target, text, textFormat }) {
 
 export function updateQuestionCardText(card, { id, target, text, followUp, followUpLabel, textFormat }) {
   card.querySelector("#main-question").innerHTML = mainQuestionMarkup({ id, target, text, textFormat });
-  card.querySelector("#follow-up-question").innerHTML = isEpisode(id, target) ? episodeMarkup(followUp) : questionMarkup(followUp);
+  card.querySelector("#follow-up-question").innerHTML = followUpMarkup(id, target, followUp);
   if (followUpLabel) card.querySelector(".question-category").textContent = followUpLabel;
 }
 
-// Shared by the product and the localhost review screen.
-export function questionCardMarkup({ id, target, text, followUp, followUpLabel, textFormat, solo = false, contentNotes = [], revealed = false }) {
-  const brand = `<span class="brand-prefix">Omoi for</span> <span class="brand-target">${questionMarkup(target)}</span>`;
-  const noteLabels = contentNotes.map((category) => categoryLabels[category] || category);
-  const notes = noteLabels.length
-    ? `<p class="content-notes">内容の話題: ${noteLabels.map(questionMarkup).join("・")}</p>` : "";
-  return `<article id="question-card" data-question-id="${questionMarkup(id)}" class="question-card${revealed ? " is-revealed" : ""}" aria-labelledby="${revealed ? "follow-up-question" : "main-question"}">
+// One card surface for the conversation decks and the Us game. Callers escape
+// their content before passing it here; the frame owns both accessible faces.
+export function questionCardFrameMarkup({ id, target, frontContent, backContent, revealed = false, className = '', frontLabel = 'メインの質問', backLabel = '深掘り質問' }) {
+  const seriesName = questionMarkup(target);
+  return `<article id="question-card" data-question-id="${questionMarkup(id)}" class="question-card${className ? ` ${questionMarkup(className)}` : ''}${revealed ? " is-revealed" : ""}" aria-labelledby="${revealed ? "follow-up-question" : "main-question"}">
     <div class="question-card-inner">
-      <section class="question-card-face question-card-front" aria-label="メインの質問" aria-hidden="${revealed}" ${revealed ? "inert" : ""}>
-        <p class="card-series-name">${brand}</p>
-        <div class="card-copy"><div class="card-copy-content"><h1 id="main-question" class="question-text" tabindex="-1">${mainQuestionMarkup({ id, target, text, textFormat })}</h1>${notes}</div></div>
+      <section class="question-card-face question-card-front" aria-label="${questionMarkup(frontLabel)}" aria-hidden="${revealed}" ${revealed ? "inert" : ""}>
+        <p class="card-series-name">${seriesName}</p>
+        <div class="card-copy"><div class="card-copy-content">${frontContent}</div></div>
         <span class="card-rule" aria-hidden="true"></span>
       </section>
-      <section class="question-card-face question-card-back" aria-label="深掘り質問" aria-hidden="${!revealed}" ${revealed ? "" : "inert"}>
-        <p class="card-series-name">${brand}</p>
-        <div class="card-copy"><div class="card-copy-content"><p id="follow-up-progress" class="question-category">${questionMarkup(followUpLabel || (solo ? "もう少し考えてみる" : "もう少し話してみる"))}</p><h2 id="follow-up-question" class="follow-up-text" aria-describedby="follow-up-progress" tabindex="-1">${isEpisode(id, target) ? episodeMarkup(followUp) : questionMarkup(followUp)}</h2>${notes}</div></div>
+      <section class="question-card-face question-card-back" aria-label="${questionMarkup(backLabel)}" aria-hidden="${!revealed}" ${revealed ? "" : "inert"}>
+        <p class="card-series-name">${seriesName}</p>
+        <div class="card-copy"><div class="card-copy-content">${backContent}</div></div>
         <span class="card-rule" aria-hidden="true"></span>
       </section>
     </div>
   </article>`;
+}
+
+// Shared by the product and the localhost review screen.
+export function questionCardMarkup({ id, target, text, followUp, followUpLabel, textFormat, solo = false, revealed = false }) {
+  const followUpText = typeof followUp === 'string' ? followUp : '';
+  return questionCardFrameMarkup({ id, target, revealed,
+    frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${mainQuestionMarkup({ id, target, text, textFormat })}</h1>`,
+    backContent: `<p id="follow-up-progress" class="question-category">${questionMarkup(followUpLabel || (solo ? "もう少し考えてみる" : "もう少し話してみる"))}</p><h2 id="follow-up-question" class="follow-up-text" aria-describedby="follow-up-progress" tabindex="-1">${followUpMarkup(id, target, followUpText)}</h2>`,
+  });
 }
 
 export function focusQuestionCard(card, showFollowUp = false) {

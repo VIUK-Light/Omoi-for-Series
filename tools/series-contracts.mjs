@@ -1,8 +1,27 @@
-// Dataset sizes; Couples Deep revision: curation-couples-deep-episodes.json (2026-10-25).
+import { createHash } from 'node:crypto';
+
+// Dataset sizes; latest Couples Deep additions: curation-couples-reviewed.json.
 export const SERIES_CONTRACTS = Object.freeze({
-  couples: { total: 128, levels: {1: 51, 2: 49, 3: 13, 4: 15}, modes: {lite: 116, deep: 12}, sourceCounts: {loves: 42, editorial: 85, "user-provided": 1} },
+  couples: { total: 148, levels: {1: 51, 2: 49, 3: 25, 4: 23}, modes: {lite: 116, deep: 32}, sourceCounts: {loves: 42, editorial: 105, "user-provided": 1} },
   family: { total: 166, levels: {1: 38, 2: 45, 3: 49, 4: 34}, sourceCounts: {editorial: 166} },
   friends: { total: 150, levels: {1: 43, 2: 39, 3: 37, 4: 31}, sourceCounts: {editorial: 150} },
   adults: { total: 103 },
   'self-care': { total: 64 },
 });
+
+// The historical Family/Friends adaptations keep a separate source contract.
+export const US_CONTRACT = Object.freeze({ total: 380, adapted: 316, family: 166, friends: 150, everyone: 64 });
+
+// User-approved content as of 2026-12-20. Approval applies to the exact set,
+// independently of status fields. Only update a digest after a fresh review.
+const approvedSha256 = {
+  adapted: '5b58bc8a191f68b8649fdbdf264207167c06571a8fdce1c75ca229025d737b15',
+  everyone: '4b5d8774090faa2fbe2e5611fbdfd85e9b4e42db2cfa788bfd348fcaa0bd7cc6',
+  sync: '6479970941b1ef6221e1d6eaeab300fc0208f4f7cabf4088d0ab7a1ad5f1ffc2',
+  couplesLite: 'cf26acdc4b3c364b0f9e812a9dc825d99336dbe5ff7f7aab6655a1e491a52881',
+};
+
+export function matchesApprovedSet(name, records) {
+  const content = records.map(({ reviewStatus, ...record }) => record);
+  return createHash('sha256').update(JSON.stringify(content)).digest('hex') === approvedSha256[name];
+}

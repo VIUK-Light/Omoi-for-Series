@@ -2,25 +2,708 @@
   "schemaVersion": 1,
   "series": "self-care",
   "questions": {
+    "self-care-joy-lite-l1-001": {
+      "sourceSha256": "add4c7a93b497f272ccc43c28319c2af8e72602bc36d1d066ab9f2bcbd377808",
+      "text": {
+        "mobile": "今日、少し気分が\n明るくなったのは\nどんなとき？",
+        "desktop": "今日、少し気分が\n明るくなったのは\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "そのとき、何が\nうれしさにつながったと\n思いますか？",
+        "desktop": "そのとき、何が\nうれしさにつながったと\n思いますか？"
+      }
+    },
+    "self-care-comfort-lite-l1-001": {
+      "sourceSha256": "bb2c11e1e2b8dad06055b7c42e64670070541b3f0d077e85ecca4e20f3605cb3",
+      "text": {
+        "mobile": "家の中で、\nいちばん落ち着く\n場所はどこ？",
+        "desktop": "家の中で、\nいちばん落ち着く\n場所はどこ？"
+      },
+      "followUp": {
+        "mobile": "その場所の\n何が心地よいですか？",
+        "desktop": "その場所の\n何が心地よいですか？"
+      }
+    },
+    "self-care-rest-lite-l1-001": {
+      "sourceSha256": "e7bd8ab234b8693991fad9cc6cee28a6fc147289cd149bcc17c603c5584034c8",
+      "text": {
+        "mobile": "短い休憩に、\n何をして過ごしたい？",
+        "desktop": "短い休憩に、\n何をして過ごしたい？"
+      },
+      "followUp": {
+        "mobile": "今、その休憩を取るなら\n何から始めますか？",
+        "desktop": "今、その休憩を取るなら\n何から始めますか？"
+      }
+    },
+    "self-care-interests-lite-l1-001": {
+      "sourceSha256": "08e4a2e25b014ad2396d6b830886168ed3180591651b51c5caabd3477b3fa079",
+      "text": {
+        "mobile": "最近、時間を忘れて\n楽しんだことはある？",
+        "desktop": "最近、時間を忘れて\n楽しんだことはある？"
+      },
+      "followUp": {
+        "mobile": "その中で、\n特に楽しかったのは\nどの部分ですか？",
+        "desktop": "その中で、\n特に楽しかったのは\nどの部分ですか？"
+      }
+    },
+    "self-care-routines-lite-l1-001": {
+      "sourceSha256": "b7b8978c66e81705ad80ced91eed4e7ea1fbddf8fae451787ab4e59c51c0c951",
+      "text": {
+        "mobile": "朝の時間に、\nひとつ楽しみを\n足すなら何？",
+        "desktop": "朝の時間に、\nひとつ楽しみを\n足すなら何？"
+      },
+      "followUp": {
+        "mobile": "どのくらい小さな形なら\n取り入れられそう\nですか？",
+        "desktop": "どのくらい小さな形なら\n取り入れられそう\nですか？"
+      }
+    },
+    "self-care-achievement-lite-l1-001": {
+      "sourceSha256": "36878e0ff65469bb362b95fb2a1f40d9f11dbeda5a9a65b42d007c6915126887",
+      "text": {
+        "mobile": "今日できたことで、\n自分に\n丸をつけたいことは何？",
+        "desktop": "今日できたことで、\n自分に\n丸をつけたいことは何？"
+      },
+      "followUp": {
+        "mobile": "それができた自分に、\nどんな言葉を\nかけたいですか？",
+        "desktop": "それができた自分に、\nどんな言葉を\nかけたいですか？"
+      }
+    },
     "self-care-senses-lite-l1-001": {
       "sourceSha256": "b06385cc287be3b2aa703dd5465be8b2c70fe2b46c7828f2f192ee86fd5fcd61",
       "text": {
         "mobile": "今、聞きたい音は何？",
         "desktop": "今、聞きたい音は何？"
+      },
+      "followUp": {
+        "mobile": "その音があると、\nどんな時間を\n過ごせそうですか？",
+        "desktop": "その音があると、\nどんな時間を\n過ごせそうですか？"
+      }
+    },
+    "self-care-feelings-lite-l1-001": {
+      "sourceSha256": "25827f1d043f2c3a0500e6971d0080daaf3d140214668277ca868045bd4c440c",
+      "text": {
+        "mobile": "今の気持ちを\n天気にたとえると、\nどんな空？",
+        "desktop": "今の気持ちを\n天気にたとえると、\nどんな空？"
+      },
+      "followUp": {
+        "mobile": "その空の下で、自分は\nどう過ごしたいですか？",
+        "desktop": "その空の下で、自分は\nどう過ごしたいですか？"
+      }
+    },
+    "self-care-joy-lite-l2-001": {
+      "sourceSha256": "c9778b145f8de8273f269d2a3232e9ba56321e98b70b75445d2ec6e69dfd63ea",
+      "text": {
+        "mobile": "最近、思わず\n笑顔になったものは何？",
+        "desktop": "最近、思わず\n笑顔になったものは何？"
+      },
+      "followUp": {
+        "mobile": "それをまた\n楽しむなら、\nどんな機会が\nありそうですか？",
+        "desktop": "それをまた\n楽しむなら、\nどんな機会が\nありそうですか？"
+      }
+    },
+    "self-care-comfort-lite-l2-001": {
+      "sourceSha256": "f4cd66fe7ae1e3c90965128d7739590f5cc7d82ed71a3ff727fa37f10d65e463",
+      "text": {
+        "mobile": "一日の中で、\nほっと息をつけるのは\nいつ？",
+        "desktop": "一日の中で、\nほっと息をつけるのは\nいつ？"
+      },
+      "followUp": {
+        "mobile": "その時間を\n少し長くする\n工夫はありますか？",
+        "desktop": "その時間を\n少し長くする\n工夫はありますか？"
+      }
+    },
+    "self-care-rest-lite-l2-001": {
+      "sourceSha256": "8bd511caf2cd09fd1fd9e9dfec832bef23494a5e607044990763e747491a9a31",
+      "text": {
+        "mobile": "何もしない時間を\n過ごすなら、\nどこがよさそう？",
+        "desktop": "何もしない時間を\n過ごすなら、\nどこがよさそう？"
+      },
+      "followUp": {
+        "mobile": "そこで手元に\n置いておきたい\nものは何ですか？",
+        "desktop": "そこで手元に\n置いておきたい\nものは何ですか？"
+      }
+    },
+    "self-care-interests-lite-l2-001": {
+      "sourceSha256": "5f8c7d926c62dbe70b8bc8b304d8cead6e235906c976812983f28a462a46fcba",
+      "text": {
+        "mobile": "今、気軽に\n試してみたいことは何？",
+        "desktop": "今、気軽に\n試してみたいことは何？"
+      },
+      "followUp": {
+        "mobile": "準備をひとつだけ\nするなら、\n何がよさそうですか？",
+        "desktop": "準備をひとつだけ\nするなら、\n何がよさそうですか？"
+      }
+    },
+    "self-care-routines-lite-l2-001": {
+      "sourceSha256": "fb31116a09eb88fe0087231317f10aabe7205fff794660d4b2e5870701949ade",
+      "text": {
+        "mobile": "最近、自分に\n合っていると\n感じる習慣は何？",
+        "desktop": "最近、自分に\n合っていると\n感じる習慣は何？"
+      },
+      "followUp": {
+        "mobile": "続けやすさに\nつながっているのは、\nどんな点ですか？",
+        "desktop": "続けやすさに\nつながっているのは、\nどんな点ですか？"
+      }
+    },
+    "self-care-achievement-lite-l2-001": {
+      "sourceSha256": "b6311b35bde05c67cfaa4bcb12aa10cca1586d13dfd5bea94b5d37d51e4bd027",
+      "text": {
+        "mobile": "面倒でも済ませて\nよかったことは何？",
+        "desktop": "面倒でも済ませて\nよかったことは何？"
+      },
+      "followUp": {
+        "mobile": "終わったあと、\nどんな変化が\nありましたか？",
+        "desktop": "終わったあと、\nどんな変化が\nありましたか？"
+      }
+    },
+    "self-care-relationships-lite-l2-001": {
+      "sourceSha256": "28782e80b4825f3434230a19e854f171f02f554137d4831b27bc21ea56c34f3d",
+      "text": {
+        "mobile": "最近、\n気持ちが和らいだ\nやりとりはあった？",
+        "desktop": "最近、\n気持ちが和らいだ\nやりとりはあった？"
+      },
+      "followUp": {
+        "mobile": "相手の\nどんな言葉や態度が\n心に残っていますか？",
+        "desktop": "相手の\nどんな言葉や態度が\n心に残っていますか？"
+      }
+    },
+    "self-care-feelings-lite-l2-001": {
+      "sourceSha256": "3a46e4ed59ca5a1aaa11c91d8f34772d3542c43bfdda05f363f0669bd7d7aa75",
+      "text": {
+        "mobile": "今日は、\nどんな速さで\n過ごしたい？",
+        "desktop": "今日は、\nどんな速さで\n過ごしたい？"
+      },
+      "followUp": {
+        "mobile": "その速さに合わせて、\nひとつ調整できる\nことは何ですか？",
+        "desktop": "その速さに合わせて、\nひとつ調整できる\nことは何ですか？"
+      }
+    },
+    "self-care-joy-lite-l3-001": {
+      "sourceSha256": "252ba3b19514a1df4d7e801e233d75113376111b3d54898fefa88acdcfc63ef9",
+      "text": {
+        "mobile": "人に勧める\nほどではなくても、\n自分は好きなものは何？",
+        "desktop": "人に勧める\nほどではなくても、\n自分は好きなものは何？"
+      },
+      "followUp": {
+        "mobile": "それを好きだと\n感じるのは、\nどんなところですか？",
+        "desktop": "それを好きだと\n感じるのは、\nどんなところですか？"
+      }
+    },
+    "self-care-comfort-lite-l3-001": {
+      "sourceSha256": "01a8052fd0f4058528ec4273b74a600e1c321b8b3aa66182554dd94d5e1ff550",
+      "text": {
+        "mobile": "外出先で、\n安心しやすいのは\nどんな場所？",
+        "desktop": "外出先で、\n安心しやすいのは\nどんな場所？"
+      },
+      "followUp": {
+        "mobile": "その場所に共通する\n特徴はありますか？",
+        "desktop": "その場所に共通する\n特徴はありますか？"
+      }
+    },
+    "self-care-rest-lite-l3-001": {
+      "sourceSha256": "e314c0d7ceec1ada06f2423cb474b0768a49619d1293eb3c3fa99c06ad1ae679",
+      "text": {
+        "mobile": "休みの日に予定を\nひとつ減らすなら、\n何を減らしたい？",
+        "desktop": "休みの日に予定を\nひとつ減らすなら、\n何を減らしたい？"
+      },
+      "followUp": {
+        "mobile": "空いた時間は、\nどんなふうに\n使いたいですか？",
+        "desktop": "空いた時間は、\nどんなふうに\n使いたいですか？"
+      }
+    },
+    "self-care-interests-lite-l3-001": {
+      "sourceSha256": "64a78b07f2653a60f074194002a6be9128ce3bebb044a3d31a78f2dc5d99b7fb",
+      "text": {
+        "mobile": "以前好きだったことで、\n今も少し気になる\nものはある？",
+        "desktop": "以前好きだったことで、\n今も少し気になる\nものはある？"
+      },
+      "followUp": {
+        "mobile": "今の暮らしで\n楽しむなら、\nどんな形が\n合いそうですか？",
+        "desktop": "今の暮らしで\n楽しむなら、\nどんな形が\n合いそうですか？"
+      }
+    },
+    "self-care-routines-lite-l3-001": {
+      "sourceSha256": "52a0f62cbf5368c21f491db3f4bf64f407dafe5f9f14b7c7e079f81ca8bc4116",
+      "text": {
+        "mobile": "一日の終わりに、\n自分のためにできる\n小さなことは何？",
+        "desktop": "一日の終わりに、\n自分のためにできる\n小さなことは何？"
+      },
+      "followUp": {
+        "mobile": "どんな合図があると、\n思い出せそうですか？",
+        "desktop": "どんな合図があると、\n思い出せそうですか？"
+      }
+    },
+    "self-care-achievement-lite-l3-001": {
+      "sourceSha256": "b915da9dc24c2c0a0e86e89bbfa17c966bf6719257df5b3531dfb0d2ab60b8cb",
+      "text": {
+        "mobile": "最近、少し慣れてきたと\n感じることは何？",
+        "desktop": "最近、少し慣れてきたと\n感じることは何？"
+      },
+      "followUp": {
+        "mobile": "慣れる前と比べて、\n楽になった点は\nありますか？",
+        "desktop": "慣れる前と比べて、\n楽になった点は\nありますか？"
+      }
+    },
+    "self-care-relationships-lite-l3-001": {
+      "sourceSha256": "eb490afe84c125780d21a4f283ccf10f237d162b85c1366fb10795e6b51c1581",
+      "text": {
+        "mobile": "一緒にいると\n自然に過ごせるのは、\nどんな相手？",
+        "desktop": "一緒にいると\n自然に過ごせるのは、\nどんな相手？"
+      },
+      "followUp": {
+        "mobile": "その相手の前では、\n何を気にせずに\nいられますか？",
+        "desktop": "その相手の前では、\n何を気にせずに\nいられますか？"
+      }
+    },
+    "self-care-feelings-lite-l3-001": {
+      "sourceSha256": "845d93bd38297349725cbe28388321884450d93a173d7d502ee31c2030b5a9cd",
+      "text": {
+        "mobile": "最近の自分に、\n足りていると\n感じるものは何？",
+        "desktop": "最近の自分に、\n足りていると\n感じるものは何？"
+      },
+      "followUp": {
+        "mobile": "それを支えている\n日常の要素は\nありますか？",
+        "desktop": "それを支えている\n日常の要素は\nありますか？"
+      }
+    },
+    "self-care-joy-lite-l4-001": {
+      "sourceSha256": "2e98673232474db0a8dcdd1ce7a0a60b78a9cb1ab1c6866113cc3bf9404446d7",
+      "text": {
+        "mobile": "日常の中で、\nこれからも\n残したい楽しみは何？",
+        "desktop": "日常の中で、\nこれからも\n残したい楽しみは何？"
+      },
+      "followUp": {
+        "mobile": "忙しい時期にも\n残すなら、\nどんな形に\nできますか？",
+        "desktop": "忙しい時期にも\n残すなら、\nどんな形に\nできますか？"
+      }
+    },
+    "self-care-comfort-lite-l4-001": {
+      "sourceSha256": "ee396f0c2a69636e0f5cbbcfd66d495be59e7050a6215760073158a953b3938e",
+      "text": {
+        "mobile": "自分の部屋では、\nどんなふうに\n過ごすのが心地よい？",
+        "desktop": "自分の部屋では、\nどんなふうに\n過ごすのが心地よい？"
+      },
+      "followUp": {
+        "mobile": "今の部屋で、\nそれに近づけられる\n点はありますか？",
+        "desktop": "今の部屋で、\nそれに近づけられる\n点はありますか？"
+      }
+    },
+    "self-care-rest-lite-l4-001": {
+      "sourceSha256": "78691dd11309bf0b537e1e56b37efb3fa77bc4eed0a100a09750673929654caa",
+      "text": {
+        "mobile": "予定のない\n半日ができたら、\nどう過ごしたい？",
+        "desktop": "予定のない\n半日ができたら、\nどう過ごしたい？"
+      },
+      "followUp": {
+        "mobile": "その過ごし方の中で、\nいちばん楽しみなのは\n何ですか？",
+        "desktop": "その過ごし方の中で、\nいちばん楽しみなのは\n何ですか？"
+      }
+    },
+    "self-care-interests-lite-l4-001": {
+      "sourceSha256": "873e3c9d3d4e576c4de249b24cbd3a1774bb7330addfdeb7c91af76e178d8956",
+      "text": {
+        "mobile": "上手になることを\n目指さずに\n楽しみたいものは何？",
+        "desktop": "上手になることを\n目指さずに\n楽しみたいものは何？"
+      },
+      "followUp": {
+        "mobile": "出来ばえを気にせず\n楽しめるのは、\nどんな場面ですか？",
+        "desktop": "出来ばえを気にせず\n楽しめるのは、\nどんな場面ですか？"
+      }
+    },
+    "self-care-routines-lite-l4-001": {
+      "sourceSha256": "1ddd7ed1315986aed858ba626d15c6778d975546563317aedcb1850d615a4708",
+      "text": {
+        "mobile": "自分のペースを\n取り戻しやすい\n行動は何？",
+        "desktop": "自分のペースを\n取り戻しやすい\n行動は何？"
+      },
+      "followUp": {
+        "mobile": "その行動を\n取り入れたいのは、\n一日のどの場面ですか？",
+        "desktop": "その行動を\n取り入れたいのは、\n一日のどの場面ですか？"
+      }
+    },
+    "self-care-achievement-lite-l4-001": {
+      "sourceSha256": "660d2714a8114ede8e5aaeaa4cba7d828030bebf930496964ca707884fbf232c",
+      "text": {
+        "mobile": "最近の自分が、\n意外と\nできていることは何？",
+        "desktop": "最近の自分が、\n意外と\nできていることは何？"
+      },
+      "followUp": {
+        "mobile": "それに気づいた場面を\nひとつ挙げるなら、\nいつですか？",
+        "desktop": "それに気づいた場面を\nひとつ挙げるなら、\nいつですか？"
+      }
+    },
+    "self-care-relationships-lite-l4-001": {
+      "sourceSha256": "4d731e0709cf484a0bc426b110b91f73a60671890456947f3733740cf4f111ef",
+      "text": {
+        "mobile": "人と会った\nあとの時間を、\nどう過ごすと\n心地よい？",
+        "desktop": "人と会った\nあとの時間を、\nどう過ごすと\n心地よい？"
+      },
+      "followUp": {
+        "mobile": "次に会う予定のあと、\nその時間を\n用意できそうですか？",
+        "desktop": "次に会う予定のあと、\nその時間を\n用意できそうですか？"
+      }
+    },
+    "self-care-feelings-lite-l4-001": {
+      "sourceSha256": "62db07b1dacbbc76ac0ac3ecf1734cff409aa88ae85620a30e1195332085015c",
+      "text": {
+        "mobile": "今週の自分に、\nどんな余白が\nあるとうれしい？",
+        "desktop": "今週の自分に、\nどんな余白が\nあるとうれしい？"
+      },
+      "followUp": {
+        "mobile": "その余白を作るために、\n後回しにできる\nことはありますか？",
+        "desktop": "その余白を作るために、\n後回しにできる\nことはありますか？"
+      }
+    },
+    "self-care-needs-deep-l1-001": {
+      "sourceSha256": "0f9e6c65199724fd14bc913e0edf3ac817411598af204b96372323901aa6039a",
+      "text": {
+        "mobile": "今、自分がいちばん\n求めているのは\nどんなこと？",
+        "desktop": "今、自分がいちばん\n求めているのは\nどんなこと？"
+      },
+      "followUp": {
+        "mobile": "その望みに\n少し近づくには、\n何が必要そうですか？",
+        "desktop": "その望みに\n少し近づくには、\n何が必要そうですか？"
+      }
+    },
+    "self-care-stress-deep-l1-001": {
+      "sourceSha256": "745fa82be71c25d9915544c940e1b85cd813361bbc729f8c50575f85756cc9de",
+      "text": {
+        "mobile": "最近、気を張っていると\n感じる場面はある？",
+        "desktop": "最近、気を張っていると\n感じる場面はある？"
+      },
+      "followUp": {
+        "mobile": "その場面で、\n少し力を抜ける\n条件は何ですか？",
+        "desktop": "その場面で、\n少し力を抜ける\n条件は何ですか？"
+      }
+    },
+    "self-care-boundaries-deep-l1-001": {
+      "sourceSha256": "255486ee873a8eee4d100e176519402df4388badd2b49162bbfffe7e60f932ad",
+      "text": {
+        "mobile": "人からの頼みごとを\n引き受けるとき、\n何を基準にしたい？",
+        "desktop": "人からの頼みごとを\n引き受けるとき、\n何を基準にしたい？"
+      },
+      "followUp": {
+        "mobile": "今の自分にとって、\n引き受けられる範囲は\nどのくらいですか？",
+        "desktop": "今の自分にとって、\n引き受けられる範囲は\nどのくらいですか？"
+      }
+    },
+    "self-care-values-deep-l1-001": {
+      "sourceSha256": "f2ddf688f868ce6fe362130f00916af442b8c918957c9105177f732dce028215",
+      "text": {
+        "mobile": "今の暮らしで、\n大切にできていると\n感じることは何？",
+        "desktop": "今の暮らしで、\n大切にできていると\n感じることは何？"
+      },
+      "followUp": {
+        "mobile": "それを大切に\nできているのは、\nどんな選択の\nおかげですか？",
+        "desktop": "それを大切に\nできているのは、\nどんな選択の\nおかげですか？"
+      }
+    },
+    "self-care-selfunderstanding-deep-l1-001": {
+      "sourceSha256": "87eba3a7b0253abd188c58ccacc0afd8261f785df2f2362d09e57b6dd2aa7237",
+      "text": {
+        "mobile": "ひとりの時間が\nほしくなるのは、\nどんなとき？",
+        "desktop": "ひとりの時間が\nほしくなるのは、\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "その時間には、\n何を持ち込まずに\nいたいですか？",
+        "desktop": "その時間には、\n何を持ち込まずに\nいたいですか？"
+      }
+    },
+    "self-care-choices-deep-l1-001": {
+      "sourceSha256": "a9ff02bdfb3bba3cb7b095300798a3a8d010d981f4874d0e73c89eadb8c4fb77",
+      "text": {
+        "mobile": "今、すぐに結論を\n出さずに考えていたい\nことはある？",
+        "desktop": "今、すぐに結論を\n出さずに考えていたい\nことはある？"
+      },
+      "followUp": {
+        "mobile": "考えるために、\nどんな余裕が\nあるとよさそうですか？",
+        "desktop": "考えるために、\nどんな余裕が\nあるとよさそうですか？"
+      }
+    },
+    "self-care-expectations-deep-l1-001": {
+      "sourceSha256": "b5e403f0fda79b93b6668d89345e0df9ba511d85cb06f225f43c57822c35f5f5",
+      "text": {
+        "mobile": "最近、自分に厳しく\n求めていることは何？",
+        "desktop": "最近、自分に厳しく\n求めていることは何？"
+      },
+      "followUp": {
+        "mobile": "その求め方を、\n自分でどう\n感じていますか？",
+        "desktop": "その求め方を、\n自分でどう\n感じていますか？"
+      }
+    },
+    "self-care-future-deep-l1-001": {
+      "sourceSha256": "6015b220ddf50f05f457c9b1a1d8d650e208b52774c847df2bb5bb9dad2cce67",
+      "text": {
+        "mobile": "これからの生活で、\n少し増やしたい\n時間は何？",
+        "desktop": "これからの生活で、\n少し増やしたい\n時間は何？"
+      },
+      "followUp": {
+        "mobile": "今ある時間の\n使い方を、\nどこから\n見直せそうですか？",
+        "desktop": "今ある時間の\n使い方を、\nどこから\n見直せそうですか？"
+      }
+    },
+    "self-care-needs-deep-l2-001": {
+      "sourceSha256": "4cf0e4a3e2b0ab36952c10867fe156a4e4e716170ac16e33af6dc03b6dbab2d3",
+      "text": {
+        "mobile": "本当は\n気が進まないのに、\n続けていることはある？",
+        "desktop": "本当は\n気が進まないのに、\n続けていることはある？"
+      },
+      "followUp": {
+        "mobile": "続けるかどうか\n考えるうえで、\n確かめたい\nことは何ですか？",
+        "desktop": "続けるかどうか\n考えるうえで、\n確かめたい\nことは何ですか？"
+      }
+    },
+    "self-care-stress-deep-l2-001": {
+      "sourceSha256": "c1a20284f15fc08e2bceecfa093ca804a9d644536da9ae03c1dd14a3983038a5",
+      "text": {
+        "mobile": "人に合わせることで、\n疲れるのはどんな場面？",
+        "desktop": "人に合わせることで、\n疲れるのはどんな場面？"
+      },
+      "followUp": {
+        "mobile": "その場面で、\n自分の希望を伝えるなら\n何と言いたいですか？",
+        "desktop": "その場面で、\n自分の希望を伝えるなら\n何と言いたいですか？"
+      }
+    },
+    "self-care-boundaries-deep-l2-001": {
+      "sourceSha256": "d7fb2b9f10d9619ad241e2ac7dac38620174126c3fa6e5345f2aedb617707813",
+      "text": {
+        "mobile": "今、誰かとの間に\n少し距離がほしいと\n感じることはある？",
+        "desktop": "今、誰かとの間に\n少し距離がほしいと\n感じることはある？"
+      },
+      "followUp": {
+        "mobile": "自分が心地よく\n過ごせる距離は、\nどんなものですか？",
+        "desktop": "自分が心地よく\n過ごせる距離は、\nどんなものですか？"
+      }
+    },
+    "self-care-values-deep-l2-001": {
+      "sourceSha256": "aa23b232ecade4874d0c06c95e551eff9c242896a6337251a6de13525fec767d",
+      "text": {
+        "mobile": "時間とお金の\n使い方に、\n自分の大切なものは\n表れている？",
+        "desktop": "時間とお金の\n使い方に、\n自分の大切なものは\n表れている？"
+      },
+      "followUp": {
+        "mobile": "これからの使い方で、\n近づけたい点は\nどこですか？",
+        "desktop": "これからの使い方で、\n近づけたい点は\nどこですか？"
+      }
+    },
+    "self-care-selfunderstanding-deep-l2-001": {
+      "sourceSha256": "2e8eecf979f912b862d675e614503641bb77885c7523d26be5e2418592442952",
+      "text": {
+        "mobile": "周りから\n見られている自分と、\n違うと感じる\n部分はある？",
+        "desktop": "周りから\n見られている自分と、\n違うと感じる\n部分はある？"
+      },
+      "followUp": {
+        "mobile": "その部分を\n知ってほしいと\n思う相手は\nいますか？",
+        "desktop": "その部分を\n知ってほしいと\n思う相手は\nいますか？"
       }
     },
     "self-care-choices-deep-l2-001": {
       "sourceSha256": "dceb2fa6b1c0999876c902af57cc6403399d658319934e76ce65044b5baced36",
+      "text": {
+        "mobile": "「こうするべき」と\n思っていることで、\n見直したいものはある？",
+        "desktop": "「こうするべき」と\n思っていることで、\n見直したいものはある？"
+      },
       "followUp": {
         "mobile": "その考えを持つ理由は、\n今も自分に合っている？",
         "desktop": "その考えを持つ理由は、\n今も自分に合っている？"
       }
     },
+    "self-care-expectations-deep-l2-001": {
+      "sourceSha256": "5fb3807273fa5e5b51a93bf1c2aecdfe41aebaec170b870f8085ce964a2cfeca",
+      "text": {
+        "mobile": "頼ることに\nためらいを感じるのは、\nどんなとき？",
+        "desktop": "頼ることに\nためらいを感じるのは、\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "どんな頼み方なら、\n自分には\nしやすそうですか？",
+        "desktop": "どんな頼み方なら、\n自分には\nしやすそうですか？"
+      }
+    },
+    "self-care-future-deep-l2-001": {
+      "sourceSha256": "25b58cd40289ac2a692d037ee513956e3cd948806b9b6eaa5d48e4d4ef97b769",
+      "text": {
+        "mobile": "この先の生活で、\n守りたい\n自分のペースは\nどんなもの？",
+        "desktop": "この先の生活で、\n守りたい\n自分のペースは\nどんなもの？"
+      },
+      "followUp": {
+        "mobile": "そのペースを\n守るうえで、\n伝えておきたい\nことはありますか？",
+        "desktop": "そのペースを\n守るうえで、\n伝えておきたい\nことはありますか？"
+      }
+    },
+    "self-care-needs-deep-l3-001": {
+      "sourceSha256": "ebf1e941dade59c19b4a3c8ac0a8e8a1ec26012bebd57b693c684edefc1a8b5f",
+      "text": {
+        "mobile": "口に出す前に、\n引っ込めてしまう\n希望はある？",
+        "desktop": "口に出す前に、\n引っ込めてしまう\n希望はある？"
+      },
+      "followUp": {
+        "mobile": "その希望を\n大切に扱うなら、\nまず何が\nできそうですか？",
+        "desktop": "その希望を\n大切に扱うなら、\nまず何が\nできそうですか？"
+      }
+    },
+    "self-care-stress-deep-l3-001": {
+      "sourceSha256": "59a51f14b2d8882a1a91eaf86dcc56bd9a77a08230488a6bb5bd16c027eaf255",
+      "text": {
+        "mobile": "自分の役割が\n重いと感じるのは、\nどんなとき？",
+        "desktop": "自分の役割が\n重いと感じるのは、\nどんなとき？"
+      },
+      "followUp": {
+        "mobile": "その役割の中で、\n分け合えそうな\n部分はありますか？",
+        "desktop": "その役割の中で、\n分け合えそうな\n部分はありますか？"
+      }
+    },
+    "self-care-boundaries-deep-l3-001": {
+      "sourceSha256": "d163d02d570a39496cf581672e63bbe6cf90d429dd7846187ebbe4cbb0a29205",
+      "text": {
+        "mobile": "身近な人と相談しても、\n最後は自分で\n決めたいことは何？",
+        "desktop": "身近な人と相談しても、\n最後は自分で\n決めたいことは何？"
+      },
+      "followUp": {
+        "mobile": "そのことを\n尊重してもらうために、\nどう伝えたいですか？",
+        "desktop": "そのことを\n尊重してもらうために、\nどう伝えたいですか？"
+      }
+    },
+    "self-care-values-deep-l3-001": {
+      "sourceSha256": "398c7b637cd6cce286267f26b5b2594af78b3e9d96789647c90ec3f674299d6c",
+      "text": {
+        "mobile": "以前よりも\n大切になった\n考え方は何？",
+        "desktop": "以前よりも\n大切になった\n考え方は何？"
+      },
+      "followUp": {
+        "mobile": "その変化は、\n今の日常の\nどこに表れていますか？",
+        "desktop": "その変化は、\n今の日常の\nどこに表れていますか？"
+      }
+    },
     "self-care-selfunderstanding-deep-l3-001": {
       "sourceSha256": "250162421b341fdae40758befaba74d03cf31ba490e0fea31032dac00371b705",
+      "text": {
+        "mobile": "自分の気持ちより、\n相手の反応を\n優先しやすいのは\nどんな場面？",
+        "desktop": "自分の気持ちより、\n相手の反応を\n優先しやすいのは\nどんな場面？"
+      },
       "followUp": {
         "mobile": "その場面で、\n自分の気持ちを確かめる\n時間は取れそう？",
         "desktop": "その場面で、\n自分の気持ちを確かめる\n時間は取れそう？"
+      }
+    },
+    "self-care-choices-deep-l3-001": {
+      "sourceSha256": "51a235e1318774cdcd109cf6725999d66296f7b5334ecd66eee3b587236d5c44",
+      "text": {
+        "mobile": "周りの評価が\n気にならないとしたら、\n選びたいことは何？",
+        "desktop": "周りの評価が\n気にならないとしたら、\n選びたいことは何？"
+      },
+      "followUp": {
+        "mobile": "その選択のどんな点に、\n心が向いていますか？",
+        "desktop": "その選択のどんな点に、\n心が向いていますか？"
+      }
+    },
+    "self-care-expectations-deep-l3-001": {
+      "sourceSha256": "185a8dd1aaa48174b963b33512ee3339b1f30b23e3984fdd348834ce837e3067",
+      "text": {
+        "mobile": "「十分にできた」と\n認める基準は、\n自分に合っている？",
+        "desktop": "「十分にできた」と\n認める基準は、\n自分に合っている？"
+      },
+      "followUp": {
+        "mobile": "今の状況に\n合わせるなら、\nどこを変えたいですか？",
+        "desktop": "今の状況に\n合わせるなら、\nどこを変えたいですか？"
+      }
+    },
+    "self-care-future-deep-l3-001": {
+      "sourceSha256": "5fbd46aadd4d71b70525fdbfc23c2453493b16ce0d86e0d6dec7a547cc3ce8ad",
+      "text": {
+        "mobile": "今後の暮らしで、\n減らしていきたい\n負担は何？",
+        "desktop": "今後の暮らしで、\n減らしていきたい\n負担は何？"
+      },
+      "followUp": {
+        "mobile": "その負担を\n減らすために、\n相談できそうな\n相手はいますか？",
+        "desktop": "その負担を\n減らすために、\n相談できそうな\n相手はいますか？"
+      }
+    },
+    "self-care-needs-deep-l4-001": {
+      "sourceSha256": "a6a43087e60e5215d8a5d931d2d5799c48b09e411bccb92bb1d29430381f7375",
+      "text": {
+        "mobile": "自分の希望と、\n今の暮らしが\n離れていると\n感じる点はある？",
+        "desktop": "自分の希望と、\n今の暮らしが\n離れていると\n感じる点はある？"
+      },
+      "followUp": {
+        "mobile": "その距離を\n少し縮めるなら、\nどこから\n動かしたいですか？",
+        "desktop": "その距離を\n少し縮めるなら、\nどこから\n動かしたいですか？"
+      }
+    },
+    "self-care-stress-deep-l4-001": {
+      "sourceSha256": "3d3da4e23d75e1cd3cb30c3851c91d5e296d5dadeb5d795476736d51672404e6",
+      "text": {
+        "mobile": "関係を保つために、\n無理をしていると\n感じることはある？",
+        "desktop": "関係を保つために、\n無理をしていると\n感じることはある？"
+      },
+      "followUp": {
+        "mobile": "その無理を減らした\n関わり方は、\nどんな形でしょうか？",
+        "desktop": "その無理を減らした\n関わり方は、\nどんな形でしょうか？"
+      }
+    },
+    "self-care-boundaries-deep-l4-001": {
+      "sourceSha256": "30c7d601c638610f86ec457d0e33d0eac6526b57710a8c80eeb3d76e48e5cbf6",
+      "text": {
+        "mobile": "誰かを大切にするとき、\n自分のためにも\n守りたいことは何？",
+        "desktop": "誰かを大切にするとき、\n自分のためにも\n守りたいことは何？"
+      },
+      "followUp": {
+        "mobile": "それを守れていると\n感じられる\n目安はありますか？",
+        "desktop": "それを守れていると\n感じられる\n目安はありますか？"
+      }
+    },
+    "self-care-values-deep-l4-001": {
+      "sourceSha256": "9c10db6f71973ad4e78ff26b3acf3e9403ae9fe815a12bef0ab62b6db77b933c",
+      "text": {
+        "mobile": "今までの経験から、\n自分が選び直した\n価値観はある？",
+        "desktop": "今までの経験から、\n自分が選び直した\n価値観はある？"
+      },
+      "followUp": {
+        "mobile": "今の自分は、\nその価値観を\nどう暮らしに\n取り入れていますか？",
+        "desktop": "今の自分は、\nその価値観を\nどう暮らしに\n取り入れていますか？"
+      }
+    },
+    "self-care-selfunderstanding-deep-l4-001": {
+      "sourceSha256": "7666056d76945f236fcb60aee6df3a3b5a0795ef799b529b1c955d5d17c99e62",
+      "text": {
+        "mobile": "自分にとって、\n納得して生きるとは\nどんなこと？",
+        "desktop": "自分にとって、\n納得して生きるとは\nどんなこと？"
+      },
+      "followUp": {
+        "mobile": "最近、\nその感覚に近かった\n選択はありますか？",
+        "desktop": "最近、\nその感覚に近かった\n選択はありますか？"
+      }
+    },
+    "self-care-choices-deep-l4-001": {
+      "sourceSha256": "83767853e58d7bdd9d1b833e4583d86f27afeb2c9abf3dd7a89445ddfa656aa4",
+      "text": {
+        "mobile": "手放すか続けるか、\n迷っているものはある？",
+        "desktop": "手放すか続けるか、\n迷っているものはある？"
+      },
+      "followUp": {
+        "mobile": "その判断で、\nいちばん大切にしたい\n基準は何ですか？",
+        "desktop": "その判断で、\nいちばん大切にしたい\n基準は何ですか？"
+      }
+    },
+    "self-care-expectations-deep-l4-001": {
+      "sourceSha256": "3c3b9286b711c726df20509de9e5856213c93b3f1ef1d95d69b1b394e821728f",
+      "text": {
+        "mobile": "誰かの期待から離れて\n考えたいことは何？",
+        "desktop": "誰かの期待から離れて\n考えたいことは何？"
+      },
+      "followUp": {
+        "mobile": "自分の考えを\n整理するために、\nどんな環境が\n必要ですか？",
+        "desktop": "自分の考えを\n整理するために、\nどんな環境が\n必要ですか？"
+      }
+    },
+    "self-care-future-deep-l4-001": {
+      "sourceSha256": "40279f7d3e90852fbfd58e39c8812b3b7b6c1f8fbd306a4e285d6817019dbdef",
+      "text": {
+        "mobile": "これからの一年で、\n暮らしの何を\n優先したい？",
+        "desktop": "これからの一年で、\n暮らしの何を\n優先したい？"
+      },
+      "followUp": {
+        "mobile": "その優先順位を\n守るために、\n選ばないことは\n何ですか？",
+        "desktop": "その優先順位を\n守るために、\n選ばないことは\n何ですか？"
       }
     }
   }

@@ -1,0 +1,48 @@
+<svg id="private" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>
+    @media (prefers-color-scheme:dark) { svg { color:#dcf9ee } }
+    .quiet, .surprise { display:none }
+    #private:target .watch, #reveal:target .watch { display:none }
+    #private:target .quiet, #reveal:target .surprise { display:inline }
+    #reveal:target .left { transform:translate(5px,0) }
+    #reveal:target .right { transform:translate(-5px,0) }
+  </style>
+  <g stroke="currentColor" stroke-width="5.5" fill="none" stroke-linejoin="round">
+    <path d="M52 95q-8 20-24 20m44-8 9 26m48-28-6 28m21-35q11 16 28 9"/>
+  </g>
+  <path fill="currentColor" d="M30 111q-5-15-11-10c-5 4-1 22 6 20l8-3zm47 20q15-9 19-2c4 7-10 10-16 11zm49-1q-16-7-18 1c-2 7 13 9 17 8zm42-26q2-15 10-13c6 2 3 21-2 21l-10-2z"/>
+  <g id="reveal">
+    <g class="left" transform="rotate(-10 92 85)">
+      <path fill="#0bb59a" d="M90 26q5 0 5 5v82q0 5-5 5a46 46 0 0 1 0-92"/>
+      <g class="watch" fill="#fffdf4">
+        <ellipse cx="63" cy="65" rx="9" ry="13.6"/>
+        <ellipse cx="81" cy="65" rx="9.2" ry="13.8"/>
+      </g>
+      <g class="watch" fill="#21202b">
+        <ellipse cx="67" cy="67" rx="4.6" ry="7.7"/>
+        <ellipse cx="85" cy="67" rx="4.6" ry="7.7"/>
+      </g>
+      <g stroke="#21202b" stroke-width="4.6" stroke-linecap="round" fill="none">
+        <path class="quiet" d="M57 67q6 7 12 0m6 0q6 7 12 0"/>
+        <path class="surprise" d="M56 70q6-14 12 0m6 0q6-14 12 0"/>
+      </g>
+    </g>
+    <g class="right" transform="rotate(9 108 85)">
+      <path fill="#5980f6" d="M110 26q-5 0-5 5v82q0 5 5 5a46 46 0 0 0 0-92"/>
+      <g class="watch" fill="#fffdf4">
+        <ellipse cx="119" cy="65" rx="9.2" ry="13.8"/>
+        <ellipse cx="137" cy="65" rx="9" ry="13.6"/>
+      </g>
+      <g class="watch" fill="#21202b">
+        <ellipse cx="115" cy="67" rx="4.6" ry="7.7"/>
+        <ellipse cx="133" cy="67" rx="4.6" ry="7.7"/>
+      </g>
+      <g stroke="#21202b" stroke-width="4.6" stroke-linecap="round" fill="none">
+        <path class="quiet" d="M113 67q6 7 12 0m6 0q6 7 12 0"/>
+        <path class="surprise" d="M112 70q6-14 12 0m6 0q6-14 12 0"/>
+      </g>
+    </g>
+    <path class="surprise" fill="#ffb42c" d="M32 38q1 13 13 14-12 2-13 16-2-14-14-16 12-1 14-14m134-12q2 15 16 17-14 2-16 18-3-16-16-18 13-2 16-17"/>
+    <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="m100 22 1-12m-10 15-5-7m23 7 5-7"/>
+  </g>
+</svg>

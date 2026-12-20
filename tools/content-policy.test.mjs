@@ -12,16 +12,20 @@ test('Grok and Codex sources remain distinct and must use real dates', () => {
   assert.equal(hasValidAiSource({...source,kind:'grok'}),false);
   assert.equal(hasValidAiSource({...source,generatedAt:'2026-02-31'}),false);
 });
-test('AI draft preview needs an explicit flag and a genuine local hostname', () => {
-  for(const hostname of ['localhost','127.0.0.1','::1']) assert.equal(canPreviewDrafts({draftPreview:true},{protocol:'http:',hostname}),true);
-  for(const hostname of ['omoi-for.viuk-light.org','127.0.0.1.example.com']) assert.equal(canPreviewDrafts({draftPreview:true},{protocol:'https:',hostname}),false);
-  assert.equal(canPreviewDrafts({},{protocol:'http:',hostname:'localhost'}),false);
+test('draft preview requires explicit opt-in in the series manifest', () => {
+  const preview = {status:'unpublished',developmentPreview:true,draftPreview:true};
+  assert.equal(canPreviewDrafts(preview),true);
+  assert.equal(canPreviewDrafts({...preview,status:'published'}),false);
+  assert.equal(canPreviewDrafts({...preview,developmentPreview:false}),false);
+  assert.equal(canPreviewDrafts({...preview,draftPreview:false}),false);
+  assert.equal(canPreviewDrafts({}),false);
+  assert.equal(canPreviewDrafts({...preview,draftPreview:'true'}),false);
   assert.equal(canShowReviewedContent('pending'),false);
   assert.equal(canShowReviewedContent('approved'),true);
   assert.equal(canShowReviewedContent('pending',{allowDrafts:true}),true);
   assert.equal(canShowReviewedContent('rejected',{allowDrafts:true}),false);
 });
-test('pending legacy followups can be previewed locally without rewriting legacy records or leaking to production', () => {
+test('pending legacy followups are opt-in and do not modify legacy records', () => {
   const before=JSON.stringify(mains);
   assert.equal(mergeLegacyFollowUps(mains,data(),'couples'),mains);
   const preview=mergeLegacyFollowUps(mains,data(),'couples',{allowDrafts:true});
