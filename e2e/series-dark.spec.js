@@ -34,6 +34,11 @@ for (const series of ['couples', 'adults', 'self-care']) {
   test(series + ': dark settings, warning and both card faces; switching back keeps the card', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 740 });
     await page.goto('/' + series + '/');
+    const tint = {
+      couples: 'rgb(59, 43, 36)',
+      adults: 'rgb(55, 43, 59)',
+      'self-care': 'rgb(64, 43, 42)',
+    }[series];
     if (series === 'couples') {
       const game = page.locator('[data-game="deep"]');
       await expect(game).toHaveCSS('color', ink);
@@ -48,22 +53,22 @@ for (const series of ['couples', 'adults', 'self-care']) {
     } else {
       if (series === 'adults') await page.locator('[data-action="choose-offline"]').click();
       const deep = page.locator('[data-intensity="deep"]');
+      const lite = page.locator('[data-intensity="lite"]');
+      await expect(lite).toHaveCSS('background-color', tint);
+      await expect(deep).toHaveCSS('background-color', surface);
+      await expect(deep.locator('img')).toHaveCSS('filter', 'grayscale(1)');
       await deep.press('Enter');
       await expect(deep).toHaveCSS('outline-style', 'solid');
-      const lite = page.locator('[data-intensity="lite"]');
       await expect(deep).toHaveAttribute('aria-pressed', 'true');
       await expect(lite).toHaveAttribute('aria-pressed', 'false');
-      await expect(deep).toHaveCSS('background-color', 'rgb(22, 57, 52)');
-      await expect(lite).toHaveCSS('background-color', 'rgb(64, 43, 37)');
-      await expect(deep.locator('small')).toHaveCSS('color', 'rgb(226, 223, 228)');
+      await expect(deep).toHaveCSS('background-color', tint);
+      await expect(deep.locator('img')).toHaveCSS('filter', 'none');
+      await expect(lite).toHaveCSS('background-color', surface);
+      await expect(lite.locator('img')).toHaveCSS('filter', 'grayscale(1)');
+      await expect(deep.locator('small')).toHaveCSS('color', 'rgb(211, 208, 202)');
     }
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
-    const tint = {
-      couples: 'rgb(59, 43, 36)',
-      adults: 'rgb(55, 43, 59)',
-      'self-care': 'rgb(64, 43, 42)',
-    }[series];
     await expect(start).toHaveCSS('color', 'rgb(23, 26, 29)');
     await start.click();
     if (series === 'adults') {

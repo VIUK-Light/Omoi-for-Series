@@ -405,6 +405,38 @@ const guide = page => page.getByRole('dialog', { name: 'ふたりクイズの遊
 const skipGuide = page => guide(page).getByRole('button', { name: 'スキップ' }).click();
 const openGuide = page => page.getByRole('button', { name: '遊び方', exact: true }).click();
 
+test('quiz lobby groups invitations on desktop and keeps the three counts compact on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 1464, height: 828 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  await page.goto(COUPLES);
+  await openCreateRoom(page, 'quiz');
+  await page.getByLabel('あなたの名前').fill('みく');
+  await page.locator('#live-submit').click();
+  await skipGuide(page);
+  const share = page.getByRole('button', { name: '招待リンクを共有' });
+  const counts = page.locator('[data-quiz="length"]');
+  await expect(counts).toHaveText(['5問', '10問', '20問']);
+  await counts.last().click();
+  await expect(counts.last()).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('main')).toHaveCSS('width', '560px');
+  const art = await page.locator('main img').boundingBox();
+  const title = await page.locator('h1').boundingBox();
+  expect(art.x + art.width).toBeLessThan(title.x);
+  expect((await share.boundingBox()).width).toBeGreaterThan(480);
+  for (const [width, height, colorScheme] of [[320, 568, 'dark'], [390, 844, 'light'], [568, 320, 'light'], [667, 375, 'dark']]) {
+    await page.setViewportSize({ width, height });
+    await page.emulateMedia({ colorScheme });
+    await expect(share).toHaveCSS('height', '44px');
+    await expect(share.locator('svg')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'ゲームを変更' })).toBeInViewport({ ratio: 1 });
+    await expect(counts.last()).toHaveAttribute('aria-pressed', 'true');
+    expect(await counts.evaluateAll(buttons => buttons.every(button =>
+      getComputedStyle(button, '::before').content === 'none' && button.offsetHeight === 44 &&
+      button.scrollWidth <= button.clientWidth))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  }
+});
+
 async function quizPair(browser, selectOnCreate = true) {
   const host = await newPage(browser);
   await openCreateRoom(host, selectOnCreate ? 'quiz' : 'lite');

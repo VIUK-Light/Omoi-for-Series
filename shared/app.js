@@ -10,8 +10,8 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=us-fit-2";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=cats-1";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=cats-1";
+import { startCouplesOnline, resumeCouplesOnline, isCouplesOnlineActive } from "./couples-online.mjs?v=cats-2";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=cats-2";
 import { createAdultsOnline } from "./adults-online.mjs?v=card-ui-1";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -402,10 +402,12 @@ function renderLiveForm(joining) {
     const heading = joining ? `<h1 tabindex="-1">${title}</h1>` : gameHeading(selectedIntensity);
     const help = !joining && selectedIntensity === "quiz" ? quizHelp : "";
     app.innerHTML = couplesPage("setup", `
-      ${heading}<p class="couples-mode">Omoi Live</p>
       <p class="page-intro">${intro}</p>${help}
       ${fields}${submit}${joining ? resumeHint : ""}
-    `, joining || selectedIntensity === "quiz" ? "back-to-games" : "back-to-mode");
+    `, {
+      heading: `${heading}<p class="couples-mode">Omoi Live</p>`,
+      action: joining || selectedIntensity === "quiz" ? "back-to-games" : "back-to-mode",
+    });
   } else {
     app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content${joining ? " live-join" : ""}">
       <h1 class="page-title">${title}</h1><p class="page-intro">${intro}</p>
@@ -422,9 +424,9 @@ function renderSelection() {
   const canStart = loadState === "ready" && pool.length > 0;
   const start = `<div class="selection-actions"><button class="primary-button" data-action="start" type="button" ${canStart ? "" : "disabled"}>はじめる <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button></div>`;
   if (couples && loadState === "ready") {
-    app.innerHTML = couplesPage("setup", `
-      ${gameHeading(selectedIntensity)}<p class="couples-mode">この端末</p>
-      ${modeControls()}${start}${loadingNoticeMarkup(pool)}`);
+    app.innerHTML = couplesPage("setup", `${modeControls()}${start}${loadingNoticeMarkup(pool)}`, {
+      heading: `${gameHeading(selectedIntensity)}<p class="couples-mode">この端末</p>`,
+    });
     return;
   }
   const backLink = supportsLive

@@ -4,7 +4,7 @@ const games = {
   quiz: { title: "ふたりクイズ", copy: "本音を当てよう。Live 限定", art: "cards" },
 };
 
-export function couplesPage(screen, content, action = "back-to-mode", label = "戻る") {
+export function couplesPage(screen, content, { heading, action = "back-to-mode", label = "戻る" } = {}) {
   const control = action
     ? `<button class="text-button" type="button" data-action="${action}">${label}</button>`
     : '<a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>';
@@ -13,7 +13,10 @@ export function couplesPage(screen, content, action = "back-to-mode", label = "�
       <a class="wordmark" href="../" aria-label="Omoi for Couples シリーズ選択へ戻る"><span class="brand-prefix">Omoi for</span> <span class="brand-target">Couples</span></a>
       ${control}
     </header>
-    <main class="couples-${screen}">${content}</main>
+    <main class="couples-${screen}">
+      ${heading ? `<div class="couples-heading">${heading}</div>` : ""}
+      ${content}
+    </main>
   </div>`;
 }
 
@@ -40,12 +43,11 @@ export function gameMenu(current) {
     <h1 tabindex="-1">${current ? "ゲームを変更" : "ふたりで、何を話す？"}</h1>
     <div class="couples-list">${rows.join("")}</div>
     ${current ? "" : '<button class="couples-link" type="button" data-action="live-join">招待コードで合流</button>'}
-  `, current ? "online-back" : null);
+  `, { action: current ? "online-back" : null });
 }
 
 export function deviceMenu(value) {
   return couplesPage("devices", `
-    ${gameHeading(value)}
     <p id="device-prompt">どの端末で遊ぶ？</p>
     <div class="couples-list" role="group" aria-labelledby="device-prompt">
       <button class="couples-row" type="button" data-action="choose-live">
@@ -55,5 +57,5 @@ export function deviceMenu(value) {
         <span><strong>この端末</strong><small>1台をふたりで使う</small></span>
       </button>
     </div>
-  `, "back-to-games");
+  `, { heading: gameHeading(value), action: "back-to-games" });
 }

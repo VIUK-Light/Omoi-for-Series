@@ -27,6 +27,15 @@ body {
 }
 .selection-content:has(.series-covers) .choice-pair .choice-card { min-height: 78px; padding: 14px; }
 .selection-content:has(.series-covers) .choice-pair .choice-mark { top: 19px; }
+.selection-content:has(.series-covers) .choice-copy small { color: var(--menu-copy); }
+@media (max-width: 640px) {
+  .selection-content:has(.series-covers) .primary-button { min-height: 44px; padding-block: 10px; }
+}
+@media (max-height: 610px) {
+  .selection-content:has(.series-covers) .selection-section h2 { margin-bottom: 6px; }
+  .selection-content:has(.series-covers) .choice-pair .choice-card { min-height: 68px; padding-block: 10px; }
+  .selection-content:has(.series-covers) .choice-pair .choice-mark { top: 15px; }
+}
 
 /* The first screen previews all games, with only the device choices interactive. */
 .series-devices {
@@ -46,7 +55,7 @@ body {
   margin: auto 0 0;
   padding: 0;
 }
-.series-preview img { display: block; width: min(65%, 76px); height: auto; margin: 0 auto clamp(8px, 1.6svh, 16px); }
+.series-preview img { display: block; width: clamp(44px, 13vw, 56px); height: auto; margin: 0 auto 10px; filter: grayscale(1); }
 .series-preview strong { display: block; font-size: clamp(12.5px, 3.8vw, 16px); line-height: 1.4; letter-spacing: -.035em; }
 .series-devices .selection-section { margin: 24px 0 auto; }
 .series-devices .series-return { margin-top: 20px; }
@@ -64,47 +73,42 @@ body {
 .series-devices .choice-copy small { color: var(--menu-copy); font-size: clamp(12px, 3.4vw, 14px); text-align: right; text-wrap: balance; }
 .series-devices .mode-card:is(:focus-visible, :active) strong { color: var(--accent); }
 
-/* The whole cover selects the game. The mark repeats that state without relying on color. */
-.series-cover[data-intensity="lite"] { --cover: #ffe7dc; --edge: #f9bfaa; --tone: #a03522; }
-.series-cover[data-intensity="deep"] { --cover: #dcf5ef; --edge: #a0dcce; --tone: #0d685b; }
-.series-covers { gap: 14px; grid-template-columns: minmax(0, 1fr); }
-.series-covers .series-cover {
+/* Use the same selection color and radio mark as the style choices below. */
+.series-covers { gap: 10px; grid-template-columns: minmax(0, 1fr); }
+.series-cover {
   display: grid;
-  grid-template-columns: min(32%, 134px) minmax(0, 1fr) 18px;
+  grid-template-columns: clamp(44px, 13vw, 60px) minmax(0, 1fr) 14px;
   align-items: center;
-  gap: 11px;
-  min-height: clamp(125px, 16.6svh, 149px);
-  padding: 15px 13px 15px 9px;
-  border: 1px solid var(--edge);
-  border-radius: 19px;
-  background: var(--cover);
-  box-shadow: 0 2px 0 var(--edge);
+  gap: clamp(10px, 3vw, 18px);
+  min-height: 90px;
+  padding: 14px clamp(12px, 4vw, 20px);
 }
 .series-cover img { width: 100%; height: auto; display: block; }
-.series-cover .choice-copy { padding: 0; gap: 0; }
-.series-cover .choice-copy b { font-size: 12px; color: var(--tone); line-height: 1.4; }
-.series-cover .choice-copy strong, .series-cover.is-selected .choice-copy strong {
-  margin: 3px 0 7px;
-  color: inherit;
-  font-size: clamp(20px, 5.6vw, 24px);
-  letter-spacing: -.046em;
-  line-height: 1.38;
+.series-cover:not(.is-selected) img { filter: grayscale(1); opacity: .75; }
+.series-cover .choice-copy {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: baseline;
+  padding: 0;
+  gap: 4px 9px;
 }
-.series-cover .choice-copy small { font-size: clamp(12px, 3.5vw, 15px); color: var(--cover-copy, #524942); line-height: 1.6; letter-spacing: -.03em; }
-.series-cover .choice-mark { position: static; width: 18px; height: 18px; border: 1px solid var(--tone); }
-.series-cover.is-selected .choice-mark { border-color: var(--cover); background: var(--tone); outline-color: var(--tone); }
-.series-covers .series-cover.is-selected { border-color: var(--tone); box-shadow: inset 0 0 0 1px var(--tone), 0 2px 0 var(--tone); }
+.series-cover .choice-copy b { font-size: 12px; color: var(--menu-copy); font-weight: 400; }
+.series-cover .choice-copy strong { order: -1; font-size: clamp(16px, 4.5vw, 19px); letter-spacing: -.02em; line-height: 1.4; }
+.series-cover .choice-copy small { flex-basis: 100%; font-size: clamp(12px, 3.45vw, 14px); line-height: 1.55; }
+.series-cover .choice-mark { position: static; width: 14px; height: 14px; }
+@media (prefers-color-scheme: light) {
+  body[data-audience="self-care"] .selection-content { --accent: #9a432e; }
+}
+.selection-content:has(.series-covers) .choice-card:not(.is-selected) { border-color: var(--line); }
+.selection-content:has(.series-covers) .choice-card:not(.is-selected) .choice-mark { border-color: var(--border, #898581); }
 @media (hover: hover) {
-  .series-covers .series-cover:hover { border-color: var(--tone); }
+  .selection-content:has(.series-covers) .choice-card:not(.is-selected):hover { border-color: var(--muted); }
+}
+@media (min-width: 520px) {
+  .series-cover .choice-copy br { display: none; }
 }
 @media (max-width: 355px) {
-  .series-covers .series-cover {
-    grid-template-columns: 28% minmax(0, 1fr) 16px;
-    gap: 7px;
-    padding: 13px 11px 13px 6px;
-  }
-  .series-cover .choice-copy strong { font-size: 19px; }
-  .series-cover .choice-mark { width: 16px; height: 16px; }
+  .series-cover { padding-block: 10px; }
   .series-devices .choice-copy { gap: 7px; }
 }
 @media (max-height: 520px) {
@@ -113,7 +117,5 @@ body {
   .series-devices .mode-card { min-height: 48px; padding-block: 8px; }
 }
 @media (prefers-color-scheme: dark) {
-  body { --menu-copy: #d3d0ca; --cover-copy: #e2dfe4; }
-  .series-cover[data-intensity="lite"] { --cover: #402b25; --edge: #825642; --tone: #ffb89e; }
-  .series-cover[data-intensity="deep"] { --cover: #163934; --edge: #41756c; --tone: #8bdfcf; }
+  body { --menu-copy: #d3d0ca; }
 }
