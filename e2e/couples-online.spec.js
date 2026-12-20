@@ -92,24 +92,24 @@ async function openLetters(host, partner) {
 }
 
 async function submitDeepMain(host, partner) {
-  await host.getByRole('radio', { name: '賛成' }).check();
+  await host.getByRole('radio', { name: 'そう思う' }).check();
   await host.locator('#couples-thought').fill('この事案には賛成の立場でいる');
   await host.getByRole('button', { name: '意見を送る' }).click();
   await expect(partner.locator('.couples-writing-status')).toContainText('相手は送信済み', { timeout: 10000 });
 
-  await partner.getByRole('radio', { name: '反対' }).check();
+  await partner.getByRole('radio', { name: 'そう思わない' }).check();
   await partner.locator('#couples-thought').fill('わたしは反対の立場を取る');
   await partner.getByRole('button', { name: '意見を送る' }).click();
 
   await expect(host.getByRole('group', { name: 'ユウさんはどっちだと思う？' })).toBeVisible();
-  await expect(host.locator('.consultation-reply')).toContainText('賛成');
+  await expect(host.locator('.consultation-reply h2')).toHaveText('あなた「そう思う」');
   await expect(host.locator('main')).not.toContainText('わたしは反対の立場を取る');
-  await host.getByRole('radio', { name: '反対' }).check();
+  await host.getByRole('radio', { name: 'そう思わない' }).check();
   await host.getByRole('button', { name: '予想を送る' }).click();
   await expect(partner.locator('.couples-prediction-status')).toContainText('相手は送信済み', { timeout: 10000 });
 
   await expect(host.locator('.consultation-wait')).toContainText('ユウさんが予想中です');
-  await partner.getByRole('radio', { name: '賛成' }).check();
+  await partner.getByRole('radio', { name: 'そう思う' }).check();
   await partner.getByRole('button', { name: '予想を送る' }).click();
   await expect(host.getByRole('region', { name: 'ふたりの考え' })).toBeVisible();
 }
@@ -221,28 +221,31 @@ test('a consultation keeps predictions private through edits and rejoining, then
   await host.getByRole('button', { name: '意見を書く' }).click();
   await host.locator('#couples-thought').fill('一度は話してみたい');
   await expect(host.getByRole('button', { name: '意見を送る' })).toBeDisabled();
-  await host.getByRole('radio', { name: '賛成' }).check();
+  await host.getByRole('radio', { name: 'そう思う' }).check();
   await host.getByRole('button', { name: '意見を送る' }).click();
   await expect(host.locator('.couples-writing-status')).toContainText('送信済み');
   await expect(partner.locator('#main-question')).toHaveText(prompt);
   await partner.getByRole('button', { name: '意見を書く' }).click();
   await expect(partner.locator('main')).not.toContainText('一度は話してみたい');
-  await partner.getByRole('radio', { name: '反対' }).check();
+  await partner.getByRole('radio', { name: 'そう思わない' }).check();
   await partner.locator('#couples-thought').fill('言わないほうがいいかな');
   await partner.getByRole('button', { name: '意見を送る' }).click();
   await expect(host.getByRole('button', { name: '予想を送る' })).toBeDisabled();
-  await host.getByRole('radio', { name: '反対' }).check();
+  await host.getByRole('radio', { name: 'そう思わない' }).check();
   await host.getByRole('button', { name: '予想を送る' }).click();
   await host.getByRole('button', { name: '予想を変更する' }).click();
-  await host.getByRole('radio', { name: '賛成' }).check();
+  await host.getByRole('radio', { name: 'そう思う' }).check();
   await host.getByRole('button', { name: '予想を送り直す' }).click();
-  await expect(host.locator('.consultation-wait')).toContainText('あなたの予想は「賛成」');
+  await expect(host.locator('.consultation-wait')).toContainText('ユウさんの答えを「そう思う」と予想しました');
   await host.reload();
   await expect(host.locator('.consultation-wait')).toBeVisible();
   await expect(partner.locator('main')).not.toContainText('一度は話してみたい');
-  await partner.getByRole('radio', { name: '賛成' }).check();
+  await partner.getByRole('radio', { name: 'そう思う' }).check();
   await partner.getByRole('button', { name: '予想を送る' }).click();
-  await expect(host.locator('.consultation-guess')).toHaveText(['ユウさんの予想も「賛成」', 'あなたの予想は「賛成」']);
+  await expect(host.locator('.consultation-predictions summary')).toHaveText('ユウさんの予想が当たりました');
+  await expect(partner.locator('.consultation-predictions summary')).toHaveText('あなたの予想が当たりました');
+  await host.locator('.consultation-predictions summary').click();
+  await expect(host.locator('.consultation-predictions dd')).toHaveText(['ユウさんは「そう思う」', 'あなたは「そう思う」']);
   await expect(partner.getByRole('button', { name: '次の相談へ' })).toHaveCount(0);
   await host.getByRole('button', { name: '次の相談へ' }).click();
   await expect(partner.locator('#main-question')).toBeVisible();
@@ -257,27 +260,38 @@ test('a deep question runs stance prediction and the written follow-ups', async 
   await expect(host.locator('#couples-thought, [data-stance]')).toHaveCount(0);
   await openLetters(host, partner);
   await expect(host.locator('#main-question')).toHaveCount(0);
-  const choices = host.getByRole('group', { name: 'あなたの立場' });
+  const choices = host.getByRole('group', { name: 'あなたの答え' });
   await expect(choices.getByRole('radio')).toHaveCount(2);
   await expect(choices.locator(':checked')).toHaveCount(0);
   await expect(host.getByRole('button', { name: '意見を送る' })).toBeDisabled();
-  await choices.getByRole('radio', { name: '賛成' }).check();
+  await choices.getByRole('radio', { name: 'そう思う' }).check();
   await host.locator('#couples-thought').fill('下書き');
   await expect(host.locator('.consultation-count')).toHaveText('3 / 200');
   await host.getByRole('button', { name: '相談を読み返す' }).click();
   await expect(host.locator('#main-question')).toBeVisible();
   await expect(partner.locator('#couples-thought')).toBeVisible();
   await host.getByRole('button', { name: '意見を書く' }).click();
-  await expect(choices.getByRole('radio', { name: '賛成' })).toBeChecked();
+  await expect(choices.getByRole('radio', { name: 'そう思う' })).toBeChecked();
   await expect(host.locator('#couples-thought')).toHaveValue('下書き');
 
   await submitDeepMain(host, partner);
 
-  // Pair each opinion with the other player's prediction, with yourself first.
-  await expect(host.locator('.consultation-guess')).toHaveText(['ユウさんの予想も「賛成」', 'あなたの予想も「反対」']);
-  await expect(partner.locator('.consultation-guess')).toHaveText(['かなとさんの予想も「反対」', 'あなたの予想も「賛成」']);
+  // Each reader sees their own answer first. Guesses are separate from opinions.
+  await expect(host.locator('.consultation-reply h2')).toHaveText(['あなた「そう思う」', 'ユウさん「そう思わない」']);
+  await expect(partner.locator('.consultation-reply h2')).toHaveText(['あなた「そう思わない」', 'かなとさん「そう思う」']);
+  for (const page of [host, partner]) {
+    const predictions = page.locator('.consultation-predictions');
+    await expect(predictions.locator('summary')).toHaveText('ふたりとも、相手の答えを当てました');
+    await expect(predictions.locator('dl')).toBeHidden();
+    await predictions.locator('summary').click();
+    await expect(predictions.locator('dl')).toBeVisible();
+  }
+  await expect(host.locator('.consultation-predictions dt')).toHaveText(['あなたの予想', 'ユウさんの予想']);
+  await expect(host.locator('.consultation-predictions dd')).toHaveText(['ユウさんは「そう思わない」', 'あなたは「そう思う」']);
+  await expect(partner.locator('.consultation-predictions dt')).toHaveText(['あなたの予想', 'かなとさんの予想']);
+  await expect(partner.locator('.consultation-predictions dd')).toHaveText(['かなとさんは「そう思う」', 'あなたは「そう思わない」']);
   await expect(host.getByRole('button', { name: '次の相談へ' })).toBeVisible();
-  await expect(partner.getByText('ホストが次へ進みます。')).toBeVisible();
+  await expect(partner.getByText('かなとさんが次へ進むのを待っています')).toBeVisible();
   const start = host.getByRole('button', { name: 'さらに話す' });
   const total = Number(await start.getAttribute('data-total'));
   await start.click();
@@ -297,12 +311,14 @@ test('a deep question runs stance prediction and the written follow-ups', async 
       await host.locator('#couples-deep').fill('書きかけの答え');
       await host.getByRole('button', { name: 'ふたりの意見を見返す' }).click();
       await expect(host.getByText('わたしは反対の立場を取る')).toBeVisible();
+      await expect(host.locator('.consultation-predictions summary')).toBeVisible();
       await host.getByRole('button', { name: '回答に戻る' }).click();
       await expect(host.locator('#couples-deep')).toHaveValue('書きかけの答え');
     }
     const prompt = await answerDeep(host, partner, `ホストの深い答え${index}`, `パートナーの深い答え${index}`);
     for (const page of [host, partner]) {
       await expect(page.getByRole('region', { name: 'ふたりの答え' })).toBeVisible();
+      await expect(page.locator('.consultation-predictions')).toHaveCount(0);
       await expect(page.locator('.progress, .online-room-code')).toHaveCount(0);
     }
     prompts.push(prompt.trim());
@@ -380,6 +396,7 @@ test('ending mid-Deep keeps the main reveal and only the completed follow-ups', 
   for (const page of [host, partner]) {
     await expect(page.getByRole('heading', { name: '今日はここまで' })).toBeVisible({ timeout: 10000 });
     await expect(page.locator('.couples-recap')).toContainText('この事案には賛成の立場でいる');
+    await expect(page.locator('.couples-recap .consultation-stance')).toHaveText(['「そう思う」', '「そう思わない」']);
     await expect(page.locator('.recap-deep')).toHaveCount(1);
     await expect(page.locator('.recap-deep .couples-entry-text')).toHaveText(['ふたりで話した答え', '一緒に読んだ答え']);
     await expect(page.locator('body')).not.toContainText('まだ見せていない深い答え');

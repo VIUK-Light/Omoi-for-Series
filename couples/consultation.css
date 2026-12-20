@@ -18,7 +18,7 @@
   text-wrap: balance;
   outline: none;
 }
-.consultation-heading, .consultation-ref, .consultation-reply h2, .consultation-input label {
+.consultation-heading, .consultation-ref, .consultation-input label {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
@@ -110,9 +110,32 @@
 .consultation-reply { margin-top: 32px; }
 .consultation-reply + .consultation-reply { margin-top: 24px; padding-top: 24px; border-top: 1px solid var(--line); }
 .consultation-reply h2 { font-size: 16px; margin: 0; }
-.consultation-reply h2 span { font-size: 14px; font-weight: 400; color: var(--consultation-muted); flex: none; }
+.consultation-stance { display: inline-block; }
+.consultation-reply h2 .consultation-stance, .couples-recap .consultation-stance { margin-left: .25em; }
 .consultation-reply .couples-entry-text { color: var(--consultation-text); font-size: 16px; margin-top: 9px; }
-.consultation-guess { margin: 11px 0 0; color: var(--consultation-muted); font-size: 13px; }
+.consultation-predictions { margin-top: 24px; padding-top: 10px; border-top: 1px solid var(--line); font-size: 14px; }
+.consultation-predictions summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  min-height: 44px;
+  list-style: none;
+}
+.consultation-predictions summary::-webkit-details-marker { display: none; }
+.consultation-predictions summary::after {
+  content: "";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background: currentColor;
+  mask: url("../shared/icons/caret-down.svg") center / contain no-repeat;
+}
+.consultation-predictions[open] summary::after { transform: rotate(180deg); }
+.consultation-predictions dl { display: grid; grid-template-columns: fit-content(40%) 1fr; gap: 8px 1em; margin: 8px 0 0; }
+.consultation-predictions dt { color: var(--consultation-muted); }
+.consultation-predictions dd { margin: 0; }
+.live-consultation .consultation-next { margin-top: 38px; }
 .consultation-wait { padding: 42px 0 0; text-align: center; }
 .consultation-wait .couples-art { height: 71px; margin: 0 auto 21px; }
 .consultation-wait p { margin: 0; }

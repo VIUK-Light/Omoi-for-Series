@@ -395,8 +395,6 @@ html:has(.series-guide[open]) { overflow: hidden; }
 .online-tag.host { background: #eef1fb; color: #2947ef; }
 .online-tag.you { background: #2d2c29; color: #fff; }
 .online-tag.offline { background: none; border: 1px solid var(--line); color: #77716b; font-weight: 400; }
-.online-tag.stance-pro { background: #eef1fb; color: #2947ef; }
-.online-tag.stance-con { background: #2d2c29; color: #fff; }
 .couples-players { list-style: none; margin: 18px 0 0; padding: 0; }
 .couples-players li { align-items: center; border-bottom: 1px solid var(--line); display: flex; font-size: 15px; gap: 10px; line-height: 1.6; min-height: 44px; padding: 8px 2px; }
 .online-reason { display: grid; gap: 6px; margin-top: 16px; }
@@ -538,8 +536,8 @@ body[data-audience="couples"] .online-reason { gap: 10px; }
   .online-resume-note, .online-tag.offline,
   .online-reason-label, .recap-deep-prompt { color: var(--muted); }
   .online-code, .online-own-note { background: var(--surface); color: var(--ink); }
-  .online-tag.host, .online-tag.stance-pro { background: var(--us-tint); color: var(--us-accent); }
-  .online-tag.you, .online-tag.stance-con { background: var(--primary); color: var(--on-primary); }
+  .online-tag.host { background: var(--us-tint); color: var(--us-accent); }
+  .online-tag.you { background: var(--primary); color: var(--on-primary); }
   .online-join-input, .online-reason textarea { background: var(--surface); border-color: var(--border); color: var(--ink); }
   .online-join-input:focus, .online-reason textarea:focus { border-color: var(--focus); }
   input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }

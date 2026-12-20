@@ -8,7 +8,7 @@ import { couplesPage, gameHeading, gameMenu } from '../couples/menu.mjs?v=cats-4
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus } from '../couples/consultation.mjs?v=live-letter-1';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=live-answers-1';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs';
 import { chooseSessionQuestions, filterQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=heartbeat-2';
@@ -322,7 +322,10 @@ function recapMarkup(rounds) {
     const card = cardById(round.questionId);
     const text = card ? (displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches) ?? card.text) : round.quizPrompt ?? '';
     const prompts = card && round.deep ? deepPromptsFor(card) : [];
-    const entries = (round.entries ?? []).map(entry => `<li><strong>${escape(entry.name)}</strong>${round.deep && entry.stance ? `<span class="online-tag ${entry.stance === '賛成' ? 'stance-pro' : 'stance-con'}">${escape(entry.stance)}</span>` : ''}<p class="couples-entry-text">${escape(entry.thought)}</p></li>`).join('');
+    const entries = (round.entries ?? []).map(entry => {
+      const stance = round.deep ? stanceMarkup(entry.stance) : '';
+      return `<li><strong>${escape(entry.name)}${stance}</strong><p class="couples-entry-text">${escape(entry.thought)}</p></li>`;
+    }).join('');
     const deep = (round.deepAnswers ?? []).map((answers, index) => {
       const prompt = prompts[index];
       if (!prompt || !answers.length) return '';
@@ -451,7 +454,10 @@ function send(msg) {
 }
 
 function nextQuestionSelection() {
-  return chooseSessionQuestions(filterQuestions(questions, { intensity }), 1, new Set(usedIds));
+  const seen = new Set(usedIds);
+  // On rejoin the room still knows the current card, even if the browser lost its history.
+  if (view?.questionId) seen.add(view.questionId);
+  return chooseSessionQuestions(filterQuestions(questions, { intensity }), 1, seen);
 }
 
 function drawQuestion() {
