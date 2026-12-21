@@ -1,5 +1,5 @@
 name = "omoi-for-us-online"
-main = "src/index.js"
+main = "src/worker.js"
 compatibility_date = "2026-11-28"
 
 # Omoi for Seriesの静的サイトはGitHub Pages(omoi-for.viuk-light.org)が配信する。

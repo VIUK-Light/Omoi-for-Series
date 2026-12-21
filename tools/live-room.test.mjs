@@ -128,3 +128,23 @@ test('production requires Turnstile and allows the website to make authenticated
   assert.equal(checkLiveProtocol(result), '');
   assert.ok(!JSON.stringify(result).includes(env.TURNSTILE_SECRET));
 });
+
+test('monitor cleanup cannot delete a regular room and its one-hour lifetime is unchanged', async () => {
+  const { post, storage } = localRoom();
+  const before = Date.now();
+  await post('create', { kind: 'us', name: 'A', code: 'ABC234' });
+  assert.equal((await post('probe-cleanup', {})).status, 404);
+  assert.equal(storage.saved.code, 'ABC234');
+  assert.ok(storage.deadline >= before + HOUR);
+});
+
+test('monitor rooms expire after one minute if the calling Worker is interrupted', async () => {
+  const { post, storage, room } = localRoom();
+  await post('create', { kind: 'us', name: 'Probe A', code: '@health' });
+  assert.ok(storage.deadline <= Date.now() + 60_000);
+  assert.ok(storage.deadline > Date.now());
+  room.room.expiresAt = Date.now() - 1;
+  await room.alarm();
+  assert.equal(storage.saved, undefined);
+  assert.equal(room.room, null);
+});

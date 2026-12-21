@@ -120,3 +120,13 @@ npm run test:e2e
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
+
+### Omoi Live の入室・同期チェック
+
+Workspace のサービスバインディングから `LiveHealth` を呼び出します。一般向けの Worker は従来通り `src/index.js` が応答し、監視用の URL を公開しません。Cloudflare のエントリーポイントは `src/worker.js` です。
+
+Couples・Us・Adults の各チェックは `newUniqueId()` で専用の Durable Object を作成します。呼び出し側から部屋・利用者の指定や任意のメッセージ送信はできません。2席の WebSocket 認証、両者のオンライン表示、ゲーム開始、同一質問 ID の受信を確認します。Couples の質問 ID はテスト用の固定値です。利用者の回答・会話・音声は取得せず、外部にはシリーズ名と失敗工程だけを返します。
+
+終了時に部屋を削除します。処理中断時も最後の操作から60秒で失効し、アラームが保存データを削除します。本番の通常ルームの有効期間は従来通り1時間です。公開サイトの通信経路、Turnstile、ブラウザ描画の確認は別途必要です。
+
+ローカルで `npm run test:health` を実行すると、Wrangler のドライランで生成したコードを Miniflare で検証できます。外部のルームを作成しません。

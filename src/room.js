@@ -2,6 +2,7 @@
 // to storage so the room survives restarts and WebSocket hibernation, and
 // pushes one sanitized view per session after every change. The turn rules all
 // live in the per-kind flow modules.
+import { PROBE_CODE } from './probe.mjs';
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
@@ -67,6 +68,12 @@ export class Room {
     await this.ready;
     if (this.room && this.room.expiresAt <= Date.now()) await this.expire();
     const url = new URL(request.url);
+
+    if (url.pathname === '/internal/probe-cleanup' && request.method === 'POST') {
+      if (this.room && this.room.code !== PROBE_CODE) return new Response(null, { status: 404 });
+      if (this.room) await this.expire();
+      return json({ deleted: true });
+    }
 
     if (url.pathname === '/internal/create' && request.method === 'POST') {
       const options = await request.json().catch(() => ({}));
@@ -222,7 +229,7 @@ export class Room {
     const storage = this.state.storage;
     // Heartbeats and reconnects must not keep abandoned answers alive.
     if (activity) {
-      this.room.expiresAt = Date.now() + ROOM_IDLE_MS;
+      this.room.expiresAt = Date.now() + (this.room.code === PROBE_CODE ? 60_000 : ROOM_IDLE_MS);
       return Promise.all([storage.put('room', this.room), storage.setAlarm(this.room.expiresAt)]);
     }
     return storage.put('room', this.room);
