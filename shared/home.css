@@ -20,7 +20,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #16181b;
+  --paper: #0b0d10;
   --ink: #f0f0ee;
   --muted: #b9b9b5;
   --line: #383d44;

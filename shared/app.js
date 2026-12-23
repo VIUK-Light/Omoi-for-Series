@@ -491,7 +491,11 @@ function questionActionsMarkup() {
   const label = episode ? (action === "reveal" ? "さらに話す" : more ? "次の問いへ" : "次の相談へ") : "次へ";
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>';
   const primary = `<button class="primary-button" data-action="${action}" aria-controls="question-card" type="button"><span data-action-label>${label}</span> ${arrow}</button>`;
-  if (!episode) return primary;
+  if (!episode) {
+    return revealed
+      ? `${primary}<div class="episode-links"><button class="text-button" data-action="revisit" aria-controls="question-card" type="button">元の質問に戻る</button></div>`
+      : primary;
+  }
 
   const previous = revealed && discussionIndex > 0
     ? `<button class="secondary-button" data-action="previous-discussion" aria-controls="question-card" type="button">${arrow} 前の問いへ</button>` : "";
@@ -922,7 +926,7 @@ app.addEventListener("click", (event) => {
       setQuestionSide(true);
       break;
     case "revisit":
-      if (isEpisodeSession() && revealed) setQuestionSide(false);
+      if (revealed) setQuestionSide(false);
       break;
     case "advance-discussion":
       changeDiscussion(1);

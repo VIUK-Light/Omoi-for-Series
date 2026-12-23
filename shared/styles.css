@@ -495,7 +495,7 @@ body[data-audience="couples"] .online-reason { gap: 10px; }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #16181b;
+    --page: #0b0d10;
     --surface: #202327;
     --hover: #2b3036;
     --ink: #f0f0ee;
