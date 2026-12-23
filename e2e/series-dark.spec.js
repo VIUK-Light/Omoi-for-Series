@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const pageDark = 'rgb(22, 24, 27)';
+const pageDark = 'rgb(11, 13, 16)';
 const surface = 'rgb(32, 35, 39)';
 const ink = 'rgb(240, 240, 238)';
 const muted = 'rgb(185, 185, 181)';
