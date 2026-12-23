@@ -104,3 +104,20 @@ test('Couples separates moving through prompts from changing consultations', asy
   await expect(page.locator('.progress')).toHaveText('相談 2');
   await expect(button('さらに話す')).toBeVisible();
 });
+
+test('Deep dive returns to the same question and can be reopened', async ({ page }) => {
+  await start(page, 'adults', 'lite');
+  const card = page.locator('#question-card');
+  const id = await card.getAttribute('data-question-id');
+  const reveal = page.locator('[data-action="reveal"]');
+  const back = page.getByRole('button', { name: '元の質問に戻る' });
+  await reveal.click();
+  await back.click();
+  await expect(card).toHaveAttribute('aria-labelledby', 'main-question');
+  await expect(card).toHaveAttribute('data-question-id', id);
+  await expect(back).toHaveCount(0);
+  await reveal.click();
+  await expect(card).toHaveAttribute('aria-labelledby', 'follow-up-question');
+  await page.locator('[data-action="next"]').click();
+  await expect(card).not.toHaveAttribute('data-question-id', id);
+});
