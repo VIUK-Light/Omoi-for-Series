@@ -7,12 +7,23 @@ test('shared pages expose matching Open Graph and X cards without JavaScript', a
   const site = 'https://omoi-for.viuk-light.org';
   const previews = {
     series: ['/', '/howto.html'],
-    couples: ['/couples/', '/couples/howto.html', '/couples/questions/', '/couples/long-distance/', '/couples/quiz/', '/couples/topics/'],
-    us: ['/us/', '/us/howto.html', '/us/party-games/', '/us/discord/', '/us/family/', '/us/friends/', '/family/', '/family/howto.html', '/friends/', '/friends/howto.html'],
-    adults: ['/adults/', '/adults/howto.html', '/adults/communication/'],
-    'self-care': ['/self-care/', '/self-care/howto.html', '/self-care/questions/'],
+    couples: ['/couples/', '/couples/howto.html'],
+    us: ['/us/', '/us/howto.html', '/family/', '/family/howto.html', '/friends/', '/friends/howto.html'],
+    adults: ['/adults/', '/adults/howto.html'],
+    'self-care': ['/self-care/', '/self-care/howto.html'],
     online: ['/online/'],
     'couples-invite': ['/couples/invite/'],
+    // 質問一覧は、共有した先で話題がわかるようページごとの画像を使う。
+    'reading/couples-questions': ['/couples/questions/'],
+    'reading/couples-long-distance': ['/couples/long-distance/'],
+    'reading/couples-quiz': ['/couples/quiz/'],
+    'reading/couples-topics': ['/couples/topics/'],
+    'reading/us-party-games': ['/us/party-games/'],
+    'reading/us-discord': ['/us/discord/'],
+    'reading/us-family': ['/us/family/'],
+    'reading/us-friends': ['/us/friends/'],
+    'reading/adults-communication': ['/adults/communication/'],
+    'reading/self-care-questions': ['/self-care/questions/'],
     'us-invite': ['/us/invite/', '/online/invite/'],
   };
 
