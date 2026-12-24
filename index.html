@@ -35,7 +35,7 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=welcome-3">
+  <link rel="stylesheet" href="shared/home.css?v=welcome-4">
 </head>
 <body id="top">
   <div class="sheet">
@@ -66,23 +66,21 @@
     </main>
     <footer><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </div>
-  <dialog id="welcome" aria-labelledby="welcome-title" closedby="any">
+  <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
     <div class="welcome-top">
       <h2 id="welcome-title" tabindex="-1" autofocus>Omoi for Seriesへようこそ</h2>
-      <button type="button" aria-label="閉じる">
-        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
-          <path d="m4 4 12 12M16 4 4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
-        </svg>
-      </button>
     </div>
     <div class="welcome-body">
       <section id="welcome-usage">
         <p>Omoi for Seriesは、会話のきっかけを<br>つくるための質問カードです。</p>
-        <div class="welcome-demo" aria-hidden="true">
-          <div class="welcome-card">
-            <div>好きな人と行きたい場所は？</div>
-            <div>そこへ行くなら、<br>最初に一緒に何をしたい？</div>
+        <div class="welcome-art welcome-demo" aria-hidden="true">
+          <div class="welcome-deck">
+            <div class="welcome-card">
+              <div>好きな人と行きたい場所は？</div>
+              <div>そこへ行くなら、<br>最初に一緒に何をしたい？</div>
+            </div>
           </div>
+          <div class="welcome-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
         </div>
         <ol class="welcome-steps">
           <li><strong>恋人とスマホ1台で遊ぶなら</strong>
@@ -95,7 +93,8 @@
       </section>
       <section id="welcome-v3" hidden>
         <p>「Family」と「Friends」をまとめた<br>新シリーズ「Us」が登場しました。</p>
-        <div class="welcome-cast" aria-hidden="true">
+        <div class="welcome-art welcome-cast" aria-hidden="true">
+          <div class="welcome-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
           <img src="us/art/solo.svg" alt="" width="100" height="80">
           <img src="us/art/split.svg" alt="" width="100" height="80">
           <img src="us/art/predict.svg" alt="" width="100" height="80">
@@ -105,8 +104,8 @@
             2〜6人で「ひとりじめ」などに挑戦。</li>
           <li><span class="series-icon couples" aria-hidden="true"></span><strong>Couplesの「ふたりクイズ」</strong>
             本音を3択で当てるLive限定クイズ。</li>
-          <li><span class="series-icon live" aria-hidden="true"></span><strong>離れていても遊べる「Omoi Live」</strong>
-            招待リンクで同じ部屋に集まれます。</li>
+          <li class="welcome-live"><span class="series-icon live" aria-hidden="true"></span><strong>離れていても遊べる「Omoi Live」</strong>
+            「部屋を作る」を押して招待リンクを共有。相手は自分のスマホでリンクを開き、名前を入れて「合流する」をタップ。</li>
         </ul>
       </section>
     </div>
@@ -114,7 +113,7 @@
       <button id="welcome-continue" type="button">次へ</button>
     </div>
   </dialog>
-  <script src="shared/welcome.js?v=3"></script>
+  <script src="shared/welcome.js?v=4"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {

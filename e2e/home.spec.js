@@ -1,8 +1,9 @@
 const { test, expect } = require('@playwright/test');
+const { finishHomeGuide } = require('./home-guide');
 
 test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '閉じる' }).click();
+  await finishHomeGuide(page);
 
   await expect(page).toHaveTitle(/Omoi for Series/);
   await expect(page.getByRole('heading', { name: 'Omoi for Series' })).toBeVisible();
@@ -24,7 +25,7 @@ test('each series entry has a direct way back to the series selection', async ({
     const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
     await expect(back).toHaveAttribute('href', '../');
     await back.click();
-    if (series === 'couples') await page.getByRole('button', { name: '閉じる' }).click();
+    if (series === 'couples') await finishHomeGuide(page);
     await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
   }
 });
@@ -79,7 +80,7 @@ for (const series of ['adults', 'self-care', 'couples']) {
 
 test('all four series and the Adults label fit on the home screen', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: '閉じる' }).click();
+  await finishHomeGuide(page);
   const links = page.getByRole('navigation', { name: 'シリーズ一覧' }).getByRole('link');
   await expect(links).toHaveCount(4);
   await expect(links.nth(2)).toContainText('大人向け');
@@ -97,7 +98,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     const motion = reducedMotion === 'no-preference';
     const animation = (selector, name) => expect(page.locator(selector).first()).toHaveCSS('animation-name', motion ? name : 'none');
     await page.goto('/');
-    await page.getByRole('button', { name: '閉じる' }).click();
+    await finishHomeGuide(page);
     await animation('.hub-links a', 'series-in');
     await page.locator('.hub-links a[href="us/"]').click();
     await animation('.us-modes', 'content-in');
@@ -131,8 +132,9 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await expect(dialog.locator('#welcome-usage p')).toContainText('会話のきっかけをつくるための質問カードです。');
   await expect(dialog.locator('a, select, input')).toHaveCount(0);
   await expect(dialog.locator('.welcome-top')).not.toHaveText(/1\s*\/\s*2/);
-  await expect(dialog.locator('.welcome-actions button')).toHaveCount(1);
+  await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'welcome-turn');
+  await expect(dialog.locator('.welcome-deck')).toHaveCSS('animation-name', 'welcome-deal');
   await expect(dialog.locator('#welcome-usage')).toContainText('「深掘り」→「はじめる」');
   await expect(dialog.locator('#welcome-v3')).toBeHidden();
   const next = dialog.getByRole('button', { name: '次へ' });
@@ -140,12 +142,15 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await next.click();
   await expect(dialog).toHaveAccessibleName('Omoi for Series v3の新機能');
   await expect(dialog.locator('.welcome-top')).not.toHaveText(/2\s*\/\s*2/);
-  await expect(dialog.getByRole('button', { name: '戻る' })).toHaveCount(0);
+  await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('#welcome-usage')).toBeHidden();
   await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'welcome-pop');
+  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('filter', 'none');
+  await expect(dialog.locator('.welcome-cast .welcome-burst')).toHaveCSS('animation-name', 'welcome-burst');
   for (const feature of ['「Us」', '「ふたりクイズ」', '「Omoi Live」']) {
     await expect(dialog.getByText(feature).first()).toBeVisible();
   }
+  await expect(dialog.locator('.welcome-live')).toContainText(/部屋を作る.*招待リンク.*合流する/);
   const start = dialog.getByRole('button', { name: 'つかってみる' });
   await expect(start).toBeInViewport({ ratio: 1 });
   await start.click();
@@ -170,14 +175,15 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await page.goto('/');
   const dialog = welcome(page);
   await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'none');
+  await expect(dialog.locator('.welcome-deck')).toHaveCSS('animation-name', 'none');
   await dialog.locator('.welcome-body').evaluate(el => { el.scrollTop = el.scrollHeight; });
   const next = dialog.getByRole('button', { name: '次へ' });
   await next.click();
   await expect(dialog.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
   await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'none');
-  await page.keyboard.press('Escape');
+  await expect(dialog.locator('.welcome-cast .welcome-burst')).toHaveCSS('animation-name', 'none');
+  await dialog.getByRole('button', { name: 'つかってみる' }).click();
   const help = page.getByRole('link', { name: '使い方', exact: true });
-  await expect(help).toBeFocused();
   await page.reload();
   await expect(dialog).toBeHidden();
   await help.click();
@@ -185,7 +191,7 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await expect(next).toBeInViewport({ ratio: 1 });
 });
 
-test('the guide is a centered modal with readable titles and monochrome steps', async ({ page }) => {
+test('the guide stays centered with readable titles and colorful steps in both themes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const dialog = welcome(page);
@@ -193,13 +199,9 @@ test('the guide is a centered modal with readable titles and monochrome steps', 
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-    const colors = await dialog.locator('ol li').first().evaluate(el => {
-      const style = getComputedStyle(el, '::before');
-      return [style.backgroundColor, style.color];
-    });
-    const ink = 'rgb(17, 17, 17)';
-    const paper = 'rgb(255, 255, 255)';
-    expect(colors).toEqual(colorScheme === 'light' ? [ink, paper] : [paper, 'rgb(23, 23, 23)']);
+    const colors = await dialog.locator('ol li').evaluateAll(items => items.map(item =>
+      getComputedStyle(item, '::before').backgroundColor));
+    expect(new Set(colors).size).toBe(3);
   }
   for (const label of ['次へ', 'つかってみる']) {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
@@ -217,7 +219,7 @@ test('the guide is a centered modal with readable titles and monochrome steps', 
   }
 });
 
-test('a blocked localStorage falls back to the tab and clicking the backdrop closes the modal', async ({ page }) => {
+test('only つかってみる dismisses the guide, even with localStorage blocked', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
   });
@@ -226,7 +228,15 @@ test('a blocked localStorage falls back to the tab and clicking the backdrop clo
   const dialog = welcome(page);
   await expect(dialog).toHaveCSS('animation-name', 'none');
   const { width, height } = page.viewportSize();
-  await page.mouse.click(width / 2, height - 4);
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  for (const label of ['次へ', 'つかってみる']) {
+    await page.mouse.click(width / 2, height - 4);
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeVisible();
+    await dialog.getByRole('button', { name: label }).press('Enter');
+  }
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(dialog).toBeHidden();
