@@ -1,5 +1,5 @@
 /* 質問一覧を先に読むページ。カード操作は置かず、本文の並びに合わせる。 */
-.site-header .brand-mark { display: inline-flex; align-items: center; min-height: 44px; }
+.site-header .brand-mark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
 .site-header .brand-mark img { display: block; width: 32px; height: 32px; }
 .list-top { padding-top: clamp(26px, 5vw, 56px); }
 .list-top h1 { font-size: clamp(27px, 4.1vw, 42px); line-height: 1.42; }

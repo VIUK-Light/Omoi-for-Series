@@ -4,6 +4,7 @@
 .publisher-mark {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   min-height: 44px;
 }
 .publisher-mark img { display: block; width: 36px; height: 36px; }

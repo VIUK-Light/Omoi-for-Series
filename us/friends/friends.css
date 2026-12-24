@@ -1,7 +1,7 @@
 /* 友人向けの質問一覧。続きの問いは載せず、本文だけを読む。 */
 .reading[data-audience="us"] { --accent: #2947ef; }
-.viuk-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-.viuk-mark img { display: block; width: 44px; height: 44px; }
+.viuk-mark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.viuk-mark img { display: block; width: 36px; height: 36px; }
 @media (prefers-color-scheme: dark) {
   .reading[data-audience="us"] { --accent: #a9bdff; }
 }
