@@ -45,8 +45,8 @@
   border-bottom: 1px solid var(--line);
 }
 .adults-list .num { color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 4px; }
-.adults-list .q { font-size: 17px; line-height: 1.85; }
-.adults-list .follow { grid-column: 2; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.adults-list .q { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.adults-list .follow { grid-column: 2; margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.75; }
 .adults-list .aside { margin-top: 14px; color: var(--muted); font-size: 15px; }
 
 .adults-product { margin-top: clamp(40px, 6vw, 64px); }

@@ -27,8 +27,8 @@
 }
 .quiz-list li:first-child { padding-top: 4px; }
 .quiz-list .q-num { color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 4px; }
-.quiz-list .q { font-size: 17px; font-weight: 700; line-height: 1.65; }
-.quiz-list .follow { margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.quiz-list .q { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.quiz-list .follow { margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .quiz-list .hints { display: flex; flex-wrap: wrap; gap: 6px 8px; margin: 10px 0 0; padding: 0; list-style: none; }
 .quiz-list .hints li {
   display: inline-flex;
