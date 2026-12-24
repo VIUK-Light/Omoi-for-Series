@@ -64,8 +64,8 @@ const pages = [
 
 const escape = text => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;')
   .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#x27;');
-const unescape = text => text.replaceAll('&amp;', '&').replaceAll('&lt;', '<')
-  .replaceAll('&gt;', '>').replaceAll('&quot;', '"').replaceAll('&#x27;', "'");
+const unescape = text => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
+  .replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
 const plain = text => unescape(String(text ?? '')).replaceAll('\n', '').trim();
 
 function inner(html, className) {
@@ -125,6 +125,13 @@ function listedItems(html) {
   return [...html.matchAll(itemPattern)].map(match => match[0]);
 }
 
+function listedPrompt(item) {
+  const marked = inner(item, 'q');
+  if (marked != null) return marked;
+  const match = item.match(/<li\b[^>]*>([^<]*)<\/li>/);
+  return match ? match[1] : '';
+}
+
 function checkGamePrompts(page, html) {
   const source = JSON.parse(read(page.prompts));
   const byId = new Map((source.questions ?? source).map(q => [q.id, q]));
@@ -133,7 +140,7 @@ function checkGamePrompts(page, html) {
     if (!id.startsWith('us-everyone-')) continue;
     const q = byId.get(id);
     assert(q, `${page.path}: 掲載する質問を確認してください: ${id}`);
-    const listed = plain(inner(item, 'q') || item.replace(/<[^>]+>/g, ''));
+    const listed = plain(listedPrompt(item));
     assert.equal(listed, plain(q.prompt), `${page.path}: ${id} の文が製品データと違います`);
   }
 }

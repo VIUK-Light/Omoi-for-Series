@@ -195,6 +195,16 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
       const promo = document.querySelector(sel);
       return Boolean(promo) && Boolean(el.compareDocumentPosition(promo) & Node.DOCUMENT_POSITION_FOLLOWING);
     }, promoSel)).toBe(true);
+    if (path === pages.quiz || path === pages.topics) {
+      const list = page.locator('#list');
+      const howto = page.locator('.list-howto');
+      await expect(list).toBeVisible();
+      await expect(howto).toBeVisible();
+      expect(await list.evaluate(el => {
+        const howto = document.querySelector('.list-howto');
+        return Boolean(howto) && Boolean(el.compareDocumentPosition(howto) & Node.DOCUMENT_POSITION_FOLLOWING);
+      }), path).toBe(true);
+    }
     const href = productCta[path];
     const productLinks = page.locator(`main a[href="${href}"]`);
     const count = await productLinks.count();
