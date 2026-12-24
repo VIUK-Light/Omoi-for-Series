@@ -77,6 +77,10 @@ test('Self-Care: 答えを求めず、Omoi Liveへ誘導しない', async ({ pag
   await expect(page.locator('#follow-up-question')).toBeHidden();
   await page.getByRole('button', { name: 'もう少し考える' }).click();
   await expect(page.locator('#follow-up-question')).toBeVisible();
+  const picked = page.locator('li[data-id]').nth(7);
+  await picked.locator('a').click();
+  await expect(page.locator('[data-reader]')).toBeInViewport();
+  await expect(page).toHaveURL(new RegExp(`${pages['self-care']}$`));
   expect(await stored()).toBe(storedBefore);
 });
 
