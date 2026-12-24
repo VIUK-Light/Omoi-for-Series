@@ -7,10 +7,10 @@ test('shared pages expose matching Open Graph and X cards without JavaScript', a
   const site = 'https://omoi-for.viuk-light.org';
   const previews = {
     series: ['/', '/howto.html'],
-    couples: ['/couples/', '/couples/howto.html'],
-    us: ['/us/', '/us/howto.html', '/family/', '/family/howto.html', '/friends/', '/friends/howto.html'],
+    couples: ['/couples/', '/couples/howto.html', '/couples/questions/'],
+    us: ['/us/', '/us/howto.html', '/us/party-games/', '/family/', '/family/howto.html', '/friends/', '/friends/howto.html'],
     adults: ['/adults/', '/adults/howto.html'],
-    'self-care': ['/self-care/', '/self-care/howto.html'],
+    'self-care': ['/self-care/', '/self-care/howto.html', '/self-care/questions/'],
     online: ['/online/'],
     'couples-invite': ['/couples/invite/'],
     'us-invite': ['/us/invite/', '/online/invite/'],

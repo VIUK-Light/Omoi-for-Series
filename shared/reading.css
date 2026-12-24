@@ -1,0 +1,159 @@
+/* 検索から最初に開かれる特集ページの共通部分。
+   書体・色・カードは styles.css と wordmark.css のものをそのまま使い、ここには骨組みだけを置く。 */
+.reading {
+  --page: #fff;
+  --ink: #272622;
+  --muted: #655f59;
+  --hover: #f5f4f1;
+  --button: #2d2c29;
+  --on-button: #fff;
+  --font-sans: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  --gutter: 32px;
+  color: var(--ink);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+/* 小さな文字にも使うため、本編の明るいアクセントより一段濃くする。 */
+.reading[data-audience="couples"] { --accent: #a4491f; }
+.reading[data-audience="self-care"] { --accent: #9a432e; }
+@media (prefers-color-scheme: dark) {
+  .reading {
+    --page: #0b0d10;
+    --ink: #f0f0ee;
+    --muted: #b9b9b5;
+    --hover: #202327;
+    --button: #d3d4d2;
+    --on-button: #171a1d;
+  }
+  .reading[data-audience="couples"] { --accent: #ffb58a; }
+  .reading[data-audience="self-care"] { --accent: #ffad9a; }
+}
+.reading .site-shell { max-width: min(1024px, 100%); padding: 28px var(--gutter) 22px; }
+.reading .site-shell > .site-header { margin-inline: 0; }
+.reading .site-header .text-button { min-height: 44px; font-size: 14px; }
+.reading main { flex: 1; }
+.reading :is(h1, h2, h3) {
+  margin: 0;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1.5;
+  line-break: strict;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+.reading h2 { font-size: clamp(22px, 3.2vw, 28px); }
+.reading :is(p, dd, li) { line-break: strict; text-wrap: pretty; word-break: auto-phrase; }
+.reading p { margin: 0; }
+.reading a { color: inherit; text-underline-offset: 4px; }
+.reading :is(a, button, summary):focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.reading button { touch-action: manipulation; }
+.reading [id] { scroll-margin-top: 20px; }
+/* 操作部品は、動かせるときだけ見せる。 */
+html:not(.js) [data-js] { display: none !important; }
+.reading-skip {
+  position: absolute;
+  left: 12px;
+  top: 8px;
+  z-index: 5;
+  padding: 10px 14px;
+  background: var(--button);
+  color: var(--on-button) !important;
+  transform: translateY(-200%);
+}
+.reading-skip:focus { transform: none; }
+.reading-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.reading-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 50px;
+  padding: 10px 24px;
+  border: 1px solid var(--button);
+  border-radius: 12px;
+  background: var(--button);
+  color: var(--on-button) !important;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+  text-decoration: none;
+  cursor: pointer;
+}
+.reading-button.is-quiet { background: transparent; color: var(--ink) !important; border-color: var(--line); }
+.reading-icon, .reading-button.has-arrow::after {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  background: currentColor;
+  mask: var(--icon, url("icons/arrow-right.svg")) center / contain no-repeat;
+}
+.reading-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 14px;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .reading-button:hover { opacity: .86; }
+  .reading-button.is-quiet:hover { border-color: var(--accent); opacity: 1; }
+  .reading-text-button:hover { color: var(--accent); }
+}
+
+/* 実際の画面の写し。明暗は端末の設定に合わせて picture が切り替える。 */
+.reading-screen { margin: 0; }
+.reading-screen img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+.reading-screen figcaption { margin-top: 12px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.reading-screen figcaption strong { display: block; color: var(--ink); font-size: 15px; }
+
+.reading-more { margin-top: clamp(64px, 9vw, 104px); padding-top: 22px; border-top: 1px solid var(--line); }
+.reading-more h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
+.reading-more ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.reading-more a {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) 18px;
+  align-items: center;
+  gap: 14px;
+  min-height: 56px;
+  text-decoration: none;
+  font-weight: 700;
+}
+.reading-more a::before, .reading-more a::after {
+  content: "";
+  height: 24px;
+  background: var(--tone, var(--muted));
+  mask: var(--symbol) center / contain no-repeat;
+}
+.reading-more a::after { --symbol: url("icons/arrow-right.svg"); height: 18px; background: var(--muted); }
+.reading-more .to-couples { --tone: var(--heart); --symbol: url("icons/heart-duotone.svg"); }
+.reading-more .to-us { --tone: var(--chats); --symbol: url("icons/chats-duotone.svg"); }
+.reading-more .to-self { --tone: var(--plant); --symbol: url("icons/plant-duotone.svg"); }
+.reading .site-footer { flex-wrap: wrap; gap: 2px 20px; margin-top: 28px; }
+.reading .site-footer a { min-height: 44px; }
+
+@media (max-width: 640px) {
+  .reading { --gutter: 22px; }
+  .reading .site-shell { padding-top: 20px; }
+}
+@media (max-width: 380px) { .reading { --gutter: 18px; } }

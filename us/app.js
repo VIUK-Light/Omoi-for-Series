@@ -12,7 +12,7 @@ import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
 import { tabState } from '../shared/tab-state.mjs';
 import { isSyncGame } from '../shared/us-sync-round.mjs?v=approved-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=us-menu-2';
+import { gameArt, gameHeading, resultHeading, gameMenu, games, welcome } from './menu.mjs?v=us-menu-2';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { createTogetherCards } from './play-together.mjs?v=live-auth-1';
 
@@ -21,6 +21,7 @@ const dialog = document.querySelector('#us-dialog');
 const announcement = document.querySelector('#us-announcement');
 const search = new URLSearchParams(location.search);
 const queryDeck = search.get('deck');
+let queryGame = search.get('game');
 const roomParam = search.get('room')?.trim().toUpperCase() || '';
 let audience = isUsDeck(queryDeck) ? queryDeck : null;
 let setupStep = 'deck';
@@ -389,6 +390,10 @@ document.addEventListener('click', event => {
         playMode = 'offline';
         savePlayMode();
         render(true);
+        // 特集ページの「このゲームで遊ぶ」から来たときは、選んだゲームの準備から始める。
+        const requested = Object.hasOwn(games, queryGame ?? '') ? queryGame : null;
+        queryGame = null;
+        if (requested) app.querySelector(`[data-action="choose-game"][data-category="${requested}"]`)?.click();
       }
       break;
     case 'back-to-mode':
