@@ -4,16 +4,24 @@
   if (!dialog.showModal) return; // The regular howto.html link still works.
 
   const key = 'omoi-for-series:welcome-seen';
-  function firstVisit() {
+  function hasSeenGuide() {
     for (const name of ['localStorage', 'sessionStorage']) {
       try {
-        const storage = window[name];
-        if (storage.getItem(key)) return false;
-        storage.setItem(key, '1');
-        return true;
-      } catch { /* Try tab storage if persistent storage is blocked. */ }
+        if (window[name].getItem(key)) return true;
+      } catch { /* Storage may be blocked. */ }
     }
-    return true;
+    return false;
+  }
+
+  function finishGuide() {
+    for (const name of ['localStorage', 'sessionStorage']) {
+      try {
+        window[name].setItem(key, '1');
+        break;
+      } catch { /* Fall back to tab storage or continue without saving. */ }
+    }
+    dialog.close();
+    document.querySelector('.hub-links a').focus({ preventScroll: true });
   }
 
   const title = dialog.querySelector('#welcome-title');
@@ -31,14 +39,13 @@
   }
 
   function openGuide() {
-    dialog.returnValue = '';
     showIntro(false);
     dialog.showModal();
   }
 
   next.addEventListener('click', () => {
     if (intro.hidden) showIntro(true);
-    else dialog.close('start');
+    else finishGuide();
   });
 
   help.setAttribute('aria-haspopup', 'dialog');
@@ -47,23 +54,8 @@
     event.preventDefault();
     openGuide();
   });
-  dialog.querySelector('.welcome-top button').addEventListener('click', () => dialog.close());
-  dialog.addEventListener('close', () => {
-    const target = dialog.returnValue === 'start' ? document.querySelector('.hub-links a') : help;
-    target.focus({ preventScroll: true });
-  });
-  // Leave the hub ready for users returning from a game via the back/forward cache.
-  window.addEventListener('pagehide', () => dialog.close());
+  // Browsers without closedby support still send cancel on Escape.
+  dialog.addEventListener('cancel', event => event.preventDefault());
 
-  // Older browsers do not support closedby="any".
-  if (!('closedBy' in dialog)) {
-    dialog.addEventListener('click', event => {
-      if (event.target !== dialog) return;
-      const rect = dialog.getBoundingClientRect();
-      if (event.clientY < rect.top || event.clientY > rect.bottom ||
-          event.clientX < rect.left || event.clientX > rect.right) dialog.close();
-    });
-  }
-
-  if (firstVisit()) openGuide();
+  if (!hasSeenGuide()) openGuide();
 })();
