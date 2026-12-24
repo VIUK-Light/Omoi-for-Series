@@ -16,10 +16,33 @@
     return true;
   }
 
-  function openGuide() {
-    sheet.showModal();
+  const title = sheet.querySelector('#welcome-title');
+  const usage = sheet.querySelector('#welcome-usage');
+  const intro = sheet.querySelector('#welcome-v3');
+  const back = sheet.querySelector('#welcome-back');
+  const next = sheet.querySelector('#welcome-continue');
+  const usageTitle = title.textContent;
+  function showIntro(active) {
+    usage.hidden = active;
+    intro.hidden = back.hidden = !active;
+    title.textContent = active ? 'v3でできること' : usageTitle;
+    sheet.querySelector('#welcome-progress').textContent = active ? '2 / 2' : '1 / 2';
+    next.textContent = active ? 'つかってみる' : '次へ';
     sheet.querySelector('.welcome-body').scrollTop = 0;
+    if (sheet.open) title.focus({ preventScroll: true });
   }
+
+  function openGuide() {
+    sheet.returnValue = '';
+    showIntro(false);
+    sheet.showModal();
+  }
+
+  back.addEventListener('click', () => showIntro(false));
+  next.addEventListener('click', () => {
+    if (intro.hidden) showIntro(true);
+    else sheet.close('start');
+  });
 
   help.setAttribute('aria-haspopup', 'dialog');
   help.addEventListener('click', event => {
@@ -27,8 +50,11 @@
     event.preventDefault();
     openGuide();
   });
-  sheet.querySelector('button').addEventListener('click', () => sheet.close());
-  sheet.addEventListener('close', () => help.focus({ preventScroll: true }));
+  sheet.querySelector('.welcome-top button').addEventListener('click', () => sheet.close());
+  sheet.addEventListener('close', () => {
+    const target = sheet.returnValue === 'start' ? document.querySelector('.hub-links a') : help;
+    target.focus({ preventScroll: true });
+  });
   // Leave the hub ready for users returning from a game via the back/forward cache.
   window.addEventListener('pagehide', () => sheet.close());
 
