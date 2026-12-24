@@ -1,3 +1,4 @@
+import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
@@ -13,7 +14,7 @@ import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs';
-import { mountRoomInvite } from '../shared/room-invite.mjs';
+import { mountRoomInvite } from '../shared/room-invite.mjs?v=invite-3';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 
 const SESSION_KEY = 'omoi-for-us:online:v1';
@@ -189,6 +190,10 @@ export function createUsOnlineController({
     const backToMode = onExit
       ? '<button class="us-text-button" data-action="back-to-mode" type="button">← 端末を選び直す</button>'
       : `<a class="us-text-link" href="${escape(backHref)}">← 端末を選び直す</a>`;
+    const entryLinks = `<div class="us-actions live-links">
+      ${liveAction ? '<button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button>' : backToMode}
+      ${termsLink}
+    </div>`;
     const art = `<div class="us-group-art">${Object.keys(games).map(key => gameArt(key)).join('')}</div>`;
 
     if (liveAction === 'create') {
@@ -197,7 +202,7 @@ export function createUsOnlineController({
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
-        <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
+        ${entryLinks}`, false, true);
       mountTurnstileForUs('create-room');
       return;
     }
@@ -209,7 +214,7 @@ export function createUsOnlineController({
         <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div>'}</fieldset>
         <div class="us-start">${primary('合流する', 'join-room', turnstileToken ? '' : 'disabled')}</div>
-        <div class="us-actions"><button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>`, false, true);
+        ${entryLinks}`, false, true);
       mountTurnstileForUs('join-room');
       if (joinCode) app.querySelector('#online-name')?.focus({ preventScroll: true });
       return;
@@ -220,7 +225,7 @@ export function createUsOnlineController({
         <button type="button" data-action="live-create"><strong>部屋を作る</strong><span>みんなを招待する</span></button>
         <button type="button" data-action="live-join"><strong>合流する</strong><span>ルームコードで参加</span></button>
       </div>
-      <div class="us-actions">${backToMode}</div>`, false, true);
+      ${entryLinks}`, false, true);
   }
 
   function gameSetup(v) {
@@ -248,7 +253,9 @@ export function createUsOnlineController({
       </div>
       <fieldset class="us-fieldset"><legend>参加者 ${v.players.length} / ${cfg.maxPlayers}人</legend><ul class="online-players">${players}</ul></fieldset>
       ${selection}<div class="online-room-actions"><button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
-    if (v.players.length < cfg.maxPlayers) mountRoomInvite(app, session.roomId);
+    if (v.players.length < cfg.maxPlayers) {
+      mountRoomInvite(app, session.roomId, { path: 'invite/', title: 'Omoi for Us｜ルームへの招待' });
+    }
   }
 
   function progress(v) {

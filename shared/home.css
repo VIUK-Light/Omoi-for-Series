@@ -20,7 +20,7 @@
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #16181b;
+  --paper: #0b0d10;
   --ink: #f0f0ee;
   --muted: #b9b9b5;
   --line: #383d44;
@@ -116,7 +116,7 @@ button::before { width: 24px; height: 24px; --symbol: var(--theme-icon); }
   color: var(--ink);
 }
 .hub-links a::after { --symbol: url("icons/arrow-right.svg"); aspect-ratio: 1; }
-footer { text-align: center; padding: clamp(10px, 2.5svh, 32px) 0; }
+footer { display: flex; justify-content: center; gap: 24px; padding: clamp(10px, 2.5svh, 32px) 0; }
 footer a { font-size: 12px; }
 @media (hover: hover) {
   header a:hover, footer a:hover { text-decoration: underline; text-underline-offset: 4px; }

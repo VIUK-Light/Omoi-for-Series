@@ -1,3 +1,4 @@
+import { seriesReturn } from "../shared/series-menu.mjs?v=terms-1";
 import { topicFilterButton } from "./topic-filter.mjs";
 
 const games = {
@@ -67,7 +68,7 @@ export function gameMenu(current) {
     </div>
     ${current ? "" : `
       <button class="couples-join" type="button" data-action="live-join">招待コードで合流</button>
-      <a class="series-return" href="../">シリーズ選択へ戻る</a>
+      ${seriesReturn}
     `}
   `, { action: current ? "online-back" : null, live: Boolean(current) });
 }

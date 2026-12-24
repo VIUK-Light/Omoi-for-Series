@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test');
 
-const pageDark = 'rgb(22, 24, 27)';
+const pageDark = 'rgb(11, 13, 16)';
 const surface = 'rgb(32, 35, 39)';
 const ink = 'rgb(240, 240, 238)';
 const muted = 'rgb(185, 185, 181)';
@@ -19,7 +19,7 @@ test('hub, guides and retired Family/Friends links follow the device theme', asy
     links.map(link => getComputedStyle(link).backgroundColor));
   expect(new Set(colors).size).toBe(4);
 
-  for (const path of ['/howto.html', '/adults/howto.html', '/self-care/howto.html', '/couples/howto.html',
+  for (const path of ['/howto.html', '/terms.html', '/adults/howto.html', '/self-care/howto.html', '/couples/howto.html',
     '/family/', '/family/howto.html', '/friends/', '/friends/howto.html', '/us/howto.html']) {
     await page.goto(path);
     await expect(page.locator('body')).toHaveCSS('background-color', pageDark);

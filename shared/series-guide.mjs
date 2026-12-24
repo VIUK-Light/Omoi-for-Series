@@ -1,3 +1,5 @@
+import { termsLink } from "./series-menu.mjs?v=terms-1";
+
 // Keep the current card, form controls and any private drafts in the page.
 // The standalone guide is also the source for the in-app guide.
 export function installSeriesGuide(app) {
@@ -7,7 +9,7 @@ export function installSeriesGuide(app) {
   dialog.setAttribute("closedby", "any");
   dialog.innerHTML = `<form method="dialog" class="series-guide-header">
     <h1 id="series-guide-title">使い方</h1>
-    <button type="submit" class="text-button" autofocus>戻る</button>
+    <span class="header-actions">${termsLink}<button type="submit" class="text-button" autofocus>戻る</button></span>
   </form>
   <article class="howto-content" tabindex="0"></article>`;
   const content = dialog.querySelector("article");

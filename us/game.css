@@ -339,8 +339,7 @@ body:has(.us-guide[open]) .us-session-shell :is(
 .us-primary:hover:not(:disabled) { background: #45423d; border-color: #45423d; }
 .us-secondary { background: transparent; border-color: #ccc6bd; color: #625c54; }
 .us-start { margin-top: 16px; }
-.us-footer { color: var(--us-muted); display: flex; font-size: 10px; gap: 14px; justify-content: center; line-height: 1.6; margin-top: 28px; }
-.us-footer a { color: inherit; text-decoration: none; }
+.us-footer { color: var(--header-ink, #625c54); display: flex; flex-wrap: wrap; font-size: 12px; gap: 0 18px; justify-content: center; line-height: 1.6; margin-top: 28px; }
 #us-main.us-session { align-items: center; display: flex; flex-direction: column; margin-block: auto; padding: 24px 0 clamp(40px, 9svh, 88px); width: 100%; }
 .us-session > .card-stage + .us-actions { margin-top: 0; }
 .us-session .us-actions .us-text-button { min-height: 44px; }

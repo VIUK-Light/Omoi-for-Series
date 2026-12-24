@@ -1,3 +1,7 @@
+// Keep the current game or invitation open, without passing its URL to the new tab.
+export const termsLink = '<a class="terms-link" href="../terms.html" target="_blank" rel="noopener noreferrer" title="新しいタブで開く">利用規約</a>';
+export const seriesReturn = `<div class="series-return"><a href="../">シリーズ選択へ戻る</a>${termsLink}</div>`;
+
 function illustration(audience, value) {
   const src = new URL(`./art/${audience}-${value}.svg`, import.meta.url);
   return `<img src="${src}" alt="" width="200" height="160">`;

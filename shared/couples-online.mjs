@@ -3,8 +3,8 @@
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
-import { mountRoomInvite } from './room-invite.mjs?v=cats-1';
-import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=live-label-1';
+import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
+import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=terms-1';
 import { couplesPool, topicFilterButton } from '../couples/topic-filter.mjs';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
@@ -179,7 +179,7 @@ function waitingScreen(v) {
       ...options,
       heading: `${gameHeading(intensity, { waiting: true })}${mode}${code}<div data-room-invite></div>`,
     });
-    mountRoomInvite(app, session.roomId);
+    mountRoomInvite(app, session.roomId, { path: 'invite/', title: 'Omoi for Couples｜ルームへの招待' });
   } else {
     // The server only announces the quiz selection before the first card.
     const heading = host || v.quizSelected

@@ -74,16 +74,24 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .selection-content { padding: 62px 0 72px; }
 .series-return {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 20px;
   width: fit-content;
+  margin: clamp(16px, 3.5svh, 32px) auto 0;
+}
+.series-return a, .terms-link {
+  display: inline-flex;
   min-height: 44px;
   align-items: center;
-  margin: clamp(16px, 3.5svh, 32px) auto 0;
   font-size: 14px;
   color: var(--header-ink, #625c54);
   text-underline-offset: 4px;
   text-decoration-color: var(--line);
 }
-.series-return:is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
+:is(.series-return a, .terms-link):is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
+.couples-setup .terms-link { align-self: center; margin-top: 8px; }
+.us-actions.live-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }
 .selection-section { margin-top: 34px; }
 .selection-section h2 { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; margin: 0 0 12px; }
 .choice-list { display: grid; gap: 12px; }
@@ -238,10 +246,10 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .card-stage.is-entering { animation: card-deal 400ms cubic-bezier(.2,.7,.2,1) both; }
 @keyframes card-deal { from { opacity: 0; transform: translate(12px, 18px) rotate(3deg); } to { opacity: 1; transform: translate(0, 0) rotate(0); } }
 
-.site-footer { color: #989087; display: flex; font-family: var(--font-sans); font-size: 10px; letter-spacing: .015em; line-height: 1.5; padding-top: 11px; position: relative; }
+.site-footer { color: var(--header-ink, #625c54); display: flex; gap: 18px; font-size: 12px; letter-spacing: .015em; line-height: 1.5; padding-top: 4px; position: relative; }
 .site-footer::before { background: #d8d2c9; content: ""; height: 1px; left: 0; position: absolute; top: 0; width: 42px; }
-.site-footer a { color: inherit; text-decoration: none; }
-.site-footer a:hover { color: var(--accent); }
+.site-footer a, .us-footer a { display: inline-flex; align-items: center; min-height: 36px; color: inherit; text-decoration: none; }
+.site-footer a:hover, .us-footer a:hover { text-decoration: underline; text-underline-offset: 4px; }
 .finish-screen { display: flex; flex: 1; flex-direction: column; }
 .finish-content { margin: auto; max-width: 520px; padding: 80px 0; text-align: center; width: 100%; }
 .finish-content .supporting-copy { margin-top: 20px; }
@@ -262,6 +270,21 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .howto-note strong, .howto-age-notice strong { font-size: 13px; font-weight: 700; }
 .howto-note p, .howto-age-notice p { color: #6a6059; font-size: 12px; line-height: 1.85; margin: 8px 0 0; }
 .howto-start { margin-top: 30px; }
+
+.terms-content { font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; line-break: strict; }
+.terms-content h2 { border-top: 1px solid var(--line); font-size: clamp(16px, 4.8vw, 18px); line-height: 1.6; margin: 32px 0 0; padding-top: 24px; text-wrap: balance; }
+.terms-content p, .terms-content ol { margin: 14px 0 0; }
+.terms-content ol { padding-left: 1.6em; }
+.terms-content li + li { margin-top: 12px; }
+.terms-content li::marker { color: var(--header-ink, #625c54); font-variant-numeric: tabular-nums; }
+.terms-content a:not(.primary-button) { color: var(--link, #2947ef); text-underline-offset: 4px; }
+.terms-content nav { margin-top: 24px; }
+.terms-content details { background: var(--hover, #f6f5f2); border-radius: 12px; padding: 0 18px; }
+.terms-content summary { cursor: pointer; font-weight: 700; padding: 12px 0; }
+.terms-content summary:focus-visible { outline: 2px solid var(--link, #2947ef); outline-offset: 3px; }
+.terms-content nav ol { margin: 0; padding-bottom: 12px; font-size: 14px; columns: 14em; column-gap: 38px; }
+.terms-content nav li { break-inside: avoid; margin: 0; }
+.terms-content nav a { display: block; min-height: 44px; padding: 9px 0; line-height: 1.7; }
 
 /* Keep the return button in view while the instructions scroll. */
 html:has(.series-guide[open]) { overflow: hidden; }
@@ -472,7 +495,7 @@ body[data-audience="couples"] .online-reason { gap: 10px; }
 @media (prefers-color-scheme: dark) {
   :root {
     color-scheme: dark;
-    --page: #16181b;
+    --page: #0b0d10;
     --surface: #202327;
     --hover: #2b3036;
     --ink: #f0f0ee;
