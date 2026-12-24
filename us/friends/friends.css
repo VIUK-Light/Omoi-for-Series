@@ -1,0 +1,37 @@
+/* 友人向けの質問一覧。続きの問いは載せず、本文だけを読む。 */
+.reading[data-audience="us"] { --accent: #2947ef; }
+.viuk-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.viuk-mark img { display: block; width: 44px; height: 44px; }
+@media (prefers-color-scheme: dark) {
+  .reading[data-audience="us"] { --accent: #a9bdff; }
+}
+
+.friends-top { padding-top: clamp(28px, 5vw, 60px); }
+.friends-top h1 { font-size: clamp(27px, 4vw, 42px); }
+.friends-top h1 small { display: block; margin-top: 10px; font-size: clamp(15px, 1.8vw, 18px); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.friends-lead { margin-top: 16px !important; max-width: 36em; font-size: 16px; line-height: 1.95; }
+
+.friends-list { margin-top: clamp(40px, 6vw, 72px); }
+.friends-list > p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+.friends-list section { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--accent); }
+.friends-list section h2 { font-size: clamp(20px, 2.4vw, 23px); }
+.friends-list ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.friends-list li { display: grid; grid-template-columns: 2em minmax(0, 1fr); gap: 0 10px; padding: 15px 0; border-bottom: 1px solid var(--line); }
+.friends-list li::before { content: attr(data-number); color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; }
+.friends-list .q { font-size: 17px; font-weight: 700; line-height: 1.65; }
+.friends-list .aside { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.85; }
+
+.friends-more-block { margin-top: clamp(48px, 7vw, 80px); }
+.friends-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
+.friends-more-block ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.friends-more-block a { display: flex; align-items: center; min-height: 52px; font-weight: 700; text-decoration: none; }
+
+.friends-play { margin-top: clamp(56px, 8vw, 96px); padding-top: 28px; border-top: 1px solid var(--line); }
+.friends-play h2 + p { margin-top: 12px; }
+.friends-play .reading-button { margin-top: 24px; }
+
+@media (max-width: 640px) {
+  .friends-top { padding-top: 22px; }
+  .friends-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
+  .friends-play .reading-button { width: 100%; }
+}
