@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test');
-const { finishHomeGuide } = require('./home-guide');
+const { finishHomeGuide, finishSeriesGuideIfOpen } = require('./home-guide');
 const { readGuide, skipGuide } = require('./us-guide');
 const gameMenu = page => page.getByRole('button', { name: 'ゲームメニュー' });
 const STORAGE = 'omoi-for-us:game:v1';
@@ -11,6 +11,7 @@ async function choosePredict(page) {
 }
 async function enterSetup(page) {
   await expect(page.locator('.us-game-list, [data-deck="everyone"]')).toBeVisible();
+  await finishSeriesGuideIfOpen(page);
   if (await page.locator('.us-game-list').count()) await choosePredict(page);
   await expect(page.locator('[data-deck="everyone"]')).toBeVisible();
 }
@@ -371,6 +372,8 @@ test.describe('v3 review on an isolated hostname', () => {
   test('Couples Lite reveals its own follow-up on one device', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}/couples/`);
+    await expect(page.locator('#welcome:modal')).toBeVisible();
+    await finishSeriesGuideIfOpen(page);
     await page.locator('[data-game="lite"]').click();
     await page.locator('.choice-guide button').press('Enter');
     await page.locator('[data-action="choose-offline"]').click();
