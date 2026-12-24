@@ -1,0 +1,39 @@
+// 特集ページのお試し。お題・採点・画面は本編のものを使い、相手の選択だけをこのページで自動にする。
+import { deal, submit, syncView } from '../../shared/us-sync-round.mjs?v=approved-1';
+import { roundMarkup } from '../play-together.mjs?v=live-auth-1';
+
+const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const you = { id: 'you', host: true };
+const players = [{ id: 'you', name: 'あなた' }, { id: 'a', name: 'そら' }, { id: 'b', name: 'うみ' }, { id: 'c', name: 'やま' }];
+const primary = () => '<button class="us-primary" type="button" data-try="again">もう1回試す</button>';
+
+for (const root of document.querySelectorAll('[data-try-game]')) {
+  const category = root.dataset.tryGame;
+  let game;
+
+  function render() {
+    // 1ページに2つ置くため、見出しの階層と重複するidだけを直す。
+    root.innerHTML = roundMarkup({ ...syncView(game, you.id), players, you }, { primary, escape })
+      .replace(/<(\/?)h1\b/g, '<$1h4').replaceAll(' id="sync-instruction"', '');
+  }
+  function start() {
+    // 目標が見える側を体験してもらうため、あなたが本音役になる配り方は避ける。
+    do game = deal(category, players, game); while (game.lead === you.id);
+    render();
+  }
+
+  root.addEventListener('click', ({ target }) => {
+    const button = target.closest('button');
+    if (!button) return;
+    if (button.dataset.try === 'again') start();
+    else {
+      for (const { id } of players) {
+        const choice = id === you.id ? Number(button.dataset.syncChoice) : Math.floor(Math.random() * game.card.options.length);
+        submit(game, id, choice);
+      }
+      render();
+    }
+    root.querySelector('h4').focus({ preventScroll: true });
+  });
+  start();
+}
