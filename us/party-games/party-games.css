@@ -1,14 +1,20 @@
-/* ゲームごとの色は us/game.css の [data-game] をそのまま使う。 */
-.reading[data-audience="us"] { --accent: #2947ef; }
-.party-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 36px clamp(32px, 6vw, 72px); align-items: center; padding-top: clamp(28px, 5vw, 60px); }
+/* 2〜6人向けの遊び方一覧。製品画面の部品は使わず、読み物の骨組みに合わせる。 */
+.reading[data-audience="us"] { --accent: #2947ef; --us-soft: #eef1fb; --edge: #c9d2f5; }
+.viuk-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
+.viuk-mark img { display: block; width: 44px; height: 44px; }
+@media (prefers-color-scheme: dark) {
+  .reading[data-audience="us"] { --accent: #a9bdff; --us-soft: #253250; --edge: #3d4d78; }
+}
+
+.party-top { padding-top: clamp(28px, 5vw, 60px); }
 .party-top h1 { font-size: clamp(27px, 4vw, 42px); }
-.party-top h1 small { display: block; font-size: .56em; letter-spacing: -.02em; margin-bottom: 4px; }
-.party-lead { margin-top: 16px !important; }
+.party-lead { margin-top: 16px !important; max-width: 36em; font-size: 16px; line-height: 1.95; }
 .party-facts { margin: 20px 0 0; }
 .party-facts div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); padding: 8px 0; border-top: 1px solid var(--line); font-size: 15px; }
 .party-facts dt { color: var(--muted); }
 .party-facts dd { margin: 0; font-weight: 700; }
-.party-index { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+
+.party-index { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
 .party-index a {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) 20px;
@@ -18,72 +24,51 @@
   border: 1px solid var(--edge);
   border-radius: 18px;
   background: var(--us-soft);
-  box-shadow: 0 3px 0 -1px var(--edge);
   text-decoration: none;
 }
-.party-index img, .party-title img { display: block; width: 100%; height: auto; }
-.party-index a::after { content: ""; height: 20px; background: var(--us-action); mask: url("../../shared/icons/arrow-right.svg") center / contain no-repeat; transform: rotate(90deg); }
-.party-index small { display: block; color: var(--us-action); font-size: 13px; font-weight: 700; }
+.party-index img { display: block; width: 100%; height: auto; }
+.party-index a::after { content: ""; height: 20px; background: var(--accent); mask: url("../../shared/icons/arrow-right.svg") center / contain no-repeat; transform: rotate(90deg); }
+.party-index small { display: block; color: var(--accent); font-size: 13px; font-weight: 700; }
 .party-index strong { display: block; font-size: 21px; letter-spacing: -.035em; line-height: 1.45; }
 .party-index span span { display: block; font-size: 14px; line-height: 1.65; }
 
-.party-game { margin-top: clamp(76px, 11vw, 136px); }
-.party-play { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 32px clamp(36px, 7vw, 84px); align-items: center; }
-.party-game[data-game="split"] .party-play > .party-try { order: -1; }
-.party-game[data-game="split"] .party-play { grid-template-columns: minmax(0, 400px) minmax(0, 1fr); }
-.party-kind { color: var(--us-action); font-size: 14px; font-weight: 700; }
+.party-game { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 2px solid var(--accent); }
+.party-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
 .party-game h2 { font-size: clamp(27px, 4vw, 36px); }
 .party-game .rule { margin-top: 10px; font-size: 17px; font-weight: 700; word-break: auto-phrase; }
 .party-steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .party-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
-.party-steps li::before { content: counter(step); color: var(--us-action); font-weight: 700; }
+.party-steps li::before { content: counter(step); color: var(--accent); font-weight: 700; }
 .party-example { margin-top: 18px !important; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
-.party-game .party-start { margin-top: 24px; background: var(--us-action); border-color: var(--us-action); color: var(--page) !important; }
+.party-prompts { margin: 22px 0 0; padding: 0; list-style: none; }
+.party-prompts li { padding: 12px 0; border-top: 1px solid var(--line); }
+.party-prompts .q { display: block; font-size: 17px; font-weight: 700; line-height: 1.65; }
+.party-prompts .opts { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
 
-/* お試し。カードの見た目は本編の .us-session をそのまま使う。 */
-.party-try { min-width: 0; }
-.party-try > h3 { font-size: 17px; text-align: center; color: var(--us-action); }
-.party-try > p { color: var(--muted); font-size: 13px; line-height: 1.7; text-align: center; }
-.party-try .us-session { display: grid; justify-items: center; align-content: start; min-height: 520px; }
-.party-game[data-game="split"] .us-session { min-height: 570px; }
-.party-try .us-session .card-stage { width: min(100%, 360px); --art-width: 92px; margin: 14px 0 20px; }
-.party-try .us-session .card-stage:has(.us-tally) { width: 100%; --art-width: 72px; }
-.party-try h4 { margin: 0; font-weight: 700; outline: none; }
-.party-try .us-play p { margin-top: 10px; }
-.party-try .us-tally small { display: none; }
-html.js .party-try .reading-screen { display: none; }
+.party-more-block { margin-top: clamp(48px, 7vw, 80px); }
+.party-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
+.party-more-block ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
+.party-more-block a { display: flex; align-items: center; min-height: 52px; font-weight: 700; text-decoration: none; }
 
-.party-screens { display: grid; grid-template-columns: repeat(2, minmax(0, 270px)); justify-content: center; gap: clamp(16px, 4vw, 48px); margin-top: 48px; }
-.party-flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(18px, 3.5vw, 40px); margin: 34px 0 0; padding: 0; list-style: none; }
-.party-flow .reading-screen img, .party-screens img { border: 0; border-radius: 0; }
-.party-predict-top { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 20px clamp(36px, 7vw, 84px); align-items: end; }
-.party-decks { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 22px; margin-top: 30px; }
-.party-decks .reading-button { margin: 0 8px 0 0 !important; }
-.party-decks a:not(.reading-button) { display: inline-grid; align-items: center; min-height: 44px; font-weight: 700; color: var(--us-action); }
-
-.party-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 40px clamp(36px, 8vw, 100px); align-items: center; margin-top: clamp(76px, 11vw, 136px); }
-.party-live > div > p { margin-top: 12px; }
-.party-live .party-steps li::before { color: var(--accent); }
-.party-live .party-steps strong { display: block; }
-.party-live .party-steps span span { color: var(--muted); font-size: 15px; }
-.party-live .reading-button { margin-top: 24px; }
+.party-play { margin-top: clamp(56px, 8vw, 96px); padding-top: 28px; border-top: 1px solid var(--line); }
+.party-play h2 + p { margin-top: 12px; }
+.party-ways { width: 100%; margin: 22px 0 0; }
+.party-ways > div { padding: 14px 0; border-top: 1px solid var(--line); }
+.party-ways dt { font-weight: 700; }
+.party-ways dd { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.party-play .reading-button { margin-top: 24px; }
+.party-screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px; }
+.party-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 32px; align-items: start; margin-top: 36px; }
 .party-live .reading-screen img { max-height: 590px; object-fit: cover; object-position: top; }
 
-@media (prefers-color-scheme: dark) { .reading[data-audience="us"] { --accent: #a9bdff; } }
 @media (max-width: 860px) {
-  .party-top, .party-play, .party-game[data-game="split"] .party-play, .party-predict-top, .party-live { grid-template-columns: minmax(0, 1fr); }
-  .party-top { padding-top: 22px; gap: 26px; }
-  .party-game[data-game="split"] .party-play > .party-try { order: 0; }
-  .party-try { width: min(100%, 420px); margin-inline: auto; }
-  .party-live .reading-screen { width: min(76%, 280px); margin-inline: auto; }
+  .party-live, .party-screens { grid-template-columns: minmax(0, 1fr); }
+  .party-top { padding-top: 22px; }
+  .party-live .reading-screen { width: min(76%, 280px); }
 }
 @media (max-width: 640px) {
-  .party-index { gap: 12px; }
+  .party-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
   .party-index a { grid-template-columns: 74px minmax(0, 1fr) 18px; gap: 14px; padding: 11px 14px; }
   .party-index strong { font-size: 19px; }
-  .party-screens { margin-inline: -6px; gap: 10px; }
-  .party-flow { grid-template-columns: minmax(0, 1fr); gap: 26px; }
-  .party-flow .reading-screen { display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 18px; align-items: center; }
-  .party-flow figcaption { margin: 0; }
-  .party-start { width: 100%; }
+  .party-play .reading-button { width: 100%; }
 }
