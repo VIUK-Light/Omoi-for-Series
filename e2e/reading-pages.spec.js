@@ -337,6 +337,24 @@ test('一覧ページのヘッダーはVIUK-Lightのマークで、使い方と�
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 });
 
+test('目次から各見出しへ移れ、構造化データは本文の問いと一致する', async ({ page }) => {
+  for (const path of Object.values(pages)) {
+    await page.goto(path);
+    const graph = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent())['@graph'];
+    const listed = graph.find(node => node['@type'] === 'ItemList').itemListElement;
+    const shown = path === pages.us || path === pages.discord
+      ? await page.locator('.reading-game > h2').allTextContents()
+      : await page.locator('.reading-list .q').allTextContents();
+    expect(listed.map(item => item.name), path).toEqual(shown);
+    for (const item of listed) await expect(page.locator(new URL(item.url).hash), item.url).toHaveCount(1);
+    if (!questionLists.includes(path)) continue;
+    const titles = await page.locator('.reading-list > section > h2').allTextContents();
+    await expect(page.locator('.reading-toc a')).toHaveText(titles);
+    await page.locator('.reading-toc a').last().click();
+    await expect(page.locator('.reading-list > section').last().locator('h2')).toBeInViewport();
+  }
+});
+
 test('シリーズのトップには特集へのリンクを並べない', async ({ page }) => {
   await page.goto('/');
   for (const path of Object.values(pages)) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
