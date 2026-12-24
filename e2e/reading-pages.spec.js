@@ -35,6 +35,18 @@ const productCta = {
   [pages.adults]: '/adults/',
 };
 const promoSel = '.list-product, .self-product, .adults-product, .reading-promo, .family-play, .friends-play, .discord-play, .party-play';
+const productName = {
+  [pages.couples]: 'Omoi for Couples',
+  [pages['long-distance']]: 'Omoi for Couples',
+  [pages.quiz]: 'Omoi for Couples',
+  [pages.topics]: 'Omoi for Couples',
+  [pages.us]: 'Omoi for Us',
+  [pages.discord]: 'Omoi for Us',
+  [pages.family]: 'Omoi for Us',
+  [pages.friends]: 'Omoi for Us',
+  [pages['self-care']]: 'Omoi for Self-Care',
+  [pages.adults]: 'Omoi for Adults',
+};
 
 test.describe('JavaScriptを使わない場合', () => {
   test.use({ javaScriptEnabled: false });
@@ -58,7 +70,8 @@ test.describe('JavaScriptを使わない場合', () => {
     await expect(page.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'ぴったり半分' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'なんて答える？' })).toBeVisible();
-    await expect(page.getByRole('heading', { name: '部屋を作って、通話の相手を招待する' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'こんなゲームが、Omoi for Usでできる' })).toBeVisible();
+    await expect(page.locator('.discord-play')).toContainText('ひとりが部屋を作る');
   });
 });
 
@@ -162,6 +175,31 @@ test('Discord: 通話中の遊び方を先に書き、部屋の案内は最後�
   await expect(promo.locator('a[href="/us/"]')).toHaveCount(1);
 });
 
+test('Party gamesとDiscord: H1の直後に3つのゲームがあり、人数などの案内は一覧のあと', async ({ page }) => {
+  const follows = (earlier, later) => earlier.evaluate((el, laterSel) => {
+    const laterEl = document.querySelector(laterSel);
+    return Boolean(laterEl) && Boolean(el.compareDocumentPosition(laterEl) & Node.DOCUMENT_POSITION_FOLLOWING);
+  }, later);
+
+  await page.goto(pages.us);
+  await expect(page.locator('main h1')).toBeVisible();
+  expect(await follows(page.locator('main h1'), '.party-index')).toBe(true);
+  expect(await follows(page.locator('.party-index'), '.party-game')).toBe(true);
+  expect(await follows(page.locator('.party-game').last(), '.party-lead')).toBe(true);
+  expect(await follows(page.locator('.party-game').last(), '.party-facts')).toBe(true);
+  expect(await follows(page.locator('.party-facts'), '.party-play')).toBe(true);
+  await expect(page.locator('.party-play')).toContainText('無償');
+  await expect(page.locator('.party-top .party-facts, .party-top .party-lead')).toHaveCount(0);
+
+  await page.goto(pages.discord);
+  expect(await follows(page.locator('main h1'), '.discord-game')).toBe(true);
+  expect(await follows(page.locator('.discord-game').last(), '.discord-lead')).toBe(true);
+  expect(await follows(page.locator('.discord-game').last(), '.discord-facts')).toBe(true);
+  expect(await follows(page.locator('.discord-facts'), '.discord-play')).toBe(true);
+  await expect(page.locator('.discord-play')).toContainText('無償');
+  await expect(page.locator('.discord-top .discord-facts, .discord-top .discord-lead')).toHaveCount(0);
+});
+
 for (const colorScheme of ['light', 'dark']) {
   test(`特集ページは横にはみ出さず、押しやすい大きさを保つ (${colorScheme})`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: 'reduce' });
@@ -206,6 +244,12 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
       }), path).toBe(true);
     }
     await expect(promo).toContainText('無償');
+    await expect(promo).toContainText(productName[path]);
+    await expect(promo).toContainText('もっとやりたい場合は');
+    await expect(promo).toContainText('Webで無料');
+    await expect(promo.locator('a[href="https://viuk-light.org/"]')).toHaveCount(1);
+    await expect(promo.locator('img')).not.toHaveCount(0);
+    expect(await promo.locator('img').first().evaluate(img => img.closest('main') && Boolean(img.closest('.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play')))).toBe(true);
     expect(heading + lead, path).not.toMatch(/無償|無料/);
     const href = productCta[path];
     const productLinks = page.locator(`main a[href="${href}"]`);
@@ -239,8 +283,16 @@ test('一覧の問いとゲーム名は大きく、最後の案内は目立つ',
   await page.goto(pages.couples);
   const promoHeading = await page.locator('.list-product h2').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   const button = page.locator('.list-product .reading-button');
+  const freeNotice = await page.locator('.list-product .promo-free').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
   expect(promoHeading).toBeGreaterThanOrEqual(28);
+  expect(freeNotice).toBeGreaterThanOrEqual(18);
   expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(60);
+  for (const width of [361, 375, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `couples promo ${width}`).toBe(width);
+    const overflow = await button.evaluate(el => el.scrollWidth > el.clientWidth + 1);
+    expect(overflow, `couples button ${width}`).toBe(false);
+  }
 });
 
 test('一覧ページのヘッダーはVIUK-Lightのマークで、使い方と背景設定を出さない', async ({ page }) => {

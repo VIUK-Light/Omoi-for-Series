@@ -15,6 +15,7 @@
 .discord-facts dd { margin: 0; font-weight: 700; }
 
 .discord-game { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 2px solid var(--accent); }
+.discord-top + .discord-game { margin-top: 22px; }
 .discord-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
 .discord-game h2 { font-size: clamp(30px, 4.2vw, 40px); }
 .discord-game .rule { margin-top: 10px; font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; }
@@ -25,6 +26,8 @@
 .discord-prompts { margin: 18px 0 0; padding: 0; list-style: none; }
 .discord-prompts li { padding: 14px 0; border-top: 1px solid var(--line); font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
 
+.discord-about { margin-top: clamp(48px, 7vw, 80px); }
+.discord-about .discord-lead { margin-top: 0 !important; }
 .discord-more-block { margin-top: clamp(48px, 7vw, 80px); }
 .discord-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
 .discord-more-block ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }
