@@ -355,6 +355,18 @@ test('目次から各見出しへ移れ、構造化データは本文の問い�
   }
 });
 
+test('PC幅ではヘッダーの印が見出しと同じ左端にそろう', async ({ page }) => {
+  for (const width of [1024, 1280, 1920]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const path of Object.values(pages)) {
+      await page.goto(path);
+      const [brand, title] = await page.evaluate(() => ['.reading-brand', 'h1']
+        .map(selector => document.querySelector(selector).getBoundingClientRect().left));
+      expect(Math.abs(brand - title), `${path} ${width}`).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test('シリーズのトップには特集へのリンクを並べない', async ({ page }) => {
   await page.goto('/');
   for (const path of Object.values(pages)) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);

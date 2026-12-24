@@ -44,6 +44,8 @@
 
 /* ---- 土台 ---- */
 .reading .site-shell { max-width: min(1104px, 100%); padding: 18px var(--gutter) 28px; }
+/* wordmark.cssはPC幅でヘッダーを製品トップの幅へ寄せる。一覧では本文の左端にそろえる。 */
+.reading .site-shell > .site-header { margin-inline: 0; }
 .reading main { flex: 1; }
 .reading :is(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; }
 .reading :is(ol, ul) { padding: 0; list-style: none; }
