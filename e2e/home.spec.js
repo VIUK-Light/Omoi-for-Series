@@ -126,27 +126,30 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/');
-  const sheet = welcome(page);
-  await expect(sheet).toHaveAccessibleName('質問カードの使い方');
-  await expect(sheet.locator('a, select, input')).toHaveCount(0);
-  await expect(sheet.locator('#welcome-progress')).toHaveText('1 / 2');
-  await expect(sheet.locator('.welcome-card')).toHaveCSS('animation-name', 'welcome-turn');
-  await expect(sheet.locator('#welcome-usage')).toContainText('「深掘り」→「はじめる」');
-  await expect(sheet.locator('#welcome-v3')).toBeHidden();
-  const next = sheet.getByRole('button', { name: '次へ' });
+  const dialog = welcome(page);
+  await expect(dialog).toHaveAccessibleName('Omoi for Seriesへようこそ');
+  await expect(dialog.locator('#welcome-usage p')).toContainText('会話のきっかけをつくるための質問カードです。');
+  await expect(dialog.locator('a, select, input')).toHaveCount(0);
+  await expect(dialog.locator('.welcome-top')).not.toHaveText(/1\s*\/\s*2/);
+  await expect(dialog.locator('.welcome-actions button')).toHaveCount(1);
+  await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'welcome-turn');
+  await expect(dialog.locator('#welcome-usage')).toContainText('「深掘り」→「はじめる」');
+  await expect(dialog.locator('#welcome-v3')).toBeHidden();
+  const next = dialog.getByRole('button', { name: '次へ' });
   await expect(next).toBeInViewport({ ratio: 1 });
   await next.click();
-  await expect(sheet).toHaveAccessibleName('v3でできること');
-  await expect(sheet.locator('#welcome-progress')).toHaveText('2 / 2');
-  await expect(sheet.locator('#welcome-usage')).toBeHidden();
-  await expect(sheet.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'welcome-pop');
+  await expect(dialog).toHaveAccessibleName('Omoi for Series v3の新機能');
+  await expect(dialog.locator('.welcome-top')).not.toHaveText(/2\s*\/\s*2/);
+  await expect(dialog.getByRole('button', { name: '戻る' })).toHaveCount(0);
+  await expect(dialog.locator('#welcome-usage')).toBeHidden();
+  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'welcome-pop');
   for (const feature of ['「Us」', '「ふたりクイズ」', '「Omoi Live」']) {
-    await expect(sheet.getByText(feature).first()).toBeVisible();
+    await expect(dialog.getByText(feature).first()).toBeVisible();
   }
-  const start = sheet.getByRole('button', { name: 'つかってみる' });
+  const start = dialog.getByRole('button', { name: 'つかってみる' });
   await expect(start).toBeInViewport({ ratio: 1 });
   await start.click();
-  await expect(sheet).toBeHidden();
+  await expect(dialog).toBeHidden();
   await expect(page).toHaveURL('/');
   const couples = page.getByRole('link', { name: /Couples/ });
   await expect(couples).toBeFocused();
@@ -158,49 +161,75 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await page.getByRole('button', { name: '次へ' }).click();
   await expect(page.locator('[data-action="next"]')).toBeVisible();
   await page.goBack();
-  await expect(sheet).toBeHidden();
+  await expect(dialog).toBeHidden();
 });
 
-test('the guide resets on back and reopen and only opens automatically once', async ({ page }) => {
+test('the guide restarts on reopen and only opens automatically once', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 320 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const sheet = welcome(page);
-  await expect(sheet.locator('.welcome-card')).toHaveCSS('animation-name', 'none');
-  await sheet.locator('.welcome-body').evaluate(el => { el.scrollTop = el.scrollHeight; });
-  const next = sheet.getByRole('button', { name: '次へ' });
+  const dialog = welcome(page);
+  await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'none');
+  await dialog.locator('.welcome-body').evaluate(el => { el.scrollTop = el.scrollHeight; });
+  const next = dialog.getByRole('button', { name: '次へ' });
   await next.click();
-  await expect(sheet.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
-  await expect(sheet.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'none');
-  await sheet.getByRole('button', { name: '戻る' }).click();
-  await expect(sheet.locator('#welcome-usage')).toBeVisible();
-  await next.click();
+  await expect(dialog.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
+  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'none');
   await page.keyboard.press('Escape');
   const help = page.getByRole('link', { name: '使い方', exact: true });
   await expect(help).toBeFocused();
   await page.reload();
-  await expect(sheet).toBeHidden();
+  await expect(dialog).toBeHidden();
   await help.click();
-  await expect(sheet.locator('#welcome-usage')).toBeVisible();
+  await expect(dialog.locator('#welcome-usage')).toBeVisible();
   await expect(next).toBeInViewport({ ratio: 1 });
 });
 
-test('a blocked localStorage falls back to the tab and the sheet can be dragged down', async ({ page }) => {
+test('the guide is a centered modal with readable titles and monochrome steps', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const dialog = welcome(page);
+  await expect(page.locator('#welcome:modal')).toBeVisible();
+  for (const colorScheme of ['light', 'dark']) {
+    await page.emulateMedia({ colorScheme });
+    await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
+    const colors = await dialog.locator('ol li').first().evaluate(el => {
+      const style = getComputedStyle(el, '::before');
+      return [style.backgroundColor, style.color];
+    });
+    const ink = 'rgb(17, 17, 17)';
+    const paper = 'rgb(255, 255, 255)';
+    expect(colors).toEqual(colorScheme === 'light' ? [ink, paper] : [paper, 'rgb(23, 23, 23)']);
+  }
+  for (const label of ['次へ', 'つかってみる']) {
+    for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+      await page.setViewportSize({ width, height });
+      const box = await dialog.boundingBox();
+      expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
+      expect(box.y + box.height / 2).toBeCloseTo(height / 2, 0);
+      expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(15);
+      const lines = await dialog.getByRole('heading').evaluate(el =>
+        Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
+      expect(lines).toBe(1);
+      await expect(dialog.getByRole('button', { name: label })).toBeInViewport({ ratio: 1 });
+    }
+    await dialog.getByRole('button', { name: label }).click();
+  }
+});
+
+test('a blocked localStorage falls back to the tab and clicking the backdrop closes the modal', async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
-  const sheet = welcome(page);
-  await expect(sheet).toHaveCSS('animation-name', 'none');
-  const title = await sheet.getByRole('heading').boundingBox();
-  await page.mouse.move(title.x + 10, title.y + 8);
-  await page.mouse.down();
-  await page.mouse.move(title.x + 10, title.y + 110, { steps: 5 });
-  await page.mouse.up();
-  await expect(sheet).toBeHidden();
+  const dialog = welcome(page);
+  await expect(dialog).toHaveCSS('animation-name', 'none');
+  const { width, height } = page.viewportSize();
+  await page.mouse.click(width / 2, height - 4);
+  await expect(dialog).toBeHidden();
   await page.reload();
-  await expect(sheet).toBeHidden();
+  await expect(dialog).toBeHidden();
   await page.getByRole('link', { name: '使い方', exact: true }).click();
-  await expect(sheet).toHaveCSS('transform', 'none');
+  await expect(dialog).toHaveCSS('transform', 'none');
 });

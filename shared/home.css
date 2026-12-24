@@ -144,148 +144,195 @@ footer a { font-size: 12px; }
   }
 }
 
-/* First visit and the hub's 使い方 link share the same bottom sheet. */
+/* First visit and the hub's 使い方 link share the same modal. */
 html:has(#welcome[open]) { overflow: hidden; }
 #welcome {
+  --gutter: clamp(16px, 5.2vw, 28px);
+  --paper: #fff;
+  --ink: #111;
+  --muted: #555;
+  --surface: #f5f5f5;
+  --line: #e3e3e3;
   box-sizing: border-box;
-  width: min(100%, 520px);
+  width: min(calc(100% - 32px), 440px);
   max-width: none;
-  max-height: calc(100vh - 16px);
-  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)));
-  margin: auto auto 0;
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
+  margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 24px 24px 0 0;
+  border-radius: 26px;
+  box-shadow: 0 18px 64px rgb(0 0 0 / 18%);
   background: var(--paper);
   color: var(--ink);
-  --gutter: clamp(16px, 5vw, 28px);
+}
+:root[data-theme="dark"] #welcome {
+  --paper: #171717;
+  --ink: #fff;
+  --muted: #bbb;
+  --surface: #242424;
+  --line: #383838;
 }
 #welcome[open] { display: flex; flex-direction: column; }
-#welcome::backdrop { background: rgb(13 14 18 / 48%); backdrop-filter: blur(4px); }
+#welcome::backdrop { background: rgb(0 0 0 / 46%); backdrop-filter: blur(4px); }
 .welcome-top {
-  position: relative;
-  padding: 27px calc(var(--gutter) + 42px) 14px var(--gutter);
-  touch-action: pan-x pinch-zoom;
-  user-select: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: calc(var(--gutter) - 4px) var(--gutter) 2px;
 }
-.welcome-top::before {
-  content: "";
-  position: absolute;
-  top: 10px;
-  left: calc(50% - 18px);
-  width: 36px;
-  height: 4px;
-  border-radius: 4px;
-  background: var(--line);
+.welcome-top h2 {
+  outline: none;
+  margin: 0;
+  font-size: clamp(17px, 5.35vw, 24px);
+  line-height: 1.35;
+  letter-spacing: -.035em;
 }
-.welcome-top p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
-.welcome-top h2 { outline: none; margin: 0; font-size: clamp(19px, 5.6vw, 24px); }
 .welcome-top button {
-  position: absolute;
-  top: 24px;
-  right: var(--gutter);
+  flex: none;
+  margin-right: -6px;
   width: 44px;
   height: 44px;
   display: grid;
   place-items: center;
+  background: radial-gradient(circle, var(--surface) 16px, transparent 16.5px);
   border-radius: 50%;
+  color: var(--ink);
 }
+.welcome-top svg { width: 17px; height: 17px; }
 .welcome-body {
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--gutter);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--muted);
 }
-.welcome-top span { font-variant-numeric: tabular-nums; }
+.welcome-body p { margin: 0; }
 .welcome-demo, .welcome-cast {
-  min-height: clamp(88px, 15svh, 134px);
-  border-radius: 16px;
+  height: clamp(118px, 18svh, 156px);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--chats) 8%, var(--paper));
+  position: relative;
 }
-.welcome-demo {
-  perspective: 800px;
-  background: color-mix(in srgb, var(--heart) 9%, var(--paper));
+.welcome-demo { perspective: 800px; }
+.welcome-card, .welcome-demo::before {
+  width: min(80%, 244px);
+  height: 65%;
+}
+.welcome-demo::before {
+  content: "";
+  position: absolute;
+  border-radius: 14px;
+  transform: rotate(-6deg);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 .welcome-card {
   display: grid;
-  width: min(82%, 256px);
   transform-style: preserve-3d;
-  margin: 10px 0;
 }
 .welcome-card div {
   grid-area: 1 / 1;
+  display: grid;
+  place-content: center;
+  position: relative;
   backface-visibility: hidden;
-  padding: 10px;
-  border-radius: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
   background: var(--paper);
-  box-shadow: 0 3px 10px #25162312, 0 1px 2px #25162310;
+  box-shadow: 0 6px 16px #0000000d, 0 2px 4px #00000008;
   text-align: center;
-  align-content: center;
+  color: var(--ink);
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
+.welcome-card div::before, .welcome-card div::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  mask: url("icons/heart-duotone.svg") center / contain no-repeat;
+  background: currentColor;
+}
+.welcome-card div::before { top: 9px; left: 10px; }
+.welcome-card div::after { bottom: 9px; right: 10px; transform: rotate(180deg); }
 .welcome-card div + div { transform: rotateY(180deg); }
-.welcome-card small { display: block; color: var(--heart); margin-bottom: 3px; }
-.welcome-cast img { width: 30%; max-width: 120px; height: auto; }
+.welcome-cast img { width: 30%; max-width: 116px; height: auto; filter: grayscale(1); }
 .welcome-steps { list-style: none; margin: 0; padding: 0; }
 .welcome-steps li {
   position: relative;
   padding-left: 36px;
-  margin-top: clamp(12px, 2svh, 20px);
   font-size: 14px;
-  line-height: 1.65;
-  color: var(--muted);
+  line-height: 1.55;
+  text-wrap: pretty;
 }
-.welcome-steps strong { display: block; font-size: 16px; color: var(--ink); margin-bottom: 2px; }
+.welcome-steps li + li { margin-top: clamp(14px, 2.2svh, 20px); }
+.welcome-steps strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 3px;
+  letter-spacing: -.015em;
+}
 .welcome-steps .series-icon, ol.welcome-steps li::before {
   position: absolute;
   left: 0;
   top: 1px;
-  width: 24px;
-  height: 24px;
+  width: 23px;
+  height: 23px;
+  color: var(--ink);
 }
+.welcome-steps .live { --symbol: url("icons/broadcast.svg"); }
 ol.welcome-steps li::before {
   content: counter(list-item);
   display: grid;
   place-items: center;
   font-size: 13px;
-  font-weight: 700;
-  background: color-mix(in srgb, var(--heart) 10%, var(--paper));
-  color: var(--heart);
+  font-weight: 600;
+  background: var(--ink);
+  color: var(--paper);
   border-radius: 50%;
 }
 .welcome-actions {
-  padding: 18px var(--gutter) max(18px, env(safe-area-inset-bottom));
-  display: flex;
-  gap: 12px;
+  padding: clamp(20px, 3.5svh, 30px) var(--gutter) var(--gutter);
 }
-.welcome-actions button {
+#welcome-continue {
+  width: 100%;
   font: inherit;
-  font-weight: 700;
-  min-height: 48px;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 52px;
   margin: 0;
-  padding: 10px 20px;
-  border-radius: 14px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
 }
-#welcome-back { border: 1px solid var(--line); }
-#welcome-continue { flex: 1; background: var(--ink); color: var(--paper); }
+#welcome button:focus-visible { outline-color: var(--ink); }
+#welcome button:active { opacity: .75; }
 @media (max-height: 680px), (max-width: 359px) {
-  .welcome-top { padding-block: 21px 10px; }
-  .welcome-card div { font-size: 13px; padding: 6px; }
-  .welcome-steps li { font-size: 13px; margin-top: 10px; padding-left: 30px; }
-  .welcome-steps strong { font-size: 14px; }
-  .welcome-actions { padding-top: 12px; }
+  .welcome-top { padding-top: 9px; }
+  .welcome-body { font-size: 14px; }
+  .welcome-steps li { font-size: 13px; padding-left: 31px; }
+  .welcome-steps li + li { margin-top: 12px; }
+  .welcome-steps strong { font-size: 14px; margin-bottom: 2px; }
+  .welcome-card div { font-size: 13px; }
+  .welcome-actions { padding-top: 18px; }
+  #welcome-continue { min-height: 48px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes welcome-in { from { transform: translateY(100%); } }
+  @keyframes welcome-in { from { opacity: 0; transform: scale(.96); } }
+  @keyframes welcome-fade { from { opacity: 0; } }
   @keyframes welcome-turn { to { transform: rotateY(-180deg); } }
   @keyframes welcome-pop {
     from { transform: translateY(12px) scale(.8); opacity: 0; }
     70% { transform: translateY(-3px) scale(1.04); }
   }
-  #welcome[open] { animation: welcome-in 260ms cubic-bezier(.2,.75,.25,1); }
+  #welcome[open] { animation: welcome-in 220ms cubic-bezier(.2,.75,.25,1); }
+  #welcome[open]::backdrop, #welcome-v3 { animation: welcome-fade 200ms ease-out; }
   .welcome-card { animation: welcome-turn 800ms 1.8s ease-in-out forwards; }
   .welcome-cast img { animation: welcome-pop 480ms ease-out backwards; }
   .welcome-cast img:nth-child(2) { animation-delay: 100ms; }
