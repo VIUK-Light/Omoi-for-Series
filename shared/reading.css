@@ -114,6 +114,46 @@ html:not(.js) [data-js] { display: none !important; }
   text-decoration: none;
   cursor: pointer;
 }
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) {
+  margin-top: clamp(64px, 9vw, 112px);
+  padding: clamp(28px, 4.5vw, 44px);
+  border: 2px solid var(--accent);
+  border-radius: 28px;
+  background: color-mix(in srgb, var(--accent) 12%, var(--page));
+}
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) h2 {
+  font-size: clamp(28px, 4.2vw, 40px);
+  line-height: 1.35;
+}
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) > p {
+  margin-top: 14px;
+  max-width: 36em;
+  font-size: 17px;
+  line-height: 1.8;
+}
+.reading .promo-free {
+  margin-top: 16px !important;
+  color: var(--ink);
+  font-size: clamp(18px, 2.2vw, 22px);
+  font-weight: 700;
+  line-height: 1.5;
+}
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) .reading-button {
+  width: min(100%, 380px);
+  min-height: 60px;
+  margin-top: 24px;
+  padding: 14px 18px;
+  border-radius: 16px;
+  font-size: 18px;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) .reading-button {
+    padding-inline: 14px;
+    white-space: normal;
+    text-wrap: balance;
+  }
+}
 .reading-button.is-quiet { background: transparent; color: var(--ink) !important; border-color: var(--line); }
 .reading-icon, .reading-button.has-arrow::after {
   content: "";
@@ -196,8 +236,8 @@ html:not(.js) [data-js] { display: none !important; }
 .reading-list section h2 { font-size: clamp(18px, 2.2vw, 22px); }
 .reading-list ol { margin: 8px 0 0; padding: 0; list-style: none; }
 .reading-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
-.reading-list .q { display: block; font-size: 17px; font-weight: 700; line-height: 1.7; }
-.reading-list .follow { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.reading-list .q { display: block; font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.reading-list .follow { display: block; margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .reading-steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .reading-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
 .reading-steps li::before { content: counter(step); color: var(--accent); font-weight: 700; }

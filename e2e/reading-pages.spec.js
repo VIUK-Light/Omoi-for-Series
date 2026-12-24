@@ -205,6 +205,8 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
         return Boolean(howto) && Boolean(el.compareDocumentPosition(howto) & Node.DOCUMENT_POSITION_FOLLOWING);
       }), path).toBe(true);
     }
+    await expect(promo).toContainText('無償');
+    expect(heading + lead, path).not.toMatch(/無償|無料/);
     const href = productCta[path];
     const productLinks = page.locator(`main a[href="${href}"]`);
     const count = await productLinks.count();
@@ -213,6 +215,32 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
       expect(await productLinks.nth(i).evaluate((el, sel) => Boolean(el.closest(sel)), promoSel), path).toBe(true);
     }
   }
+});
+
+test('一覧の問いとゲーム名は大きく、最後の案内は目立つ', async ({ page }) => {
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const path of questionLists) {
+      await page.goto(path);
+      const size = await page.locator('.q').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+      expect(size, `${path} ${width}`).toBeGreaterThanOrEqual(24);
+    }
+    await page.goto(pages.us);
+    const gameName = await page.locator('.party-index strong').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const prompt = await page.locator('.party-prompts .q').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(gameName, `party-games ${width}`).toBeGreaterThanOrEqual(26);
+    expect(prompt, `party-games prompt ${width}`).toBeGreaterThanOrEqual(24);
+    await page.goto(pages.discord);
+    const discordName = await page.locator('.discord-game h2').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const discordPrompt = await page.locator('.discord-prompts li').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    expect(discordName, `discord ${width}`).toBeGreaterThanOrEqual(30);
+    expect(discordPrompt, `discord prompt ${width}`).toBeGreaterThanOrEqual(24);
+  }
+  await page.goto(pages.couples);
+  const promoHeading = await page.locator('.list-product h2').evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+  const button = page.locator('.list-product .reading-button');
+  expect(promoHeading).toBeGreaterThanOrEqual(28);
+  expect(await button.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(60);
 });
 
 test('一覧ページのヘッダーはVIUK-Lightのマークで、使い方と背景設定を出さない', async ({ page }) => {

@@ -28,22 +28,22 @@
 }
 .party-index img { display: block; width: 100%; height: auto; }
 .party-index a::after { content: ""; height: 20px; background: var(--accent); mask: url("../../shared/icons/arrow-right.svg") center / contain no-repeat; transform: rotate(90deg); }
-.party-index small { display: block; color: var(--accent); font-size: 13px; font-weight: 700; }
-.party-index strong { display: block; font-size: 21px; letter-spacing: -.035em; line-height: 1.45; }
-.party-index span span { display: block; font-size: 14px; line-height: 1.65; }
+.party-index small { display: block; color: var(--accent); font-size: 14px; font-weight: 700; }
+.party-index strong { display: block; font-size: clamp(26px, 3.2vw, 32px); letter-spacing: -.035em; line-height: 1.4; }
+.party-index span span { display: block; font-size: 16px; line-height: 1.65; }
 
 .party-game { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 2px solid var(--accent); }
 .party-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
-.party-game h2 { font-size: clamp(27px, 4vw, 36px); }
-.party-game .rule { margin-top: 10px; font-size: 17px; font-weight: 700; word-break: auto-phrase; }
+.party-game h2 { font-size: clamp(30px, 4.2vw, 40px); }
+.party-game .rule { margin-top: 10px; font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; word-break: auto-phrase; }
 .party-steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .party-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
 .party-steps li::before { content: counter(step); color: var(--accent); font-weight: 700; }
 .party-example { margin-top: 18px !important; padding-top: 14px; border-top: 1px solid var(--line); color: var(--muted); font-size: 15px; }
 .party-prompts { margin: 22px 0 0; padding: 0; list-style: none; }
 .party-prompts li { padding: 12px 0; border-top: 1px solid var(--line); }
-.party-prompts .q { display: block; font-size: 17px; font-weight: 700; line-height: 1.65; }
-.party-prompts .opts { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; }
+.party-prompts .q { display: block; font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.party-prompts .opts { display: block; margin-top: 6px; color: var(--muted); font-size: 16px; }
 
 .party-more-block { margin-top: clamp(48px, 7vw, 80px); }
 .party-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
@@ -69,6 +69,6 @@
 @media (max-width: 640px) {
   .party-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
   .party-index a { grid-template-columns: 74px minmax(0, 1fr) 18px; gap: 14px; padding: 11px 14px; }
-  .party-index strong { font-size: 19px; }
+  .party-index strong { font-size: 26px; }
   .party-play .reading-button { width: 100%; }
 }

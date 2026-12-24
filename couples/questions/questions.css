@@ -29,8 +29,8 @@
 }
 .couples-list li:first-child a { padding-top: 4px; }
 .couples-list li a::before { content: attr(data-number); color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; }
-.couples-list .q { font-size: 17px; font-weight: 700; line-height: 1.65; }
-.couples-list .follow { grid-column: 2; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.couples-list .q { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.couples-list .follow { grid-column: 2; margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.7; }
 .couples-list .aside { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.85; }
 @media (hover: hover) { .couples-list li a:hover .q { color: var(--accent); } }
 

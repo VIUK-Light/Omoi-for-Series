@@ -35,8 +35,8 @@
   border-bottom: 1px solid var(--line);
 }
 .self-list .num { color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; padding-top: 4px; }
-.self-list .q { font-size: 17px; line-height: 1.85; }
-.self-list .follow { grid-column: 2; color: var(--muted); font-size: 14px; line-height: 1.75; }
+.self-list .q { font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
+.self-list .follow { grid-column: 2; margin-top: 6px; color: var(--muted); font-size: 16px; line-height: 1.75; }
 .self-list .aside { margin-top: 14px; color: var(--muted); font-size: 15px; }
 
 .self-care-note { margin-top: clamp(56px, 8vw, 88px); }

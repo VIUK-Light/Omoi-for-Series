@@ -16,14 +16,14 @@
 
 .discord-game { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 2px solid var(--accent); }
 .discord-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
-.discord-game h2 { font-size: clamp(24px, 3.4vw, 32px); }
-.discord-game .rule { margin-top: 10px; font-size: 17px; font-weight: 700; }
+.discord-game h2 { font-size: clamp(30px, 4.2vw, 40px); }
+.discord-game .rule { margin-top: 10px; font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; }
 .discord-steps { margin: 20px 0 0; padding: 0; list-style: none; counter-reset: step; }
 .discord-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
 .discord-steps li::before { content: counter(step); color: var(--accent); font-weight: 700; }
 .discord-note { margin-top: 16px !important; color: var(--muted); font-size: 15px; }
 .discord-prompts { margin: 18px 0 0; padding: 0; list-style: none; }
-.discord-prompts li { padding: 12px 0; border-top: 1px solid var(--line); font-size: 17px; font-weight: 700; line-height: 1.65; }
+.discord-prompts li { padding: 14px 0; border-top: 1px solid var(--line); font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
 
 .discord-more-block { margin-top: clamp(48px, 7vw, 80px); }
 .discord-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
