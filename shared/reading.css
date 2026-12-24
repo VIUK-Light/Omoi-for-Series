@@ -13,7 +13,9 @@
   --radius: 16px;
   --radius-inner: 12px;
   --gutter: 32px;
-  --font-sans: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  /* どの端末でも、字の欠けや句読点の詰まりがない標準のゴシックで読めるようにする。 */
+  --font-sans: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", "Noto Sans CJK JP", "Yu Gothic", Meiryo, sans-serif;
+  font-family: var(--font-sans);
   color: var(--ink);
   line-height: 1.8;
   overflow-wrap: anywhere;
@@ -44,8 +46,6 @@
 
 /* ---- 土台 ---- */
 .reading .site-shell { max-width: min(1104px, 100%); padding: 18px var(--gutter) 28px; }
-/* wordmark.cssはPC幅でヘッダーを製品トップの幅へ寄せる。一覧では本文の左端にそろえる。 */
-.reading .site-shell > .site-header { margin-inline: 0; }
 .reading main { flex: 1; }
 .reading :is(h1, h2, h3, p, ol, ul, dl, dd, figure) { margin: 0; }
 .reading :is(ol, ul) { padding: 0; list-style: none; }
@@ -200,6 +200,7 @@
 .reading-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
 .reading-game h2 { font-size: clamp(28px, 3.4vw, 36px); }
 .reading-game .rule { margin-top: 6px; font-size: 18px; font-weight: 700; line-height: 1.6; }
+.reading-game .rule span { white-space: nowrap; }
 .reading-game .reading-steps { margin-top: 16px; }
 .reading-aside { margin-top: 14px !important; color: var(--muted); font-size: 15px; }
 .reading-game .reading-prompts { grid-column: 2; grid-row: 1 / -1; align-self: start; border-radius: var(--radius-inner); background: var(--hover); }
