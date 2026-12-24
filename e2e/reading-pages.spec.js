@@ -189,6 +189,7 @@ test('Party gamesとDiscord: H1の直後に3つのゲームがあり、人数な
   expect(await follows(page.locator('.party-game').last(), '.party-facts')).toBe(true);
   expect(await follows(page.locator('.party-facts'), '.party-play')).toBe(true);
   await expect(page.locator('.party-play')).toContainText('無償');
+  await expect(page.locator('.party-lead')).not.toContainText('遊び方から読めます');
   await expect(page.locator('.party-top .party-facts, .party-top .party-lead')).toHaveCount(0);
 
   await page.goto(pages.discord);
@@ -200,6 +201,7 @@ test('Party gamesとDiscord: H1の直後に3つのゲームがあり、人数な
   expect(await follows(page.locator('.discord-game').last(), '.discord-facts')).toBe(true);
   expect(await follows(page.locator('.discord-facts'), '.discord-play')).toBe(true);
   await expect(page.locator('.discord-play')).toContainText('無償');
+  await expect(page.locator('.discord-lead')).not.toContainText('まずは3つの遊び方から読めます');
   await expect(page.locator('.discord-top .discord-facts, .discord-top .discord-lead')).toHaveCount(0);
 });
 
@@ -257,6 +259,10 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
     expect(await promo.locator('img').first().evaluate(img => img.closest('main') && Boolean(img.closest('.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play')))).toBe(true);
     if (path === pages.family || path === pages.friends) {
       await expect(promo.locator('img')).toHaveAttribute('src', /predict-answer-light\.webp/);
+    }
+    if (path === pages.quiz) {
+      await expect(promo).toContainText('Live限定');
+      await expect(promo).toContainText('それぞれのスマホ');
     }
     if (path === pages['self-care'] || path === pages.adults) {
       await expect(promo.locator('img')).toHaveAttribute('src', /screens\/modes\.png/);
