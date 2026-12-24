@@ -25,7 +25,7 @@
 .couples-art { display: block; width: 100%; object-fit: contain; pointer-events: none; filter: grayscale(1); }
 .couples-heading .couples-art { height: clamp(62px, 10svh, 88px); margin: 0 auto 16px; }
 .couples-games h1 {
-  margin-block: clamp(18px, 13svh - 49px, 66px) clamp(12px, 3.2svh, 32px);
+  margin-block: clamp(18px, 13svh - 65px, 66px) clamp(12px, 3.2svh, 32px);
   font-size: clamp(22px, 6.8vw, 28px);
 }
 .couples-list { display: grid; }
@@ -350,7 +350,7 @@
   .couples-setup:has(.couples-topic-filter) .couples-link,
   .couples-waiting .couples-topic-filter + .couples-link { margin-top: 6px; }
   .couples-games h1 { margin-block: 10px 14px; }
-  .couples-games .couples-row { min-height: 72px; padding-block: 6px; }
+  .couples-games .couples-row { min-height: 66px; padding-block: 6px; }
   .couples-games .couples-row .couples-art { height: 50px; }
   .couples-games .couples-list { gap: 14px; }
 }

@@ -22,6 +22,7 @@ for (const colorScheme of ['light', 'dark']) {
       for (const [width, height] of [[320, 568], [390, 844], [568, 320], [1280, 800]]) {
         await page.setViewportSize({ width, height });
         await expect(button).toBeInViewport({ ratio: 1 });
+        if (width >= 960) expect(await modal.boundingBox()).toMatchObject({ width: 600, height: 500 });
         expect((await image.boundingBox()).width).toBeLessThanOrEqual(88);
         expect(await modal.locator('.welcome-body').evaluate(el =>
           el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight)).toBe(true);

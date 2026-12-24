@@ -3,10 +3,11 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
 
 (() => {
   const dialog = document.getElementById('welcome');
-  const help = document.getElementById('openGuide');
   if (!dialog.showModal) return; // The regular howto.html link still works.
 
   const key = 'omoi-for-series:welcome-seen';
+  if (hasSeenGuide(key)) return;
+
   function finishGuide() {
     rememberGuide(key);
     dialog.close();
@@ -58,21 +59,14 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
     if (dialog.open) title.focus({ preventScroll: true });
   }
 
-  function openGuide() {
-    showIntro(false);
-    dialog.showModal();
-  }
-
   next.addEventListener('click', () => {
     if (intro.hidden) showIntro(true);
     else finishGuide();
   });
 
-  help.hidden = false;
-  help.setAttribute('aria-haspopup', 'dialog');
-  help.addEventListener('click', openGuide);
   // Browsers without closedby support still send cancel on Escape.
   dialog.addEventListener('cancel', event => event.preventDefault());
 
-  if (!hasSeenGuide(key)) openGuide();
+  showIntro(false);
+  dialog.showModal();
 })();

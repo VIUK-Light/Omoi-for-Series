@@ -25,6 +25,11 @@ test('each series entry has a direct way back to the series selection', async ({
     await expect(page.locator('#welcome')).toHaveCount(0);
     const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
     await expect(back).toHaveAttribute('href', '../');
+    const gap = await page.locator('.series-return').evaluate(footer => {
+      const [back, terms] = footer.querySelectorAll('a');
+      return terms.getBoundingClientRect().top - back.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeGreaterThanOrEqual(0);
     await back.click();
     if (series === 'couples') await finishHomeGuide(page);
     await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
@@ -172,7 +177,7 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await expect(dialog).toBeHidden();
 });
 
-test('the guide restarts on reopen and only opens automatically once', async ({ page }) => {
+test('the guide opens once and the footer has no replay button', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 320 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -185,12 +190,10 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await expect(dialog.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
   await expect(dialog.locator('dl div').first()).toHaveCSS('animation-name', 'none');
   await dialog.getByRole('button', { name: 'つかってみる' }).click();
-  const help = page.getByRole('button', { name: '初回案内', exact: true });
   await page.reload();
   await expect(dialog).toBeHidden();
-  await help.click();
-  await expect(dialog.locator('#welcome-usage')).toBeVisible();
-  await expect(next).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('footer button')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: '使い方' })).toBeVisible();
 });
 
 test('the guide stays centered with a readable Couples card and one action in both themes', async ({ page }) => {
@@ -254,11 +257,9 @@ test('only つかってみる dismisses the guide, even with localStorage blocke
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(dialog).toBeHidden();
-  await page.getByRole('button', { name: '初回案内', exact: true }).click();
-  await expect(dialog).toHaveCSS('transform', 'none');
 });
 
-test('the guide links to each series and the wordmark stays aligned across pages', async ({ page }) => {
+test('the guide links to each series and the wordmark follows the desktop hub grid and mobile series gutters', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://**/*', route => route.abort());
   await page.goto('/');
@@ -279,8 +280,15 @@ test('the guide links to each series and the wordmark stays aligned across pages
       await expect(logo).toBeVisible();
       await page.evaluate(() => document.fonts.ready);
       const { x, y } = await page.locator('header > :first-child').first().boundingBox();
-      origin ??= { x, y };
-      expect({ x, y }, path).toEqual(origin);
+      if (path === '/' && width >= 960) {
+        const header = await page.locator('.sheet > header').boundingBox();
+        const main = await page.locator('#series').boundingBox();
+        expect(x).toBe(main.x);
+        expect(header.width).toBe(main.width);
+      } else {
+        origin ??= { x, y };
+        expect({ x, y }, path).toEqual(origin);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(await logo.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.parentElement).color)).toBe(true);
     }

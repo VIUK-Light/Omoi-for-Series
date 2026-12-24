@@ -6,26 +6,26 @@
 }
 
 :root {
-  --heart: #b73750;
+  --heart: #b95f36;
   --chats: #2947ef;
-  --moon: #8056b0;
-  --plant: #177a62;
+  --moon: #795b79;
+  --plant: #b75d47;
   --brand-ink: #121215;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --heart: #ff9aa7;
-    --chats: #a7bdff;
-    --moon: #c7a7ef;
-    --plant: #79d3b7;
+    --heart: #ffb58a;
+    --chats: #a9bdff;
+    --moon: #dab4df;
+    --plant: #ffad9a;
     --brand-ink: #f6f6f7;
   }
 }
 :root[data-theme="dark"] {
-  --heart: #ff9aa7;
-  --chats: #a7bdff;
-  --moon: #c7a7ef;
-  --plant: #79d3b7;
+  --heart: #ffb58a;
+  --chats: #a9bdff;
+  --moon: #dab4df;
+  --plant: #ffad9a;
   --brand-ink: #f6f6f7;
 }
 [data-audience="couples"] { --brand-color: var(--heart); }
@@ -43,10 +43,9 @@ body header :is(.wordmark, .us-brand) {
 body header .brand-prefix { color: inherit; }
 body header .brand-target { color: var(--brand-color, var(--chats)); }
 
-/* Match the 760px series shell independently of the wider home grid. */
-.sheet > header {
-  width: min(696px, 100% - 64px);
-  padding-top: 28px;
+/* On narrow screens the hub shares the series gutters. */
+@media (max-width: 959px) {
+  .sheet > header { width: min(696px, 100% - 64px); padding-top: 28px; }
 }
 .site-shell > .site-header, .us-shell > .us-header { min-height: 44px; }
 @media (max-width: 640px) {
@@ -59,6 +58,6 @@ body header .brand-target { color: var(--brand-color, var(--chats)); }
   .sheet > header { width: calc(100% - 36px); }
   .us-shell:has(.us-prose) { padding-inline: 18px; }
 }
-@media (max-height: 520px) {
+@media (max-width: 959px) and (max-height: 520px) {
   .sheet > header { padding-top: 6px; }
 }
