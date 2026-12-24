@@ -68,13 +68,13 @@ const unescape = text => text.replaceAll('&lt;', '<').replaceAll('&gt;', '>')
   .replaceAll('&quot;', '"').replaceAll('&#x27;', "'").replaceAll('&amp;', '&');
 const plain = text => unescape(String(text ?? '')).replaceAll('\n', '').trim();
 
-function inner(html, className) {
-  const match = html.match(new RegExp(`<(span|p) class="${className}">([\\s\\S]*?)</\\1>`));
+export function inner(html, className) {
+  const match = html.match(new RegExp(`<(span|p) class="${className}"[^>]*>([\\s\\S]*?)</\\1>`));
   return match ? match[2] : null;
 }
 
-function replaceInner(html, className, text) {
-  const slot = new RegExp(`(<(span|p) class="${className}">)[\\s\\S]*?(</\\2>)`);
+export function replaceInner(html, className, text) {
+  const slot = new RegExp(`(<(span|p) class="${className}"[^>]*>)[\\s\\S]*?(</\\2>)`);
   if (!slot.test(html)) return html;
   return html.replace(slot, (_, open, _tag, close) => open + text + close);
 }
@@ -218,7 +218,8 @@ for (const page of pages) {
     } else if (page.follow) {
       const more = page.follow(q);
       assert(more, '続きの質問を確認してください: ' + id);
-      if (followHtml != null) next = replaceInner(next, 'follow', escape(plain(more)));
+      assert(followHtml != null, `${page.path}: ${id} の続きの質問を同期できません`);
+      next = replaceInner(next, 'follow', escape(plain(more)));
     }
     if (page.quiz) {
       const hintsBlock = item.match(/<ul class="hints">([\s\S]*)/);

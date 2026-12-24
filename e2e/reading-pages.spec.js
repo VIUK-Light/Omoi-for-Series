@@ -312,6 +312,23 @@ test('一覧の問いとゲーム名は大きく、最後の案内は目立つ',
   }
 });
 
+test('狭い画面でも質問リンクの余白は二重にならない', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const path of [pages.couples, pages['long-distance'], pages.topics]) {
+    await page.goto(path);
+    const row = page.locator('.reading-list li:has(> a)').first();
+    const link = row.locator('a');
+    const [rowBox, linkBox, padding] = await Promise.all([
+      row.boundingBox(),
+      link.boundingBox(),
+      row.evaluate(el => getComputedStyle(el).paddingTop),
+    ]);
+    expect(padding, path).toBe('0px');
+    expect(linkBox.x, path).toBeCloseTo(rowBox.x, 0);
+    expect(linkBox.width, path).toBeCloseTo(rowBox.width, 0);
+  }
+});
+
 test('狭い画面では最後の案内の画面写しを縦に並べる', async ({ page }) => {
   const twoScreens = [pages.couples, pages.quiz, pages['long-distance'], pages.topics];
   for (const width of [320, 390, 430]) {
