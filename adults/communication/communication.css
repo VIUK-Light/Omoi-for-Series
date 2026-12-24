@@ -4,6 +4,13 @@
   .reading[data-audience="adults"] { --accent: #dab4df; }
 }
 .reading .site-shell { max-width: min(704px, 100%); }
+.reading .site-header { justify-content: flex-start; }
+.publisher-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.publisher-mark img { display: block; width: 36px; height: 36px; }
 .adults-top,
 .adults-list,
 .adults-product,
