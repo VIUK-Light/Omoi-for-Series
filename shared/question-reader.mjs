@@ -132,7 +132,8 @@ document.addEventListener('click', event => {
   if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
   if (openFromList(link.hash, true)) {
     event.preventDefault();
-    history.replaceState(null, '', link.hash);
+    // ひとりで考えるページでは、選んだ問いをURLや履歴に残さない。
+    if (!quiet) history.replaceState(null, '', link.hash);
   }
 });
 addEventListener('hashchange', () => openFromList(location.hash, false));
