@@ -145,6 +145,33 @@ function checkGamePrompts(page, html) {
   }
 }
 
+// 一覧の構造化データは、書き出したあとの本文から作る。本文と別に質問を持たない。
+function withItemList(page, html) {
+  const url = html.match(/<link rel="canonical" href="([^"]+)"/)[1];
+  const entries = page.prompts
+    ? [...html.matchAll(/<h2 id="(\w+)-title">([^<]+)<\/h2>\s*<p class="rule">/g)].map(([, id, name]) => ({ id, name }))
+    : listedItems(html).map(item => ({ id: item.match(/<li id="([^"]+)"/)[1], name: plain(listedPrompt(item)) }));
+  assert.equal(entries.length, page.prompts ? 3 : 20, `${page.path}: 構造化データの件数を確認してください`);
+  const slot = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
+  const data = JSON.parse(html.match(slot)[2]);
+  const list = {
+    '@type': 'ItemList',
+    '@id': `${url}#list`,
+    name: plain(html.match(/<h1>([^<]+)/)[1]),
+    numberOfItems: entries.length,
+    itemListElement: entries.map(({ id, name }, i) => ({ '@type': 'ListItem', position: i + 1, name, url: `${url}#${id}` })),
+  };
+  data['@graph'] = [...data['@graph'].filter(node => node['@type'] !== 'ItemList'), list];
+  data['@graph'].find(node => node['@type'] === 'WebPage').mainEntity = { '@id': list['@id'] };
+  const json = JSON.stringify(data).replaceAll('<', '\\u003c');
+  return html.replace(slot, (_, open, _old, close) => open + json + close);
+}
+
+function save(page, file, html, updated) {
+  if (write) writeFileSync(file, updated);
+  else assert.equal(updated, html, page.path + ' の質問を --write で更新してください');
+}
+
 let checked = 0;
 const missing = [];
 for (const page of pages) {
@@ -158,6 +185,7 @@ for (const page of pages) {
   const html = read(page.path);
   if (page.prompts) {
     checkGamePrompts(page, html);
+    save(page, file, html, withItemList(page, html));
     console.log(page.path, 'layout');
     checked += 1;
     continue;
@@ -204,8 +232,7 @@ for (const page of pages) {
 
   assert.equal(seen.length, 20, page.path);
 
-  if (write) writeFileSync(file, updated);
-  else assert.equal(updated, html, page.path + ' の質問を --write で更新してください');
+  save(page, file, html, withItemList(page, updated));
   console.log(page.path, seen.length || 'ok');
   checked += 1;
 }
