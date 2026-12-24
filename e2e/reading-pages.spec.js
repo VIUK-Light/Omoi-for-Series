@@ -102,18 +102,13 @@ test('Party games: お試しは本編と同じ採点で何度でも遊べる', a
   }
 });
 
-test('Party games: 選んだゲームの準備から始まる', async ({ page }) => {
-  await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen:us', '1'));
-  for (const [key, title] of [['solo', 'ひとりじめ'], ['split', 'ぴったり半分'], ['predict', 'なんて答える？']]) {
+test('Party games: 開始ボタンから本編のUsへ進める', async ({ page }) => {
+  for (const key of ['solo', 'split', 'predict']) {
     await page.goto(pages.us);
     await page.locator(`#${key} .party-start`).click();
-    await page.locator('[data-action="choose-offline"]').click();
-    await expect(page.getByRole('heading', { level: 1 })).toContainText(title);
+    await expect(page).toHaveURL(/\/us\/$/);
+    await expect(page.locator('[data-action="choose-offline"]')).toBeVisible();
   }
-  // 知らない値では、通常どおりゲームの一覧を出す。
-  await page.goto('/us/?game=toString');
-  await page.locator('[data-action="choose-offline"]').click();
-  await expect(page.locator('[data-action="choose-game"]')).toHaveCount(3);
 });
 
 for (const colorScheme of ['light', 'dark']) {
@@ -134,3 +129,8 @@ for (const colorScheme of ['light', 'dark']) {
     expect(errors).toEqual([]);
   });
 }
+
+test('シリーズのトップには特集へのリンクを並べない', async ({ page }) => {
+  await page.goto('/');
+  for (const path of Object.values(pages)) await expect(page.locator(`a[href="${path}"]`)).toHaveCount(0);
+});
