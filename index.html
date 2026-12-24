@@ -35,16 +35,25 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=terms-1">
+  <link rel="stylesheet" href="shared/home.css?v=hub-6">
+  <link rel="stylesheet" href="shared/wordmark.css?v=4">
+  <link rel="stylesheet" href="shared/welcome.css?v=1">
 </head>
 <body id="top">
   <div class="sheet">
     <header>
-      <h1>Omoi for Series</h1>
+      <h1>Omoi for <span class="brand-target">Series</span></h1>
       <a href="howto.html">使い方</a>
       <button type="button" id="modeSwitch" hidden></button>
     </header>
     <main id="series">
+      <div class="hub-intro">
+        <div class="hub-art" aria-hidden="true">
+          <svg class="hub-voice" viewBox="24 36 111 96"><use href="#art-voice"/></svg>
+          <svg class="hub-reply" viewBox="101 15 82 73"><use href="#art-reply"/></svg>
+        </div>
+        <h2>今日、何話す？</h2>
+      </div>
       <nav class="hub-links" aria-label="シリーズ一覧">
         <a href="couples/" class="couples">
           <span class="series-icon" aria-hidden="true"></span>
@@ -52,11 +61,11 @@
         </a>
         <a href="us/" class="us">
           <span class="series-icon" aria-hidden="true"></span>
-          <span><strong>Us</strong>2〜6人で遊ぶ会話ゲーム</span>
+          <span><strong>Us</strong>2〜6人で質問に答えて遊ぶ</span>
         </a>
         <a href="adults/" class="adults">
           <span class="series-icon" aria-hidden="true"></span>
-          <span><strong>Adults</strong>性や身体について話す · 大人向け</span>
+          <span><strong>Adults</strong>性やからだの話（大人向け）</span>
         </a>
         <a href="self-care/" class="self-care">
           <span class="series-icon" aria-hidden="true"></span>
@@ -66,6 +75,61 @@
     </main>
     <footer><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </div>
+  <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
+    <div class="welcome-body">
+      <div class="welcome-scene">
+        <div id="welcome-preview" role="img"></div>
+        <!-- The two speech bubbles from Us meet above the v3 introduction. -->
+        <svg class="welcome-voice" aria-hidden="true" viewBox="24 36 111 96">
+          <g id="art-voice">
+            <path fill="#8063e5" d="M80 36c34 0 55 17 55 42s-26 43-61 40l-26 13q-5 2-4-3l5-16Q24 101 24 78c0-24 22-42 56-42Z"/>
+            <g fill="#fffdf4">
+              <ellipse cx="87" cy="75" rx="11" ry="15"/>
+              <ellipse cx="109" cy="75" rx="11" ry="15"/>
+            </g>
+            <g class="welcome-pupils" fill="#21202b">
+              <ellipse cx="91" cy="75" rx="5.6" ry="8"/>
+              <ellipse cx="113" cy="75" rx="5.6" ry="8"/>
+            </g>
+          </g>
+        </svg>
+        <svg class="welcome-reply" aria-hidden="true" viewBox="101 15 82 73">
+          <g id="art-reply">
+            <path fill="#ff8468" d="M142 15c25 0 41 13 41 31q0 15-17 25l6 14q1 4-4 2l-22-11c-26 2-45-11-45-30 0-17 15-31 41-31Z"/>
+            <g fill="#fff">
+              <circle cx="125" cy="46" r="4"/><circle cx="138" cy="46" r="4"/><circle cx="151" cy="46" r="4"/>
+            </g>
+          </g>
+        </svg>
+      </div>
+      <div class="welcome-top">
+        <h2 id="welcome-title" tabindex="-1" autofocus>Omoi for Seriesへようこそ</h2>
+      </div>
+      <section id="welcome-usage">
+        <p>会話のきっかけをつくる無償の質問カードです。<br>1枚引いて、交代で答えてみましょう。</p>
+      </section>
+      <section id="welcome-v3" hidden>
+        <dl>
+          <div>
+            <dt>Us</dt>
+            <dd>2〜6人で質問に答えて遊べます。</dd>
+          </div>
+          <div>
+            <dt>ふたりクイズ</dt>
+            <dd>恋人の答えを3択で予想します。</dd>
+          </div>
+          <div>
+            <dt>Omoi Live</dt>
+            <dd>招待リンクで、離れた相手とも遊べます。</dd>
+          </div>
+        </dl>
+      </section>
+    </div>
+    <div class="welcome-actions">
+      <button id="welcome-continue" type="button">次へ</button>
+    </div>
+  </dialog>
+  <script type="module" src="shared/welcome.js?v=9"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {

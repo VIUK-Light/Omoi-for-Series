@@ -25,7 +25,7 @@
 .couples-art { display: block; width: 100%; object-fit: contain; pointer-events: none; filter: grayscale(1); }
 .couples-heading .couples-art { height: clamp(62px, 10svh, 88px); margin: 0 auto 16px; }
 .couples-games h1 {
-  margin-block: clamp(18px, 13svh - 49px, 66px) clamp(12px, 3.2svh, 32px);
+  margin-block: clamp(18px, 13svh - 65px, 66px) clamp(12px, 3.2svh, 32px);
   font-size: clamp(22px, 6.8vw, 28px);
 }
 .couples-list { display: grid; }
@@ -273,10 +273,9 @@
 
 @media (max-width: 639px) {
   .couples-menu {
-    max-width: 488px;
-    padding: clamp(8px, 2.4svh, 22px) clamp(16px, 5.1vw, 24px) max(20px, 4svh, env(safe-area-inset-bottom));
+    padding-bottom: max(20px, 4svh, env(safe-area-inset-bottom));
   }
-  .couples-menu .wordmark { font-size: 17px; }
+  .couples-menu main { width: min(100%, 440px); margin-inline: auto; }
   .couples-setup:has(.couples-players) { padding-top: 2svh; }
   .couples-setup .primary-button { min-height: 44px; padding-block: 10px; }
 }
@@ -351,7 +350,7 @@
   .couples-setup:has(.couples-topic-filter) .couples-link,
   .couples-waiting .couples-topic-filter + .couples-link { margin-top: 6px; }
   .couples-games h1 { margin-block: 10px 14px; }
-  .couples-games .couples-row { min-height: 72px; padding-block: 6px; }
+  .couples-games .couples-row { min-height: 66px; padding-block: 6px; }
   .couples-games .couples-row .couples-art { height: 50px; }
   .couples-games .couples-list { gap: 14px; }
 }

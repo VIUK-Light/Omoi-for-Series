@@ -1,3 +1,4 @@
+import { showChoiceGuide } from '../shared/choice-guide.mjs';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
@@ -198,7 +199,7 @@ export function createUsOnlineController({
 
     if (liveAction === 'create') {
       shell(`${art}<h1 class="us-page-title" tabindex="-1">部屋を作る</h1>
-        <p class="us-intro">あなたがホストになります。部屋を作ったら、みんなで遊ぶゲームを選びましょう。</p>
+        <p class="us-intro">あなたがホストになります。部屋を作ったら、遊び方を選びましょう。</p>
         <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
@@ -244,8 +245,8 @@ export function createUsOnlineController({
   function roomLobby(v) {
     const players = v.players.map(player => `<li><span class="us-option-text">${escape(player.name)}</span>${player.host ? tag('ホスト', 'host') : ''}${player.id === v.you.id ? tag('あなた', 'you') : ''}${player.online ? '' : tag('未接続', 'offline')}</li>`).join('');
     const selection = v.you.host
-      ? `<fieldset class="us-fieldset"><legend>ゲームを選ぶ</legend>${gameMenu({ selected: v.category })}</fieldset>${gameSetup(v)}`
-      : `<p class="us-instruction">${v.category ? 'ホストが始めるまで待ってね。' : 'ホストがゲームを選んでいます。'}</p>`;
+      ? `<fieldset class="us-fieldset"><legend>遊び方を選ぶ</legend>${gameMenu({ selected: v.category })}</fieldset>${gameSetup(v)}`
+      : `<p class="us-instruction">${v.category ? 'ホストが始めるまで待ってね。' : 'ホストが遊び方を選んでいます。'}</p>`;
     shell(`<div class="us-game-heading online-lobby">
         ${v.category ? gameArt(v.category) : ''}
         <h1 class="us-hero-title" tabindex="-1" aria-live="polite">${games[v.category]?.title ?? 'ルームコード'}</h1>
@@ -699,7 +700,10 @@ export function createUsOnlineController({
         app.querySelector('[data-action="recover-room"]')?.focus();
         break;
       case 'choose-game':
-        if (view?.screen === 'lobby' && view.you.host) send({ type: 'select-game', category: button.dataset.category });
+        if (view?.screen === 'lobby' && view.you.host) {
+          send({ type: 'select-game', category: button.dataset.category });
+          showChoiceGuide(button.dataset.category);
+        }
         break;
       case 'lobby':
         send({ type: 'lobby' });

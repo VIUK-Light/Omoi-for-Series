@@ -1,0 +1,33 @@
+#us-main.guide { width: 100%; padding-block: 28px 12px; }
+.guide-series {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+  margin-top: 24px;
+}
+.guide-series section {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px 8px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--brand-ink) 4%, transparent);
+}
+.guide-series h2 { margin: 0; font-size: 21px; color: var(--brand-color); }
+.guide-series p { margin: 6px 0 10px; line-height: 1.75; }
+.guide-series section > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  border-top: 1px solid var(--us-line);
+}
+.guide-series a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: inherit;
+}
+.guide-series a:first-child { font-weight: 700; color: var(--brand-color); }
+.guide details { border-top: 1px solid var(--us-line); }
+.guide summary { padding-block: 12px; cursor: pointer; font-weight: 700; }
+.guide details p { margin-top: 0; }

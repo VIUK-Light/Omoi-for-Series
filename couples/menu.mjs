@@ -52,7 +52,7 @@ export function gameMenu(current) {
     </button>`;
   }
   return couplesPage("games", `
-    <h1 id="game-prompt" tabindex="-1">${current ? "ゲームを変更" : "ゲームを選ぶ"}</h1>
+    <h1 id="game-prompt" tabindex="-1">${current ? "選び直す" : "今日はどれにする？"}</h1>
     <div class="couples-list" role="group" aria-labelledby="game-prompt">
       <div role="group" aria-labelledby="talk-prompt">
         <h2 id="talk-prompt">質問や相談に答える</h2>

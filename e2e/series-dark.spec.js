@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { finishHomeGuide } = require('./home-guide');
 
 const pageDark = 'rgb(11, 13, 16)';
 const surface = 'rgb(32, 35, 39)';
@@ -12,6 +13,7 @@ test.beforeEach(async ({ page }) => {
 
 test('hub, guides and retired Family/Friends links follow the device theme', async ({ page }) => {
   await page.goto('/');
+  await finishHomeGuide(page);
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('.sheet')).toHaveCSS('background-color', pageDark);
   await expect(page.locator('.hub-links a').first()).toHaveCSS('color', muted);
@@ -44,6 +46,7 @@ for (const series of ['couples', 'adults', 'self-care']) {
       await expect(game).toHaveCSS('color', ink);
       await expect(game.locator('img')).toHaveCSS('mix-blend-mode', 'screen');
       await game.press('Enter');
+      await page.locator('.choice-guide button').press('Enter');
       await page.keyboard.press('Tab');
       const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
       await expect(filter).toBeFocused();
@@ -115,6 +118,7 @@ test('Couples, Adults and Us Live invitation forms keep text and keyboard focus 
 
 test('the single theme button follows the device until a preference is saved', async ({ page }) => {
   await page.goto('/');
+  await finishHomeGuide(page);
   const mode = page.getByRole('button');
   await expect(mode).toHaveAccessibleName('ライトモードに切り替え');
   await page.emulateMedia({ colorScheme: 'light' });
