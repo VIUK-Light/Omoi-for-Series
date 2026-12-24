@@ -14,7 +14,7 @@
 .party-facts dt { color: var(--muted); }
 .party-facts dd { margin: 0; font-weight: 700; }
 
-.party-index { display: grid; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.party-index { display: grid; gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
 .party-index a {
   display: grid;
   grid-template-columns: 96px minmax(0, 1fr) 20px;
@@ -45,6 +45,8 @@
 .party-prompts .q { display: block; font-size: clamp(24px, 3.2vw, 32px); font-weight: 700; line-height: 1.55; }
 .party-prompts .opts { display: block; margin-top: 6px; color: var(--muted); font-size: 16px; }
 
+.party-about { margin-top: clamp(48px, 7vw, 80px); }
+.party-about .party-lead { margin-top: 0 !important; }
 .party-more-block { margin-top: clamp(48px, 7vw, 80px); }
 .party-more-block h2 { font-size: 15px; letter-spacing: 0; color: var(--muted); }
 .party-more-block ul { display: grid; margin: 6px 0 0; padding: 0; list-style: none; }

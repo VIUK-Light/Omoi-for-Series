@@ -131,12 +131,31 @@ html:not(.js) [data-js] { display: none !important; }
   font-size: 17px;
   line-height: 1.8;
 }
-.reading .promo-free {
-  margin-top: 16px !important;
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) > p.promo-free {
+  margin-top: 16px;
   color: var(--ink);
   font-size: clamp(18px, 2.2vw, 22px);
   font-weight: 700;
   line-height: 1.5;
+}
+.reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) > p.promo-detail {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.reading .promo-detail a { color: var(--muted); }
+.reading .promo-screens {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+.reading .promo-screens:has(> :only-child) {
+  grid-template-columns: minmax(0, 320px);
+}
+.reading .promo-screens .reading-screen img {
+  max-height: 460px;
+  object-fit: cover;
+  object-position: top;
 }
 .reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) .reading-button {
   width: min(100%, 380px);
@@ -147,7 +166,7 @@ html:not(.js) [data-js] { display: none !important; }
   font-size: 18px;
   white-space: nowrap;
 }
-@media (max-width: 360px) {
+@media (max-width: 430px) {
   .reading :is(.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play) .reading-button {
     padding-inline: 14px;
     white-space: normal;
@@ -256,5 +275,10 @@ html:not(.js) [data-js] { display: none !important; }
 @media (max-width: 640px) {
   .reading { --gutter: 22px; }
   .reading .site-shell { padding-top: 20px; }
+  .reading .promo-screens,
+  .reading .promo-screens:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reading .promo-screens .reading-screen { width: min(100%, 320px); }
 }
 @media (max-width: 380px) { .reading { --gutter: 18px; } }
