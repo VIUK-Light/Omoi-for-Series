@@ -200,8 +200,9 @@ test('the guide stays centered with a readable Couples card and one action in bo
     await expect(dialog.locator('.question-card-front')).toHaveCSS('background-color',
       colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(32, 35, 39)');
   }
+  const buttons = new Map();
   for (const label of ['次へ', 'つかってみる']) {
-    for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+    for (const [width, height] of [[320, 568], [390, 844], [640, 320], [1280, 800]]) {
       await page.setViewportSize({ width, height });
       const box = await dialog.boundingBox();
       expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
@@ -214,7 +215,15 @@ test('the guide stays centered with a readable Couples card and one action in bo
       const lines = await dialog.locator('#welcome-title').evaluate(el =>
         Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
       expect(lines).toBe(1);
-      await expect(dialog.getByRole('button', { name: label })).toBeInViewport({ ratio: 1 });
+      const action = dialog.getByRole('button', { name: label });
+      await expect(action).toBeInViewport({ ratio: 1 });
+      if (label === '次へ') {
+        await expect(dialog.locator('#question-card')).toBeInViewport({ ratio: 1 });
+        buttons.set(width, await action.boundingBox());
+      } else {
+        await expect(dialog.locator('#welcome-preview')).toBeHidden();
+        expect(await action.boundingBox()).toEqual(buttons.get(width));
+      }
     }
     await dialog.getByRole('button', { name: label }).click();
   }

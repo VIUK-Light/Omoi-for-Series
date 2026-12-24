@@ -35,7 +35,7 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=welcome-5">
+  <link rel="stylesheet" href="shared/home.css?v=welcome-6">
 </head>
 <body id="top">
   <div class="sheet">
@@ -67,14 +67,33 @@
     <footer><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </div>
   <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
-    <div class="welcome-top">
-      <h2 id="welcome-title" tabindex="-1" autofocus>Omoi for Seriesへようこそ</h2>
-    </div>
     <div class="welcome-body">
-      <section id="welcome-usage">
-        <p>会話のきっかけになる質問カードです。</p>
+      <div class="welcome-scene">
         <div id="welcome-preview" role="img"></div>
-        <p>質問を読んで、交代で答えてみましょう。</p>
+        <!-- The two speech bubbles from Us meet above the v3 introduction. -->
+        <svg class="welcome-voice" aria-hidden="true" viewBox="24 36 111 96">
+          <path fill="#8063e5" d="M80 36c34 0 55 17 55 42s-26 43-61 40l-26 13q-5 2-4-3l5-16Q24 101 24 78c0-24 22-42 56-42Z"/>
+          <g fill="#fffdf4">
+            <ellipse cx="87" cy="75" rx="11" ry="15"/>
+            <ellipse cx="109" cy="75" rx="11" ry="15"/>
+          </g>
+          <g class="welcome-pupils" fill="#21202b">
+            <ellipse cx="91" cy="75" rx="5.6" ry="8"/>
+            <ellipse cx="113" cy="75" rx="5.6" ry="8"/>
+          </g>
+        </svg>
+        <svg class="welcome-reply" aria-hidden="true" viewBox="101 15 82 73">
+          <path fill="#ff8468" d="M142 15c25 0 41 13 41 31q0 15-17 25l6 14q1 4-4 2l-22-11c-26 2-45-11-45-30 0-17 15-31 41-31Z"/>
+          <g fill="#fff">
+            <circle cx="125" cy="46" r="4"/><circle cx="138" cy="46" r="4"/><circle cx="151" cy="46" r="4"/>
+          </g>
+        </svg>
+      </div>
+      <div class="welcome-top">
+        <h2 id="welcome-title" tabindex="-1" autofocus>Omoi for Seriesへようこそ</h2>
+      </div>
+      <section id="welcome-usage">
+        <p>会話のきっかけになる質問カードです。<br>1枚引いて、交代で答えてみましょう。</p>
       </section>
       <section id="welcome-v3" hidden>
         <dl>
@@ -84,11 +103,11 @@
           </div>
           <div>
             <dt>ふたりクイズ</dt>
-            <dd>恋人の本音を3択で当てます。</dd>
+            <dd>恋人の答えを3択で予想します。</dd>
           </div>
           <div>
             <dt>Omoi Live</dt>
-            <dd>招待リンクを送れば、離れていても遊べます。</dd>
+            <dd>招待リンクで、離れた相手とも遊べます。</dd>
           </div>
         </dl>
       </section>
@@ -97,7 +116,7 @@
       <button id="welcome-continue" type="button">次へ</button>
     </div>
   </dialog>
-  <script type="module" src="shared/welcome.js?v=5"></script>
+  <script type="module" src="shared/welcome.js?v=6"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {

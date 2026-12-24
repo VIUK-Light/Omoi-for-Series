@@ -47,7 +47,6 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
       const root = preview.attachShadow({ mode: 'open' });
       root.innerHTML = `
         <link rel="stylesheet" href="shared/styles.css?v=terms-1">
-        <p class="progress" part="progress">質問 1</p>
         <div class="card-stage is-entering" part="stack" inert>${questionCardMarkup(sample)}</div>`;
       card = root.getElementById('question-card');
     }
@@ -63,6 +62,7 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
   function showIntro(active) {
     clearTimeout(flipTimer);
     if (!active) showExample();
+    preview.hidden = active;
     usage.hidden = active;
     intro.hidden = !active;
     title.textContent = active ? 'Omoi for Series v3の新機能' : usageTitle;
