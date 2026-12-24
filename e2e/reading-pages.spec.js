@@ -84,6 +84,29 @@ test('Self-Care: 答えを求めず、Omoi Liveへ誘導しない', async ({ pag
   expect(await stored()).toBe(storedBefore);
 });
 
+test('Self-Care: リンクで開いたあとに問いを変えると、URLの問いを外す', async ({ page }) => {
+  const path = pages['self-care'];
+  await page.goto(path);
+  const linked = page.locator('li[data-id]').nth(3);
+  const id = await linked.getAttribute('data-id');
+  const linkedText = await linked.locator('.q').textContent();
+  await page.goto(`${path}#q-${id}`);
+  await expect(question(page)).toHaveText(linkedText);
+
+  const picked = page.locator('li[data-id]').nth(7);
+  await picked.locator('a').click();
+  await expect(question(page)).toHaveText(await picked.locator('.q').textContent());
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+
+  await page.goto(`${path}#q-${id}`);
+  await expect(question(page)).toHaveText(linkedText);
+  await page.getByRole('button', { name: 'ほかの問いにする' }).click();
+  await expect(question(page)).not.toHaveText(linkedText);
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+  await page.reload();
+  await expect(page).toHaveURL(new RegExp(`${path}$`));
+});
+
 test('Party games: お試しは本編と同じ採点で何度でも遊べる', async ({ page }) => {
   await page.goto(pages.us);
   for (const category of ['solo', 'split']) {
