@@ -148,51 +148,27 @@ footer a { font-size: 12px; }
 html:has(#welcome[open]) { overflow: hidden; }
 #welcome {
   --gutter: clamp(16px, 5.2vw, 28px);
-  --paper: #fff;
-  --ink: #22203b;
-  --muted: #58566d;
-  --pink: #d93d65;
-  --violet: #6851d9;
-  --teal: #008776;
-  --bloom: #ffdfeb;
-  --sky: #dfebff;
-  --card: #fff;
-  --card-back: #fff7fa;
   box-sizing: border-box;
-  width: min(calc(100% - 32px), 440px);
+  width: min(calc(100% - 32px), 400px);
   max-width: none;
   max-height: calc(100vh - 32px);
   max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
   margin: auto;
   padding: 0;
   border: 0;
-  border-radius: 26px;
-  box-shadow: 0 20px 80px #14093240;
-  background:
-    radial-gradient(ellipse 86% 49% at 0 8%, var(--bloom), transparent),
-    radial-gradient(ellipse 92% 50% at 100% 13%, var(--sky), transparent),
-    var(--paper);
+  border-radius: 24px;
+  background: var(--paper);
   color: var(--ink);
+  box-shadow: 0 16px 60px #0002;
 }
-:root[data-theme="dark"] #welcome {
-  --paper: #191925;
-  --ink: #faf8ff;
-  --muted: #c6c5d7;
-  --pink: #ff89a6;
-  --violet: #b8a4ff;
-  --teal: #60decb;
-  --bloom: #48223d;
-  --sky: #223960;
-  --card: #302c48;
-  --card-back: #42283e;
-}
+:root[data-theme="dark"] #welcome { background: #15171a; border: 1px solid var(--line); }
 #welcome[open] { display: flex; flex-direction: column; }
-#welcome::backdrop { background: rgb(15 12 38 / 48%); backdrop-filter: blur(5px); }
-.welcome-top { padding: clamp(20px, 3.6svh, 30px) var(--gutter) 8px; }
+#welcome::backdrop { background: rgb(18 17 15 / 44%); backdrop-filter: blur(4px); }
+.welcome-top { padding: clamp(18px, 3.4svh, 30px) var(--gutter) 8px; }
 .welcome-top h2 {
   outline: none;
   margin: 0;
-  font-size: clamp(19px, 5.95vw, 26px);
+  font-size: clamp(19px, 5.8vw, 24px);
   line-height: 1.35;
   text-align: center;
   letter-spacing: -.035em;
@@ -201,268 +177,72 @@ html:has(#welcome[open]) { overflow: hidden; }
   overflow-y: auto;
   overscroll-behavior: contain;
   padding: 0 var(--gutter);
-  font-size: 15px;
+  font-size: clamp(13px, 3.8vw, 15px);
   line-height: 1.6;
   color: var(--muted);
 }
-.welcome-body p { margin: 0; text-align: center; }
-.welcome-art {
-  height: clamp(140px, 20svh, 174px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  isolation: isolate;
-}
-.welcome-deck {
-  position: relative;
-  width: min(70%, 242px);
-  height: 58%;
-  perspective: 800px;
-}
-.welcome-deck::before, .welcome-deck::after {
-  content: "";
-  position: absolute;
-  inset: 4% 2%;
-  border-radius: 14px;
-  box-shadow: inset 0 0 0 1px #ffffff70, 0 6px 15px #2313451f;
-  transform-origin: center bottom;
-  z-index: -1;
-}
-.welcome-deck::before {
-  background: linear-gradient(135deg, #ff8066, #fc4f85);
-  transform: translateX(-7%) rotate(-10deg);
-}
-.welcome-deck::after {
-  background: linear-gradient(135deg, #9675ff, #4965f1);
-  transform: translateX(7%) rotate(10deg);
-}
-.welcome-card {
-  display: grid;
-  height: 100%;
-  transform-style: preserve-3d;
-}
-.welcome-card div {
-  grid-area: 1 / 1;
-  display: grid;
-  place-content: center;
-  position: relative;
-  backface-visibility: hidden;
-  border-radius: 14px;
-  border: 1px solid #f888a64d;
-  background: var(--card);
-  box-shadow: 0 7px 19px #320a5021, 0 2px 4px #3713370d;
-  text-align: center;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 700;
-}
-.welcome-card div::before, .welcome-card div::after {
-  content: "";
-  position: absolute;
-  width: 17px;
-  height: 17px;
-  mask: url("icons/heart-duotone.svg") center / contain no-repeat;
-  background: var(--pink);
-}
-.welcome-card div::before { top: 8px; left: 9px; }
-.welcome-card div::after { bottom: 8px; right: 9px; transform: rotate(180deg); }
-.welcome-card div + div { transform: rotateY(180deg); background: var(--card-back); }
-.welcome-cast img { width: 32%; max-width: 120px; height: auto; transform-origin: 50% 85%; }
-.welcome-cast img:first-of-type { --tilt: -14deg; }
-.welcome-cast img:nth-of-type(2) { --tilt: 9deg; }
-.welcome-cast img:last-of-type { --tilt: 16deg; }
-.welcome-cast::before {
-  content: "";
-  position: absolute;
-  inset: 69% 3% 18%;
-  background: radial-gradient(ellipse, #7865c32b, transparent 68%) 0 0 / calc(100% / 3) 100%;
-  z-index: -1;
-}
+#welcome-usage { text-align: center; }
+#welcome-usage p { margin: 0; }
 
-/* A small burst of stars and paper confetti around each illustration. */
-.welcome-burst { position: absolute; inset: 0; pointer-events: none; }
-.welcome-burst i {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-}
-.welcome-burst i:nth-child(odd) {
-  width: 16px;
-  height: 19px;
-  clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 35%);
-}
-.welcome-burst i:nth-child(1) { top: 12%; left: 3%; color: #ffb31b; }
-.welcome-burst i:nth-child(2) { top: 9%; left: 30%; color: #33c9bd; }
-.welcome-burst i:nth-child(3) { top: 75%; left: 1%; color: #9781ff; }
-.welcome-burst i:nth-child(4) { top: 84%; left: 36%; color: #ff7c9f; }
-.welcome-burst i:nth-child(5) { top: 2%; right: 23%; color: #ff759d; }
-.welcome-burst i:nth-child(6) { top: 24%; right: 1%; color: #7e70ff; }
-.welcome-burst i:nth-child(7) { top: 68%; right: 2%; color: #ffb419; }
-.welcome-burst i:nth-child(8) { top: 84%; right: 25%; color: #32c7bc; }
-.welcome-cast .welcome-burst i:nth-child(even) { height: 12px; width: 5px; border-radius: 2px; rotate: 32deg; }
-.welcome-cast .welcome-burst i:nth-child(4n) { rotate: -42deg; }
-.welcome-steps { list-style: none; margin: 0; padding: 0; }
-.welcome-steps li {
-  position: relative;
-  padding-left: 38px;
-  font-size: 14px;
-  line-height: 1.55;
-  text-wrap: pretty;
-}
-.welcome-steps li + li { margin-top: clamp(14px, 2.2svh, 20px); }
-.welcome-steps strong {
-  display: block;
-  font-size: 16px;
-  font-weight: 600;
+/* The actual Couples card uses the game stylesheet inside its own shadow root. */
+#welcome-preview {
+  --accent: #b95f36;
+  --accent-soft: #f8ece4;
+  --hover: #fdfcfb;
+  --font-sans: "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  width: min(100%, clamp(224px, 29svh, 256px));
+  margin: clamp(12px, 2.2svh, 20px) auto 0;
   color: var(--ink);
-  margin-bottom: 3px;
-  letter-spacing: -.015em;
+  font-family: var(--font-sans);
 }
-.welcome-steps .series-icon, ol.welcome-steps li::before {
-  position: absolute;
-  left: 0;
-  top: 1px;
-  width: 25px;
-  height: 25px;
-  color: var(--accent);
+:root[data-theme="dark"] #welcome-preview {
+  --paper: #202327;
+  --accent: #ffb58a;
+  --accent-soft: #3b2b24;
+  --hover: #2b3036;
 }
-.welcome-steps li:first-child { --accent: var(--pink); }
-.welcome-steps li:nth-child(2) { --accent: var(--violet); }
-.welcome-steps li:nth-child(3) { --accent: var(--teal); }
-.welcome-steps .live { --symbol: url("icons/broadcast.svg"); }
-ol.welcome-steps li::before {
-  content: counter(list-item);
-  display: grid;
-  place-items: center;
-  font-size: 13px;
-  font-weight: 600;
-  background: var(--accent);
-  color: var(--paper);
-  border-radius: 50%;
+#welcome-preview::part(progress) { color: var(--muted); }
+#welcome-preview::part(stack)::before, #welcome-preview::part(stack)::after {
+  background: var(--hover);
+  border-color: var(--line);
 }
-.welcome-actions {
-  padding: clamp(20px, 3.5svh, 30px) var(--gutter) var(--gutter);
-}
+#welcome-v3 dl { margin: 0; padding: 0 4px; }
+#welcome-v3 dl div { padding-block: clamp(16px, 2.8svh, 24px); }
+#welcome-v3 dl div + div { border-top: 1px solid var(--line); }
+#welcome-v3 dl div:last-child { padding-bottom: 8px; }
+#welcome-v3 dt { font-size: 18px; font-weight: 700; color: var(--ink); }
+#welcome-v3 dd { margin: 4px 0 0; }
+.welcome-actions { padding: clamp(16px, 2.6svh, 24px) var(--gutter) var(--gutter); text-align: center; }
 #welcome-continue {
-  width: 100%;
+  width: min(100%, 200px);
   font: inherit;
-  font-size: 16px;
-  font-weight: 600;
-  min-height: 52px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 50px;
   margin: 0;
-  border-radius: 999px;
-  background: linear-gradient(110deg, #5542cf, #6750e1 52%, #405ee0);
+  border-radius: 12px;
+  background: #2d2c29;
   color: white;
-  box-shadow: 0 6px 14px #523fc22e, inset 0 1px #ffffff42;
-  position: relative;
-  overflow: hidden;
 }
+:root[data-theme="dark"] #welcome-continue { background: #d3d4d2; color: #171a1d; }
 #welcome-continue::after {
   content: "";
   display: inline-block;
-  width: 19px;
-  height: 19px;
-  vertical-align: -3px;
-  margin-left: 8px;
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  margin-left: 16px;
   background: currentColor;
   mask: url("icons/arrow-right.svg") center / contain no-repeat;
 }
-#welcome button:focus-visible { outline-color: var(--ink); }
-#welcome button:active { opacity: .75; }
-@media (max-height: 680px), (max-width: 359px) {
-  .welcome-top { padding-block: 18px 5px; }
-  .welcome-art { height: 124px; }
-  .welcome-deck { width: 75%; }
-  .welcome-steps .series-icon, ol.welcome-steps li::before { width: 22px; height: 22px; }
-  .welcome-card div::before, .welcome-card div::after { width: 13px; height: 13px; }
-  .welcome-body { font-size: 14px; }
-  .welcome-steps li { font-size: 13px; padding-left: 31px; }
-  .welcome-steps li + li { margin-top: 12px; }
-  .welcome-steps strong { font-size: 14px; margin-bottom: 2px; }
-  .welcome-card div { font-size: 13px; }
-  .welcome-actions { padding-top: 18px; }
-  #welcome-continue { min-height: 48px; }
+#welcome-continue:focus-visible { outline-color: var(--ink); }
+#welcome-continue:active { opacity: .8; }
+@media (max-height: 660px) {
+  #welcome-preview { width: min(100%, 204px); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  @keyframes welcome-in {
-    from { opacity: 0; transform: translateY(18px) scale(.92); }
-    70% { transform: translateY(-2px) scale(1.008); }
-  }
-  @keyframes welcome-fade { from { opacity: 0; } }
-  @keyframes welcome-rise { from { opacity: 0; transform: translateY(10px); } }
-  @keyframes welcome-deal {
-    from { opacity: 0; transform: translateY(32px) rotate(-12deg) scale(.65); }
-    65% { transform: translateY(-4px) rotate(2deg) scale(1.04); }
-  }
-  @keyframes welcome-fan { from { transform: translateX(0) rotate(0); } }
-  @keyframes welcome-turn {
-    0% { transform: rotateY(0); }
-    20% { transform: translateY(-3px) rotateY(10deg) rotateZ(2deg); }
-    58% { transform: translateY(-10px) rotateY(-110deg) rotateZ(-3deg); }
-    84% { transform: translateY(1px) rotateY(-187deg); }
-    100% { transform: rotateY(-180deg); }
-  }
-  @keyframes welcome-burst {
-    from { opacity: 0; transform: scale(.25) rotate(-18deg); }
-    65% { opacity: 1; transform: scale(1.04) rotate(2deg); }
-  }
-  @keyframes welcome-spark {
-    50% { transform: translateY(-6px) rotate(85deg) scale(.65); }
-  }
-  @keyframes welcome-pop {
-    from { opacity: 0; transform: translateY(17px) rotate(var(--tilt)) scale(.45); }
-    48% { opacity: 1; transform: translateY(-12px) rotate(var(--tilt)) scale(1.06); }
-    70% { transform: translateY(2px) scale(1.04, .94); }
-    86% { transform: translateY(-4px) scale(.99, 1.02); }
-  }
-  @keyframes welcome-wave {
-    from { opacity: .8; transform: scale(.5); }
-    to { opacity: 0; transform: scale(1.6); }
-  }
-  @keyframes welcome-glint {
-    from { transform: translateX(-110%) skewX(-18deg); }
-    to { transform: translateX(110%) skewX(-18deg); }
-  }
-
-  #welcome[open] { animation: welcome-in 360ms cubic-bezier(.2,.75,.25,1); }
-  #welcome[open]::backdrop { animation: welcome-fade 240ms ease-out; }
-  #welcome-v3 { animation: welcome-rise 280ms ease-out; }
-  .welcome-deck { animation: welcome-deal 640ms 100ms ease-out backwards; }
-  .welcome-deck::before, .welcome-deck::after {
-    animation: welcome-fan 620ms 410ms cubic-bezier(.2,.9,.29,1.4) backwards;
-  }
-  .welcome-card { animation: welcome-turn 1050ms 2.25s ease-in-out forwards; }
-  .welcome-burst { animation: welcome-burst 680ms 340ms ease-out backwards; }
-  .welcome-burst i { animation: welcome-spark 1350ms 880ms ease-in-out 2; }
-  .welcome-burst i:nth-child(3n) { animation-delay: 1200ms; }
-  .welcome-burst i:nth-child(3n + 1) { animation-delay: 1480ms; }
-  .welcome-cast img { animation: welcome-pop 760ms 80ms ease-out backwards; }
-  .welcome-cast img:nth-of-type(2) { animation-delay: 230ms; }
-  .welcome-cast img:last-of-type { animation-delay: 380ms; }
-  .welcome-steps li { animation: welcome-rise 340ms 180ms ease-out backwards; }
-  .welcome-steps li:nth-child(2) { animation-delay: 260ms; }
-  .welcome-steps li:nth-child(3) { animation-delay: 340ms; }
-  .welcome-live::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 1px;
-    width: 25px;
-    height: 25px;
-    box-sizing: border-box;
-    border-radius: 50%;
-    border: 1px solid var(--teal);
-    opacity: 0;
-    animation: welcome-wave 950ms 850ms ease-out 3;
-  }
-  #welcome-continue::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(90deg, transparent 30%, #ffffff45, transparent 70%);
-    animation: welcome-glint 850ms 950ms ease-in-out both;
-  }
+  @keyframes welcome-in { from { opacity: 0; transform: translateY(6px); } }
+  #welcome[open], #welcome-v3 dl div { animation: welcome-in 240ms ease-out backwards; }
+  #welcome-v3 dl div:nth-child(2) { animation-delay: 65ms; }
+  #welcome-v3 dl div:nth-child(3) { animation-delay: 130ms; }
 }

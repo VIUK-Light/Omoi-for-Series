@@ -35,7 +35,7 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=welcome-4">
+  <link rel="stylesheet" href="shared/home.css?v=welcome-5">
 </head>
 <body id="top">
   <div class="sheet">
@@ -72,48 +72,32 @@
     </div>
     <div class="welcome-body">
       <section id="welcome-usage">
-        <p>Omoi for Seriesは、会話のきっかけを<br>つくるための質問カードです。</p>
-        <div class="welcome-art welcome-demo" aria-hidden="true">
-          <div class="welcome-deck">
-            <div class="welcome-card">
-              <div>好きな人と行きたい場所は？</div>
-              <div>そこへ行くなら、<br>最初に一緒に何をしたい？</div>
-            </div>
-          </div>
-          <div class="welcome-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        </div>
-        <ol class="welcome-steps">
-          <li><strong>恋人とスマホ1台で遊ぶなら</strong>
-            Couples → ふたりの話 → この端末</li>
-          <li><strong>交代で質問に答える</strong>
-            「深掘り」→「はじめる」をタップ。</li>
-          <li><strong>「次へ」で裏の質問を見る</strong>
-            もう一度押すと次のカードが出ます。</li>
-        </ol>
+        <p>会話のきっかけになる質問カードです。</p>
+        <div id="welcome-preview" role="img"></div>
+        <p>質問を読んで、交代で答えてみましょう。</p>
       </section>
       <section id="welcome-v3" hidden>
-        <p>「Family」と「Friends」をまとめた<br>新シリーズ「Us」が登場しました。</p>
-        <div class="welcome-art welcome-cast" aria-hidden="true">
-          <div class="welcome-burst"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <img src="us/art/solo.svg" alt="" width="100" height="80">
-          <img src="us/art/split.svg" alt="" width="100" height="80">
-          <img src="us/art/predict.svg" alt="" width="100" height="80">
-        </div>
-        <ul class="welcome-steps">
-          <li><span class="series-icon us" aria-hidden="true"></span><strong>「Us」で遊べる3つのゲーム</strong>
-            2〜6人で「ひとりじめ」などに挑戦。</li>
-          <li><span class="series-icon couples" aria-hidden="true"></span><strong>Couplesの「ふたりクイズ」</strong>
-            本音を3択で当てるLive限定クイズ。</li>
-          <li class="welcome-live"><span class="series-icon live" aria-hidden="true"></span><strong>離れていても遊べる「Omoi Live」</strong>
-            「部屋を作る」を押して招待リンクを共有。相手は自分のスマホでリンクを開き、名前を入れて「合流する」をタップ。</li>
-        </ul>
+        <dl>
+          <div>
+            <dt>Us</dt>
+            <dd>2〜6人で遊べる3つの会話ゲーム。</dd>
+          </div>
+          <div>
+            <dt>ふたりクイズ</dt>
+            <dd>恋人の本音を3択で当てます。</dd>
+          </div>
+          <div>
+            <dt>Omoi Live</dt>
+            <dd>招待リンクを送れば、離れていても遊べます。</dd>
+          </div>
+        </dl>
       </section>
     </div>
     <div class="welcome-actions">
       <button id="welcome-continue" type="button">次へ</button>
     </div>
   </dialog>
-  <script src="shared/welcome.js?v=4"></script>
+  <script type="module" src="shared/welcome.js?v=5"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {
