@@ -14,8 +14,25 @@
 .discord-facts dt { color: var(--muted); }
 .discord-facts dd { margin: 0; font-weight: 700; }
 
+.discord-index { display: grid; gap: 14px; margin: 18px 0 0; padding: 0; list-style: none; }
+.discord-index a {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 20px;
+  align-items: center;
+  gap: 18px;
+  padding: 14px 18px;
+  border: 1px solid var(--edge);
+  border-radius: 18px;
+  background: var(--us-soft);
+  text-decoration: none;
+}
+.discord-index img { display: block; width: 100%; height: auto; }
+.discord-index a::after { content: ""; height: 20px; background: var(--accent); mask: url("../../shared/icons/arrow-right.svg") center / contain no-repeat; transform: rotate(90deg); }
+.discord-index small { display: block; color: var(--accent); font-size: 14px; font-weight: 700; }
+.discord-index strong { display: block; font-size: clamp(26px, 3.2vw, 32px); letter-spacing: -.035em; line-height: 1.4; }
+.discord-index span span { display: block; font-size: 16px; line-height: 1.65; }
+
 .discord-game { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 2px solid var(--accent); }
-.discord-top + .discord-game { margin-top: 22px; }
 .discord-kind { color: var(--accent); font-size: 14px; font-weight: 700; }
 .discord-game h2 { font-size: clamp(30px, 4.2vw, 40px); }
 .discord-game .rule { margin-top: 10px; font-size: clamp(20px, 2.4vw, 24px); font-weight: 700; }
@@ -46,5 +63,7 @@
 }
 @media (max-width: 640px) {
   .discord-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
+  .discord-index a { grid-template-columns: 74px minmax(0, 1fr) 18px; gap: 14px; padding: 11px 14px; }
+  .discord-index strong { font-size: 26px; }
   .discord-play .reading-button { width: 100%; }
 }

@@ -192,7 +192,10 @@ test('Party gamesとDiscord: H1の直後に3つのゲームがあり、人数な
   await expect(page.locator('.party-top .party-facts, .party-top .party-lead')).toHaveCount(0);
 
   await page.goto(pages.discord);
-  expect(await follows(page.locator('main h1'), '.discord-game')).toBe(true);
+  expect(await follows(page.locator('main h1'), '.discord-index')).toBe(true);
+  expect(await follows(page.locator('.discord-index'), '.discord-game')).toBe(true);
+  await expect(page.locator('.discord-index li')).toHaveCount(3);
+  await expect(page.locator('.discord-index strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？']);
   expect(await follows(page.locator('.discord-game').last(), '.discord-lead')).toBe(true);
   expect(await follows(page.locator('.discord-game').last(), '.discord-facts')).toBe(true);
   expect(await follows(page.locator('.discord-facts'), '.discord-play')).toBe(true);
@@ -224,7 +227,9 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
     await page.goto(path);
     const heading = (await page.getByRole('heading', { level: 1 }).textContent()).trim();
     const lead = (await page.locator('main p').first().textContent()).trim();
-    expect(heading, path).not.toMatch(/Omoi|Omoi for|Self-Care|Adults|Couples/);
+    if (path === pages.us) expect(heading, path).toBe('友達や家族と遊べる質問型ゲーム - Omoi for Us');
+    else if (path === pages.discord) expect(heading, path).toBe('離れた友達や家族とも遊べる質問型ゲーム - Omoi for Us');
+    else expect(heading, path).not.toMatch(/Omoi|Omoi for|Self-Care|Adults|Couples/);
     expect(lead, path).not.toMatch(/Omoi|カードの使い方|Omoi Live/);
     const promo = page.locator(promoSel).last();
     await expect(promo).toBeVisible();
@@ -250,6 +255,12 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
     await expect(promo.locator('a[href="https://viuk-light.org/"]')).toHaveCount(1);
     await expect(promo.locator('img')).not.toHaveCount(0);
     expect(await promo.locator('img').first().evaluate(img => img.closest('main') && Boolean(img.closest('.list-product, .self-product, .adults-product, .family-play, .friends-play, .discord-play, .party-play')))).toBe(true);
+    if (path === pages.family || path === pages.friends) {
+      await expect(promo.locator('img')).toHaveAttribute('src', /predict-answer-light\.webp/);
+    }
+    if (path === pages['self-care'] || path === pages.adults) {
+      await expect(promo.locator('img')).toHaveAttribute('src', /screens\/modes\.png/);
+    }
     expect(heading + lead, path).not.toMatch(/無償|無料/);
     const href = productCta[path];
     const productLinks = page.locator(`main a[href="${href}"]`);
@@ -275,9 +286,9 @@ test('一覧の問いとゲーム名は大きく、最後の案内は目立つ',
     expect(gameName, `party-games ${width}`).toBeGreaterThanOrEqual(26);
     expect(prompt, `party-games prompt ${width}`).toBeGreaterThanOrEqual(24);
     await page.goto(pages.discord);
-    const discordName = await page.locator('.discord-game h2').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
+    const discordName = await page.locator('.discord-index strong').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
     const discordPrompt = await page.locator('.discord-prompts li').first().evaluate(el => parseFloat(getComputedStyle(el).fontSize));
-    expect(discordName, `discord ${width}`).toBeGreaterThanOrEqual(30);
+    expect(discordName, `discord ${width}`).toBeGreaterThanOrEqual(26);
     expect(discordPrompt, `discord prompt ${width}`).toBeGreaterThanOrEqual(24);
   }
   await page.goto(pages.couples);
