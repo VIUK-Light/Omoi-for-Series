@@ -90,6 +90,11 @@ async function share() {
   } else await copy(url, 'リンクをコピーしました');
 }
 
+// ひとりで考えるページでは、問いを切り替えたあとにURLへ問いを残さない。
+function forgetHash() {
+  if (quiet && location.hash) history.replaceState(null, '', `${location.pathname}${location.search}`);
+}
+
 function openFromList(hash, smooth) {
   const item = items.find(entry => entry.hash === hash);
   if (!item) return false;
@@ -110,12 +115,13 @@ reader.addEventListener('click', event => {
   if ('themeId' in button.dataset) {
     setTheme(button.dataset.themeId);
     show(pool()[0]);
+    forgetHash();
     return;
   }
   switch (button.dataset.part) {
-    case 'next': step(1); break;
-    case 'previous': step(-1); break;
-    case 'random': draw(); break;
+    case 'next': step(1); forgetHash(); break;
+    case 'previous': step(-1); forgetHash(); break;
+    case 'random': draw(); forgetHash(); break;
     case 'follow': {
       const open = card ? !card.classList.contains('is-revealed') : follow.hidden;
       openFollow(open);
@@ -134,6 +140,7 @@ document.addEventListener('click', event => {
     event.preventDefault();
     // ひとりで考えるページでは、選んだ問いをURLや履歴に残さない。
     if (!quiet) history.replaceState(null, '', link.hash);
+    else forgetHash();
   }
 });
 addEventListener('hashchange', () => openFromList(location.hash, false));
