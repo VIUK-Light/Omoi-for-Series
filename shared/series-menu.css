@@ -116,3 +116,7 @@ body {
 @media (prefers-color-scheme: dark) {
   body { --menu-copy: #d3d0ca; }
 }
+@media (max-height: 640px) {
+  [data-audience="self-care"] .series-cover { min-height: 68px; padding-block: 6px; }
+  [data-audience="self-care"] .series-return { margin-top: 8px; }
+}

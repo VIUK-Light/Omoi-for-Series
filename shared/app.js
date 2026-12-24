@@ -1,3 +1,5 @@
+import { showChoiceGuide } from './choice-guide.mjs';
+import { showSeriesWelcome } from "./series-welcome.mjs?v=2";
 import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-1";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
@@ -707,6 +709,9 @@ async function loadQuestions() {
     }
     if (couples) savePlayMode();
     render();
+    if (loadState === "ready" && !roomParam && !sessionActive && (!supportsLive || !playMode)) {
+      showSeriesWelcome(audience);
+    }
   } catch (error) {
     console.error(`質問データの読み込みに失敗しました: ${audience}`, error);
     loadState = "error";
@@ -827,6 +832,7 @@ app.addEventListener("click", (event) => {
       resetSession(true);
       if (selectedIntensity === "quiz") openCouplesScreen("live", "create");
       else openCouplesScreen("device");
+      showChoiceGuide(selectedIntensity);
       break;
     case "back-to-games":
       if (couples) openCouplesScreen(null, null, liveAction === "join" ? '[data-action="live-join"]' : `[data-game="${selectedIntensity}"]`);

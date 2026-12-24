@@ -1,0 +1,72 @@
+import { hasSeenGuide, rememberGuide } from './first-visit.mjs';
+import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?v=topics-1';
+
+(() => {
+  const dialog = document.getElementById('welcome');
+  if (!dialog.showModal) return; // The regular howto.html link still works.
+
+  const key = 'omoi-for-series:welcome-seen';
+  if (hasSeenGuide(key)) return;
+
+  function finishGuide() {
+    rememberGuide(key);
+    dialog.close();
+    document.querySelector('.hub-links a').focus({ preventScroll: true });
+  }
+
+  const title = dialog.querySelector('#welcome-title');
+  const usage = dialog.querySelector('#welcome-usage');
+  const intro = dialog.querySelector('#welcome-v3');
+  const next = dialog.querySelector('#welcome-continue');
+  const usageTitle = title.textContent;
+
+  // Share the game's renderer and flip without starting a session or saving answers.
+  const preview = document.getElementById('welcome-preview');
+  let card;
+  let flipTimer;
+  function showExample() {
+    if (!card) {
+      const sample = {
+        id: 'love-1-2', target: 'Couples',
+        text: '好きな人と\n行きたい場所は？',
+        followUp: 'そこへ行くなら、\n最初に一緒に\n何をしたい？',
+      };
+      preview.setAttribute('aria-label', `質問例　${sample.text}　${sample.followUp}`);
+      const root = preview.attachShadow({ mode: 'open' });
+      root.innerHTML = `
+        <link rel="stylesheet" href="shared/styles.css?v=terms-1">
+        <div class="card-stage is-entering" part="stack" inert>${questionCardMarkup(sample)}</div>`;
+      card = root.getElementById('question-card');
+    }
+    updateQuestionCardSide(card, false);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      flipTimer = setTimeout(() => {
+        updateQuestionCardSide(card, true);
+        flipTimer = setTimeout(() => updateQuestionCardSide(card, false), 3400);
+      }, 2600);
+    }
+  }
+
+  function showIntro(active) {
+    clearTimeout(flipTimer);
+    if (!active) showExample();
+    preview.hidden = active;
+    usage.hidden = active;
+    intro.hidden = !active;
+    title.textContent = active ? 'Omoi for Series v3の新機能' : usageTitle;
+    next.textContent = active ? 'つかってみる' : '次へ';
+    dialog.querySelector('.welcome-body').scrollTop = 0;
+    if (dialog.open) title.focus({ preventScroll: true });
+  }
+
+  next.addEventListener('click', () => {
+    if (intro.hidden) showIntro(true);
+    else finishGuide();
+  });
+
+  // Browsers without closedby support still send cancel on Escape.
+  dialog.addEventListener('cancel', event => event.preventDefault());
+
+  showIntro(false);
+  dialog.showModal();
+})();

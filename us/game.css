@@ -1,5 +1,4 @@
 @font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("fonts/omoi-us-ui-regular.woff2?v=series-menu-1") format("woff2"); }
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("fonts/omoi-us-ui-bold.woff2?v=series-menu-1") format("woff2"); }
 :root { --us-action: #2947ef; --us-soft: #eef1fb; --us-ink: #272622; --us-line: #dedbd5; --us-muted: #77716b; --us-font: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 html { overflow-anchor: none; }
 body { --font-sans: var(--us-font); font-family: var(--us-font); }
@@ -100,8 +99,6 @@ body:has(.us-guide[open]) .us-session-shell :is(
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }
 #us-main:not(.us-session):has(.us-menu-title) { padding-block: 22px 10px; }
-#us-app:not(.us-session-shell) .us-brand { line-height: normal; }
-.us-shell:has(.us-menu-title) .us-header { margin-block: -2px 2px; }
 .us-shell:has(.us-menu-title) .us-text-link { font-size: 14px; min-height: 44px; color: var(--us-copy, #625c54); }
 .us-menu-title { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px, 8.4vw, 36px); }
 .us-menu-title span { font-size: 14px; flex: none; letter-spacing: .025em; color: var(--us-copy, #625c54); }
@@ -254,7 +251,10 @@ body:has(.us-guide[open]) .us-session-shell :is(
     padding-block: 4px;
   }
   .us-menu-title:has(+ .us-game-list), .us-menu-title + .us-game-list { grid-column: 1 / -1; }
-  .us-menu-title + .us-game-list .us-game-art { width: min(100%, 25svh); }
+  .us-menu-title + .us-game-list .us-game-art { width: min(100%, 17svh); }
+  .us-menu-title + .us-game-list .us-cover { padding-block: 26px 8px; gap: 2px; }
+  .us-menu-title + .us-game-list .us-game-copy { gap: 2px; }
+  .us-menu-title + .us-game-list .us-game-copy strong { font-size: 20px; }
 }
 
 /* The device and room choices use a quieter layout than the game picker. */

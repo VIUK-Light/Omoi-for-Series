@@ -174,7 +174,7 @@ function nextAction(v, prompts, followUp) {
     return primary('start-deep', 'さらに話す', `data-total="${prompts.length}"`) + link('next', '次の相談へ');
   }
   if (followUp && v.deepIndex + 1 < v.deepTotal) return primary('next-deep', '次の問いへ');
-  return primary('next', '次の相談へ') + (followUp ? '' : link('change-type', 'ゲームを変更'));
+  return primary('next', '次の相談へ') + (followUp ? '' : link('change-type', '選び直す'));
 }
 
 export function consultationMarkup(v, draft, panel, text, prompts) {

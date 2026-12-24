@@ -137,11 +137,11 @@ test("shared card markup preserves the authored text and the hidden-face contrac
 test("episode cards separate the authored event from the final question without changing text", () => {
   const text = "恋人のアキさんに、ユウさんが尋ねた。\n二人には何が必要そう？";
   const markup = questionCardMarkup({ id: "editorial-couples-episode-001", target: "Couples", text, followUp: "別の事情があるなら？" });
-  assert.ok(markup.includes('class="episode-scenario"'));
-  assert.ok(markup.includes('<span class="episode-name">アキさん</span>'));
-  assert.ok(markup.includes('<span class="episode-name">ユウさん</span>'));
   const mainCopy = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
-  assert.equal(mainCopy, '<span class="episode-scenario">恋人の<span class="episode-name">アキさん</span>に、<span class="episode-name">ユウさん</span>が尋ねた。</span>\n<span class="episode-prompt">二人には何が必要そう？</span>');
+  assert.equal(mainCopy, [
+    '<span class="episode-scenario">恋人の<span class="episode-name">アキさん</span>に、<span class="episode-name">ユウさん</span>が尋ねた。</span>',
+    '<span class="episode-prompt">二人には何が必要そう？</span>',
+  ].join("\n"));
   const ordinary = questionCardMarkup({ id: "lite", target: "Couples", text, followUp: "もう少し話すなら？" });
   assert.ok(!ordinary.includes('class="episode-scenario"'));
 });
@@ -150,8 +150,8 @@ test("authored episode paragraphs allow semantic line breaks inside the question
   const text = "恋人の二人が\n家計を共有している。\n\n必要な情報を、\nどこまで伝えたい？";
   const markup = questionCardMarkup({ id: "editorial-couples-episode-001", target: "Couples", text, followUp: "別の視点なら？" });
   const mainCopy = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
-  assert.equal(mainCopy, '<span class="episode-scenario">恋人の二人が\n家計を共有している。</span>\n\n<span class="episode-prompt">必要な情報を、\nどこまで伝えたい？</span>');
-  assert.ok(mainCopy.includes('<span class="episode-prompt">必要な情報を、\nどこまで伝えたい？</span>'));
+  const [scenario, prompt] = text.split("\n\n");
+  assert.equal(mainCopy, `<span class="episode-scenario">${scenario}</span>\n\n<span class="episode-prompt">${prompt}</span>`);
 });
 
 test("verbatim and edited consultations render as complete text without splitting the last line into a prompt", () => {
@@ -160,7 +160,5 @@ test("verbatim and edited consultations render as complete text without splittin
     const markup = questionCardMarkup({ id: "editorial-couples-episode-134", target: "Couples", text, followUp: "別の立場なら？", textFormat });
     const main = markup.match(/<h1[^>]*>([\s\S]*?)<\/h1>/u)[1];
     assert.equal(main, `<span class="episode-scenario ${textFormat}">${text}</span>`);
-    assert.ok(main.includes(`class="episode-scenario ${textFormat}"`));
-    assert.ok(!main.includes('class="episode-prompt"'));
   }
 });
