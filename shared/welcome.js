@@ -1,3 +1,4 @@
+import { hasSeenGuide, rememberGuide } from './first-visit.mjs';
 import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?v=topics-1';
 
 (() => {
@@ -6,22 +7,8 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
   if (!dialog.showModal) return; // The regular howto.html link still works.
 
   const key = 'omoi-for-series:welcome-seen';
-  function hasSeenGuide() {
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try {
-        if (window[name].getItem(key)) return true;
-      } catch { /* Storage may be blocked. */ }
-    }
-    return false;
-  }
-
   function finishGuide() {
-    for (const name of ['localStorage', 'sessionStorage']) {
-      try {
-        window[name].setItem(key, '1');
-        break;
-      } catch { /* Fall back to tab storage or continue without saving. */ }
-    }
+    rememberGuide(key);
     dialog.close();
     document.querySelector('.hub-links a').focus({ preventScroll: true });
   }
@@ -81,14 +68,11 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
     else finishGuide();
   });
 
+  help.hidden = false;
   help.setAttribute('aria-haspopup', 'dialog');
-  help.addEventListener('click', event => {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    openGuide();
-  });
+  help.addEventListener('click', openGuide);
   // Browsers without closedby support still send cancel on Escape.
   dialog.addEventListener('cancel', event => event.preventDefault());
 
-  if (!hasSeenGuide()) openGuide();
+  if (!hasSeenGuide(key)) openGuide();
 })();

@@ -13,6 +13,16 @@ module.exports = defineConfig({
     : 'list',
   use: {
     baseURL: 'http://127.0.0.1:4174',
+    // Gameplay tests start after onboarding. First-visit tests use empty storage.
+    storageState: {
+      cookies: [],
+      origins: [{
+        origin: 'http://127.0.0.1:4174',
+        localStorage: ['couples', 'us', 'adults', 'self-care'].map(id => ({
+          name: `omoi-for-series:welcome-seen:${id}`, value: '1',
+        })),
+      }],
+    },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },

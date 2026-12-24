@@ -273,10 +273,9 @@
 
 @media (max-width: 639px) {
   .couples-menu {
-    max-width: 488px;
-    padding: clamp(8px, 2.4svh, 22px) clamp(16px, 5.1vw, 24px) max(20px, 4svh, env(safe-area-inset-bottom));
+    padding-bottom: max(20px, 4svh, env(safe-area-inset-bottom));
   }
-  .couples-menu .wordmark { font-size: 17px; }
+  .couples-menu main { width: min(100%, 440px); margin-inline: auto; }
   .couples-setup:has(.couples-players) { padding-top: 2svh; }
   .couples-setup .primary-button { min-height: 44px; padding-block: 10px; }
 }

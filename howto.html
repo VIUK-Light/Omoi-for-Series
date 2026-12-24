@@ -24,30 +24,67 @@
   <link rel="icon" href="shared/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="shared/styles.css?v=terms-1">
   <link rel="stylesheet" href="us/game.css?v=terms-1">
+  <link rel="stylesheet" href="shared/wordmark.css?v=2">
+  <link rel="stylesheet" href="shared/howto.css?v=1">
 </head>
 <body>
   <div class="us-shell">
-    <header class="us-header"><a class="us-brand" href="./">Omoi for Series</a><a class="us-text-link" href="./">シリーズ一覧</a></header>
-    <main id="us-main" class="us-prose">
+    <header class="us-header"><a class="us-brand" href="./">Omoi for <span class="brand-target">Series</span></a><a class="us-text-link" href="./">シリーズ一覧</a></header>
+    <main id="us-main" class="us-prose guide">
       <h1 class="us-page-title">使い方</h1>
-      <h2>Usで遊ぶ3つのゲーム</h2>
-      <p>2〜6人で遊べます。初めて会う人とも、いつもの仲間とも遊べます。</p>
-      <ul>
-        <li><strong>ひとりじめ</strong>　自分だけが選んだら得点。5回の合計点で勝負！</li>
-        <li><strong>ぴったり半分</strong>　相談せずに目標の人数に分かれたら1点。5回中3点で勝ち！</li>
-        <li><strong>なんて答える？</strong>　主役は「自分にあてはまる？」に「そう」「ちがう」で答えます。ほかの人が主役の答えを半分より多く当てたら勝ち！</li>
-      </ul>
-      <p>まず、各自のスマホで遊ぶなら「Omoi Live」、1台を順番に回すなら「この端末」を押します。次に、遊びたいゲームを選んでください。</p>
-      <p><a href="us/howto.html">Usの遊び方を詳しく見る</a> · <a href="us/">Usを開く</a></p>
-      <h2>Couples・Adults・Self-Care：問いを一枚ずつ</h2>
-      <p>Couplesでは「ふたりの話」か「恋の相談室」を選んでから、「Omoi Live」でそれぞれの端末を使うか、「この端末」で1台を一緒に見るかを選びます。「ふたりクイズ」はOmoi Live 限定です。招待されたら、リンクを開くか「招待コードで合流」を押します。</p>
-      <p>AdultsとSelf-CareではLite / Deepで質問の種類を選びます。「通常」は最初の問いだけ、「深掘り」は追加の問いも表示します。</p>
-      <p>「次へ」で進み、「今日はここまで」でいつでも終了できます。Self-Careはひとりで使う問いです。</p>
-      <p>Adultsは大人向けの質問カードです。「この端末」でDeepを選ぶと、開始前に案内が表示されます。「Omoi Live」では各自の端末で同じ部屋に入り、ふたりの答えがそろうと同時に開きます。パスはふたりの同意で成立します。</p>
-      <ul><li><a href="couples/howto.html">Couplesの使い方</a></li><li><a href="adults/howto.html">Adultsの使い方</a></li><li><a href="self-care/howto.html">Self-Careの使い方</a></li></ul>
-      <h2>Family・Friendsからの移行</h2>
-      <p>家族用・友人用の問いは、Omoi for Usのゲームとして選べます。旧URLには、それぞれに合ったUsへの案内を残しています。</p>
-      <p>話したくない問いは答えずに進められます。「なんて答える？」では「この問いをパス」、既存のカードでは「次へ」を使えます。</p>
+      <p>誰と遊びますか？</p>
+      <div class="guide-series">
+        <section data-audience="couples">
+          <h2>Couples</h2>
+          <strong>恋人とふたりで</strong>
+          <p>質問カード、恋の相談、3択クイズから選べます。</p>
+          <div>
+            <a href="couples/">Couplesを開く</a>
+            <a href="couples/howto.html" aria-label="Couplesの遊び方">遊び方</a>
+          </div>
+        </section>
+        <section data-audience="us">
+          <h2>Us</h2>
+          <strong>家族や友人と2〜6人で</strong>
+          <p>質問に答えたり、相手の答えを予想したりして遊びます。</p>
+          <div>
+            <a href="us/">Usを開く</a>
+            <a href="us/howto.html" aria-label="Usの遊び方">遊び方</a>
+          </div>
+        </section>
+        <section data-audience="adults">
+          <h2>Adults</h2>
+          <strong>大人のふたりで</strong>
+          <p>話したい範囲を確認してから、レベルを選びます。Lite にも性的な表現があります。</p>
+          <div>
+            <a href="adults/">Adultsを開く</a>
+            <a href="adults/howto.html" aria-label="Adultsの遊び方">遊び方</a>
+          </div>
+        </section>
+        <section data-audience="self-care">
+          <h2>Self-Care</h2>
+          <strong>ひとりで</strong>
+          <p>日常を振り返るなら Lite、気持ちや価値観を見つめるなら Deep。</p>
+          <div>
+            <a href="self-care/">Self-Careを開く</a>
+            <a href="self-care/howto.html" aria-label="Self-Careの遊び方">遊び方</a>
+          </div>
+        </section>
+      </div>
+      <h2>よくある質問</h2>
+      <details>
+        <summary>「この端末」と「Omoi Live」の違いは？</summary>
+        <p><strong>この端末</strong>　スマホ1台で遊びます。質問カードは一緒に見て、Us では順番にスマホを回します。</p>
+        <p><strong>Omoi Live</strong>　それぞれのスマホで遊びます。ひとりが部屋を作り、ほかの人は招待リンクかルームコードで合流します。</p>
+      </details>
+      <details>
+        <summary>答えにくい質問が出たら？</summary>
+        <p>無理に答えず、質問カードは「次へ」で進めてください。Adults の Omoi Live では「パス」を押し、相手が「パスする」を選ぶと次の質問に進みます。</p>
+      </details>
+      <details>
+        <summary>Family・Friends はどこにある？</summary>
+        <p>以前の質問は <a href="us/?deck=family">家族用の Us</a> と <a href="us/?deck=friends">友人用の Us</a> で遊べます。</p>
+      </details>
     </main>
     <footer class="us-footer"><a href="./">シリーズ一覧</a><a href="terms.html">利用規約</a><a href="https://viuk-light.org/">VIUK-Light</a></footer>
   </div>
