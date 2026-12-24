@@ -347,7 +347,9 @@
   .reading-lead { margin-top: 12px !important; }
   .reading-list > section > h2 { padding: 18px 18px 12px; }
   .reading-list ol > li, .reading-list li > a { grid-template-columns: 22px minmax(0, 1fr); column-gap: 8px; }
-  .reading-list ol > li, .reading-list li > a { padding: 18px; }
+  .reading-list ol > li { padding: 18px; }
+  .reading-list li:has(> a) { padding: 0; }
+  .reading-list li > a { padding: 18px; }
   .reading-list .aside { padding: 14px 18px; }
   .reading :is(.reading-card, .reading-game, .reading-about) { padding: 20px 18px; }
   .reading-index { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: -4px !important; }
