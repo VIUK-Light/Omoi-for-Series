@@ -1,0 +1,130 @@
+html:has(.choice-guide[open]) { overflow: hidden; }
+.choice-guide {
+  width: min(360px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  border: 0;
+  border-radius: 28px;
+  background: var(--paper);
+  color: var(--brand-ink);
+  text-align: center;
+}
+.choice-guide::backdrop { background: #12110f66; backdrop-filter: blur(8px); }
+.choice-guide form { padding: 26px 22px 22px; }
+.choice-guide img { object-fit: contain; }
+.choice-guide h2 { font-size: 22px; letter-spacing: -.04em; margin: 10px 0 18px; outline: none; }
+#choice-example {
+  background: color-mix(in srgb, var(--brand-color) 7%, var(--paper));
+  padding: 14px 8px;
+  font-size: clamp(14px, 4vw, 16px);
+  font-weight: bold;
+  line-height: 1.6;
+  border-radius: 16px;
+  margin: 0;
+}
+#choice-example small { display: block; color: var(--brand-color); font-size: 12px; margin-bottom: 3px; }
+#choice-example span {
+  display: block;
+  margin-top: 8px;
+  font-size: clamp(12px, 3.4vw, 14px);
+  font-weight: 400;
+  text-wrap: balance;
+}
+#choice-copy { font-size: clamp(12px, 3.5vw, 14px); line-height: 1.8; margin: 16px -8px 22px; }
+.choice-guide button {
+  background: var(--brand-ink);
+  color: var(--paper);
+  font: 700 15px var(--font-sans);
+  min-height: 48px;
+  width: 100%;
+  border-radius: 999px;
+  cursor: pointer;
+  border: 0;
+}
+@media (prefers-color-scheme: dark) {
+  .choice-guide { --paper: #141518; border: 1px solid var(--line); }
+  [data-audience="couples"] :is(.choice-guide, .play-guide) img { filter: invert(1); mix-blend-mode: screen; }
+}
+@media (min-width: 520px) and (max-height: 480px) {
+  .choice-guide { width: min(510px, 100% - 32px); }
+  .choice-guide form { display: grid; grid-template-columns: 35% 65%; padding: 16px; }
+  .choice-guide img { margin: auto auto 0; grid-area: 1/1; }
+  .choice-guide h2 { grid-area: 2/1; font-size: 18px; }
+  .choice-guide button { grid-column: 1 / -1; }
+  #choice-copy { margin: 8px 0 14px; }
+}
+
+/* The same guide is shown on its own page and inside the Couples dialog. */
+:is(.howto-content, #us-main):has(> .play-guide):not(.series-guide *) {
+  width: min(100%, 520px);
+  padding-block: clamp(24px, 5vh, 48px) 24px;
+}
+.play-guide {
+  --hint: #606168;
+  --tile: #f5f5f7;
+  --rule: #e4e4e8;
+  color: var(--brand-ink);
+  font: 400 14px/1.75 var(--font-sans);
+}
+.play-guide .guide-intro { color: var(--hint); margin: 4px 0 22px; }
+.play-guide .howto-steps { display: grid; gap: 10px; border: 0; padding: 0; margin: 0; }
+.play-guide summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 4px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+}
+.play-guide summary::-webkit-details-marker { display: none; }
+.play-guide summary:focus-visible { outline: 2px solid var(--brand-color); outline-offset: 2px; border-radius: 12px; }
+.play-guide summary::after {
+  content: '';
+  width: 14px;
+  height: 14px;
+  margin-left: auto;
+  flex: none;
+  background: linear-gradient(currentColor 0 0) center/100% 2px no-repeat,
+    linear-gradient(currentColor 0 0) center/2px 100% no-repeat;
+}
+.play-guide details[open] summary::after { background-size: 100% 2px, 0 0; }
+.play-guide .howto-steps details { background: var(--tile); border-radius: 20px; }
+.play-guide .howto-steps summary { padding: 17px 18px; }
+.play-guide img { object-fit: contain; width: clamp(42px, 14vw, 58px); }
+.play-guide summary span { font-size: 13px; color: var(--hint); font-weight: 400; }
+.play-guide summary strong { display: block; font-size: 17px; color: var(--brand-ink); }
+.play-guide details[open] strong { color: var(--brand-color); }
+.play-guide details > div { padding: 0 18px 18px; }
+.play-guide details p { margin: 12px 0 0; }
+.play-guide p.guide-example {
+  margin: 0;
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--paper);
+  font-weight: 700;
+  text-align: center;
+}
+.play-guide h2 { font-size: 16px; margin: 30px 0 4px; }
+.play-guide > details { border-bottom: 1px solid var(--rule); }
+.play-guide > details p { margin: 0 4px 16px; color: var(--hint); }
+a.guide-start {
+  display: block;
+  background: var(--brand-ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 50px;
+  text-decoration: none;
+  border-radius: 999px;
+  text-align: center;
+  margin-top: 28px;
+}
+@media (max-width: 359px) {
+  .play-guide .howto-steps summary { padding: 12px; gap: 8px; }
+  .play-guide summary span { font-size: 12px; }
+}
+@media (prefers-color-scheme: dark) {
+  .play-guide { --tile: #1b1d22; --hint: #bbbcc2; --rule: #35363b; --paper: #101115; }
+}

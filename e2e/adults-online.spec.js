@@ -1,3 +1,4 @@
+const { finishSeriesGuideIfOpen } = require('./home-guide');
 const { test, expect } = require('@playwright/test');
 const { questions } = require('../shared/questions/adults.json');
 const { questions: copies } = require('../shared/display-copy/adults.json');
@@ -407,6 +408,7 @@ test('The official Adults page offers Omoi Live and opens invitations using the 
   }));
   await page.goto(origin + '/adults/');
   await expect(action(page, 'choose-offline')).toBeVisible();
+  await finishSeriesGuideIfOpen(page);
   await page.getByRole('button', { name: /Omoi Live/ }).click();
   await expect(page.getByRole('heading', { name: 'Omoi Live' })).toBeVisible();
   await action(page, 'live-create').click();
@@ -422,6 +424,7 @@ test('An unrelated static host keeps Adults offline, including the Deep warning'
   await expect(action(page, 'start')).toBeEnabled();
   await expect(action(page, 'choose-live')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'シリーズ選択へ戻る' })).toBeVisible();
+  await finishSeriesGuideIfOpen(page);
   await page.locator('[data-intensity="deep"]').click();
   await action(page, 'start').click();
   await expect(page.locator('.deep-warning-card')).toBeVisible();

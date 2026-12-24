@@ -74,9 +74,8 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .selection-content { padding: 62px 0 72px; }
 .series-return {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0 20px;
+  flex-direction: column;
+  align-items: center;
   width: fit-content;
   margin: clamp(16px, 3.5svh, 32px) auto 0;
 }
@@ -89,6 +88,21 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   text-underline-offset: 4px;
   text-decoration-color: var(--line);
 }
+.series-return a:first-child {
+  gap: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  font-weight: 600;
+}
+.series-return a:first-child::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-left: 1.5px solid;
+  border-bottom: 1.5px solid;
+  transform: rotate(45deg);
+}
+.series-return .terms-link { font-size: 12px; }
 :is(.series-return a, .terms-link):is(:hover, :focus-visible) { color: var(--accent); text-decoration-color: currentColor; }
 .couples-setup .terms-link { align-self: center; margin-top: 8px; }
 .us-actions.live-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 20px; }

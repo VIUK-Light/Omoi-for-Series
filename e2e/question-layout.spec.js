@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
 async function start(page, series, intensity) {
   await page.goto('/' + series + '/');
   if (series === 'couples') await page.locator(`[data-game="${intensity}"]`).click();
+  if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
   if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('header .wordmark')).toBeVisible();
   if (series === 'couples') {

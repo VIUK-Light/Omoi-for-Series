@@ -1,3 +1,5 @@
+import { showChoiceGuide } from '../shared/choice-guide.mjs';
+import { showSeriesWelcome } from '../shared/series-welcome.mjs?v=2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
@@ -171,7 +173,7 @@ function saveGame() {
 function modeChoice() {
   const picker = playMode === 'offline';
   const content = picker
-    ? `<h1 class="us-hero-title us-menu-title" tabindex="-1">ゲームを選ぶ<span>この端末${groupSize ? '・' + groupSize + '人' : ''}</span></h1>
+    ? `<h1 class="us-hero-title us-menu-title" tabindex="-1">遊び方を選ぶ<span>この端末${groupSize ? '・' + groupSize + '人' : ''}</span></h1>
        ${gameMenu()}
        <div class="us-actions"><button class="us-text-button" data-action="back-to-mode" type="button">← 端末を選び直す</button></div>`
     : welcome();
@@ -372,6 +374,7 @@ document.addEventListener('click', event => {
       announcement.textContent = '';
       savePlayMode();
       render(true);
+      showChoiceGuide(selectedGame);
       break;
     }
     case 'choose-live':
@@ -509,6 +512,7 @@ async function load() {
     }
     loadState = 'ready'; render();
     app.querySelector('main')?.classList.add('is-arriving');
+    if (!playMode && !parkedGame) showSeriesWelcome('us');
   } catch (error) {
     loadState = 'error';
     loadError = error instanceof SyntaxError ? '質問データの形式を確認してください。' : error.message;

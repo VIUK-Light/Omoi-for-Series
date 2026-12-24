@@ -25,7 +25,9 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&amp;display=swap">
-  <link rel="stylesheet" href="../shared/styles.css?v=terms-1">
+  <link rel="stylesheet" href="../shared/styles.css?v=guide-2">
+  <link rel="stylesheet" href="../shared/wordmark.css?v=4">
+  <link rel="stylesheet" href="../shared/guide.css?v=1">
 </head>
 <body class="howto-page" data-audience="couples">
   <main class="site-shell">
@@ -35,29 +37,65 @@
     </header>
     <article class="howto-content">
       <h1 class="page-title">使い方</h1>
-      <ol class="howto-steps">
-        <li class="howto-step"><span class="step-index">01</span><div><h2>ゲームを選ぶ</h2>
-          <p>「ふたりの話」ではお互いのことを一問ずつ話します。「恋の相談室」では誰かの恋の悩みを読んで、ふたりならどう答えるかを考えます。</p>
-          <p>「恋の相談室」で「性的な話題を含む質問を排除」をオンにすると、該当する相談と追加の問いが出なくなります。Omoi Liveではホストが設定します。</p>
-          <p>Omoi Liveで「この相談を飛ばす」が表示されたら、どちらからでも回答せずに次の相談へ進めます。飛ばした相談は最後の振り返りに残りません。</p>
-          <p>1台を一緒に見るときは「この端末」を選びます。名前の入力はありません。「ふたりの話」は、追加の質問がある「深掘り」と、ない「通常」を選べます。</p><p>「恋の相談室」では「さらに話す」で追加の問いを開きます。「相談を読み返す」で元の相談に戻り、「さらに話す」で同じ問いを再開できます。別の相談に進むときは「次の相談へ」を押します。</p></div></li>
-        <li class="howto-step"><span class="step-index">02</span><div><h2>それぞれの端末で遊ぶとき</h2>
-          <p>ひとりが「Omoi Live」を選び、名前を入力して「部屋を作る」を押します。「招待リンクを共有」で相手にリンクを送るか、6文字のルームコードを伝えてください。待機中は「ゲームを変更」で遊ぶ内容を選び直せます。</p>
-          <p>招待されたら、リンクを開くか、最初の画面の「招待コードで合流」を押します。名前とルームコードを確認して「合流する」を押してください。</p>
-          <p>接続が切れたら、遊んでいたタブで再読み込みしてください。別の端末からは同じ名前とルームコードを入力しても再開できません。</p>
-          <p>1時間だれも操作しないと、ルームと回答は自動で削除されます。</p>
-          <p>質問カードでは、それぞれ自分の意見を書いてから、相手の答えを予想します。ふたりの予想がそろうと答え合わせです。</p>
-          <p>「恋の相談室」は、相談を読んだら「意見を書く」を押し、「そう思う」か「そう思わない」を選んで意見を送ります。書いている途中で「相談を読み返す」を押しても、下書きは残ります。ふたりの意見がそろったら、相手の答えを予想します。答え合わせのあとは、ホストが「さらに話す」か「次の相談へ」を選びます。</p></div></li>
-        <li class="howto-step"><span class="step-index">03</span><div><h2>ふたりクイズ（Omoi Live 限定）</h2>
-          <p>「ふたりクイズ」を選ぶと、部屋を作る画面が開きます。遊び方の例題が自動で開くのは、同じ部屋で最初の1回だけです。ホストが「何問遊ぶ？」で5問・10問・20問から選びます。最初は10問です。ふたりが「準備できた」を押すと本番です。</p>
-          <p>自分の「本音」と、相手が選びそうな「おとり」を決めます。候補から選んでも、自分で書いてもOKです。「はずれ」は空欄なら自動で入ります。送る前ならどの答えも変更できます。</p>
-          <p>「まとめて入力」では、好きな欄だけ書いて残りを候補から選べます。長さや口調をそろえると本音が見抜かれにくくなります。</p>
-          <p>順番を混ぜた3択から、相手の本音を予想します。正解なら自分に2点、おとりなら相手に1点、はずれならどちらも0点。ふたりの予想がそろうと答え合わせです。最後の問題までの合計点が高い人の勝ちです。</p>
-          <p>プレイ中は画面上の「遊び方」から、いつでも練習できます。練習は得点に入りません。</p></div></li>
-        <li class="howto-step"><span class="step-index">04</span><div><h2>終了する</h2><p>「今日はここまで」で終了します。ふたりクイズでは画面上の「終了」を押してください。Omoi Live の結果画面では、ふたりに公開した答えだけを振り返れます。</p></div></li>
-      </ol>
-      <aside class="howto-note"><strong>質問カードでは、答えたくない問いを飛ばせます。</strong></aside>
-      <a class="primary-button howto-start" href="./">Couplesを始める</a>
+      <div class="play-guide">
+        <p class="guide-intro">ふたりで話したいテーマを選びましょう。</p>
+        <div class="howto-steps">
+        <details id="talk">
+          <summary>
+            <img src="../shared/art/couples-cups.webp" width="60" height="48" alt="">
+            <span><strong>ふたりの話</strong>同じ質問に交代で答える</span>
+          </summary>
+          <div>
+            <p class="guide-example">一緒に行きたい場所は？</p>
+            <p><strong>この端末</strong>　1枚ずつ引いて話します。「深掘り」を選ぶと、裏面に続きの質問が出ます。</p>
+            <p><strong>Omoi Live</strong>　自分の答えを書き、相手の答えを予想します。ふたりの予想がそろったら答え合わせです。</p>
+          </div>
+        </details>
+        <details id="consultation">
+          <summary>
+            <img src="../shared/art/couples-letter.webp" width="60" height="48" alt="">
+            <span><strong>恋の相談室</strong>誰かの恋の悩みに答える</span>
+          </summary>
+          <div>
+            <p class="guide-example">返信がない。もう一度送っていい？</p>
+            <p>「私なら明日まで待つ」「僕なら電話する」など、相談した人への返事をひとりずつ考えます。「さらに話す」で続きの問いが開きます。</p>
+            <p><strong>Omoi Live</strong>　「意見を書く」で回答し、相手の意見を予想します。「相談を読み返す」を押しても下書きは残ります。</p>
+            <p>「性的な話題を含む質問を排除」で該当する相談と追加の問いを除けます。Live ではホストが設定します。</p>
+          </div>
+        </details>
+        <details id="quiz">
+          <summary>
+            <img src="../shared/art/couples-cards.webp" width="60" height="48" alt="">
+            <span><strong>ふたりクイズ</strong>3択で本音を当てる · Live 限定</span>
+          </summary>
+          <div>
+            <p class="guide-example">夜中にふたりで食べるなら？</p>
+            <p>ホストが5問・10問・20問から選び、ふたりが「準備できた」を押すと開始です。</p>
+            <p>ふたりとも同じお題で3択を作ります。たとえば、本当に食べたい「アイス」に、相手を迷わせる「ラーメン」と「おにぎり」を加えます。</p>
+            <p><strong>得点</strong>　相手の3択から本音を当てると自分に2点。相手が「おとり」にした答えを選ぶと相手に1点。「はずれ」は両方0点です。</p>
+          </div>
+        </details>
+        </div>
+        <h2>Q &amp; A</h2>
+        <details>
+          <summary>スマホ1台でも遊べる？</summary>
+          <p>「ふたりの話」か「恋の相談室」を選び、「この端末」を押します。クイズはそれぞれのスマホが必要です。</p>
+        </details>
+        <details>
+          <summary>Omoi Live に招待するには？</summary>
+          <p>ひとりが部屋を作り、招待リンクを送ります。相手はリンクを開くか、「招待コードで合流」で6文字のコードを入力します。</p>
+        </details>
+        <details>
+          <summary>答えたくないときや、終わるときは？</summary>
+          <p>無理に答えず、問いを飛ばせます。Live の「この相談を飛ばす」で飛ばした相談は振り返りに残りません。</p>
+          <p>終了は「今日はここまで」、クイズでは「終了」を押します。</p>
+        </details>
+        <details>
+          <summary>接続が切れたら？</summary>
+          <p>遊んでいたタブを再読み込みします。別の端末では再開できません。Live では1時間操作がないと部屋と回答が削除されます。</p>
+        </details>
+      </div>
+      <a class="howto-start guide-start" href="./">Couplesを始める</a>
     </article>
     <footer class="site-footer"><a href="../terms.html">利用規約</a><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </main>
