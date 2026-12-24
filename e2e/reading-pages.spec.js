@@ -344,6 +344,16 @@ test('狭い画面では最後の案内の画面写しを縦に並べる', async
       expect(second.y, `${path} ${width}`).toBeGreaterThanOrEqual(first.y + first.height - 1);
       expect(first.width, `${path} ${width}`).toBeGreaterThanOrEqual(200);
       expect(second.width, `${path} ${width}`).toBeGreaterThanOrEqual(200);
+      for (const img of await page.locator('.promo-screens img').all()) {
+        await img.scrollIntoViewIfNeeded();
+        await img.evaluate(el => el.decode());
+        const crop = await img.evaluate(el => {
+          const shown = el.getBoundingClientRect();
+          const full = shown.width * el.naturalHeight / el.naturalWidth;
+          return Math.round(full - shown.height);
+        });
+        expect(crop, `${path} ${width}`).toBeLessThanOrEqual(2);
+      }
     }
   }
 });
