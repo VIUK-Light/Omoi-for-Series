@@ -1,64 +1,26 @@
-/* ふたりで1枚の画面をのぞきこむためのページ。カードと猫は本編のものを使う。 */
-.couples-top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 420px);
-  gap: 0 clamp(40px, 7vw, 96px);
-  align-items: center;
-  padding: clamp(28px, 5vw, 60px) 0 0;
-}
-.couples-top h1 { font-size: clamp(27px, 4.1vw, 42px); line-height: 1.42; }
-.couples-top h1 small { display: block; margin-top: 10px; font-size: clamp(15px, 1.8vw, 18px); font-weight: 400; letter-spacing: 0; color: var(--muted); }
-.couples-lead { margin-top: 20px !important; max-width: 27em; font-size: 16px; line-height: 1.95; }
-.couples-jump { display: inline-flex; align-items: center; min-height: 44px; margin-top: 18px; font-size: 15px; }
+/* 質問一覧を先に読むページ。カード操作は置かず、本文の並びに合わせる。 */
+.site-header .brand-mark { display: inline-flex; align-items: center; min-height: 44px; }
+.site-header .brand-mark img { display: block; width: 32px; height: 32px; }
+.list-top { padding-top: clamp(26px, 5vw, 56px); }
+.list-top h1 { font-size: clamp(27px, 4.1vw, 42px); line-height: 1.42; }
+.list-top h1 small { display: block; margin-top: 10px; font-size: clamp(15px, 1.8vw, 18px); font-weight: 400; letter-spacing: 0; color: var(--muted); }
+.list-lead { margin-top: 18px !important; max-width: 36em; font-size: 16px; line-height: 1.95; }
 
-.couples-reader { scroll-margin-top: 12px; }
-.couples-themes { display: flex; justify-content: space-between; gap: 4px; border-bottom: 1px solid var(--line); }
-.couples-themes button {
-  min-height: 44px;
-  padding: 0 2px;
-  border: 0;
-  border-bottom: 3px solid transparent;
-  margin-bottom: -1px;
-  background: none;
-  color: var(--muted);
-  font-size: clamp(13px, 3.6vw, 15px);
-  cursor: pointer;
-}
-.couples-themes [aria-pressed="true"] { color: var(--accent); font-weight: 700; border-color: var(--accent); }
-.couples-reader .card-stage { width: min(100% - 12px, 390px); margin: 90px auto 34px; }
-.couples-reader .question-card-inner::before { aspect-ratio: auto; min-height: 264px; }
-.couples-reader .question-card-face { padding: 20px 20px 16px; gap: 10px; }
-.couples-reader .card-series-name { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; letter-spacing: 0; }
-.couples-reader .card-series-name span:last-child { color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
-.couples-reader :is(.question-text, .follow-up-text) { font-size: clamp(21px, 5.8vw, 25px); line-height: 1.65; letter-spacing: -.01em; }
-.couples-reader .question-text:focus { outline: none; }
-.couples-reader .question-category { margin-bottom: 8px; font-size: 13px; }
-/* カードの向こうから、ふたりがのぞく。 */
-.couples-cats {
-  position: absolute;
-  right: 22px;
-  bottom: calc(100% - 9px);
-  z-index: -3;
-  width: 112px;
-  height: auto;
-  filter: grayscale(1);
-}
-.couples-moves { display: grid; grid-template-columns: 50px minmax(0, 1fr) auto; gap: 10px; }
-.couples-moves [data-part="previous"] { padding: 0; }
-.couples-moves [data-part="previous"] .reading-icon { transform: rotate(180deg); }
-.couples-moves [data-part="random"] { padding-inline: 16px; }
-.couples-tools { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 18px; margin-top: 6px; }
-.couples-tools [data-part="follow"] { color: var(--accent); font-weight: 700; margin-right: auto; }
-.couples-notice { min-height: 1.8em; color: var(--accent); font-size: 13px; text-align: right; }
+.list-howto { margin-top: clamp(36px, 6vw, 56px); }
+.list-howto h2 { font-size: clamp(20px, 2.4vw, 23px); }
+.list-howto ol { margin: 14px 0 0; padding: 0 0 0 1.3em; }
+.list-howto li { padding: 6px 0; }
+.list-howto p { margin-top: 12px; color: var(--muted); font-size: 15px; }
 
-.couples-list { margin-top: clamp(56px, 8vw, 96px); }
+.couples-list { margin-top: clamp(40px, 7vw, 72px); }
+.couples-list > h2 { font-size: clamp(22px, 3.2vw, 28px); }
 .couples-list > p { margin-top: 8px; color: var(--muted); font-size: 15px; }
 .couples-list section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2.1fr); gap: 0 40px; margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--accent); }
 .couples-list section h2 { font-size: clamp(20px, 2.4vw, 23px); }
 .couples-list ol { margin: 0; padding: 0; list-style: none; }
 .couples-list li a {
   display: grid;
-  grid-template-columns: 2em minmax(0, 1fr) 16px;
+  grid-template-columns: 2em minmax(0, 1fr);
   gap: 0 10px;
   align-items: baseline;
   padding: 15px 0;
@@ -67,61 +29,16 @@
 }
 .couples-list li:first-child a { padding-top: 4px; }
 .couples-list li a::before { content: attr(data-number); color: var(--accent); font-size: 14px; font-variant-numeric: tabular-nums; }
-.couples-list li a::after {
-  content: "";
-  align-self: center;
-  grid-area: 1 / 3 / span 2;
-  height: 16px;
-  background: var(--muted);
-  mask: url("../../shared/icons/arrow-right.svg") center / contain no-repeat;
-}
 .couples-list .q { font-size: 17px; font-weight: 700; line-height: 1.65; }
 .couples-list .follow { grid-column: 2; margin-top: 3px; color: var(--muted); font-size: 14px; line-height: 1.7; }
 .couples-list .aside { margin-top: 10px; color: var(--muted); font-size: 15px; line-height: 1.85; }
 @media (hover: hover) { .couples-list li a:hover .q { color: var(--accent); } }
 
-.couples-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 480px); gap: 32px clamp(36px, 6vw, 80px); align-items: center; margin-top: clamp(64px, 10vw, 120px); }
-.couples-live h2 + p { margin-top: 16px; }
-.couples-live .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; }
-.couples-live .screens > :last-child { margin-top: 36px; }
-.couples-ways { width: 100%; margin: 26px 0 0; }
-.couples-ways > div { padding: 14px 0; border-top: 1px solid var(--line); }
-.couples-ways dt { font-weight: 700; }
-.couples-ways dd { margin: 2px 0 0; color: var(--muted); font-size: 15px; }
+.list-product { margin-top: clamp(56px, 8vw, 96px); padding-top: 22px; border-top: 1px solid var(--line); }
+.list-product p { margin-top: 14px; max-width: 36em; }
+.list-product .reading-button { margin-top: 24px; min-width: min(100%, 300px); }
 
-.couples-play { margin-top: clamp(64px, 10vw, 120px); }
-.couples-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 22px 0 0; padding: 0; list-style: none; border: 1px solid var(--line); border-radius: 16px; }
-.couples-options li { padding: 24px 20px 26px; text-align: center; }
-.couples-options li + li { border-left: 1px solid var(--line); }
-.couples-options img { width: auto; height: 78px; filter: grayscale(1); }
-.couples-options strong { display: block; margin-top: 12px; font-size: 18px; }
-.couples-options span { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.couples-play .reading-button { margin-top: 24px; min-width: min(100%, 300px); }
-
-@media (prefers-color-scheme: dark) {
-  /* 反転した絵の黒を、ページの地色までわずかに持ち上げて四角い縁を消す。 */
-  .couples-cats, .couples-options img { filter: grayscale(1) invert(1) contrast(.91); }
-}
-@media (max-width: 860px) {
-  .couples-top, .couples-live { grid-template-columns: minmax(0, 1fr); }
-  .couples-top { padding-top: 22px; }
-  .couples-reader { width: min(100%, 440px); margin: 14px auto 0; }
-  .couples-jump { margin-top: 8px; }
-  .couples-live .screens { max-width: 480px; }
-}
 @media (max-width: 640px) {
-  .couples-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
-  .couples-reader .card-stage { margin-block: 76px 30px; }
-  .couples-reader .question-card-inner::before { min-height: 226px; }
-  .couples-cats { width: 96px; }
+  .list-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
   .couples-list section { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-  .couples-options { grid-template-columns: minmax(0, 1fr); }
-  .couples-options li { display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 16px; align-items: center; padding: 16px; text-align: left; }
-  .couples-options li + li { border-left: 0; border-top: 1px solid var(--line); }
-  .couples-options img { grid-row: 1 / 3; max-width: 100%; height: 62px; margin: auto; }
-  .couples-options strong { margin: 0; align-self: end; }
-  .couples-options span { margin: 0; align-self: start; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .couples-reader.is-changing .card-stage { animation: card-deal 300ms cubic-bezier(.2,.7,.2,1); }
 }
