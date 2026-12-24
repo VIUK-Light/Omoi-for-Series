@@ -129,13 +129,17 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await page.goto('/');
   const dialog = welcome(page);
   await expect(dialog).toHaveAccessibleName('Omoi for Seriesへようこそ');
-  await expect(dialog.locator('#welcome-usage p')).toContainText('会話のきっかけをつくるための質問カードです。');
+  await expect(dialog.locator('#welcome-usage')).toContainText('交代で答えてみましょう');
   await expect(dialog.locator('a, select, input')).toHaveCount(0);
   await expect(dialog.locator('.welcome-top')).not.toHaveText(/1\s*\/\s*2/);
   await expect(dialog.getByRole('button')).toHaveCount(1);
-  await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'welcome-turn');
-  await expect(dialog.locator('.welcome-deck')).toHaveCSS('animation-name', 'welcome-deal');
-  await expect(dialog.locator('#welcome-usage')).toContainText('「深掘り」→「はじめる」');
+  const card = dialog.locator('#question-card');
+  const copy = require('../shared/display-copy/couples.json').questions['love-1-2'];
+  await expect(card).toHaveAttribute('data-question-id', 'love-1-2');
+  await expect(card.locator('#main-question')).toHaveText(copy.text.mobile);
+  await expect(card.locator('#follow-up-question')).toHaveText(copy.followUp.mobile);
+  await expect(dialog.locator('.card-stage')).toHaveCSS('animation-name', 'card-deal');
+  await expect(card.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
   await expect(dialog.locator('#welcome-v3')).toBeHidden();
   const next = dialog.getByRole('button', { name: '次へ' });
   await expect(next).toBeInViewport({ ratio: 1 });
@@ -144,13 +148,8 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await expect(dialog.locator('.welcome-top')).not.toHaveText(/2\s*\/\s*2/);
   await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('#welcome-usage')).toBeHidden();
-  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'welcome-pop');
-  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('filter', 'none');
-  await expect(dialog.locator('.welcome-cast .welcome-burst')).toHaveCSS('animation-name', 'welcome-burst');
-  for (const feature of ['「Us」', '「ふたりクイズ」', '「Omoi Live」']) {
-    await expect(dialog.getByText(feature).first()).toBeVisible();
-  }
-  await expect(dialog.locator('.welcome-live')).toContainText(/部屋を作る.*招待リンク.*合流する/);
+  await expect(dialog.locator('dt')).toHaveText(['Us', 'ふたりクイズ', 'Omoi Live']);
+  await expect(dialog.locator('dd').last()).toContainText('招待リンク');
   const start = dialog.getByRole('button', { name: 'つかってみる' });
   await expect(start).toBeInViewport({ ratio: 1 });
   await start.click();
@@ -174,14 +173,13 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const dialog = welcome(page);
-  await expect(dialog.locator('.welcome-card')).toHaveCSS('animation-name', 'none');
-  await expect(dialog.locator('.welcome-deck')).toHaveCSS('animation-name', 'none');
+  await expect(dialog.locator('.card-stage')).toHaveCSS('animation-name', 'none');
+  await expect(dialog.locator('.question-card-inner')).toHaveCSS('transition-duration', '0s');
   await dialog.locator('.welcome-body').evaluate(el => { el.scrollTop = el.scrollHeight; });
   const next = dialog.getByRole('button', { name: '次へ' });
   await next.click();
   await expect(dialog.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
-  await expect(dialog.locator('.welcome-cast img').first()).toHaveCSS('animation-name', 'none');
-  await expect(dialog.locator('.welcome-cast .welcome-burst')).toHaveCSS('animation-name', 'none');
+  await expect(dialog.locator('dl div').first()).toHaveCSS('animation-name', 'none');
   await dialog.getByRole('button', { name: 'つかってみる' }).click();
   const help = page.getByRole('link', { name: '使い方', exact: true });
   await page.reload();
@@ -191,7 +189,7 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await expect(next).toBeInViewport({ ratio: 1 });
 });
 
-test('the guide stays centered with readable titles and colorful steps in both themes', async ({ page }) => {
+test('the guide stays centered with a readable Couples card and one action in both themes', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
   const dialog = welcome(page);
@@ -199,9 +197,8 @@ test('the guide stays centered with readable titles and colorful steps in both t
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     await expect(page.locator('html')).toHaveAttribute('data-theme', colorScheme);
-    const colors = await dialog.locator('ol li').evaluateAll(items => items.map(item =>
-      getComputedStyle(item, '::before').backgroundColor));
-    expect(new Set(colors).size).toBe(3);
+    await expect(dialog.locator('.question-card-front')).toHaveCSS('background-color',
+      colorScheme === 'light' ? 'rgb(255, 255, 255)' : 'rgb(32, 35, 39)');
   }
   for (const label of ['次へ', 'つかってみる']) {
     for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
@@ -210,7 +207,11 @@ test('the guide stays centered with readable titles and colorful steps in both t
       expect(box.x + box.width / 2).toBeCloseTo(width / 2, 0);
       expect(box.y + box.height / 2).toBeCloseTo(height / 2, 0);
       expect(Math.min(box.x, box.y)).toBeGreaterThanOrEqual(15);
-      const lines = await dialog.getByRole('heading').evaluate(el =>
+      await expect(dialog.locator('.welcome-body')).toBeInViewport({ ratio: 1 });
+      const overflow = await dialog.locator('.welcome-body').evaluate(el =>
+        el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight);
+      expect(overflow).toBe(false);
+      const lines = await dialog.locator('#welcome-title').evaluate(el =>
         Math.round(el.clientHeight / parseFloat(getComputedStyle(el).lineHeight)));
       expect(lines).toBe(1);
       await expect(dialog.getByRole('button', { name: label })).toBeInViewport({ ratio: 1 });
