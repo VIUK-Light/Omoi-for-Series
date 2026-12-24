@@ -259,7 +259,7 @@ test('only つかってみる dismisses the guide, even with localStorage blocke
   await expect(dialog).toBeHidden();
 });
 
-test('the guide links to each series and the wordmark follows the desktop hub grid and mobile series gutters', async ({ page }) => {
+test('the guide links to each series and its instructions', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.route('https://**/*', route => route.abort());
   await page.goto('/');
@@ -271,7 +271,13 @@ test('the guide links to each series and the wordmark follows the desktop hub gr
     await expect(links.first()).toHaveAttribute('href', id + '/');
     await expect(links.last()).toHaveAttribute('href', id + '/howto.html');
   }
-  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+});
+
+for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], [1464, 800]]) {
+  test(`the wordmark stays at the home position at ${width}x${height}`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.route('https://**/*', route => route.abort());
+    await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', '1'));
     await page.setViewportSize({ width, height });
     let origin;
     for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/']) {
@@ -285,12 +291,12 @@ test('the guide links to each series and the wordmark follows the desktop hub gr
         const main = await page.locator('#series').boundingBox();
         expect(x).toBe(main.x);
         expect(header.width).toBe(main.width);
-      } else {
-        origin ??= { x, y };
-        expect({ x, y }, path).toEqual(origin);
       }
+      origin ??= { x, y };
+      expect(x, path).toBeCloseTo(origin.x, 1);
+      expect(y, path).toBeCloseTo(origin.y, 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
       expect(await logo.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.parentElement).color)).toBe(true);
     }
-  }
-});
+  });
+}
