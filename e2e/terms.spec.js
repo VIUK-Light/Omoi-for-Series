@@ -6,6 +6,7 @@ const terms = page => page.getByRole('link', { name: /^利用規約/ });
 
 test('the hub opens the terms on a narrow screen and links back to the series', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   await terms(page).click();
   await expect(page).toHaveURL('/terms.html');
   await expect(page.getByRole('heading', { level: 1, name: '利用規約' })).toBeVisible();

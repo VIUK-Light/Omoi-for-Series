@@ -2,6 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
 
   await expect(page).toHaveTitle(/Omoi for Series/);
   await expect(page.getByRole('heading', { name: 'Omoi for Series' })).toBeVisible();
@@ -22,6 +23,7 @@ test('each series entry has a direct way back to the series selection', async ({
     const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
     await expect(back).toHaveAttribute('href', '../');
     await back.click();
+    if (series === 'couples') await page.getByRole('button', { name: '閉じる' }).click();
     await expect(page.getByRole('navigation', { name: 'シリーズ一覧' })).toBeVisible();
   }
 });
@@ -76,6 +78,7 @@ for (const series of ['adults', 'self-care', 'couples']) {
 
 test('all four series and the Adults label fit on the home screen', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   const links = page.getByRole('navigation', { name: 'シリーズ一覧' }).getByRole('link');
   await expect(links).toHaveCount(4);
   await expect(links.nth(2)).toContainText('大人向け');
@@ -93,8 +96,9 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     const motion = reducedMotion === 'no-preference';
     const animation = (selector, name) => expect(page.locator(selector).first()).toHaveCSS('animation-name', motion ? name : 'none');
     await page.goto('/');
+    await page.getByRole('button', { name: '閉じる' }).click();
     await animation('.hub-links a', 'series-in');
-    await page.locator('a[href="us/"]').click();
+    await page.locator('.hub-links a[href="us/"]').click();
     await animation('.us-modes', 'content-in');
     await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
     await page.locator('[data-action="choose-offline"]').click();
@@ -114,3 +118,59 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await expect(page.locator('fieldset:has([data-deck])')).toHaveCSS('animation-name', 'none');
   });
 }
+
+const welcome = page => page.getByRole('dialog', { name: '誰と遊びますか？' });
+
+test('the first visit guide opens once and remains available from 使い方', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.goto('/');
+  const sheet = welcome(page);
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByRole('navigation').getByRole('link')).toHaveCount(4);
+  await expect(sheet).toContainText('この端末');
+  await expect(sheet).toContainText('Omoi Live');
+  await expect(sheet.getByRole('link', { name: '詳しい使い方を見る' })).toBeInViewport({ ratio: 1 });
+  await sheet.getByRole('button', { name: '閉じる' }).click();
+  await expect(sheet).toBeHidden();
+  await page.reload();
+  await expect(sheet).toBeHidden();
+  const help = page.getByRole('link', { name: '使い方', exact: true });
+  await help.click();
+  await expect(sheet).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(help).toBeFocused();
+  await help.click();
+  await sheet.getByRole('link', { name: '詳しい使い方を見る' }).click();
+  await expect(page).toHaveURL('/howto.html');
+});
+
+test('the guide links directly to each series and stays closed on return', async ({ page }) => {
+  await page.goto('/');
+  for (const series of ['couples', 'us', 'adults', 'self-care']) {
+    if (series !== 'couples') await page.getByRole('link', { name: '使い方', exact: true }).click();
+    await welcome(page).locator('a[href="' + series + '/"]').click();
+    await expect(page).toHaveURL('/' + series + '/');
+    await page.goBack();
+    await expect(welcome(page)).toBeHidden();
+  }
+});
+
+test('a blocked localStorage falls back to the tab and the sheet can be dragged down', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
+  });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const sheet = welcome(page);
+  await expect(sheet).toHaveCSS('animation-name', 'none');
+  const title = await sheet.getByRole('heading').boundingBox();
+  await page.mouse.move(title.x + 10, title.y + 8);
+  await page.mouse.down();
+  await page.mouse.move(title.x + 10, title.y + 110, { steps: 5 });
+  await page.mouse.up();
+  await expect(sheet).toBeHidden();
+  await page.reload();
+  await expect(sheet).toBeHidden();
+  await page.getByRole('link', { name: '使い方', exact: true }).click();
+  await expect(sheet).toHaveCSS('transform', 'none');
+});

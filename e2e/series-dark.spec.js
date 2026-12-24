@@ -12,6 +12,7 @@ test.beforeEach(async ({ page }) => {
 
 test('hub, guides and retired Family/Friends links follow the device theme', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   await expect(page.locator('html')).toHaveCSS('color-scheme', 'dark');
   await expect(page.locator('.sheet')).toHaveCSS('background-color', pageDark);
   await expect(page.locator('.hub-links a').first()).toHaveCSS('color', muted);
@@ -115,6 +116,7 @@ test('Couples, Adults and Us Live invitation forms keep text and keyboard focus 
 
 test('the single theme button follows the device until a preference is saved', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   const mode = page.getByRole('button');
   await expect(mode).toHaveAccessibleName('ライトモードに切り替え');
   await page.emulateMedia({ colorScheme: 'light' });
