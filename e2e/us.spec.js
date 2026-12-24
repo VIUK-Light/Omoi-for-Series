@@ -7,6 +7,7 @@ const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(
 async function choosePredict(page) {
   await page.locator('[data-action="choose-offline"]').click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
+  await page.locator('.choice-guide button').press('Enter');
 }
 async function enterSetup(page) {
   await expect(page.locator('.us-game-list, [data-deck="everyone"]')).toBeVisible();
@@ -127,6 +128,7 @@ test('six people complete one turn each in 24 clicks', async ({ page }) => {
   expect(await snapshot(page)).toBeNull();
   await page.reload();
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="sync-start"]').click();
   await expect(page.locator('[data-action="sync-ready"]')).toBeVisible();
@@ -370,6 +372,7 @@ test.describe('v3 review on an isolated hostname', () => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(`${origin}/couples/`);
     await page.locator('[data-game="lite"]').click();
+    await page.locator('.choice-guide button').press('Enter');
     await page.locator('[data-action="choose-offline"]').click();
     await page.locator('[data-style="deep-dive"]').click();
     await page.locator('[data-action="start"]').click();
@@ -432,6 +435,7 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
   for (const series of ['couples', 'adults', 'self-care']) {
     await page.goto(`/${series}/`);
     if (series === 'couples') await page.locator('[data-game="lite"]').click();
+    if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
     if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     await expect(page.locator('[data-action="start"]')).toBeEnabled();
     if (series === 'adults') await page.locator('[data-intensity="deep"]').click();
@@ -499,6 +503,7 @@ test('each setup choice reveals only the next question and never starts the game
   expect(await snapshot(page)).toBeNull();
   await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(page.locator('.us-fieldset legend')).toHaveText(['誰と遊ぶ？']);
 });
 
@@ -726,6 +731,7 @@ test('Us previews every game before one device choice, then lets the group choos
   expect(await menu.locator('img').evaluateAll(images => images.map(image => image.src))).toEqual(art);
   for (const title of titles) {
     await menu.getByRole('button', { name: title }).press('Space');
+    await page.locator('.choice-guide button').press('Enter');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
     await expect(menu.getByRole('button')).toHaveCount(3);

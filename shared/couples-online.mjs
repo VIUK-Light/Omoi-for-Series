@@ -1,3 +1,4 @@
+import { showChoiceGuide } from './choice-guide.mjs';
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
@@ -167,7 +168,7 @@ function waitingScreen(v) {
   const code = `<div class="couples-code">ルームコード <span class="online-code">${escape(session.roomId)}</span>
     ${waiting ? '<button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>' : ''}
   </div>`;
-  const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">ゲームを変更</button>' : '';
+  const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">選び直す</button>' : '';
   const filter = host && intensity === 'deep' ? topicFilterButton() : '';
   const mode = '<p class="couples-mode">Omoi Live</p>';
   const options = { action: 'online-finish', label: '退出', live: true };
@@ -197,7 +198,7 @@ function waitingScreen(v) {
       ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${filter}${start}${change}
     `, { ...options, heading: heading + mode + code });
   }
-  if (v.quizSelected) showQuizGuide({ automatic: true });
+  if (v.quizSelected && !document.querySelector('.choice-guide[open]')) showQuizGuide({ automatic: true });
 }
 
 function cardMarkup(card, revealed) {
@@ -627,6 +628,12 @@ function bindInputs() {
       changingGame = false;
       const wasQuiz = intensity === 'quiz';
       intensity = button.dataset.onlineIntensity;
+      showChoiceGuide(intensity);
+      if (intensity === 'quiz') {
+        document.querySelector('.choice-guide[open]')?.addEventListener('close', () => {
+          if (view?.screen === 'waiting' && view.quizSelected) showQuizGuide({ automatic: true });
+        }, { once: true });
+      }
       if (wasQuiz !== (intensity === 'quiz')) send({ type: 'quiz-select', selected: intensity === 'quiz' });
       if (session) saveSession({ ...session, intensity });
       render();

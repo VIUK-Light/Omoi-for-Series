@@ -35,14 +35,15 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=hub-2">
-  <link rel="stylesheet" href="shared/wordmark.css?v=1">
+  <link rel="stylesheet" href="shared/home.css?v=hub-4">
+  <link rel="stylesheet" href="shared/wordmark.css?v=2">
+  <link rel="stylesheet" href="shared/welcome.css?v=1">
 </head>
 <body id="top">
   <div class="sheet">
     <header>
-      <h1>Omoi for Series</h1>
-      <a id="openGuide" href="howto.html">使い方</a>
+      <h1>Omoi for <span class="brand-target">Series</span></h1>
+      <a href="howto.html">使い方</a>
       <button type="button" id="modeSwitch" hidden></button>
     </header>
     <main id="series">
@@ -60,7 +61,7 @@
         </a>
         <a href="us/" class="us">
           <span class="series-icon" aria-hidden="true"></span>
-          <span><strong>Us</strong>2〜6人で遊ぶ会話ゲーム</span>
+          <span><strong>Us</strong>2〜6人で質問に答えて遊ぶ</span>
         </a>
         <a href="adults/" class="adults">
           <span class="series-icon" aria-hidden="true"></span>
@@ -72,7 +73,7 @@
         </a>
       </nav>
     </main>
-    <footer><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
+    <footer><button type="button" id="openGuide" hidden>初回案内</button><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </div>
   <dialog id="welcome" aria-labelledby="welcome-title" closedby="none">
     <div class="welcome-body">
@@ -111,7 +112,7 @@
         <dl>
           <div>
             <dt>Us</dt>
-            <dd>2〜6人で遊べる3つの会話ゲーム。</dd>
+            <dd>2〜6人で質問に答えて遊べます。</dd>
           </div>
           <div>
             <dt>ふたりクイズ</dt>
@@ -128,7 +129,7 @@
       <button id="welcome-continue" type="button">次へ</button>
     </div>
   </dialog>
-  <script type="module" src="shared/welcome.js?v=6"></script>
+  <script type="module" src="shared/welcome.js?v=8"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {

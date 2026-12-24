@@ -10,8 +10,9 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await page.getByRole('link', { name: /Couples/ }).click();
 
   await expect(page).toHaveURL(/\/couples\/$/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('ゲームを選ぶ');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('今日はどれにする？');
   await page.getByRole('button', { name: /ふたりの話/ }).click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(page.getByRole('button', { name: /Omoi Live/ })).toBeVisible();
   await page.getByRole('button', { name: /この端末/ }).click();
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('ふたりの話');
@@ -39,6 +40,7 @@ for (const series of ['adults', 'self-care', 'couples']) {
   test(`${series}: keyboard focus follows setup choices`, async ({ page }) => {
     await page.goto(`/${series}/`);
     if (series === 'couples') await page.locator('[data-game="lite"]').click();
+    if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
     if (series === 'couples' || series === 'adults') await page.locator('[data-action="choose-offline"]').click();
     const start = page.locator('[data-action="start"]');
     await expect(start).toBeEnabled();
@@ -57,6 +59,7 @@ for (const series of ['adults', 'self-care', 'couples']) {
       await expect(page.locator('[data-game="lite"]')).toBeFocused();
       await page.keyboard.press('Tab');
       await page.keyboard.press('Space');
+      await page.locator('.choice-guide button').press('Enter');
       await expect(page.getByRole('heading')).toHaveText('恋の相談室');
       await page.locator('[data-action="choose-offline"]').press('Enter');
       await page.keyboard.press('Tab');
@@ -105,6 +108,7 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
     await page.locator('[data-action="choose-offline"]').click();
     await page.locator('[data-action="choose-game"][data-category="predict"]').click();
+    await page.locator('.choice-guide button').press('Enter');
     await page.locator('[data-action="show-intro"]').click();
     for (const action of ['intro-next', 'intro-prev']) {
       await page.locator(`[data-action="${action}"]`).click();
@@ -158,7 +162,7 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   const couples = page.getByRole('link', { name: /Couples/ });
   await expect(couples).toBeFocused();
   await couples.click();
-  for (const name of ['ふたりの話', 'この端末', '深掘り', 'はじめる']) {
+  for (const name of ['ふたりの話', '次へ', 'この端末', '深掘り', 'はじめる']) {
     await page.getByRole('button', { name }).click();
   }
   await expect(page.locator('#main-question')).toBeVisible();
@@ -181,7 +185,7 @@ test('the guide restarts on reopen and only opens automatically once', async ({ 
   await expect(dialog.locator('.welcome-body')).toHaveJSProperty('scrollTop', 0);
   await expect(dialog.locator('dl div').first()).toHaveCSS('animation-name', 'none');
   await dialog.getByRole('button', { name: 'つかってみる' }).click();
-  const help = page.getByRole('link', { name: '使い方', exact: true });
+  const help = page.getByRole('button', { name: '初回案内', exact: true });
   await page.reload();
   await expect(dialog).toBeHidden();
   await help.click();
@@ -250,6 +254,35 @@ test('only つかってみる dismisses the guide, even with localStorage blocke
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(dialog).toBeHidden();
-  await page.getByRole('link', { name: '使い方', exact: true }).click();
+  await page.getByRole('button', { name: '初回案内', exact: true }).click();
   await expect(dialog).toHaveCSS('transform', 'none');
+});
+
+test('the guide links to each series and the wordmark stays aligned across pages', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.route('https://**/*', route => route.abort());
+  await page.goto('/');
+  await finishHomeGuide(page);
+  await page.getByRole('link', { name: '使い方' }).click();
+  await expect(page).toHaveURL('/howto.html');
+  for (const id of ['couples', 'us', 'adults', 'self-care']) {
+    const links = page.locator(`.guide-series [data-audience="${id}"] a`);
+    await expect(links.first()).toHaveAttribute('href', id + '/');
+    await expect(links.last()).toHaveAttribute('href', id + '/howto.html');
+  }
+  for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
+    await page.setViewportSize({ width, height });
+    let origin;
+    for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/']) {
+      await page.goto(path);
+      const logo = page.locator('header .brand-target');
+      await expect(logo).toBeVisible();
+      await page.evaluate(() => document.fonts.ready);
+      const { x, y } = await page.locator('header > :first-child').first().boundingBox();
+      origin ??= { x, y };
+      expect({ x, y }, path).toEqual(origin);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      expect(await logo.evaluate(el => getComputedStyle(el).color !== getComputedStyle(el.parentElement).color)).toBe(true);
+    }
+  }
 });

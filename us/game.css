@@ -100,8 +100,6 @@ body:has(.us-guide[open]) .us-session-shell :is(
 .us-fieldset { border: 0; margin: 28px 0 0; padding: 0; min-width: 0; }
 .us-fieldset legend, .us-section-title { color: #6b655e; font-size: 12px; font-weight: 700; letter-spacing: .04em; line-height: 1.5; margin: 0 0 10px; padding: 0; }
 #us-main:not(.us-session):has(.us-menu-title) { padding-block: 22px 10px; }
-#us-app:not(.us-session-shell) .us-brand { line-height: normal; }
-.us-shell:has(.us-menu-title) .us-header { margin-block: -2px 2px; }
 .us-shell:has(.us-menu-title) .us-text-link { font-size: 14px; min-height: 44px; color: var(--us-copy, #625c54); }
 .us-menu-title { display: flex; align-items: center; justify-content: space-between; font-size: clamp(28px, 8.4vw, 36px); }
 .us-menu-title span { font-size: 14px; flex: none; letter-spacing: .025em; color: var(--us-copy, #625c54); }

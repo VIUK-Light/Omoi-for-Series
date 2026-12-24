@@ -1,11 +1,3 @@
-/* The bundled BIZ UDPGothic subset includes the full wordmark. */
-@font-face {
-  font-family: "Omoi Us UI";
-  src: url("../us/fonts/omoi-us-ui-bold.woff2?v=series-menu-1") format("woff2");
-  font-weight: 700;
-  font-display: swap;
-}
-
 @font-face {
   font-family: "Omoi Us UI";
   src: url("../us/fonts/omoi-us-ui-regular.woff2?v=series-menu-1") format("woff2");
@@ -20,10 +12,6 @@
   --muted: #655f59;
   --line: #dedbd5;
   --theme-icon: url("icons/moon.svg");
-  --heart: #c44a5c;
-  --chats: #2947ef;
-  --moon: #8056b0;
-  --plant: #177a62;
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
@@ -32,10 +20,6 @@
   --muted: #b9b9b5;
   --line: #383d44;
   --theme-icon: url("icons/sun.svg");
-  --heart: #ff9aa7;
-  --chats: #a7bdff;
-  --moon: #c7a7ef;
-  --plant: #79d3b7;
 }
 
 body {
@@ -71,7 +55,6 @@ header {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding-top: clamp(10px, 2.6svh, 28px);
 }
 h1 { margin: 0 auto 0 0; }
 header a, footer a {
@@ -139,7 +122,7 @@ body:has(#welcome[open]) .hub-art { visibility: hidden; }
 }
 .series-icon {
   aspect-ratio: 1;
-  color: color-mix(in srgb, var(--ink) 80%, var(--accent));
+  color: var(--accent);
 }
 .hub-links strong {
   display: block;
@@ -157,7 +140,6 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   .hub-links a { padding-inline: 15px; gap: 10px; grid-template-columns: 24px 1fr 16px; }
 }
 @media (max-height: 739px) {
-  header { padding-top: 6px; }
   main { padding-block: 10px; gap: clamp(18px, 9svh - 32px, 32px); }
   .hub-art { width: clamp(78px, 21svh - 39px, 112px); }
   .hub-intro h2 { margin-top: 12px; font-size: clamp(25px, 4.4svh, 30px); }
@@ -173,7 +155,6 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
 }
 @media (min-width: 550px) and (max-height: 549px) {
   .sheet { --page-width: min(92%, 780px); }
-  header { padding-top: 0; }
   main { grid-template-columns: 1fr; gap: clamp(10px, 4svh, 20px); padding-block: 4px; }
   .hub-intro { display: flex; gap: 16px; align-items: center; justify-content: center; }
   .hub-art { margin: 0; width: clamp(50px, 16svh, 74px); }
@@ -191,7 +172,6 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   header a:hover, footer a:hover { color: var(--ink); }
   #modeSwitch:hover { background: var(--tile); }
   .hub-links a:hover { background: var(--tile-hover); }
-  .hub-links a:hover .series-icon { color: var(--accent); }
 }
 .hub-links a:active { background: var(--tile-hover); }
 @media (prefers-reduced-motion: no-preference) {
@@ -228,176 +208,10 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   }
 }
 
-/* First visit and the hub's 使い方 link share the same modal. */
-html:has(#welcome[open]) { overflow: hidden; }
-#welcome {
-  --gutter: clamp(20px, 7vw, 32px);
-  --voice-size: clamp(66px, 20vw, 88px);
-  box-sizing: border-box;
-  width: min(calc(100% - 32px), 400px);
-  height: clamp(512px, 70svh, 592px);
-  max-width: none;
-  max-height: calc(100vh - 32px);
-  max-height: calc(100dvh - 2 * max(16px, env(safe-area-inset-top), env(safe-area-inset-bottom)));
-  margin: auto;
-  padding: 0;
-  border: 0;
-  border-radius: 30px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 16px 60px #0002;
-  text-align: center;
-}
-:root[data-theme="light"] #welcome { --ink: #101010; --muted: #656565; }
-:root[data-theme="dark"] #welcome { background: #141518; border: 1px solid var(--line); }
-#welcome[open] { display: flex; flex-direction: column; }
-#welcome::backdrop { background: rgb(18 17 15 / 40%); backdrop-filter: blur(8px); }
-.welcome-body {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden auto;
-  overscroll-behavior: contain;
-  color: var(--muted);
-  font-size: clamp(12.5px, 3.7vw, 15px);
-  line-height: 1.65;
-}
-.welcome-top h2 {
-  outline: none;
-  margin: 0 10px;
-  color: var(--ink);
-  font-size: clamp(19px, 6.05vw, 25px);
-  letter-spacing: -.045em;
-  line-height: 1.4;
-}
-#welcome-usage p { margin: 10px 12px 0; }
-.welcome-scene {
-  position: relative;
-  flex: 1 0 auto;
-  display: grid;
-  place-items: center;
-  padding: 24px 0 36px;
-  overflow: clip;
-}
-.welcome-voice, .welcome-reply {
-  position: absolute;
-  pointer-events: none;
-}
-.welcome-voice {
-  width: var(--voice-size);
-  left: 0;
-  top: clamp(40px, 8svh, 68px);
-  transform: translateX(-32%) rotate(14deg);
-  z-index: 1;
-}
-.welcome-reply {
-  width: calc(.83 * var(--voice-size));
-  right: 0;
-  top: clamp(180px, 30svh, 258px);
-  transform: translateX(29%) rotate(-14deg);
-}
-.welcome-scene:has([hidden]) {
-  overflow: visible;
-  min-height: calc(var(--voice-size) + 32px);
-  padding: 0;
-}
-.welcome-scene:has([hidden]) .welcome-voice {
-  left: 50%;
-  top: 50%;
-  transform: translate(-77%, -30%) rotate(-9deg);
-}
-.welcome-scene:has([hidden]) .welcome-reply {
-  right: 50%;
-  top: 50%;
-  transform: translate(91%, -78%) rotate(10deg);
-}
-.welcome-scene:has([hidden]) .welcome-pupils { transform: translateY(-5px); }
-
-/* The real Couples card, scaled as a unit with its original type and flip. */
-#welcome-preview {
-  --accent: #b95f36;
-  --accent-soft: #f8ece4;
-  --hover: #fdfcfb;
-  --font-sans: "Omoi Us UI", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
-  width: 230px;
-  zoom: .83;
-  color: var(--ink);
-  font-family: var(--font-sans);
-}
-:root[data-theme="dark"] #welcome-preview {
-  --paper: #202327;
-  --accent: #ffb58a;
-  --accent-soft: #3b2b24;
-  --hover: #2b3036;
-}
-#welcome-preview::part(stack) { margin: 0; }
-#welcome-preview::part(stack)::before, #welcome-preview::part(stack)::after {
-  background: var(--hover);
-  border-color: var(--line);
-}
-#welcome-v3 dl {
-  display: grid;
-  gap: clamp(14px, 3svh, 26px);
-  margin: clamp(20px, 4.5svh, 36px) 12px 0;
-}
-#welcome-v3 dt { font-size: 17px; font-weight: 700; color: var(--ink); }
-#welcome-v3 dd { margin: 2px 0 0; }
-.welcome-actions { padding: clamp(22px, 4.5svh, 40px) var(--gutter) var(--gutter); }
-#welcome-continue {
-  width: 100%;
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  min-height: 50px;
+#openGuide {
   margin: 0;
-  border-radius: 999px;
-  background: var(--ink);
-  color: var(--paper);
+  padding: 0;
+  color: var(--muted);
+  font: 400 12px/1.5 "Omoi Us UI", system-ui, sans-serif;
 }
-#welcome-continue:focus-visible { outline-color: var(--ink); }
-#welcome-continue:active { opacity: .8; }
-@media (max-height: 779px), (max-width: 359px) {
-  #welcome-preview { width: 226px; zoom: .76; }
-  .welcome-actions { padding-block: 22px; }
-}
-@media (min-width: 560px) and (max-height: 520px) {
-  #welcome { width: min(calc(100% - 32px), 620px); height: 360px; --voice-size: 70px; }
-  .welcome-body {
-    display: grid;
-    grid-template-columns: 40% 60%;
-    align-content: safe center;
-    font-size: 13px;
-    line-height: 1.45;
-  }
-  .welcome-top { align-self: end; }
-  .welcome-top h2 { font-size: 20px; }
-  .welcome-scene { grid-row: 1 / 3; padding: 4px 0 12px; }
-  #welcome-preview { zoom: .62; }
-  .welcome-scene:has(#welcome-preview:not([hidden])) svg { display: none; }
-  #welcome-v3 dl { gap: 8px; margin-top: 12px; }
-  #welcome-v3 dt { font-size: 15px; }
-  .welcome-actions { padding: 6px 20px 16px; }
-  #welcome-continue { max-width: 320px; min-height: 44px; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  @keyframes welcome-in { from { opacity: 0; transform: translateY(8px); } }
-  @keyframes peek-in { from { translate: var(--offset) 0; } }
-  #welcome[open] { animation: welcome-in 280ms ease-out backwards; }
-  .welcome-scene:has([hidden]) + .welcome-top, #welcome-v3 dl div {
-    animation: welcome-in 300ms 160ms ease-out backwards;
-  }
-  #welcome-v3 dl div:nth-child(1) { animation-delay: 230ms; }
-  #welcome-v3 dl div:nth-child(2) { animation-delay: 300ms; }
-  #welcome-v3 dl div:nth-child(3) { animation-delay: 370ms; }
-  .welcome-voice, .welcome-reply {
-    animation: peek-in 580ms cubic-bezier(.2,.8,.25,1.12) backwards;
-  }
-  .welcome-scene:has([hidden]) svg {
-    transition-property: top, left, right, transform;
-    transition-duration: 540ms;
-    transition-timing-function: cubic-bezier(.2,.8,.25,1.1);
-  }
-  .welcome-pupils { transition: transform 200ms 200ms ease; }
-  .welcome-voice { --offset: -110%; animation-delay: 100ms; }
-  .welcome-reply { --offset: 110%; animation-delay: 240ms; }
-}
+#openGuide:hover { color: var(--ink); }

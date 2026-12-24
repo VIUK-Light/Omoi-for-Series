@@ -46,6 +46,7 @@ for (const series of ['couples', 'adults', 'self-care']) {
       await expect(game).toHaveCSS('color', ink);
       await expect(game.locator('img')).toHaveCSS('mix-blend-mode', 'screen');
       await game.press('Enter');
+      await page.locator('.choice-guide button').press('Enter');
       await page.keyboard.press('Tab');
       const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
       await expect(filter).toBeFocused();
