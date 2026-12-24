@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { Room } from '../src/index.js';
+import { liveApiBase } from '../shared/live-api.mjs';
 
 // Requests stay inside the Worker and each test owns one in-memory room.
 const preview = 'https://v3-review.test';
-const lan = 'http://192.168.1.5';
 const request = (operation, body, origin = preview) => new Request(`${origin}/api/room/${operation}`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),
 });
-const viewRequest = (roomId, seatToken) => new Request(`${preview}/api/room/view?roomId=${roomId}`, {
+const viewRequest = (roomId, seatToken, origin = preview) => new Request(`${origin}/api/room/view?roomId=${roomId}`, {
   headers: { Authorization: `Bearer ${seatToken}` },
 });
 const socket = roomId => new Request(`${preview}/ws/${roomId}`, { headers: { Upgrade: 'websocket' } });
@@ -150,24 +150,45 @@ test('the Worker forwards preview socket upgrades to the room', async () => {
   assert.equal(await worker.fetch(upgrade, env), forwarded);
 });
 
-test('Adults Live still checks the local network on create, join, reconnect and socket upgrades', async () => {
-  const env = makeEnv();
+test('Adults Live verifies official-site participants and keeps reconnect credentials private', async t => {
+  const page = new URL('https://omoi-for.viuk-light.org/adults/');
+  const api = liveApiBase({ page });
+  const hostname = page.hostname;
+  const env = {
+    ...makeEnv(), ENVIRONMENT: 'production', TURNSTILE_HOSTNAMES: hostname,
+    TURNSTILE_SECRET: 'test-only', TURNSTILE_SITE_KEY: 'test-site',
+  };
+  const checks = mockTurnstile(t, {
+    host: { hostname, action: 'create-room' }, guest: { hostname, action: 'join-room' },
+    other: { hostname, action: 'join-room' }, legacy: { hostname, action: 'join-room' },
+  });
+  const send = (req, origin = page.origin) => {
+    req.headers.set('Origin', origin);
+    return worker.fetch(req, env);
+  };
   const kind = 'adults';
-  const creator = { kind, name: 'A' };
-  assert.equal((await worker.fetch(request('create', creator), env)).status, 403);
-  const created = await worker.fetch(request('create', creator, lan), env);
+  const create = () => request('create', { kind, name: 'A', turnstileToken: 'host' }, api);
+  assert.equal((await send(create(), preview)).status, 403);
+  const created = await send(create());
   assert.equal(created.status, 200);
   const { roomId, playerId } = await created.json();
-  const join = { kind, roomId, name: 'B' };
-  assert.equal((await worker.fetch(request('join', join), env)).status, 403);
-  assert.equal((await worker.fetch(request('join', { roomId, name: 'B' }), env)).status, 403);
-  assert.equal((await worker.fetch(request('join', join, lan), env)).status, 200);
-  const view = origin => new Request(`${origin}/api/room/view?roomId=${roomId}`, {
-    headers: { Authorization: `Bearer ${playerId}` },
-  });
-  assert.equal((await worker.fetch(view(lan), env)).status, 200);
-  assert.equal((await worker.fetch(view(preview), env)).status, 403);
-  assert.equal((await worker.fetch(socket(roomId), env)).status, 403);
+  const join = (series, turnstileToken) => send(request('join', { kind: series, roomId, name: 'B', turnstileToken }, api));
+  assert.equal((await join(kind, 'host')).status, 403);
+  assert.equal((await join('couples', 'other')).status, 409);
+  assert.equal((await join(undefined, 'legacy')).status, 409);
+  const joined = await join(kind, 'guest');
+  assert.equal(joined.status, 200);
+  assert.deepEqual(checks, ['host', 'host', 'other', 'legacy', 'guest']);
+  const { playerId: guestId } = await joined.json();
+  assert.notEqual(guestId, playerId);
+  assert.equal((await send(viewRequest(roomId, 'invalid', api))).status, 404);
+  for (const [id, name, partner] of [[playerId, 'A', 'B'], [guestId, 'B', 'A']]) {
+    const response = await send(viewRequest(roomId, id, api));
+    assert.equal(response.status, 200);
+    const { view } = await response.json();
+    assert.deepEqual([view.kind, view.you.name, view.partner.name], [kind, name, partner]);
+    for (const token of [playerId, guestId]) assert.ok(!JSON.stringify(view).includes(token));
+  }
 });
 
 test('a configured Turnstile check still rejects missing tokens on preview hosts', async () => {

@@ -8,7 +8,7 @@ async function openRoomForm(page, series) {
     await page.getByRole('button', { name: /Omoi Live/ }).click();
     return;
   }
-  if (series !== 'online') await page.getByRole('button', { name: series === 'us' ? /Omoi Live/ : /各自の端末/ }).click();
+  if (series !== 'online') await page.getByRole('button', { name: /Omoi Live/ }).click();
   await page.getByRole('button', { name: /部屋を作る/ }).click();
 }
 
@@ -48,13 +48,19 @@ for (const series of ['couples', 'us', 'online']) {
     const button = host.getByRole('button', { name: '招待リンクを共有' });
     const input = host.getByRole('textbox', { name: '招待リンク' });
     await host.evaluate(() => {
-      Object.defineProperty(navigator, 'share', { configurable: true, value: async () => {
-        throw new DOMException('Cancelled', 'AbortError');
-      } });
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async data => { window.shared = data; } });
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
         writeText: async url => { window.copied = url; },
       } });
     });
+    const expected = new URL(`/${series}/invite/?room=${code}`, host.url()).href;
+    await button.click();
+    expect(await host.evaluate(() => window.shared)).toEqual({
+      title: `Omoi for ${series === 'couples' ? 'Couples' : 'Us'}｜ルームへの招待`, url: expected,
+    });
+    await host.evaluate(() => Object.defineProperty(navigator, 'share', { value: async () => {
+      throw new DOMException('Cancelled', 'AbortError');
+    } }));
     await button.click();
     expect(await host.evaluate(() => window.copied)).toBeUndefined();
     await expect(input).toBeHidden();
@@ -63,7 +69,7 @@ for (const series of ['couples', 'us', 'online']) {
     await button.click();
     await expect(host.getByText('招待リンクをコピーしました')).toBeVisible();
     const url = await host.evaluate(() => window.copied);
-    expect(url).toBe(new URL(`/${series}/?room=${code}`, host.url()).href);
+    expect(url).toBe(expected);
 
     if (series === 'couples') {
       await host.getByRole('button', { name: 'ルームコードをコピー' }).click();
@@ -84,6 +90,7 @@ for (const series of ['couples', 'us', 'online']) {
 
     const guest = await context.newPage();
     await guest.goto(url);
+    await expect(guest).toHaveURL(`/${series}/?room=${code}`);
     await expect(guest.locator('input[id$="online-code"]')).toHaveValue(code);
     await guest.getByPlaceholder('あなたの名前').fill('そら');
     await guest.getByRole('button', { name: '合流する' }).click();
@@ -94,6 +101,37 @@ for (const series of ['couples', 'us', 'online']) {
     else await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
   });
 }
+
+test('invite URLs keep the series directory even without a trailing slash', async ({ page }) => {
+  await page.goto('/');
+  const links = await page.evaluate(async () => {
+    const { mountRoomInvite } = await import('/shared/room-invite.mjs');
+    function link(entry, path) {
+      history.replaceState(null, '', entry + '?private=yes#hidden');
+      const container = document.createElement('div');
+      container.innerHTML = '<div data-room-invite></div>';
+      mountRoomInvite(container, 'AB23CD', { path });
+      return container.querySelector('input').value;
+    }
+    return [
+      link('/couples', 'invite/'),
+      link('/nested/us/index.html', 'invite/'),
+      link('/nested/online/', 'invite/'),
+      link('/adults'),
+    ];
+  });
+  const expected = ['/couples/invite/', '/nested/us/invite/', '/nested/online/invite/', '/adults'];
+  expect(links).toEqual(expected.map(path => new URL(path + '?room=AB23CD', page.url()).href));
+});
+
+test('an invite forwards only a valid room code to its own series', async ({ page }) => {
+  await page.goto('/us/invite/?room=ab23cd&api=untrusted#private');
+  await expect(page).toHaveURL('/us/?room=AB23CD');
+  await expect(page.locator('input[id$="online-code"]')).toHaveValue('AB23CD');
+  await page.goto('/couples/invite/?room=bad');
+  await expect(page.getByRole('link', { name: 'Omoi for Couples' })).toHaveAttribute('href', '../');
+  await expect(page).toHaveURL('/couples/invite/?room=bad');
+});
 
 for (const series of ['couples', 'adults', 'us']) {
   test(series + ': retry verification after a failed widget load without losing the name or submitting an expired token', async ({ page }) => {
@@ -133,7 +171,7 @@ for (const series of ['couples', 'adults', 'us']) {
   });
 }
 
-for (const series of ['couples', 'us']) {
+for (const series of ['couples', 'adults', 'us']) {
   test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
     let compatible = false;
     await page.route('**/api/config', route => route.fulfill({

@@ -293,7 +293,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     } catch (error) {
       options = null;
       config.onStopped(error instanceof TypeError || error instanceof SyntaxError
-        ? '接続できませんでした。同じWi-Fiに接続しているか確認してください。' : error.message);
+        ? '接続できませんでした。通信状況を確認して、もう一度お試しください。' : error.message);
     }
   }
 
