@@ -45,6 +45,7 @@ async function complete(page, choice = '2') {
 
 test('the hub has one Us entry and keeps the other three series', async ({ page }) => {
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   await expect(page.locator('.hub-links > a')).toHaveCount(4);
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.getByRole('group', { name: '端末を選ぶ' })).toBeVisible();
@@ -758,6 +759,7 @@ test('coming back to Us leaves the previous answer hidden until explicit resume'
   await reveal(page);
   const saved = await snapshot(page);
   await page.goto('/');
+  await page.getByRole('button', { name: '閉じる' }).click();
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.locator('.us-game-list')).toBeVisible();
   await expect(page.locator('#question-card')).toHaveCount(0);

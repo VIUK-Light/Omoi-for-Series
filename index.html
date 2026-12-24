@@ -35,13 +35,13 @@
     }
     applyTheme();
   </script>
-  <link rel="stylesheet" href="shared/home.css?v=terms-1">
+  <link rel="stylesheet" href="shared/home.css?v=welcome-1">
 </head>
 <body id="top">
   <div class="sheet">
     <header>
       <h1>Omoi for Series</h1>
-      <a href="howto.html">使い方</a>
+      <a id="openGuide" href="howto.html">使い方</a>
       <button type="button" id="modeSwitch" hidden></button>
     </header>
     <main id="series">
@@ -66,6 +66,43 @@
     </main>
     <footer><a href="terms.html">利用規約</a><a href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>
   </div>
+  <dialog id="welcome" aria-labelledby="welcome-title" closedby="any">
+    <div class="welcome-top">
+      <p>Omoi for Series の使い方</p>
+      <h2 id="welcome-title" tabindex="-1" autofocus>誰と遊びますか？</h2>
+      <button type="button" aria-label="閉じる">
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+          <path d="m4 4 12 12M16 4 4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="welcome-body">
+      <nav class="welcome-links" aria-label="遊びたいシリーズを開く">
+        <a href="couples/" class="couples">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>恋人と <small>Couples</small></strong>まずは「ふたりの話」で一問ずつ。</span>
+        </a>
+        <a href="us/" class="us">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>友達や家族と <small>Us</small></strong>2〜6人で「ひとりじめ」に挑戦。</span>
+        </a>
+        <a href="adults/" class="adults">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>大人のふたりで <small>Adults</small></strong>性や身体の話は「Lite」から。</span>
+        </a>
+        <a href="self-care/" class="self-care">
+          <span class="series-icon" aria-hidden="true"></span>
+          <span><strong>ひとりで <small>Self-Care</small></strong>「Lite」で今日を振り返る。</span>
+        </a>
+      </nav>
+      <div class="welcome-devices">
+        <p><strong>この端末</strong>1台を一緒に使うとき</p>
+        <p><strong>Omoi Live</strong>それぞれのスマホで遊ぶとき</p>
+      </div>
+      <a class="welcome-more" href="howto.html">詳しい使い方を見る</a>
+    </div>
+  </dialog>
+  <script src="shared/welcome.js"></script>
   <script>
     const button = document.getElementById('modeSwitch');
     function updateTheme() {

@@ -83,13 +83,13 @@ button {
   margin-right: -10px;
   cursor: pointer;
 }
-button::before, .hub-links a::after, .series-icon {
+#modeSwitch::before, .hub-links a::after, .welcome-links a::after, .series-icon {
   content: "";
   display: block;
   background-color: currentColor;
   mask: var(--symbol) center / contain no-repeat;
 }
-button::before { width: 24px; height: 24px; --symbol: var(--theme-icon); }
+#modeSwitch::before { width: 24px; height: 24px; --symbol: var(--theme-icon); }
 
 .couples { --accent: var(--heart); --symbol: url("icons/heart-duotone.svg"); }
 .us { --accent: var(--chats); --symbol: url("icons/chats-duotone.svg"); }
@@ -115,7 +115,7 @@ button::before { width: 24px; height: 24px; --symbol: var(--theme-icon); }
   line-height: 1.25;
   color: var(--ink);
 }
-.hub-links a::after { --symbol: url("icons/arrow-right.svg"); aspect-ratio: 1; }
+.hub-links a::after, .welcome-links a::after { --symbol: url("icons/arrow-right.svg"); aspect-ratio: 1; }
 footer { display: flex; justify-content: center; gap: 24px; padding: clamp(10px, 2.5svh, 32px) 0; }
 footer a { font-size: 12px; }
 @media (hover: hover) {
@@ -142,4 +142,88 @@ footer a { font-size: 12px; }
     .hub-links a:hover::after { transform: translateX(4px); }
     .hub-links a:hover .series-icon { transform: translateY(-2px); }
   }
+}
+
+/* First visit and the hub's 使い方 link share the same bottom sheet. */
+html:has(#welcome[open]) { overflow: hidden; }
+#welcome {
+  box-sizing: border-box;
+  width: min(100%, 520px);
+  max-width: none;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - max(16px, env(safe-area-inset-top)));
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 24px 24px 0 0;
+  background: var(--paper);
+  color: var(--ink);
+  --gutter: clamp(16px, 5vw, 28px);
+}
+#welcome[open] { display: flex; flex-direction: column; }
+#welcome::backdrop { background: rgb(13 14 18 / 48%); backdrop-filter: blur(4px); }
+.welcome-top {
+  position: relative;
+  padding: 27px calc(var(--gutter) + 42px) 14px var(--gutter);
+  touch-action: pan-x pinch-zoom;
+  user-select: none;
+}
+.welcome-top::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.welcome-top p { margin: 0 0 4px; color: var(--muted); font-size: 13px; }
+.welcome-top h2 { outline: none; margin: 0; font-size: clamp(22px, 6vw, 26px); }
+.welcome-top button {
+  position: absolute;
+  top: 24px;
+  right: var(--gutter);
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.welcome-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--gutter) max(12px, env(safe-area-inset-bottom));
+}
+.welcome-links a {
+  display: grid;
+  grid-template-columns: 32px 1fr 18px;
+  align-items: center;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding: clamp(11px, 2svh, 18px) 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.welcome-links strong { display: block; color: var(--ink); font-size: 16px; margin-bottom: 3px; }
+.welcome-links small { margin-left: 4px; color: var(--accent); font-size: 13px; }
+.welcome-links a:is(:hover, :focus-visible) strong { color: var(--accent); }
+.welcome-links a:focus-visible { outline-offset: -2px; }
+.welcome-devices {
+  margin-top: 4px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: color-mix(in srgb, var(--ink) 5%, var(--paper));
+}
+.welcome-devices p { display: grid; grid-template-columns: 6em 1fr; margin: 0; font-size: 13px; }
+.welcome-devices p + p { margin-top: 6px; }
+.welcome-more { display: block; text-align: center; padding: 14px 0; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 359px) {
+  .welcome-links a { grid-template-columns: 26px 1fr 16px; gap: 8px; font-size: 12px; }
+  .welcome-devices { padding: 10px; }
+  .welcome-devices p { font-size: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes welcome-in { from { transform: translateY(100%); } }
+  #welcome[open] { animation: welcome-in 260ms cubic-bezier(.2,.75,.25,1); }
 }
