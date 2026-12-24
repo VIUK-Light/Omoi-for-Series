@@ -358,7 +358,7 @@
   .reading-more a { padding: 14px 16px; }
   .reading-product { padding: 28px 18px 22px; border-radius: 20px; }
   .reading-button { width: 100%; }
-  .party-screens { grid-template-columns: minmax(0, 260px); justify-content: center; }
+  .party-screens, .promo-screens { grid-template-columns: minmax(0, 260px); justify-content: center; }
   .reading :is(.party-live, .discord-room) { grid-template-columns: minmax(0, 1fr); }
   .reading :is(.party-live, .discord-room) .reading-screen { width: min(100%, 260px); margin-inline: auto; }
 }

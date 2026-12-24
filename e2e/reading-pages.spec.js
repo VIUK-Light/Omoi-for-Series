@@ -312,6 +312,25 @@ test('一覧の問いとゲーム名は大きく、最後の案内は目立つ',
   }
 });
 
+test('狭い画面では最後の案内の画面写しを縦に並べる', async ({ page }) => {
+  const twoScreens = [pages.couples, pages.quiz, pages['long-distance'], pages.topics];
+  for (const width of [320, 390, 430]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const path of twoScreens) {
+      await page.goto(path);
+      const screens = page.locator('.promo-screens .reading-screen');
+      await expect(screens).toHaveCount(2);
+      const first = await screens.nth(0).boundingBox();
+      const second = await screens.nth(1).boundingBox();
+      expect(first, `${path} ${width}`).toBeTruthy();
+      expect(second, `${path} ${width}`).toBeTruthy();
+      expect(second.y, `${path} ${width}`).toBeGreaterThanOrEqual(first.y + first.height - 1);
+      expect(first.width, `${path} ${width}`).toBeGreaterThanOrEqual(200);
+      expect(second.width, `${path} ${width}`).toBeGreaterThanOrEqual(200);
+    }
+  }
+});
+
 test('一覧ページのヘッダーはVIUK-Lightのマークで、使い方と背景設定を出さない', async ({ page }) => {
   for (const path of Object.values(pages)) {
     await page.goto(path);
