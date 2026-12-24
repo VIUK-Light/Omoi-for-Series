@@ -5,6 +5,7 @@ test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 async function openRoomForm(page, series) {
   if (series === 'couples') {
     await page.getByRole('button', { name: /恋の相談室/ }).click();
+    await page.locator('.choice-guide button').press('Enter');
     await page.getByRole('button', { name: /Omoi Live/ }).click();
     return;
   }
@@ -43,6 +44,7 @@ for (const series of ['couples', 'us', 'online']) {
     const code = await host.locator('.online-code').innerText();
     if (series !== 'couples') {
       await host.locator('[data-action="choose-game"][data-category="solo"]').click();
+      await host.locator('.choice-guide button').press('Enter');
       await expect(host.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
     }
     const button = host.getByRole('button', { name: '招待リンクを共有' });

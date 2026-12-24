@@ -57,7 +57,7 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   const actions = name => page.locator(`[data-action="${name}"]`);
   const name = page.getByLabel('あなたの名前');
   await page.goto('/couples/');
-  const games = page.getByRole('group', { name: 'ゲームを選ぶ' });
+  const games = page.getByRole('group', { name: '今日はどれにする？' });
   await expect(games.getByRole('button')).toHaveCount(3);
   const talk = games.getByRole('group', { name: '質問や相談に答える' });
   await expect(talk.getByRole('button')).toHaveText(['ふたりの話', '恋の相談室']);
@@ -92,6 +92,7 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   for (const [game, title] of [['lite', 'ふたりの話'], ['deep', '恋の相談室']]) {
     const row = page.locator(`[data-game="${game}"]`);
     await row.click();
+    await page.locator('.choice-guide button').press('Enter');
     await expect(page.getByRole('heading')).toHaveText(title);
     await expect(page.getByText('どの端末で遊ぶ？')).toBeVisible();
     await expect(page.locator('input')).toHaveCount(0);
@@ -109,6 +110,7 @@ test('Couples starts with three illustrated games and only asks for a name in Li
     await expect(row).toBeFocused();
   }
   await page.locator('[data-game="quiz"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(actions('choose-offline')).toHaveCount(0);
   await expect(actions('start-live-create')).toBeEnabled();
   await expect(name).toBeVisible();
@@ -129,9 +131,11 @@ test('Couples Deep remembers the filter and draws only the twenty eligible lette
   const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
   await page.goto('/couples/');
   await page.locator('[data-game="lite"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(filter).toHaveCount(0);
   await page.locator('[data-action="back-to-games"]').click();
   await page.locator('[data-game="deep"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(filter).toHaveAttribute('aria-pressed', 'false');
   await filter.click();
   await page.reload();
@@ -162,6 +166,7 @@ test('Couples invitation back clears the URL and never restores a name on the de
   await page.getByRole('button', { name: '戻る' }).click();
   await expect(page).toHaveURL('/couples/');
   await page.locator('[data-game="deep"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await page.reload();
   await expect(page.locator('input')).toHaveCount(0);
   await expect(page.getByRole('heading')).toHaveText('恋の相談室');

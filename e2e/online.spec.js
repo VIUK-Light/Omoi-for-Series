@@ -20,6 +20,7 @@ async function newPlayer(browser) {
 async function chooseGame(host, category) {
   const game = host.locator(`[data-action="choose-game"][data-category="${category}"]`);
   await game.click();
+  await host.locator('.choice-guide button').press('Enter');
   await expect(game).toHaveAttribute('aria-pressed', 'true');
 }
 

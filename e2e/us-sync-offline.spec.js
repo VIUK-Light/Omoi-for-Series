@@ -13,6 +13,7 @@ for (const category of ['solo', 'split']) {
     const color = await cover.evaluate(button => getComputedStyle(button.closest('.us-game-item')).backgroundColor);
     const art = await cover.locator('img').getAttribute('src');
     await cover.click();
+    await page.locator('.choice-guide button').press('Enter');
     await expect(action(page, 'sync-submit')).toHaveCount(0);
     await expect(page.locator('.us-game-heading img')).toHaveAttribute('src', art);
     await page.locator('[data-count="2"]').click();
@@ -80,6 +81,7 @@ test('six people can tie, and shared-device votes never survive a reload', async
   await page.goto('/us/');
   await action(page, 'choose-offline').click();
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await page.locator('[data-count="6"]').click();
   await action(page, 'sync-start').click();
   for (let i = 0; i < 6; i++) {
@@ -96,6 +98,7 @@ test('six people can tie, and shared-device votes never survive a reload', async
   await expect(action(page, 'choose-game')).toHaveCount(3);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -103,6 +106,7 @@ test('the same group goes from solo results to split or prediction setup without
   await page.goto('/us/');
   await action(page, 'choose-offline').click();
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await page.locator('[data-count="2"]').click();
   await action(page, 'sync-start').click();
   for (let round = 0; round < 5; round++) {
@@ -118,9 +122,11 @@ test('the same group goes from solo results to split or prediction setup without
   await expect(action(page, 'choose-game')).toHaveCount(3);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await expect(page.locator('[data-count="2"]')).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
+  await page.locator('.choice-guide button').press('Enter');
   await page.locator('[data-deck="friends"]').click();
   await expect(page.locator('[data-people="2"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-rounds="1"]').click();
