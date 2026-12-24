@@ -99,7 +99,8 @@
 .couples-play .reading-button { margin-top: 24px; min-width: min(100%, 300px); }
 
 @media (prefers-color-scheme: dark) {
-  .couples-cats, .couples-options img { filter: grayscale(1) invert(1); mix-blend-mode: screen; }
+  /* 反転した絵の黒を、ページの地色までわずかに持ち上げて四角い縁を消す。 */
+  .couples-cats, .couples-options img { filter: grayscale(1) invert(1) contrast(.91); }
 }
 @media (max-width: 860px) {
   .couples-top, .couples-live { grid-template-columns: minmax(0, 1fr); }
