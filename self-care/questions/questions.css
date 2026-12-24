@@ -1,5 +1,12 @@
 /* ひとりで静かに読む一覧。問いのまわりを空け、宣伝は最後に置く。 */
 .reading .site-shell { max-width: min(704px, 100%); }
+.reading .site-header { justify-content: flex-start; }
+.publisher-mark {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.publisher-mark img { display: block; width: 36px; height: 36px; }
 .self-top,
 .self-list,
 .self-care-note,
