@@ -16,6 +16,10 @@
 /* 小さな文字にも使うため、本編の明るいアクセントより一段濃くする。 */
 .reading[data-audience="couples"] { --accent: #a4491f; }
 .reading[data-audience="self-care"] { --accent: #9a432e; }
+.reading[data-audience="us"] { --accent: #2947ef; }
+.reading[data-audience="family"] { --accent: #526c48; }
+.reading[data-audience="friends"] { --accent: #4e718a; }
+.reading[data-audience="adults"] { --accent: #795b79; }
 @media (prefers-color-scheme: dark) {
   .reading {
     --page: #0b0d10;
@@ -27,10 +31,32 @@
   }
   .reading[data-audience="couples"] { --accent: #ffb58a; }
   .reading[data-audience="self-care"] { --accent: #ffad9a; }
+  .reading[data-audience="us"] { --accent: #a9bdff; }
+  .reading[data-audience="family"] { --accent: #b5d5a7; }
+  .reading[data-audience="friends"] { --accent: #a9cce3; }
+  .reading[data-audience="adults"] { --accent: #dab4df; }
 }
 .reading .site-shell { max-width: min(1024px, 100%); padding: 28px var(--gutter) 22px; }
 .reading .site-shell > .site-header { margin-inline: 0; }
 .reading .site-header .text-button { min-height: 44px; font-size: 14px; }
+.reading-brand,
+.brand-mark,
+.publisher-mark,
+.viuk-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  min-width: 44px;
+  color: inherit;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  text-decoration: none;
+}
+.reading-brand img,
+.brand-mark img,
+.publisher-mark img,
+.viuk-mark img { display: block; width: 36px; height: 36px; }
 .reading main { flex: 1; }
 .reading :is(h1, h2, h3) {
   margin: 0;
@@ -149,6 +175,41 @@ html:not(.js) [data-js] { display: none !important; }
 .reading-more .to-couples { --tone: var(--heart); --symbol: url("icons/heart-duotone.svg"); }
 .reading-more .to-us { --tone: var(--chats); --symbol: url("icons/chats-duotone.svg"); }
 .reading-more .to-self { --tone: var(--plant); --symbol: url("icons/plant-duotone.svg"); }
+.reading-more .to-adults { --tone: var(--moon); --symbol: url("icons/moon-stars-duotone.svg"); }
+.reading-more .to-family { --tone: #526c48; --symbol: url("icons/chats-duotone.svg"); }
+.reading-more .to-friends { --tone: #4e718a; --symbol: url("icons/chat-circle-dots-duotone.svg"); }
+@media (prefers-color-scheme: dark) {
+  .reading-more .to-family { --tone: #b5d5a7; }
+  .reading-more .to-friends { --tone: #a9cce3; }
+}
+
+.reading-top { padding-top: clamp(26px, 5vw, 56px); }
+.reading-top h1 { font-size: clamp(26px, 4vw, 40px); }
+.reading-lead { margin-top: 16px !important; max-width: 36em; font-size: 16px; line-height: 1.95; }
+.reading-note { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: var(--accent-soft, var(--hover)); }
+.reading-note strong { display: block; }
+.reading-note p { margin-top: 6px; color: var(--muted); font-size: 15px; }
+.reading-list { margin-top: clamp(36px, 6vw, 64px); }
+.reading-list > h2 { font-size: clamp(20px, 2.6vw, 24px); }
+.reading-list > p { margin-top: 8px; color: var(--muted); font-size: 15px; }
+.reading-list section { margin-top: 36px; padding-top: 18px; border-top: 2px solid var(--accent); }
+.reading-list section h2 { font-size: clamp(18px, 2.2vw, 22px); }
+.reading-list ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.reading-list li { padding: 14px 0; border-bottom: 1px solid var(--line); }
+.reading-list .q { display: block; font-size: 17px; font-weight: 700; line-height: 1.7; }
+.reading-list .follow { display: block; margin-top: 4px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.reading-steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
+.reading-steps li { display: grid; grid-template-columns: 28px minmax(0, 1fr); padding: 10px 0; border-top: 1px solid var(--line); counter-increment: step; }
+.reading-steps li::before { content: counter(step); color: var(--accent); font-weight: 700; }
+.reading-promo { margin-top: clamp(56px, 8vw, 96px); padding-top: 28px; border-top: 1px solid var(--line); }
+.reading-promo h2 { font-size: clamp(22px, 3vw, 28px); }
+.reading-promo > p { margin-top: 12px; }
+.reading-promo .reading-button { margin-top: 22px; }
+.reading-promo .screens { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 24px; }
+@media (max-width: 640px) {
+  .reading-lead { margin-top: 12px !important; font-size: 15px; line-height: 1.8; }
+  .reading-promo .screens { grid-template-columns: minmax(0, 1fr); }
+}
 .reading .site-footer { flex-wrap: wrap; gap: 2px 20px; margin-top: 28px; }
 .reading .site-footer a { min-height: 44px; }
 

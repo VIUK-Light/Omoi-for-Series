@@ -1,7 +1,7 @@
 /* 2〜6人向けの遊び方一覧。製品画面の部品は使わず、読み物の骨組みに合わせる。 */
 .reading[data-audience="us"] { --accent: #2947ef; --us-soft: #eef1fb; --edge: #c9d2f5; }
-.viuk-mark { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; }
-.viuk-mark img { display: block; width: 44px; height: 44px; }
+.viuk-mark { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; }
+.viuk-mark img { display: block; width: 36px; height: 36px; }
 @media (prefers-color-scheme: dark) {
   .reading[data-audience="us"] { --accent: #a9bdff; --us-soft: #253250; --edge: #3d4d78; }
 }
