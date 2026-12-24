@@ -734,7 +734,7 @@ test('Us previews every game before one device choice, then lets the group choos
   expect(await menu.locator('img').evaluateAll(images => images.map(image => image.src))).toEqual(art);
   for (const title of titles) {
     await menu.getByRole('button', { name: title }).press('Space');
-    await page.locator('.choice-guide button').press('Enter');
+    await page.locator('.choice-guide[open] button').press('Enter');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
     await expect(menu.getByRole('button')).toHaveCount(3);
