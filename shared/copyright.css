@@ -17,6 +17,12 @@ body:has(> .site-copyright) {
 #take-for-app > .site-shell, #us-app.us-shell { min-height: calc(100svh - var(--copyright-height)); }
 #us-app.us-shell:has(.us-menu-title) { min-height: calc(100dvh - var(--copyright-height)); }
 
+/* The notice supplies the bottom spacing under the Us menu. */
+#us-app:has(.us-preview), #us-app #us-main:has(.us-preview) { padding-bottom: 0; }
+@media (max-height: 510px) {
+  #us-main:has(.us-preview) .series-return { flex-direction: row; gap: 20px; }
+}
+
 .invite-fallback {
   display: flex;
   flex-direction: column;

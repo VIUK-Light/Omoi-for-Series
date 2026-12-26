@@ -23,8 +23,11 @@ const examples = {
 
 };
 
-export function showChoiceGuide(key) {
+export function showChoiceGuide(key, { live = false } = {}) {
   const { title, art, question, label = "質問例", example, first, second } = examples[key];
+  const copy = live
+    ? '自分の意見を送り、相手の答えを予想します。<br>ふたりの予想がそろったら答え合わせです。'
+    : `${first}<br>${second}`;
   const dialog = document.createElement('dialog');
   if (!dialog.showModal) return;
   dialog.className = 'choice-guide';
@@ -35,10 +38,11 @@ export function showChoiceGuide(key) {
       <img src="../${art}" width="80" height="64" alt="">
       <h2 id="choice-title" tabindex="-1" autofocus>${title}</h2>
       <p id="choice-example"><small>${label}</small>${question}${example ? `<span>${example}</span>` : ''}</p>
-      <p id="choice-copy">${first}<br>${second}</p>
+      <p id="choice-copy">${copy}</p>
       <button type="submit">次へ</button>
     </form>`;
   dialog.addEventListener('close', () => dialog.remove(), { once: true });
   document.body.append(dialog);
   dialog.showModal();
+  return dialog;
 }

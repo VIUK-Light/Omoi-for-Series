@@ -36,7 +36,7 @@
 }
 .live-consultation #main-question p { margin: 0; }
 .live-consultation #main-question p + p { margin-top: .96em; }
-.consultation-ref { font-size: 14px; }
+.consultation-ref { flex-wrap: wrap; font-size: 14px; }
 .live-consultation main .text-button {
   display: block;
   margin: 14px auto 0;
@@ -44,7 +44,7 @@
   color: var(--consultation-muted);
   font-size: 13px;
 }
-.live-consultation main .consultation-ref .text-button { margin: 0; text-decoration: underline; text-underline-offset: 4px; }
+.live-consultation main .consultation-ref .text-button { margin: 0; padding-inline: 16px; }
 .live-consultation main .consultation-heading .text-button { margin: 0; text-decoration: underline; text-underline-offset: 4px; }
 .live-consultation main .text-button:hover { color: inherit; }
 .live-consultation .primary-button {

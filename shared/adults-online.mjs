@@ -65,7 +65,9 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       ${settings}<p class="online-code" aria-label="ルームコード">${escape(seat.roomId)}</p>
       <p class="selection-note" role="status">相手の参加を待っています…</p>`;
     return `<h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<wbr>話しますか？</h1>
-      ${settings}${advance(v, 'online-ready', '話す')}`;
+      ${settings}
+      <p class="selection-note">ふたりが答えると、同時に公開されます。答えにくい質問は、ふたりの同意でパスできます。</p>
+      ${advance(v, 'online-ready', '話す')}`;
   }
 
   function advance(v, action, label) {

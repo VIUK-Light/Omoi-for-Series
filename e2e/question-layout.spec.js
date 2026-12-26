@@ -83,7 +83,9 @@ test('Couples separates moving through prompts from changing consultations', asy
   const episode = page.getByRole('group', { name: '相談の操作' });
   await button('さらに話す').click();
   await expect(button('前の問いへ')).toHaveCount(0);
+  await expect(page.locator('#follow-up-progress')).toHaveText('はじめの問い');
   await button('次の問いへ').click();
+  await expect(page.locator('#follow-up-progress')).toHaveText('追加の問い 1 / 2');
   const second = await page.locator('#follow-up-question').textContent();
   await expect(prompts.getByRole('button')).toHaveText(['前の問いへ', '次の問いへ']);
   await expect(episode.getByRole('button')).toHaveText(['相談を読み返す', '次の相談へ']);
@@ -94,7 +96,10 @@ test('Couples separates moving through prompts from changing consultations', asy
   await page.getByRole('dialog').getByRole('button', { name: '戻る' }).click();
   await expect(page.locator('.progress')).toHaveText('相談 1');
   await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
-  await button('相談を読み返す').click();
+  const review = button('相談を読み返す');
+  expect((await review.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await expect(review).toHaveCSS('font-size', '16px');
+  await review.click();
   await button('さらに話す').click();
   await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
   await button('前の問いへ').click();

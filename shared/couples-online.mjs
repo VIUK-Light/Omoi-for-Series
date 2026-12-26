@@ -1,5 +1,5 @@
 import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
-import { showChoiceGuide } from './choice-guide.mjs';
+import { showChoiceGuide } from './choice-guide.mjs?v=2';
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
@@ -12,7 +12,7 @@ import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-6';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-7';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-2';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
@@ -28,6 +28,7 @@ const apiBase = liveApiBase();
 
 let app = null;
 let socket = null;
+let guestGuide;
 let session = null; // { apiBase, roomId, playerId, seatToken, name, intensity, quizGuideShown? }
 let view = null;
 let questions = []; // 選択対象のプール(app.jsが選択UIで絞り込んだもの)
@@ -202,6 +203,12 @@ function waitingScreen(v) {
       </ul>
       ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${filter}${start}${change}
     `, { ...options, heading: heading + mode + code });
+  }
+  // The guest learns which game was selected only after joining the room.
+  if (!host && !v.quizSelected && !v.settings?.confirmed && session.guidedGame !== selected) {
+    session.guidedGame = selected;
+    saveSession(session);
+    guestGuide = showChoiceGuide(selected, { live: true });
   }
   if (v.quizSelected && !document.querySelector('.choice-guide[open]')) showQuizGuide({ automatic: true });
 }
@@ -398,6 +405,10 @@ function refreshPartnerStatus(next) {
 
 function renderView(next, announce) {
   if (ending && next.screen !== 'ended') return send({ type: 'end' });
+  if (next.screen !== 'waiting' || next.quizSelected || next.settings?.intensity !== session.guidedGame) {
+    guestGuide?.close();
+    guestGuide = null;
+  }
   if (next.settings) {
     intensity = next.settings.intensity;
     Object.assign(session, { exclude: next.settings.exclude, intensity });
@@ -828,6 +839,8 @@ export async function resumeCouplesOnline(options) {
 }
 
 export function stopCouplesOnline() {
+  guestGuide?.close();
+  guestGuide = null;
   closeActionConfirm();
   closeQuizGuide();
   quiz.reset();
