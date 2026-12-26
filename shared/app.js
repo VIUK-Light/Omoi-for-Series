@@ -263,10 +263,6 @@ function header({ canFinish = false } = {}) {
   return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>${finishButton}</span></header>`;
 }
 
-function footer() {
-  return '<footer class="site-footer"><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>';
-}
-
 function choiceButton({ group, value, label, description, selected }) {
   const dataAttribute = group === "intensity" ? `data-intensity="${value}"` : `data-style="${value}"`;
   return `<button class="choice-card${selected ? " is-selected" : ""}" ${dataAttribute} type="button" aria-pressed="${selected}"><span class="choice-copy"><strong>${escapeHtml(label)}</strong>${description ? `<small>${escapeHtml(description)}</small>` : ""}</span><span class="choice-mark" aria-hidden="true"></span></button>`;
@@ -278,11 +274,11 @@ function renderUnpublished() {
   const description = devPreview
     ? "審査済みの質問データがありません。"
     : "質問データの確認が終わるまで利用できません。";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ選択へ戻る</a></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ選択へ戻る</a></main></div>`;
 }
 
 function renderEmptyPreview() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${setupIntro}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p>${seriesReturn}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${setupIntro}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p>${seriesReturn}</main></div>`;
 }
 
 function modeControls() {
@@ -333,7 +329,7 @@ function renderPlayModeChoice() {
         </div>
       </section>
       ${seriesReturn}
-    </main>${footer()}</div>`;
+    </main></div>`;
 }
 
 function renderLiveActionChoice() {
@@ -349,7 +345,7 @@ function renderLiveActionChoice() {
       </div>
     </section>${notice}
     <div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div>
-  </main>${footer()}</div>`;
+  </main></div>`;
 }
 
 async function mountTurnstileSlots() {
@@ -433,7 +429,7 @@ function renderLiveForm(joining) {
       ${fields}
       ${joining ? "" : `<div class="live-settings">${modeControls()}</div>`}
       ${submit}<div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${seriesReturn}
-    </main>${footer()}</div>`;
+    </main></div>`;
   }
   mountTurnstileSlots();
 }
@@ -451,7 +447,7 @@ function renderSelection() {
   const backLink = supportsLive
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
     : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${modeControls()}${start}${backLink}${seriesReturn}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${modeControls()}${start}${backLink}${seriesReturn}${loadingNoticeMarkup(pool)}</main></div>`;
 }
 
 function renderDeepWarning() {
@@ -470,7 +466,7 @@ function renderDeepWarning() {
         <button class="primary-button" data-action="confirm-deep" type="button">続ける <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button>
         <button class="text-button" data-action="cancel-deep" type="button">戻る</button>
       </div>
-    </main>${footer()}</div>`;
+    </main></div>`;
 }
 
 function focusQuestion(showFollowUp = false) {
@@ -612,7 +608,7 @@ function finishSession() {
 
 function renderFinish() {
   const finishCopy = `カードを${questionsAsked}枚表示しました。`;
-  app.innerHTML = `<div class="site-shell"><div class="finish-screen">${header()}<main class="finish-content"><h1 class="page-title">おつかれさま</h1><p class="page-intro">${finishCopy}</p><div class="finish-actions"><button class="primary-button" data-action="again" type="button">もう一度</button><a class="secondary-button" href="../">シリーズ一覧へ</a></div></main></div>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell"><div class="finish-screen">${header()}<main class="finish-content"><h1 class="page-title">おつかれさま</h1><p class="page-intro">${finishCopy}</p><div class="finish-actions"><button class="primary-button" data-action="again" type="button">もう一度</button><a class="secondary-button" href="../">シリーズ一覧へ</a></div></main></div></div>`;
 }
 
 function renderAfterChoice(button) {
@@ -644,7 +640,7 @@ function render() {
 
 function renderScreen() {
   if (supportsLive && loadState === "loading") {
-    app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${loadingNoticeMarkup([])}</main>${footer()}</div>`;
+    app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${loadingNoticeMarkup([])}</main></div>`;
     return;
   }
   if (loadState === "unpublished") {
