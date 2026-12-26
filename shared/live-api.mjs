@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from './live-spec.mjs';
 import { isDevelopmentHost, isPrivateLanHost } from './question-engine.mjs';
 
 const officialHost = 'omoi-for.viuk-light.org';
@@ -27,5 +28,5 @@ export function liveApiBase({ allowOverride = false, page = location } = {}) {
 
 export function checkLiveProtocol(config) {
   if (!config) return '参加の確認を読み込めませんでした。';
-  return config.liveProtocol === 4 ? '' : 'Omoi Liveを更新中です。しばらくしてから、もう一度お試しください。';
+  return config.liveProtocol === LIVE_PROTOCOL ? '' : 'Omoi Liveを更新中です。しばらくしてから、もう一度お試しください。';
 }

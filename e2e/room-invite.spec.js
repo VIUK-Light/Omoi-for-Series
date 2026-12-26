@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { LIVE_PROTOCOL } = require('../shared/live-spec.mjs');
 
 test.use({ viewport: { width: 320, height: 650 }, reducedMotion: 'reduce' });
 
@@ -137,7 +138,7 @@ test('an invite forwards only a valid room code to its own series', async ({ pag
 for (const series of ['couples', 'adults', 'us']) {
   test(series + ': retry verification after a failed widget load without losing the name or submitting an expired token', async ({ page }) => {
     await page.route('**/api/config', route => route.fulfill({
-      json: { liveProtocol: 4, turnstileEnabled: true, turnstileSiteKey: 'test' },
+      json: { liveProtocol: LIVE_PROTOCOL, turnstileEnabled: true, turnstileSiteKey: 'test' },
     }));
     let scripts = 0;
     await page.route('https://challenges.cloudflare.com/turnstile/**', route => {
@@ -176,7 +177,7 @@ for (const series of ['couples', 'adults', 'us']) {
   test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
     let compatible = false;
     await page.route('**/api/config', route => route.fulfill({
-      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: 4 } : {}) },
+      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: LIVE_PROTOCOL } : {}) },
     }));
     await page.goto('/' + series + '/');
     await openRoomForm(page, series);
