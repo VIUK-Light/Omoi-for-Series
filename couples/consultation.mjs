@@ -1,6 +1,6 @@
 // Couples Live – the room syncs answers, each reader controls their own place.
 import { questionMarkup as escape } from '../shared/question-text.mjs?v=card-ui-1';
-import { discussionQuestionMarkup } from '../shared/display-copy/discussion.mjs?v=topics-1';
+import { discussionQuestionMarkup } from '../shared/display-copy/discussion.mjs?v=topics-2';
 
 // Short, two-sided questions for the stance picker. Keep the full letter intact.
 const topics = {
@@ -36,6 +36,7 @@ const topics = {
   'editorial-couples-episode-152': ['付き合って安心すると、', '好きなままでも', '連絡は減るもの？'],
   'editorial-couples-episode-153': ['会いたい頻度が違っても、', '好きな気持ちは', '同じくらいってことはある？'],
   'editorial-couples-episode-154': ['「晩ごはん何？」と', '電話したくなるのも', '「好き」のうち？'],
+  'editorial-couples-episode-155': ['彼が彼女を', '信用できなくなるのも', '無理はない？'],
 };
 
 function primary(action, label, extra = '') {
@@ -54,8 +55,11 @@ function letter(text, v, reviewing, skip) {
     'deep-writing': '回答に戻る',
     'deep-revealed': 'ふたりの答えに戻る',
   };
-  // Keep paragraph breaks, but let the wider letter wrap the short card lines.
-  const paragraphs = text.split(/\n{2,}/u).map(p => `<p>${escape(p.replaceAll('\n', ''))}</p>`).join('');
+  // Preserve paragraphs and list items, but let prose reflow at the letter width.
+  const paragraphs = text.split(/\n{2,}/u).map(p => {
+    const lines = p.split(/\n(?=・)/u).map(line => escape(line.replaceAll('\n', '')));
+    return `<p>${lines.join('<br>')}</p>`;
+  }).join('');
   return `<div class="consultation-heading">
       <div><h1 tabindex="-1">恋の相談室</h1>${skip}</div>
       <img class="couples-art" src="../shared/art/couples-letter.webp" alt="">

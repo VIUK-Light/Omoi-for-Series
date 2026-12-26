@@ -370,6 +370,9 @@ export function viewFor(room, playerId) {
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
   };
+  if (room.settings.intensity === 'deep' && you?.id === room.hostId) {
+    view.consultationCount = poolFor(room).length;
+  }
   if (game.screen.startsWith('quiz-') && you) return { ...view, ...quizView(room, playerId) };
   if (game.screen === 'waiting') {
     view.settings = { ...room.settings };
