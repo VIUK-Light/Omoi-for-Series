@@ -115,7 +115,7 @@ npm run test:e2e
 
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
-3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に `4`、`turnstileEnabled` に `true` を返すことを確かめます。
+3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に[通信仕様](shared/live-spec.mjs)の `LIVE_PROTOCOL` と同じ数値、`turnstileEnabled` に `true` を返すことを確かめます。
 4. 出題番号や開始前の確認を使うため、利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。旧画面を開いたままの参加者には再読み込みを案内してください。
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 

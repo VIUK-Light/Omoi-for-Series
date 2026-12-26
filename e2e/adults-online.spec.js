@@ -2,6 +2,7 @@ const { finishSeriesGuideIfOpen } = require('./home-guide');
 const { test, expect } = require('@playwright/test');
 const { questions } = require('../shared/questions/adults.json');
 const { questions: copies } = require('../shared/display-copy/adults.json');
+const { LIVE_PROTOCOL } = require('../shared/live-spec.mjs');
 
 const seatKey = 'omoi-for-adults:online:v1';
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
@@ -404,7 +405,7 @@ test('The official Adults page offers Omoi Live and opens invitations using the 
   await serveStaticSite(page, origin);
   await page.route('https://omoi-for-us-online.omoi-live.workers.dev/api/config', route => route.fulfill({
     headers: { 'Access-Control-Allow-Origin': origin },
-    json: { liveProtocol: 4, turnstileEnabled: false },
+    json: { liveProtocol: LIVE_PROTOCOL, turnstileEnabled: false },
   }));
   await page.goto(origin + '/adults/');
   await expect(action(page, 'choose-offline')).toBeVisible();
