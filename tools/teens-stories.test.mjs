@@ -94,38 +94,64 @@ test('Teens paired investigations must identify two distinct clues using zero-ba
   }
 });
 
-test('Teens DM validates the six editable conditions independently of their display order', () => {
+test('Teens DM needs a case, two distinct replies and four differences in any order', () => {
   const edited = structuredClone(investigations);
-  const { conditions } = edited.dm;
-  conditions.reverse();
+  const { morning, differences } = edited.dm;
+  differences.reverse();
   assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
-  const required = conditions.filter(condition => condition.required).map(condition => condition.id);
-  assert.deepEqual(required.sort(), ['age', 'content', 'delivery']);
-
-  conditions[0].id = 'unknown';
-  conditions[1].id = conditions[2].id;
-  delete conditions[2].label;
-  delete conditions[2].facts;
-  conditions[3].facts = ['missing'];
-  delete conditions[4].thought;
-  delete conditions[4].title;
-  conditions[3].example = ' ';
-  delete conditions[4].explanation;
-  conditions[5].required = !conditions[5].required;
-  conditions[5].initial = 'true';
+  morning.replies[1].label = ` ${morning.replies[0].label} `;
+  delete morning.replies[0].response;
+  delete edited.dm.caseText;
+  edited.dm.lastLine = ' ';
+  differences[0].id = 'unknown';
+  differences[1].id = differences[2].id;
+  differences[1].label = ' ';
+  delete differences[2].quote;
+  delete differences[3].thought;
+  delete differences[3].response;
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['[0].id', '[2].id', '[2].label', '[2].facts', '[3].facts', '[3].example',
-    '[4].title', '[4].thought', '[4].explanation', '[5].required', '[5].initial']) {
-    assert.ok(errors.includes(`investigations.dm.conditions${field}`), errors);
+  for (const field of ['morning.replies[1].label', 'morning.replies[0].response', 'caseText', 'lastLine',
+    'differences[0].id', 'differences[2].id', 'differences[1].label', 'differences[2].quote', 'differences[3].thought', 'differences[3].response']) {
+    assert.ok(errors.includes(`investigations.dm.${field}`), errors);
   }
 });
 
-test('Teens DM must begin with a nonempty hypothesis that still needs revision', () => {
-  const edited = structuredClone(investigations);
-  for (const initial of [() => false, condition => condition.required]) {
-    for (const condition of edited.dm.conditions) condition.initial = initial(condition);
+test('Teens DM saves the legal reveal until after the comparisons', () => {
+  const edited = structuredClone(stories);
+  const story = edited[0];
+  story.opening.text += '違法';
+  story.text += '法律';
+  story.choices[0].label += '処罰';
+  story.choices[1].text += '児童ポルノ';
+  const cases = structuredClone(investigations);
+  const { dm } = cases;
+  dm.morning.text += '提供';
+  dm.morning.replies[0].label += '犯罪';
+  dm.morning.replies[1].response += '法律';
+  for (const key of ['question', 'lead', 'caseText', 'lastLine']) dm[key] += '犯罪';
+  for (const key of ['label', 'quote', 'thought']) dm.differences[0][key] += '児童ポルノ';
+  const errors = validateTeensStories(edited, manifest, cases);
+  for (const field of ['opening.text', 'text', 'choices[0].label', 'choices[1].text']) {
+    assert.ok(errors.some(issue => issue.startsWith(`dm.${field} `)), errors);
+  }
+  for (const field of ['morning.text', 'morning.replies[0].label', 'morning.replies[1].response',
+    'question', 'lead', 'caseText', 'lastLine', 'differences[0].label', 'differences[0].quote', 'differences[0].thought']) {
+    assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
+  }
+});
+
+test('Teens DM names the offense and explains provision in the reveal', () => {
+  for (const call of ['気をつけてね', '児童ポルノの提供は犯罪']) {
+    const edited = structuredClone(investigations);
+    edited.dm.call = call;
     const errors = validateTeensStories(stories, manifest, edited);
-    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.conditions ')), errors);
+    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.call ')), errors);
+  }
+  for (const term of ['犯罪', '児童ポルノ', '提供']) {
+    const edited = structuredClone(investigations);
+    edited.dm.discovery = edited.dm.discovery.replaceAll(term, '');
+    const errors = validateTeensStories(stories, manifest, edited);
+    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.discovery ') && issue.includes(term)), errors);
   }
 });
 
@@ -135,25 +161,27 @@ test('Teens DM validates the morning, both directions of the exchange and reject
   delete dm.morning;
   dm.pair = [2, 3];
   dm.hint = '旧ヒント';
+  dm.conditions = [];
   dm.clues = [];
   dm.memories = [];
   dm.sends[0].id = 'second';
   dm.sends[1].recipient = '陸';
   dm.sends[2].sender = 'ミオ';
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'clues', 'memories',
+  for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'conditions', 'clues', 'memories',
     'sends[0].id', 'sends[1].recipient', 'sends[2].sender']) {
     assert.ok(errors.includes(`investigations.dm.${field}`), errors);
   }
 });
 
-test('Teens DM rejects missing conditions, sends and replay points', () => {
+test('Teens DM rejects missing replies, differences, sends and replay points', () => {
   const edited = structuredClone(investigations);
-  edited.dm.conditions.pop();
+  edited.dm.morning.replies.pop();
+  edited.dm.differences.pop();
   edited.dm.sends.pop();
   edited.dm.ending.replay.pop();
   const errors = validateTeensStories(stories, manifest, edited);
-  for (const field of ['conditions', 'sends', 'ending.replay']) {
+  for (const field of ['morning.replies', 'differences', 'sends', 'ending.replay']) {
     assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
   }
 });

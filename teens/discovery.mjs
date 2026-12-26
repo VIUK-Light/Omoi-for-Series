@@ -1,40 +1,22 @@
-// Test a proposed definition against fictional examples, not real images or people.
-// The order makes each new example isolate a single remaining misconception.
-const exampleOrder = ['money', 'consent', 'content', 'age', 'delivery', 'forward'];
-
-export function includesExample(rule, example) {
-  return [...rule].every(fact => example.facts.includes(fact));
+// Each sentence describes a direction. Repeated sends have the same two roles.
+export function findPair(sends, pairs, sender, recipient) {
+  if (sender === recipient) return { hint: '同じ名前を選んだので、最初から選び直せるよ。' };
+  if (sender === '陸') return { hint: '陸が送ったのは海の写真と投稿のリンク。今は裏アカの話だ。' };
+  if (recipient === '陸') return { hint: '陸が見たのは通知の文字だけ。写真が届いたのは誰のスマホ？' };
+  const match = sends.find(item => item.sender === sender && item.recipient === recipient);
+  if (!match) return { hint: 'その二人の間で、写真のやりとりはあった？' };
+  if (pairs.includes(match)) return { hint: 'その二人はもう書いた。同じ人に何度送っても、一文でいい。' };
+  return { match };
 }
 
-export function compareExample(conditions, rule, example) {
-  const included = includesExample(rule, example);
-  const applies = conditions.every(item => !item.required || example.facts.includes(item.id));
-  return { included, applies, fits: included === applies };
-}
-
-export function counterexample(conditions, rule) {
-  for (const id of exampleOrder) {
-    const example = conditions.find(item => item.id === id);
-    if (!compareExample(conditions, rule, example).fits) return example;
-  }
-}
-
-export const people = [
-  { id: 'a', name: 'ミオ', text: '自分の写真をBに二度送った。Bから届いた写真は誰にも回していない。' },
-  { id: 'b', name: 'アオ', text: 'Aからの二枚は転送しなかった。自分の写真を一枚、Aにだけ送った。' },
-  { id: 'c', name: '陸', text: 'Aのスマホに届いた通知の文字を見た。写真は受け取っていない。' },
-];
-
-export function checkPeople(sends, chosen) {
-  const gave = person => sends.some(send => send.sender === person.name && send.recipient !== person.name);
-  if (people.some(person => chosen.has(person.id) && !gave(person))) {
-    return 'Cが見たのは通知の文字。C自身が誰かに画像を渡した場面はあった？';
-  }
-  const missing = people.filter(person => gave(person) && !chosen.has(person.id));
-  if (missing.length > 1) return '二人とも転送はしていない。最初に相手のスマホに届いたとき、誰が誰に渡した？';
-  if (missing[0]?.id === 'b') return 'Bが転送しなかったのは、Aの二枚。B自身の一枚は、誰の手に渡った？';
-  if (missing[0]?.id === 'a') return 'Aが受け取った一枚とは別に、Bのスマホには二枚ある。誰から届いた？';
-  return '';
+export function missingPair(sends, pairs) {
+  if (!pairs.length) return '最初に、裏アカで「ほしい人いる？」と書いたのは誰だっけ。';
+  const missing = sends.find(send => !pairs.some(pair =>
+    pair.sender === send.sender && pair.recipient === send.recipient));
+  if (!missing) return '';
+  return missing.sender === 'アオ'
+    ? '金曜の夜、ミオのスマホにも一枚届いた。送ったのは誰？'
+    : 'アオが「また送ってくれてありがと」と言った相手は誰？';
 }
 
 export function pastSends(sends, before) {

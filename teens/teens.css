@@ -212,81 +212,73 @@ blockquote {
 .chapter .phone > .primary-button { margin-top: 0; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
 
-/* The same set of switches is used for a proposed rule and its application. */
-.dm .draft, .case-note, .example {
-  background: var(--tile);
-  padding: 14px 16px;
-  border-radius: 14px;
-  line-height: 1.7;
-  font-size: 14px;
+/* Sunday's conversation, the post and Maho's notes. */
+.dm .outgoing {
+  background: var(--bubble);
+  border-radius: 15px 15px 3px;
+  padding: 12px 15px;
+  width: fit-content;
+  max-width: 90%;
+  margin-left: auto;
+  line-height: 1.65;
+  font-size: 15px;
 }
-.dm .draft { margin: 14px 0; font-size: 15px; font-weight: 600; border-bottom-left-radius: 3px; }
-.dm .case-note { margin-top: 14px; }
+.dm .post {
+  background: var(--tile);
+  border-radius: 4px 14px 14px;
+  border-left: 3px solid var(--accent);
+  padding: 13px 16px;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.7;
+  margin-block: 14px;
+}
+.post small { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; }
 .dm .instruction { line-height: 1.65; margin-top: 6px; }
 .dm h2 { margin-top: 16px; }
-.rule-buttons { display: grid; gap: 7px; margin: 14px 0 16px; }
-.rule-buttons button {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  padding: 10px 14px;
-  min-height: 46px;
+.dm h2 + .options { margin-top: 10px; }
+.drafts, .names { display: grid; gap: 8px; margin-block: 14px 18px; }
+.drafts button, .names button {
   background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 12px;
-  text-align: left;
-  font-size: 14px;
+  min-height: 48px;
+  padding: 10px 13px;
+  font-size: 15px;
   line-height: 1.6;
 }
-.rule-buttons button::after {
-  flex: none;
-  margin-left: auto;
-  content: "";
-  width: 18px;
-  height: 18px;
-  border: 1px solid var(--muted);
-  border-radius: 6px;
-  text-align: center;
+.drafts button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
 }
-.rule-buttons button[aria-pressed="true"] { background: var(--bubble); border-color: var(--accent); }
-.rule-buttons button[aria-pressed="true"]::after {
-  content: "✓";
-  font: 700 14px/18px sans-serif;
-  color: var(--paper);
+.drafts small { color: var(--accent); font-size: 12px; flex: none; }
+.drafts [aria-pressed="true"], .names [aria-pressed="true"] {
+  background: var(--bubble);
   border-color: var(--accent);
-  background: var(--accent);
 }
 @media (hover:hover) {
-  .rule-buttons button:hover { border-color: var(--accent); }
+  :is(.drafts, .names) button:enabled:hover { border-color: var(--accent); }
 }
-.people button { padding-block: 14px; }
-.people strong { align-self: start; font-size: 18px; line-height: 1.35; color: var(--accent); }
-.examples:not(:empty) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
-.examples button {
-  padding: 6px 10px;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: var(--paper);
-  font-size: 13px;
-  min-height: 44px;
+.excerpt p { font-size: 15px; line-height: 1.7; margin-bottom: 18px; }
+.names { grid-template-columns: repeat(3, 1fr); }
+.names button { font-weight: 700; }
+.names button:disabled { color: var(--muted); cursor: default; }
+.memo {
+  border-radius: 14px;
+  background: var(--tile);
+  margin-top: 16px;
+  padding: 14px;
+  font-size: clamp(14px, 3.9vw, 16px);
 }
-.examples button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--bubble); }
-.unsent { width: fit-content; background: var(--tile); padding: 10px 16px; margin: 18px 0 0 auto; border-radius: 14px 14px 3px 14px; }
-.unsent small { display: block; font-size: 12px; color: var(--muted); }
-.unsent del { text-decoration-color: var(--accent); text-decoration-thickness: 2px; font-size: 15px; }
-.example { color: var(--ink, var(--brand-ink)); }
-.example strong { display: block; color: var(--accent); font-size: 15px; margin-bottom: 6px; }
-.example small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
-.comparison { margin: 12px 0; display: flex; gap: 4px; }
-.comparison div { flex: 1; padding: 8px 2px; text-align: center; border-radius: 10px; background: var(--paper); }
-.comparison dt { color: var(--muted); font-size: 12px; }
-.comparison dd { font-weight: 700; margin: 0; }
-.comparison div:last-child dd, .identities strong { color: var(--accent); }
-.identities { display: flex; justify-content: space-around; color: var(--muted); font-size: 14px; }
+.memo strong { color: var(--accent); }
+.memo p + p { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
+.memo span { display: inline-block; min-width: 2.5em; text-align: center; border-bottom: 1px solid var(--accent); }
 @media (max-width: 360px) {
-  .rule-buttons button { padding-inline: 10px; gap: 7px; }
-  .dm .draft, .example { padding-inline: 12px; }
+  .drafts button { font-size: 14px; padding-inline: 10px; }
+  .memo { padding-inline: 10px; }
 }
 .rewind[hidden] { display: none; }
 .summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 10px 4px 12px; margin: 16px 0; }
