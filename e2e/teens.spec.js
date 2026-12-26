@@ -5,7 +5,15 @@ test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } }
 const storyIds = ['dm', 'job', 'post', 'record'];
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
+const clue = (page, index) => page.locator(`[data-clue="${index}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
+
+function readingPath(page, id) {
+  return [
+    storyButton(page, id), action(page, 'read'), choice(page, 0), choice(page, 1),
+    action(page, 'perspective'), action(page, 'answer'),
+  ];
+}
 
 async function expectScreen(page, ...lines) {
   const main = page.locator('main');
@@ -14,41 +22,136 @@ async function expectScreen(page, ...lines) {
   await expect(page).toHaveURL('/teens/');
 }
 
-async function expectDecision(page, scene) {
-  await expectScreen(page, scene.intro ?? scene.scene, scene.message, scene.prompt);
-  await expect(page.locator('[data-choice]')).toHaveCount(2);
-  for (const [index, option] of scene.choices.entries()) {
+async function expectScene(page, story, scene) {
+  const main = page.locator('main');
+  await expectScreen(page, scene.time);
+  await expect(main.locator('p')).toContainText(scene.text.split('\n'), { useInnerText: true });
+  if (scene.who) await expect(main).toContainText(scene.who, { useInnerText: true });
+  await expect(main).not.toContainText(story.answer);
+  await expect(main).not.toContainText(story.crime);
+  const choices = scene.choices ?? [];
+  await expect(main.locator('[data-choice]')).toHaveCount(choices.length);
+  for (const [index, option] of choices.entries()) {
     await expect(choice(page, index)).toContainText(option.label);
   }
 }
 
+async function readEnding(page, story, ending) {
+  await expectScene(page, story, ending);
+  await expect(page.locator('main')).not.toContainText(ending.advice);
+  await expect(action(page, 'answer')).toHaveCount(0);
+  await action(page, 'perspective').click();
+  await expectScene(page, story, ending.perspective);
+  await expect(page.locator('main')).not.toContainText(ending.advice);
+  await action(page, 'answer').click();
+  await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
+  const law = page.locator('main').getByRole('link', { name: story.law });
+  await expect(law).toHaveAttribute('href', story.lawUrl);
+  await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+}
+
+test('Teens: readers can check the topics separately from the spoiler-free covers', async ({ page }) => {
+  const { stories } = await import('../teens/stories.mjs');
+  await page.goto('/teens/');
+  const topics = page.locator('details#topics');
+  await expect(topics).toHaveJSProperty('open', false);
+  for (const story of stories) {
+    const cover = storyButton(page, story.id);
+    await expect(cover).toContainText(story.title);
+    await expect(cover).toContainText(story.teaser);
+    await expect(cover).not.toContainText(story.topic);
+  }
+  await topics.locator('summary').click();
+  await expect(topics).toHaveJSProperty('open', true);
+  for (const story of stories) await expect(topics).toContainText(story.topic, { useInnerText: true });
+});
+
 for (const id of storyIds) {
-  test(`Teens ${id}: each path shows its own outcome and can be replayed from the start`, async ({ page }) => {
+  test(`Teens ${id}: each ending and perspective precede the advice, retry returns to the first choice`, async ({ page }) => {
     const { stories } = await import('../teens/stories.mjs');
     const story = stories.find(item => item.id === id);
     await page.goto('/teens/');
-    await expect(storyButton(page, id)).toContainText(story.title);
     await storyButton(page, id).click();
-    await expectDecision(page, story);
+    await expectScene(page, story, story.opening);
+    await action(page, 'read').click();
+    await expectScene(page, story, story);
 
     for (const [first, branch] of story.choices.entries()) {
       for (const [second, ending] of branch.choices.entries()) {
         await test.step(`choices ${first + 1} → ${second + 1}`, async () => {
           await choice(page, first).click();
-          await expectDecision(page, branch);
+          await expectScene(page, story, branch);
+          await expect(action(page, 'investigate')).toBeVisible();
           await choice(page, second).click();
-          await expectScreen(page, ending.result, ending.perspective.who, ending.perspective.text, ending.advice);
-          await expect(page.locator('[data-choice]')).toHaveCount(0);
-          await action(page, 'answer').click();
-          await expectScreen(page, story.answer, story.crime, story.reason, story.reply, story.repair);
-          const law = page.locator('main').getByRole('link', { name: story.law });
-          await expect(law).toHaveAttribute('href', story.lawUrl);
-          await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+          await readEnding(page, story, ending);
           await action(page, 'retry').click();
-          await expectDecision(page, story);
+          await expectScene(page, story, story);
         });
       }
     }
+  });
+
+  test(`Teens ${id}: connecting clues unlocks a third choice until the reader leaves the story`, async ({ page }) => {
+    const { stories } = await import('../teens/stories.mjs');
+    const { investigations } = await import('../teens/investigations.mjs');
+    const story = stories.find(item => item.id === id);
+    const puzzle = investigations[id];
+    const branch = story.choices[1];
+    const unlocked = { ...branch, choices: [...branch.choices, puzzle.ending] };
+
+    async function startBranch() {
+      await storyButton(page, id).click();
+      await action(page, 'read').click();
+      await choice(page, 1).click();
+      await expectScene(page, story, branch);
+    }
+
+    await page.goto('/teens/');
+    await startBranch();
+    await action(page, 'investigate').click();
+    await expectScreen(page, puzzle.lead);
+    await expect(page.locator('main h1')).toContainText(puzzle.question);
+    await expect(page.locator('[data-clue]')).toHaveCount(5);
+    for (const [index, item] of puzzle.clues.entries()) {
+      const button = clue(page, index);
+      await expect(button).toHaveAttribute('aria-pressed', 'false');
+      for (const part of [item.source, item.time, item.text]) await expect(button).toContainText(part);
+    }
+
+    const connect = action(page, 'connect');
+    const unlock = action(page, 'unlock');
+    const [first, second] = puzzle.pair;
+    const other = puzzle.clues.findIndex((_, index) => !puzzle.pair.includes(index));
+    await expect(connect).toBeDisabled();
+    await clue(page, second).click();
+    await expect(clue(page, second)).toHaveAttribute('aria-pressed', 'true');
+    await expect(connect).toBeDisabled();
+    await clue(page, other).click();
+    await expect(connect).toBeEnabled();
+    await clue(page, other).click();
+    await expect(clue(page, other)).toHaveAttribute('aria-pressed', 'false');
+    await expect(connect).toBeDisabled();
+    await clue(page, other).click();
+    await connect.click();
+    await expectScreen(page, puzzle.hint);
+    await expect(unlock).toBeHidden();
+    await expect(page.locator('main')).not.toContainText(puzzle.discovery);
+
+    // Correct the failed attempt, then submit the matching clues in reverse order.
+    await clue(page, other).click();
+    await clue(page, first).click();
+    await connect.click();
+    await expectScreen(page, puzzle.discovery);
+    await unlock.click();
+    await expectScene(page, story, unlocked);
+    await choice(page, 2).click();
+    await expectScene(page, story, puzzle.ending);
+    await action(page, 'back').click();
+    await expectScene(page, story, unlocked);
+    await choice(page, 2).click();
+    await readEnding(page, story, puzzle.ending);
+    await action(page, 'menu').click();
+    await startBranch();
   });
 }
 
@@ -65,24 +168,23 @@ test('Teens: support is available before reading and both dialogs preserve the c
   }
   await checkSupport();
   await storyButton(page, story.id).click();
+  await action(page, 'read').click();
   await choice(page, 1).click();
   await checkSupport();
-  await expectDecision(page, story.choices[1]);
+  await expectScene(page, story, story.choices[1]);
   await page.getByRole('link', { name: '使い方' }).click();
   const guide = page.getByRole('dialog', { name: '使い方' });
   await expect(guide.locator('.howto-steps')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(guide).toBeHidden();
-  await expectDecision(page, story.choices[1]);
+  await expectScene(page, story, story.choices[1]);
 });
 
-test('Teens: either decision, the outcome and the answer all allow an immediate exit', async ({ page }) => {
+test('Teens: all six screens allow an immediate exit', async ({ page }) => {
   await page.goto('/teens/');
-  for (const steps of [0, 1, 2, 3]) {
-    await storyButton(page, 'job').click();
-    if (steps >= 1) await choice(page, 0).click();
-    if (steps >= 2) await choice(page, 1).click();
-    if (steps >= 3) await action(page, 'answer').click();
+  const controls = readingPath(page, 'job');
+  for (let count = 1; count <= controls.length; count++) {
+    for (const control of controls.slice(0, count)) await control.click();
     await action(page, 'menu').click();
     await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
   }
@@ -103,7 +205,7 @@ test('Teens: choices stay off the network and out of storage, history and the UR
     }
   });
   page.on('websocket', socket => sent.push(socket.url()));
-  for (const control of [storyButton(page, 'post'), choice(page, 1), choice(page, 0), action(page, 'answer')]) {
+  for (const control of readingPath(page, 'post')) {
     await control.click();
     expect(await state()).toEqual(before);
   }
@@ -114,30 +216,64 @@ test('Teens: choices stay off the network and out of storage, history and the UR
   await expect(action(page, 'retry')).toHaveCount(0);
 });
 
-test('Teens: keyboard readers can revisit the turning point and ask for help from an answer', async ({ page }) => {
+test('Teens: keyboard readers can revisit each scene and ask for help from an answer', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/teens/');
   const { stories } = await import('../teens/stories.mjs');
   const story = stories.find(item => item.id === 'record');
   const cover = storyButton(page, story.id);
   await expect(cover).toBeInViewport({ ratio: 1 });
-  await cover.press('Enter');
-  await choice(page, 0).press('Enter');
-  await choice(page, 1).press('Enter');
-  await action(page, 'answer').press('Enter');
+  for (const control of readingPath(page, story.id)) await control.press('Enter');
   const support = action(page, 'support');
   await support.press('Enter');
   const dialog = page.locator('#support');
   await expect(dialog.getByRole('link', { name: '#8891' })).toHaveAttribute('href', 'tel:%238891');
   await dialog.getByRole('button', { name: '閉じる' }).press('Enter');
   await expect(support).toBeFocused();
-  await action(page, 'back').press('Enter');
-  await expectScreen(page, story.choices[0].choices[1].result);
-  await action(page, 'back').press('Enter');
-  await expectDecision(page, story.choices[0]);
-  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  const branch = story.choices[0];
+  const ending = branch.choices[1];
+  for (const scene of [ending.perspective, ending, branch, story, story.opening]) {
+    await action(page, 'back').press('Enter');
+    await expectScene(page, story, scene);
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  }
+  await action(page, 'read').press('Enter');
   await choice(page, 0).press('Enter');
-  await expectScreen(page, story.choices[0].choices[0].result);
+  await choice(page, 0).press('Enter');
+  await expectScene(page, story, branch.choices[0]);
   await action(page, 'menu').press('Enter');
   await expect(cover).toBeFocused();
+});
+
+test('Teens dm: shifting the two messages reveals different consequences without leaving a trace', async ({ page }) => {
+  const { investigations } = await import('../teens/investigations.mjs');
+  const { pair, ending } = investigations.dm;
+  await page.goto('/teens/');
+  for (const control of readingPath(page, 'dm')) await control.click();
+  const snapshot = () => page.evaluate(() => ({
+    url: location.href, entries: history.length, local: { ...localStorage }, session: { ...sessionStorage },
+  }));
+  const before = await snapshot();
+  const sent = [];
+  page.on('request', req => sent.push(req.url()));
+  await action(page, 'search').click();
+  for (const i of pair) await clue(page, i).click();
+  await action(page, 'connect').click();
+  await action(page, 'unlock').click();
+  await choice(page, 2).click();
+  await action(page, 'perspective').click();
+  for (const [i, moment] of ending.replay.entries()) {
+    const shift = page.locator(`[data-shift="${i}"]`);
+    await expect(shift).toContainText(moment.label);
+    await shift.press('Enter');
+    await expectScreen(page, moment.who, moment.time, ...moment.text.split('\n'));
+    await action(page, 'answer').click();
+    await expectScreen(page, moment.advice);
+    await action(page, 'back').click();
+    await expectScreen(page, moment.time);
+    await action(page, 'rewind').click();
+    await expect(shift).toContainText('選択済み');
+  }
+  expect(await snapshot()).toEqual(before);
+  expect(sent).toEqual([]);
 });

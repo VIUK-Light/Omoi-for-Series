@@ -1,10 +1,12 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories } from './stories.mjs';
+import { stories } from './stories.mjs?v=2';
+import { investigations } from './investigations.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
 const restoreGuide = installSeriesGuide(document.querySelector('.site-shell'));
+const action = name => main.querySelector(`[data-action="${name}"]`);
 
 function openSupport() {
   support.showModal();
@@ -22,92 +24,214 @@ function render(markup, focus = 'h1') {
   }
 }
 
+const cover = story => `<img src="covers/${story.id}.svg" alt="" width="320" height="180">`;
+function paragraphs(text, notice) {
+  return text.split('\n').map((line, index) => {
+    if (index === notice?.paragraph) {
+      return `<p class="notice"><strong>${notice.sender}<small>たった今</small></strong>${line}</p>`;
+    }
+    return /^「.*」$/.test(line) ? `<p class="voice">${line}</p>` : `<p>${line}</p>`;
+  }).join('');
+}
+const record = item => `<span><strong>${item.source}</strong><small>${item.time}</small></span>${item.text}`;
+const next = (name, label) => `<button class="primary-button" data-action="${name}">${label}</button>`;
+
 function menu(previous) {
   render(`
     <section class="shelf">
-      <p class="eyebrow">日常に隠れた犯罪</p>
-      <h1 tabindex="-1">こんなとき、どうする？</h1>
-      <p class="intro">あなたの選択で、物語の続きが変わります。</p>
+      <h1 tabindex="-1">あの日、何を見落とした？</h1>
+      <p class="intro">スマホの記録をつないで、別の結末を探そう。</p>
+      <details id="topics">
+        <summary>性に関する話を含みます。各話の内容を確認</summary>
+        <dl>${stories.map(story => `<dt>${story.title}</dt><dd>${story.topic}</dd>`).join('')}</dl>
+      </details>
       <div class="covers">
         ${stories.map(story => `
           <button data-story="${story.id}">
-            <img src="../shared/art/teens-${story.id}.svg" alt="" width="200" height="160">
-            <span><strong>${story.title}</strong><small>${story.topic}</small></span>
+            ${cover(story)}
+            <span><strong>${story.title}</strong><small>${story.teaser.replace('、', '、<wbr>')}</small></span>
           </button>`).join('')}
       </div>
-      <p class="note">どの話にも、最後に「こたえ」があります。<br>選んだ内容は保存も送信もしません。</p>
+      <p class="note">選んだ内容は保存も送信もしません。</p>
       ${seriesReturn}
     </section>`, previous ? `[data-story="${previous.id}"]` : 'h1');
   for (const [i, button] of main.querySelectorAll('[data-story]').entries()) {
-    button.onclick = () => decide(stories[i]);
+    button.onclick = () => play(stories[i]);
   }
 }
 
-// The current screen's handlers carry only the branch needed to go back.
-// Never put a choice in storage, browser history, a request or the URL.
-function page(story, stage, content, back) {
-  render(`
-    <article class="chapter">
-      <nav aria-label="物語のナビゲーション">
-        ${back ? '<button class="text-button previous" data-action="back">ひとつ戻る</button>' : ''}
-        <button class="text-button" data-action="menu">物語一覧へ</button>
-      </nav>
-      <section>
-        <p class="eyebrow">${stage}</p>
-        ${content}
-      </section>
-    </article>`);
-  main.querySelector('[data-action="menu"]').onclick = () => menu(story);
-  if (back) main.querySelector('[data-action="back"]').onclick = back;
-}
+// The current story lives only in these handlers. Leaving it discards the
+// choices and the unlocked reply, including on a shared device.
+function play(story) {
+  const puzzle = investigations[story.id];
+  let unlocked = false;
+  const seen = new Set();
 
-function decide(story, branch) {
-  const scene = branch ?? story;
-  page(story, `選択 ${branch ? 2 : 1} / 2`, `
-    <h1 tabindex="-1" aria-describedby="situation">${story.title}</h1>
-    <p id="situation">${scene.scene ?? story.intro}</p>
-    <blockquote>${scene.message}</blockquote>
-    <h2>${scene.prompt}</h2>
-    <div class="options">
-      ${scene.choices.map((choice, i) => `<button data-choice="${i}">${choice.label}</button>`).join('')}
-    </div>`, branch && (() => decide(story)));
-  for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
-    button.onclick = () => branch
-      ? outcome(story, branch, scene.choices[i])
-      : decide(story, scene.choices[i]);
+  function page(heading, stage, content, back, style = '') {
+    render(`
+      <article class="chapter">
+        <nav aria-label="物語のナビゲーション">
+          ${back ? '<button class="text-button previous" data-action="back">ひとつ戻る</button>' : ''}
+          <button class="text-button" data-action="menu">物語一覧へ</button>
+        </nav>
+        <section class="${style}">
+          <p class="eyebrow">${stage}</p>
+          <h1 tabindex="-1">${heading}</h1>
+          ${content}
+        </section>
+      </article>`);
+    action('menu').onclick = () => menu(story);
+    if (back) action('back').onclick = back;
   }
-}
 
-function outcome(story, branch, ending) {
-  page(story, story.title, `
-    <h1 tabindex="-1">その後</h1>
-    <p>${ending.result}</p>
-    <figure>
-      <figcaption>${ending.perspective.who}の声</figcaption>
-      <blockquote>${ending.perspective.text}</blockquote>
-    </figure>
-    <p>${ending.advice}</p>
-    <button class="primary-button" data-action="answer">こたえを見る</button>`,
-    () => decide(story, branch));
-  main.querySelector('[data-action="answer"]').onclick = () => answer(story, branch, ending);
-}
+  function opening() {
+    const scene = story.opening;
+    page(story.title, scene.time, `
+      ${cover(story)}
+      <div class="prose">${paragraphs(scene.text, scene.notification)}</div>
+      ${next('read', scene.action)}`, null, 'opening');
+    action('read').onclick = () => decide();
+  }
 
-function answer(story, branch, ending) {
-  page(story, `「${story.title}」のこたえ`, `
-    <h1 class="answer" tabindex="-1">${story.answer.replace(/([。、])/g, '$1<wbr>')}</h1>
-    <h2>${story.crime}</h2>
-    <p>${story.reason}</p>
-    <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
-    <h2>こんなふうに伝える</h2>
-    <blockquote>${story.reply}</blockquote>
-    <h2>もう関わっていたら</h2>
-    <p>${story.repair}</p>
-    <div class="ending-actions">
-      <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
-      <button class="primary-button" data-action="retry">初めから選び直す</button>
-    </div>`, () => outcome(story, branch, ending));
-  main.querySelector('[data-action="retry"]').onclick = () => decide(story);
-  main.querySelector('[data-action="support"]').onclick = openSupport;
+  function decide(branch) {
+    const scene = branch ?? story;
+    const choices = branch && unlocked ? [...branch.choices, puzzle.ending] : scene.choices;
+    page(story.title, scene.time, `
+      <div class="prose">${paragraphs(scene.text)}</div>
+      ${branch && !unlocked ? `
+        <button data-action="investigate">
+          <span>${puzzle.lead}</span><strong>スマホを調べる</strong>
+        </button>` : ''}
+      <div class="options">
+        ${choices.map((choice, i) => `
+          <button data-choice="${i}"><span>
+            ${seen.has(choice) ? '<small>選択済み</small>' : i === 2 ? '<small>新しい選択肢</small>' : ''}
+            ${choice.label}
+          </span></button>`).join('')}
+      </div>`, branch ? () => decide() : opening);
+    if (action('investigate')) action('investigate').onclick = () => investigate(branch);
+    for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
+      button.onclick = () => {
+        seen.add(choices[i]);
+        if (branch) outcome(branch, choices[i]);
+        else decide(choices[i]);
+      };
+    }
+  }
+
+  function investigate(branch) {
+    page(puzzle.question, 'スマホの記録', `
+      <p class="lead">${puzzle.lead}</p>
+      <p class="instruction">手がかりを2つ選んで、つないでみよう。</p>
+      <div class="clues">
+        ${puzzle.clues.map((item, i) => `
+          <button data-clue="${i}" aria-pressed="false">
+            ${record(item)}
+          </button>`).join('')}
+      </div>
+      <p role="status" class="hint"></p>
+      ${next('connect', '記録をつなぐ')}`, () => decide(branch), 'phone');
+    const selected = new Set();
+    const clues = main.querySelectorAll('[data-clue]');
+    const hint = main.querySelector('.hint');
+    const connect = action('connect');
+    function update() {
+      for (const [i, clue] of clues.entries()) {
+        clue.setAttribute('aria-pressed', selected.has(i));
+      }
+      connect.disabled = selected.size !== 2;
+      connect.textContent = `記録をつなぐ　${selected.size} / 2`;
+    }
+    for (const [i, clue] of clues.entries()) {
+      clue.onclick = () => {
+        hint.textContent = '';
+        if (selected.has(i)) selected.delete(i);
+        else {
+          if (selected.size === 2) selected.delete(selected.values().next().value);
+          selected.add(i);
+        }
+        update();
+      };
+    }
+    update();
+    connect.onclick = () => {
+      if (!puzzle.pair.every(i => selected.has(i))) {
+        hint.textContent = puzzle.hint;
+        hint.scrollIntoView({ block: 'nearest' });
+        return;
+      }
+      const linked = puzzle.pair.map(i => `<li>${record(puzzle.clues[i])}</li>`).join('');
+      page('つながった記録', story.title, `
+        <ol class="clues">${linked}</ol>
+        <div class="prose">${paragraphs(puzzle.discovery)}</div>
+        ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
+      action('unlock').onclick = () => {
+        unlocked = true;
+        decide(branch);
+        main.querySelector('[data-choice="2"]').scrollIntoView({ block: 'nearest' });
+      };
+    };
+  }
+
+  function outcome(branch, ending) {
+    page(story.title, ending.time, `
+      <div class="prose">${paragraphs(ending.text)}</div>
+      ${next('perspective', `${ending.perspective.who}の視点で見る`)}`, () => decide(branch));
+    action('perspective').onclick = () => perspective(branch, ending);
+  }
+
+  function perspective(branch, ending) {
+    const other = ending.perspective;
+    page(`${other.who}の視点`, other.time, `
+      <div class="prose">${paragraphs(other.text)}</div>
+      ${ending.replay ? `
+        <h2>一通だけ、届く時刻を変えられたら。</h2>
+        <div class="options">
+          ${ending.replay.map((moment, i) => `
+            <button data-shift="${i}">
+              <span><small>${moment.time}${seen.has(moment) ? '　選択済み' : ''}</small>${moment.label}</span>
+            </button>`).join('')}
+        </div>` : ''}
+      ${next('answer', 'こたえを見る')}`, () => outcome(branch, ending), 'perspective');
+    for (const [i, button] of main.querySelectorAll('[data-shift]').entries()) {
+      button.onclick = () => shiftTime(branch, ending, ending.replay[i]);
+    }
+    action('answer').onclick = () => answer(branch, ending);
+  }
+
+  function shiftTime(branch, ending, moment) {
+    seen.add(moment);
+    page(`${moment.who}の視点`, moment.time, `
+      <div class="prose">${paragraphs(moment.text)}</div>
+      ${next('answer', 'こたえを見る')}
+      <button class="text-button rewind" data-action="rewind">もう一方の時刻を試す</button>`,
+      () => perspective(branch, ending), 'perspective');
+    action('answer').onclick = () => answer(branch, ending, moment);
+    action('rewind').onclick = () => perspective(branch, ending);
+  }
+
+  function answer(branch, ending, moment) {
+    page(story.answer.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」のこたえ`, `
+      <p>${moment?.advice ?? ending.advice}</p>
+      <h2>${story.crime}</h2>
+      <p>${story.reason}</p>
+      <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
+      <h2>こんなふうに伝える</h2>
+      <blockquote>${story.reply}</blockquote>
+      <h2>もう関わっていたら</h2>
+      <p>${story.repair}</p>
+      <div class="ending-actions">
+        <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
+        ${next('retry', '最初の選択に戻る')}
+      </div>
+      ${!unlocked ? '<button class="text-button rewind" data-action="search">あの場面に戻ってスマホを調べる</button>' : ''}`,
+      () => moment ? shiftTime(branch, ending, moment) : perspective(branch, ending), 'answer');
+    action('retry').onclick = () => decide();
+    action('support').onclick = openSupport;
+    if (!unlocked) action('search').onclick = () => investigate(branch);
+  }
+
+  opening();
 }
 
 menu();

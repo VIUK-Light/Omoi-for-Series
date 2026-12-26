@@ -14,7 +14,7 @@ const themes = {
   'self-care': ['Self-Care', '#177a62', 'plant'],
 };
 const cards = [
-  ['teens', 'teens', 'こんなとき、<br>どうする？', 92, 'shared/art/teens-dm.svg'],
+  ['teens', 'teens', 'あの日、何を<br>見落とした？', 90, 'shared/art/teens-dm.svg'],
   ['couples', 'couples', '次に会ったら<br>何したい？', 94, 'shared/art/couples-cups.webp'],
   ['us', 'us', 'かぶったら0点。<br>どれにする？', 88, 'us/art/solo.svg'],
   ['adults', 'adults', '人前でのキス、<br>どこまでなら平気？', 72, 'shared/art/adults-deep.svg'],
