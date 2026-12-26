@@ -197,6 +197,10 @@ test('a reloaded player rejoins the same room and keeps their view', async ({ br
 
   await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
   await guest.locator('[data-action="guess-pass"]').click();
+  const pass = guest.getByRole('dialog', { name: '自分の予想をパスしますか？' });
+  await expect(pass).toContainText('0点');
+  await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
+  await pass.getByRole('button', { name: 'パスする' }).click();
   await expect(guest.locator('[data-guess-choice]')).toHaveCount(0);
   // The host reloads as the main player who already answered.
   await host.reload();
@@ -217,14 +221,25 @@ test('passing is the main player’s call and redraws the candidates without rec
   await host.getByRole('button', { name: 'はじめる' }).click();
   await skipGuide(host, guest);
   await expect(host.locator('[data-pick]')).toHaveCount(5);
+  const candidates = await host.locator('[data-pick]').allTextContents();
+  await host.getByRole('button', { name: '候補を引き直す' }).click();
+  await host.getByRole('dialog', { name: '候補を引き直しますか？' }).getByRole('button', { name: '戻る' }).click();
+  expect(await host.locator('[data-pick]').allTextContents()).toEqual(candidates);
   await host.locator('[data-pick]').first().click();
   await expectFitChoices(host, 'answer');
 
   // The guest has no pass button and the server ignores a guest pass.
   await expect(guest.locator('[data-action="pass"]')).toHaveCount(0);
 
-  // The main player passes: everyone is back at the pick screen.
+  // The host can back out without losing a draft or moving the other player.
+  await host.locator('#online-reason').fill('考え中の理由');
+  const pass = host.getByRole('dialog', { name: 'この問いをパスしますか？' });
   await host.getByRole('button', { name: 'この問いをパス' }).click();
+  await pass.getByRole('button', { name: '戻る' }).click();
+  await expect(host.locator('#online-reason')).toHaveValue('考え中の理由');
+  await expect(guest.locator('.us-instruction')).toContainText('答えを書いています');
+  await host.getByRole('button', { name: 'この問いをパス' }).click();
+  await pass.getByRole('button', { name: 'パスする' }).click();
   await expect(host.locator('.us-progress')).toContainText('ホストの番');
   await expect(host.locator('[data-pick]')).toHaveCount(5);
   await expect(host.locator('[data-answer-choice]')).toHaveCount(0);
@@ -540,7 +555,12 @@ test('a delayed guess cannot cross a pass, affect scoring or appear on the next 
   await guest.locator('#online-reason').fill('前の問いだけの予想');
   await guest.locator('[data-action="send-guess"]').click();
   await expect.poll(() => Boolean(release)).toBe(true);
+  await guest.locator('[data-action="guess-pass"]').click();
+  const pendingPass = guest.getByRole('dialog', { name: '自分の予想をパスしますか？' });
+  await expect(pendingPass).toBeVisible();
   await host.locator('[data-action="pass"]').click();
+  await host.getByRole('dialog').getByRole('button', { name: 'パスする' }).click();
+  await expect(pendingPass).toBeHidden();
   await answer();
   release();
   await expect(guest.locator('.us-notice')).toContainText('入力し直して');

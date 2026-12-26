@@ -153,6 +153,7 @@ test('Couples Deep remembers the filter and draws only the twenty eligible lette
     const id = await card.getAttribute('data-question-id');
     seen.push(id);
     await page.locator('[data-action="next"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
     await expect(card).not.toHaveAttribute('data-question-id', id);
   }
   expect(seen.sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
