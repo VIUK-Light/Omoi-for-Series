@@ -2,7 +2,7 @@
 # static server (see README) and this Worker only handles /api and /ws.
 # The [assets] pipeline in wrangler.toml stays for a future deployment.
 name = "omoi-for-us-online"
-main = "src/index.js"
+main = "src/worker.js"
 compatibility_date = "2026-11-28"
 
 [durable_objects]
