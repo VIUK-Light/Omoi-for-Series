@@ -1,7 +1,7 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories } from './stories.mjs?v=2';
-import { investigations } from './investigations.mjs?v=2';
+import { stories } from './stories.mjs?v=3';
+import { investigations } from './investigations.mjs?v=3';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
