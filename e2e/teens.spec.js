@@ -6,7 +6,7 @@ const storyIds = ['dm', 'job', 'post', 'record'];
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
 const clue = (page, index) => page.locator(`[data-clue="${index}"]`);
-const view = (page, sender) => page.locator(`[data-view="${sender}"]`);
+const slot = (page, index) => page.locator(`[data-slot="${index}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 
 function readingPath(page, id) {
@@ -312,99 +312,129 @@ test('Teens dm: help explains the messages and keeps all four ordinary endings a
   }
 });
 
-test('Teens dm: only the exact messages from both senders unlock the extra ending for this visit', async ({ page }) => {
+const timeline = page => page.locator('[data-slot]').evaluateAll(slots => slots.map(button => button.dataset.card));
+
+async function solveTimeline(page, puzzle, keyboard = false) {
+  const activate = button => keyboard ? button.press('Enter') : button.click();
+  const cards = await timeline(page);
+  const solution = puzzle.clues.map(item => item.id);
+  for (const [i, id] of solution.entries()) {
+    const j = cards.indexOf(id);
+    if (i === j) continue;
+    await activate(slot(page, i));
+    await activate(slot(page, j));
+    [cards[i], cards[j]] = [cards[j], cards[i]];
+  }
+  expect(await timeline(page)).toEqual(solution);
+  await expect(page.locator('.memories .matched')).toHaveCount(puzzle.memories.length);
+  await activate(action(page, 'connect'));
+}
+
+test('Teens dm: swapping cards keeps each time fixed, with selection, undo and progress across scenes', async ({ page }) => {
   await page.goto('/teens/');
   const { story, puzzle } = await startDm(page);
   await openMessages(page, story, puzzle, 1);
-  const selected = page.locator('[data-clue][aria-pressed="true"]');
-  await expect(page.locator('[data-clue]')).toHaveCount(5);
-  for (const [index, item] of puzzle.clues.entries()) {
-    const button = clue(page, index);
+  await expectScreen(page, ...puzzle.memories.map(memory => memory.text));
+  const solution = puzzle.clues.map(item => item.id);
+  const initial = await timeline(page);
+  const matches = page.locator('.memories .matched');
+  const initialCount = await matches.count();
+  expect(initialCount).toBeLessThan(4);
+  expect(initial).toHaveLength(6);
+  expect([...initial].sort()).toEqual([...solution].sort());
+  for (const [index, id] of initial.entries()) {
+    expect(id).not.toBe(solution[index]);
+    const button = slot(page, index);
     await expect(button).toHaveAttribute('aria-pressed', 'false');
-    await expect(button).toContainText(item.time);
-    await expect(button).toContainText(item.text);
+    await expect(button).toContainText(puzzle.clues[index].time);
+    await expect(button).toContainText(puzzle.clues.find(item => item.id === id).text);
   }
 
-  for (const sender of ['ミオ', 'アオ']) {
-    if (sender === 'アオ') await view(page, sender).click();
-    await expect(view(page, sender)).toHaveAttribute('aria-pressed', 'true');
-    await expect(view(page, sender === 'ミオ' ? 'アオ' : 'ミオ')).toHaveAttribute('aria-pressed', 'false');
-    for (const [index, item] of puzzle.clues.entries()) {
-      const button = clue(page, index);
-      await expect(button).toBeEnabled({ enabled: item.sender === sender });
-      if (item.sender === sender && item.relevant) await button.click();
-    }
-    if (sender === 'ミオ') {
-      await submitIncorrectDm(page, puzzle);
-      await expect(selected).toHaveCount(2);
-    }
-  }
+  const first = slot(page, 0);
+  const last = slot(page, 5);
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'true');
+  await first.click();
+  await expect(first).toHaveAttribute('aria-pressed', 'false');
+  expect(await timeline(page)).toEqual(initial);
 
-  // Even a superset must fail, and a failed attempt must be editable in place.
-  const extra = puzzle.clues.findIndex(item => !item.relevant);
-  await view(page, puzzle.clues[extra].sender).click();
-  await clue(page, extra).click();
+  await first.click();
+  await last.click();
+  const swapped = [...initial];
+  [swapped[0], swapped[5]] = [swapped[5], swapped[0]];
+  expect(await timeline(page)).toEqual(swapped);
+  await expect(page.locator('[data-slot][aria-pressed="true"]')).toHaveCount(0);
+  await expect(first).toContainText(puzzle.clues[0].time);
+  await expect(first).toContainText(puzzle.clues.find(item => item.id === swapped[0]).text);
+  await action(page, 'undo').click();
+  expect(await timeline(page)).toEqual(initial);
+  await expect(matches).toHaveCount(initialCount);
+
   await submitIncorrectDm(page, puzzle);
-  await expect(selected).toHaveCount(4);
-  await clue(page, extra).click();
-  await expect(clue(page, extra)).toHaveAttribute('aria-pressed', 'false');
+  expect(await timeline(page)).toEqual(initial);
+  await solveTimeline(page, puzzle);
   const unlocked = branch => [...branch.choices, puzzle.ending];
-  await action(page, 'connect').click();
   await expectDmChoices(page, puzzle, unlocked(story.choices[1]));
+  await page.locator('.ordered summary').click();
+  await expect(page.locator('.ordered li')).toHaveText(puzzle.clues.map(item => item.time + item.text));
   await action(page, 'back').click();
   await expectScreen(page, puzzle.question);
-  await expect(selected).toHaveCount(3);
+  expect(await timeline(page)).toEqual(solution);
   await action(page, 'connect').click();
   await choice(page, 2).click();
   await readEnding(page, story, puzzle.ending);
 
   await action(page, 'retry').click();
   await openMessages(page, story, puzzle, 0);
-  await expect(selected).toHaveCount(3);
+  expect(await timeline(page)).toEqual(solution);
   await action(page, 'connect').click();
   await expectDmChoices(page, puzzle, unlocked(story.choices[0]));
   await action(page, 'menu').click();
   await startDm(page);
   await openMessages(page, story, puzzle, 0);
-  await expect(selected).toHaveCount(0);
+  expect(await timeline(page)).not.toEqual(solution);
   await submitIncorrectDm(page, puzzle);
   await action(page, 'assist').click();
   await expectDmChoices(page, puzzle, story.choices[0].choices);
 });
 
-test('Teens dm: rewinding to the notification or first send reveals different consequences without leaving a trace', async ({ page }) => {
+test('Teens dm: keyboard users can compare four timelines without leaving a trace', async ({ page }) => {
   await page.goto('/teens/');
   const { story, puzzle } = await startDm(page);
   const { ending } = puzzle;
   const snapshot = () => page.evaluate(() => ({
-    url: location.href, entries: history.length, local: { ...localStorage }, session: { ...sessionStorage },
+    url: location.href, history: history.state, entries: history.length,
+    local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie,
   }));
   const before = await snapshot();
   const sent = [];
   page.on('request', req => sent.push(req.url()));
+  page.on('websocket', socket => sent.push(socket.url()));
   await openMessages(page, story, puzzle, 0);
-  for (const sender of ['ミオ', 'アオ']) {
-    await view(page, sender).press('Enter');
-    for (const [index, item] of puzzle.clues.entries()) {
-      if (item.sender === sender && item.relevant) await clue(page, index).press('Enter');
-    }
-  }
-  await action(page, 'connect').click();
-  await choice(page, 2).click();
-  await action(page, 'perspective').click();
+  await solveTimeline(page, puzzle, true);
+  await choice(page, 2).press('Enter');
+  await action(page, 'perspective').press('Enter');
+  const totals = [
+    ['0件', '2件', '1件'],
+    ['0件', '2件', '0件'],
+    ['0件', '1件', '0件'],
+    ['0件', '0件', '0件'],
+  ];
+  await expect(page.locator('[data-shift]')).toHaveCount(totals.length);
   for (const [i, moment] of ending.replay.entries()) {
     const shift = page.locator(`[data-shift="${i}"]`);
     await expect(shift).toContainText(moment.label);
     await shift.press('Enter');
     await expectScreen(page, moment.who, moment.time, ...moment.text.split('\n'));
-    await expect(page.locator('.totals dd')).toHaveText(i === 0 ? ['0件', '2件', '1件'] : ['0件', '0件', '0件']);
-    await action(page, 'answer').click();
+    await expect(page.locator('.totals dd')).toHaveText(totals[i]);
+    await action(page, 'answer').press('Enter');
     await expectScreen(page, moment.advice);
-    await action(page, 'back').click();
+    await action(page, 'back').press('Enter');
     await expectScreen(page, moment.time);
-    await action(page, 'rewind').click();
+    await action(page, 'rewind').press('Enter');
     await expect(shift).toContainText('選択済み');
+    await expect(shift.locator('.replay-result')).toContainText(`ミオ ${totals[i][1]} ／ アオ ${totals[i][2]}`);
+    expect(await snapshot()).toEqual(before);
   }
-  expect(await snapshot()).toEqual(before);
   expect(sent).toEqual([]);
 });

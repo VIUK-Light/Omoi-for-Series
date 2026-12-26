@@ -95,43 +95,56 @@ test('Teens paired investigations must identify two distinct clues using zero-ba
 });
 
 test('Teens DM follows both senders’ actions independently of call logs or pressure to reply', () => {
-  const { clues, question, lead, discovery, ending } = investigations.dm;
+  const { clues, memories, question, lead, discovery, ending } = investigations.dm;
   assert.deepEqual(clues.filter(clue => clue.relevant).map(clue => clue.sender).sort(), ['アオ', 'ミオ', 'ミオ']);
-  assert.equal(clues.filter(clue => clue.relevant === false).length, 2);
-  const investigation = [question, lead, ...clues.map(clue => clue.text), discovery, ending.advice].join('\n');
+  assert.deepEqual(clues.filter(clue => !clue.relevant).map(clue => clue.id), ['train', 'bread', 'sky']);
+  const investigation = [question, lead, ...clues.map(clue => clue.text),
+    ...memories.flatMap(memory => [memory.text, memory.hint]), discovery, ending.advice].join('\n');
   assert.doesNotMatch(investigation, /通話履歴|着信|寝落ち|アオが断ったとき|写真は無理かも|写真を送るまで返事/);
 });
 
-test('Teens DM validates the morning scene and each message, including distractors', () => {
+test('Teens DM validates the morning scene, the six records and the four memories', () => {
   const edited = structuredClone(investigations);
   const { dm } = edited;
   delete dm.morning;
   dm.pair = [2, 3];
   dm.hint = '旧ヒント';
   dm.clues[0].source = '通話履歴';
-  dm.clues[1].sender = '陸';
-  dm.clues[2].time = ' ';
+  dm.clues[1].sender = 'アオ';
+  dm.clues[2].time = '木 07:60';
   delete dm.clues[3].text;
-  dm.clues.find(clue => !clue.relevant).relevant = 'false';
+  dm.clues[4].id = 'first';
+  dm.clues[5].relevant = false;
+  delete dm.memories[0].who;
+  dm.memories[1].text = ' ';
+  delete dm.memories[2].hint;
+  dm.memories[3].rule = dm.memories[0].rule;
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
   for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'clues[0].source',
-    'clues[1].sender', 'clues[2].time', 'clues[3].text']) {
+    'clues[1].sender', 'clues[2].time', 'clues[3].text', 'clues[4].id', 'clues[5].relevant',
+    'memories[0].who', 'memories[1].text', 'memories[2].hint', 'memories[3].rule']) {
     assert.ok(errors.includes(`investigations.dm.${field}`), errors);
   }
-  assert.match(errors, /investigations\.dm\.clues\[\d\]\.relevant/);
 });
 
-test('Teens DM requires two relevant messages from Mio and one from Ao regardless of order', () => {
+test('Teens DM rejects missing records, memories and replay points', () => {
+  const edited = structuredClone(investigations);
+  edited.dm.clues.pop();
+  edited.dm.memories.pop();
+  edited.dm.ending.replay.pop();
+  const errors = validateTeensStories(stories, manifest, edited);
+  for (const field of ['clues', 'memories', 'ending.replay']) {
+    assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
+  }
+});
+
+test('Teens DM needs strictly increasing timestamps across days', () => {
   const edited = structuredClone(investigations);
   const { clues } = edited.dm;
-  clues.reverse();
-  assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
-  const ao = clues.find(clue => clue.sender === 'アオ' && clue.relevant);
-  ao.sender = 'ミオ';
-  assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /investigations\.dm\.clues/);
-  ao.sender = 'アオ';
-  ao.relevant = false;
-  assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /investigations\.dm\.clues/);
+  for (const time of [clues[1].time, clues[0].time, '月 23:59']) {
+    clues[2].time = time;
+    assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /investigations\.dm\.clues\[2\]\.time/);
+  }
 });
 
 test('Teens checks the first notification and each alternate timeline', () => {
@@ -140,11 +153,12 @@ test('Teens checks the first notification and each alternate timeline', () => {
   edited[0].opening.notification.paragraph = 100;
   delete edited[0].opening.action;
   delete puzzles.dm.ending.replay[0].advice;
-  delete puzzles.dm.ending.replay[1].exchanged;
+  puzzles.dm.ending.replay[1].exchanged = true;
+  puzzles.dm.ending.replay[2].before = 'first';
+  delete puzzles.dm.ending.replay[3].before;
   const errors = validateTeensStories(edited, manifest, puzzles).join('\n');
-  for (const key of ['notification.paragraph', 'opening.action', 'replay[0].advice', 'replay[1].exchanged']) {
+  for (const key of ['notification.paragraph', 'opening.action', 'replay[0].advice', 'replay[1].exchanged',
+    'replay[2].before', 'replay[3].before']) {
     assert.ok(errors.includes(key), errors);
   }
-  puzzles.dm.ending.replay.pop();
-  assert.match(validateTeensStories(stories, manifest, puzzles).join('\n'), /replay/);
 });
