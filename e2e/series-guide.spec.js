@@ -51,6 +51,8 @@ for (const series of ['adults', 'couples', 'self-care']) {
     await expect(page.locator('.progress')).toHaveText('質問 3');
     await expect(card).not.toHaveAttribute('data-question-id', id);
     await action(page, 'finish').click();
+    await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
+    await expect(card).toHaveCount(0);
     await page.reload();
     await expect(action(page, 'start')).toBeEnabled();
     await expect(card).toHaveCount(0);
@@ -169,16 +171,28 @@ test('all entry pages expose a working retry when the entry module fails', async
   }
 });
 
-test('a Self-Care question can be skipped directly without opening its follow-up', async ({ page }) => {
+test('Self-Care keeps the current question until skipping or finishing is confirmed', async ({ page }) => {
   await page.goto('/self-care/');
   await page.locator('[data-style="deep-dive"]').click();
   await action(page, 'start').click();
   const card = page.locator('#question-card');
   const first = await card.getAttribute('data-question-id');
   await expect(action(page, 'reveal')).toHaveText('もう少し考える');
-  await page.getByRole('button', { name: 'この問いを飛ばす' }).click();
+  const skip = page.getByRole('button', { name: 'この問いを飛ばす' });
+  const dialog = page.getByRole('dialog');
+  await skip.click();
+  await expect(dialog.getByRole('button', { name: '戻る' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(skip).toBeFocused();
+  await expect(card).toHaveAttribute('data-question-id', first);
+  await skip.click();
+  await dialog.getByRole('button', { name: '飛ばす' }).click();
   await expect(card).not.toHaveAttribute('data-question-id', first);
   await expect(card).toHaveAttribute('aria-labelledby', 'main-question');
   await action(page, 'finish').click();
+  await dialog.getByRole('button', { name: 'まだ続ける' }).click();
+  await expect(page.locator('.progress')).toHaveText('質問 2');
+  await action(page, 'finish').click();
+  await dialog.getByRole('button', { name: '終了する' }).click();
   await expect(page.locator('main')).toContainText('カードを2枚表示しました。');
 });

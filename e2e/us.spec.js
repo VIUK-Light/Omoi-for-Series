@@ -297,7 +297,15 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await start(page, 3); await complete(page);
   const id = (await snapshot(page)).questionId;
   await page.locator('[data-choice="1"]').click();
+  const beforePass = await snapshot(page);
+  const pass = page.getByRole('dialog', { name: 'この問いをパスしますか？' });
   await page.locator('[data-action="pass"]').click();
+  await expect(pass.getByRole('button', { name: '戻る' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pass).toBeHidden();
+  expect(await snapshot(page)).toEqual(beforePass);
+  await page.locator('[data-action="pass"]').click();
+  await pass.getByRole('button', { name: 'パスする' }).click();
   expect((await snapshot(page)).questionId).not.toBe(id);
   expect((await snapshot(page)).turnIndex).toBe(1);
   expect((await snapshot(page)).answer).toBeNull();

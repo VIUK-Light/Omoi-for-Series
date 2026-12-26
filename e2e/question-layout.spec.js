@@ -55,6 +55,7 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
     await expect(header.locator('.wordmark')).toHaveCSS('font-size', '17px');
     expect((await page.locator('#question-card').boundingBox()).width).toBeLessThan(340);
     await page.locator('[data-action="finish"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
     await expect(header.locator('.wordmark')).toBeVisible();
     await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
   });
@@ -63,6 +64,7 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
 test('Couples Deep grows with the consultation and shrinks again on the discussion side', async ({ page }) => {
   await start(page, 'couples', 'deep');
   await page.locator('[data-action="next"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
   const scenario = page.locator('.episode-scenario');
   const original = await scenario.textContent();
   const card = page.locator('#question-card');
@@ -92,6 +94,10 @@ test('Couples separates moving through prompts from changing consultations', asy
   await expect(episode).toBeInViewport({ ratio: 1 });
   const row = await prompts.boundingBox();
   expect((await episode.boundingBox()).y).toBeGreaterThan(row.y + row.height);
+  await button('次の相談へ').click();
+  await page.getByRole('dialog').getByRole('button', { name: '戻る' }).click();
+  await expect(page.locator('.progress')).toHaveText('相談 1');
+  await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
   await button('相談を読み返す').click();
   await button('さらに話す').click();
   await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
