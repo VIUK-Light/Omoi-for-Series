@@ -94,56 +94,67 @@ test('Teens paired investigations must identify two distinct clues using zero-ba
   }
 });
 
-test('Teens DM follows both senders’ actions independently of call logs or pressure to reply', () => {
-  const { clues, memories, question, lead, discovery, ending } = investigations.dm;
-  assert.deepEqual(clues.filter(clue => clue.relevant).map(clue => clue.sender).sort(), ['アオ', 'ミオ', 'ミオ']);
-  assert.deepEqual(clues.filter(clue => !clue.relevant).map(clue => clue.id), ['train', 'bread', 'sky']);
-  const investigation = [question, lead, ...clues.map(clue => clue.text),
-    ...memories.flatMap(memory => [memory.text, memory.hint]), discovery, ending.advice].join('\n');
-  assert.doesNotMatch(investigation, /通話履歴|着信|寝落ち|アオが断ったとき|写真は無理かも|写真を送るまで返事/);
+test('Teens DM validates the six editable conditions independently of their display order', () => {
+  const edited = structuredClone(investigations);
+  const { conditions } = edited.dm;
+  conditions.reverse();
+  assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
+  const required = conditions.filter(condition => condition.required).map(condition => condition.id);
+  assert.deepEqual(required.sort(), ['age', 'content', 'delivery']);
+
+  conditions[0].id = 'unknown';
+  conditions[1].id = conditions[2].id;
+  delete conditions[2].label;
+  delete conditions[2].facts;
+  conditions[3].facts = ['missing'];
+  delete conditions[4].thought;
+  delete conditions[4].title;
+  conditions[3].example = ' ';
+  delete conditions[4].explanation;
+  conditions[5].required = !conditions[5].required;
+  conditions[5].initial = 'true';
+  const errors = validateTeensStories(stories, manifest, edited).join('\n');
+  for (const field of ['[0].id', '[2].id', '[2].label', '[2].facts', '[3].facts', '[3].example',
+    '[4].title', '[4].thought', '[4].explanation', '[5].required', '[5].initial']) {
+    assert.ok(errors.includes(`investigations.dm.conditions${field}`), errors);
+  }
 });
 
-test('Teens DM validates the morning scene, the six records and the four memories', () => {
+test('Teens DM must begin with a nonempty hypothesis that still needs revision', () => {
+  const edited = structuredClone(investigations);
+  for (const initial of [() => false, condition => condition.required]) {
+    for (const condition of edited.dm.conditions) condition.initial = initial(condition);
+    const errors = validateTeensStories(stories, manifest, edited);
+    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.conditions ')), errors);
+  }
+});
+
+test('Teens DM validates the morning, both directions of the exchange and rejects the old puzzles', () => {
   const edited = structuredClone(investigations);
   const { dm } = edited;
   delete dm.morning;
   dm.pair = [2, 3];
   dm.hint = '旧ヒント';
-  dm.clues[0].source = '通話履歴';
-  dm.clues[1].sender = 'アオ';
-  dm.clues[2].time = '木 07:60';
-  delete dm.clues[3].text;
-  dm.clues[4].id = 'first';
-  dm.clues[5].relevant = false;
-  delete dm.memories[0].who;
-  dm.memories[1].text = ' ';
-  delete dm.memories[2].hint;
-  dm.memories[3].rule = dm.memories[0].rule;
+  dm.clues = [];
+  dm.memories = [];
+  dm.sends[0].id = 'second';
+  dm.sends[1].recipient = '陸';
+  dm.sends[2].sender = 'ミオ';
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'clues[0].source',
-    'clues[1].sender', 'clues[2].time', 'clues[3].text', 'clues[4].id', 'clues[5].relevant',
-    'memories[0].who', 'memories[1].text', 'memories[2].hint', 'memories[3].rule']) {
+  for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'clues', 'memories',
+    'sends[0].id', 'sends[1].recipient', 'sends[2].sender']) {
     assert.ok(errors.includes(`investigations.dm.${field}`), errors);
   }
 });
 
-test('Teens DM rejects missing records, memories and replay points', () => {
+test('Teens DM rejects missing conditions, sends and replay points', () => {
   const edited = structuredClone(investigations);
-  edited.dm.clues.pop();
-  edited.dm.memories.pop();
+  edited.dm.conditions.pop();
+  edited.dm.sends.pop();
   edited.dm.ending.replay.pop();
   const errors = validateTeensStories(stories, manifest, edited);
-  for (const field of ['clues', 'memories', 'ending.replay']) {
+  for (const field of ['conditions', 'sends', 'ending.replay']) {
     assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
-  }
-});
-
-test('Teens DM needs strictly increasing timestamps across days', () => {
-  const edited = structuredClone(investigations);
-  const { clues } = edited.dm;
-  for (const time of [clues[1].time, clues[0].time, '月 23:59']) {
-    clues[2].time = time;
-    assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /investigations\.dm\.clues\[2\]\.time/);
   }
 });
 
