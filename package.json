@@ -4,8 +4,9 @@
     "test": "node --test tools/*.test.mjs",
     "verify:data": "node tools/verify-series-datasets.mjs && node tools/verify-followups.mjs && node tools/verify-display-copy.mjs && node tools/build-us-dataset.mjs --check",
     "test:e2e": "playwright test",
+    "test:health": "rm -rf .wrangler/health && wrangler deploy --dry-run --outdir .wrangler/health && node tools/probe-integration.mjs .wrangler/health/worker.js",
     "dev": "wrangler dev -c wrangler.dev.toml",
-    "predeploy": "npm test && npm run verify:data",
+    "predeploy": "npm test && npm run verify:data && npm run test:health",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {
