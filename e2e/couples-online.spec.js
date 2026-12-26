@@ -63,6 +63,7 @@ async function joinLivePair(browser, { deep = false, beforeCreate } = {}) {
 
 async function startLivePair(browser, options) {
   const { host, partner, code } = await joinLivePair(browser, options);
+  if (options?.letter) await pickLetter(host, options.letter);
   await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
   await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
@@ -235,13 +236,38 @@ test('two partners write, predict each other and get the round revealed together
   await expect(partner.getByText('ふたりのルーム')).toHaveCount(0);
 });
 
+async function pickLetter(host, id) {
+  const letters = require('../shared/questions/couples.json').filter(q => q.id.startsWith('editorial-couples-episode-'));
+  const position = letters.findIndex(q => q.id === id) + 1;
+  expect(position).toBeGreaterThan(0);
+  // Move this letter to the front during the Fisher-Yates shuffle.
+  await host.evaluate(({ remaining, position }) => {
+    Math.random = () => remaining-- === position ? 0 : 0.99999;
+  }, { remaining: letters.length, position });
+}
+
+test('a host on a previous Worker draws only letters that Worker accepts', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser, {
+    deep: true,
+    letter: 'editorial-couples-episode-155',
+    beforeCreate: page => page.routeWebSocket('**/ws/*', client => {
+      const server = client.connectToServer();
+      server.onMessage(message => {
+        const data = JSON.parse(message);
+        if (data.view) delete data.view.consultationCount;
+        client.send(JSON.stringify(data));
+      });
+    }),
+  });
+  // The same shuffle picks the last of the 32 earlier letters.
+  for (const page of [host, partner]) {
+    await expect(page.locator('#main-question')).toContainText('高校で出会った彼と付き合って2年');
+  }
+});
+
 test('a guest can skip the sensitive consultation while the other seat is writing', async ({ browser }) => {
   const { host, partner } = await joinLivePair(browser, { deep: true });
-  // Move the 26th letter (review No. 14) to the front of the shuffle.
-  await host.evaluate(() => {
-    let remaining = 32;
-    Math.random = () => remaining-- === 26 ? 0 : 0.99999;
-  });
+  await pickLetter(host, 'editorial-couples-episode-148');
   await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
   await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
@@ -332,7 +358,13 @@ test('a consultation keeps predictions private through edits and rejoining, then
 });
 
 test('a deep question runs stance prediction and the written follow-ups', async ({ browser }) => {
-  const { host, partner } = await startLivePair(browser, { deep: true });
+  const letter = 'editorial-couples-episode-155';
+  const { host, partner } = await startLivePair(browser, { deep: true, letter });
+  for (const page of [host, partner]) {
+    await expect(page.locator('#main-question')).toContainText('俺じゃ満足できないんだろうな');
+    await expect(page.locator('#main-question br')).toHaveCount(4);
+    await expect(page.locator('#main-question')).not.toContainText('嫉妬して怒った');
+  }
 
   await expect(host.locator('.progress, .online-room-code')).toHaveCount(0);
   await expect(host.getByRole('heading', { name: '恋の相談室' })).toBeVisible();
@@ -404,6 +436,8 @@ test('a deep question runs stance prediction and the written follow-ups', async 
     await expect(host.getByText(`ホストの深い答え${index}`)).toBeVisible();
     await expect(partner.getByText(`パートナーの深い答え${index}`)).toBeVisible();
   }
+  expect(prompts).toEqual(require('../shared/followups/couples.json').discussionQuestions[letter].slice(1));
+  expect(prompts[2]).toContain('嫉妬して怒った');
   expect(prompts.every(Boolean)).toBe(true);
   expect(new Set(prompts).size).toBe(prompts.length);
 

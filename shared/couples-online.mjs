@@ -9,10 +9,10 @@ import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/
 import { requestSeat, RoomRequestError } from './room-request.mjs';
 import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-4';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
-import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
+import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-4';
-import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-1';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-5';
+import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-2';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { liveApiBase } from './live-api.mjs?v=series-4';
@@ -468,7 +468,10 @@ function send(msg) {
 }
 
 function drawQuestion(type = 'set-question') {
-  const pool = couplesPool(questions, intensity, view.settings?.exclude ?? session.exclude);
+  const exclude = view.settings?.exclude ?? session.exclude;
+  let pool = couplesPool(questions, intensity, exclude);
+  // Letters are appended. Older Workers know only the first 32 (20 filtered).
+  if (intensity === 'deep') pool = pool.slice(0, view.consultationCount ?? (exclude ? 20 : 32));
   const seen = new Set(usedIds);
   // On rejoin or a skip the current card may not be in the browser's history.
   if (view?.questionId) seen.add(view.questionId);

@@ -30,11 +30,11 @@ const compressedPrompts = { ...researchPrompts, ...Object.fromEntries(COUPLES_CO
 const hash = value => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const pairs = (questions, prompts) => questions.map(question => ({ question, prompts: prompts[question.id] ?? [follow.questions[question.id]] }));
 
-test("Deep keeps the original twelve letters and appends twenty reviewed consultations without changing Lite", () => {
+test("Deep keeps the original twelve letters and appends the reviewed consultations without changing Lite", () => {
   const deep = filterQuestions(cards, { intensity: "deep" });
   const lite = filterQuestions(cards, { intensity: "lite" });
-  assert.equal(cards.length, 148);
-  assert.equal(deep.length, 32);
+  assert.equal(cards.length, 149);
+  assert.equal(deep.length, 33);
   assert.equal(lite.length, 116);
   assert.deepEqual(deep.map(q => q.id), [...selection.retainedIds, ...selection.added.map(entry => entry.question.id),
     ...REVIEWED_CONSULTATIONS.added.map(entry => entry.question.id)]);
@@ -69,7 +69,7 @@ test("editorial history regenerates the exact selected deck and rejects missing 
 test("production shows all approved Deep discussion prompts and Lite follow-ups", () => {
   const deep = filterQuestions(cards, { intensity: "deep" });
   assert.equal(Object.keys(follow.questions).length, cards.length);
-  assert.equal(Object.keys(follow.discussionQuestions).length, 32);
+  assert.equal(Object.keys(follow.discussionQuestions).length, deep.length);
   const expected = Object.fromEntries(selection.retainedIds.map(id => [id, compressedPrompts[id]]));
   for (const entry of [...selection.added, ...REVIEWED_CONSULTATIONS.added]) expected[entry.question.id] = entry.prompts;
   assert.deepEqual(follow.discussionQuestions, expected);
@@ -78,7 +78,7 @@ test("production shows all approved Deep discussion prompts and Lite follow-ups"
   const seen = new Set();
   for (const question of deep) {
     const prompts = follow.discussionQuestions[question.id];
-    assert.equal(prompts.length, question.id === "editorial-couples-episode-134" ? 4 : 3);
+    assert.equal(prompts.length, ["editorial-couples-episode-134", "editorial-couples-episode-155"].includes(question.id) ? 4 : 3);
     assert.equal(prompts[0], COUPLES_SHARED_DISCUSSION_OPENING);
     assert.equal(follow.questions[question.id], prompts[0]);
     if (question.textFormat === "edited-consultation") {
@@ -101,7 +101,7 @@ test("production shows all approved Deep discussion prompts and Lite follow-ups"
     assert.equal(question.followUp, follow.questions[question.id]);
     assert.equal(question.followUps, undefined);
   }
-  assert.equal(seen.size, 66);
+  assert.equal(seen.size, 69);
   assert.equal(follow.reviewStatus, "approved");
   assert.equal(follow.discussionReviewStatus, "approved");
 });
@@ -131,7 +131,7 @@ test("the twelve original discussions retain their opening and editorial prompts
 test("the approved review numbers match the two display sizes, Live questions and topic filter", () => {
   const display = read("shared/display-copy/couples.json").questions;
   const filtered = new Set(couplesPool(cards, "deep", true).map(q => q.id));
-  assert.equal(REVIEWED_CONSULTATIONS.added.length, 20);
+  assert.equal(REVIEWED_CONSULTATIONS.added.length, 21);
   for (const [index, entry] of REVIEWED_CONSULTATIONS.added.entries()) {
     const { question, number, liveQuestion, sexualTopics } = entry;
     assert.equal(number, index + 1);
