@@ -28,12 +28,13 @@ function revealLite(room, ids, { first = {}, second = {} } = {}) {
 
 test('either seat can skip letter 14 without leaking an answer or choosing the replacement', () => {
   const questionId = 'editorial-couples-episode-148';
-  const skipTo = 'editorial-couples-episode-135';
   for (const seat of [0, 1]) {
     const { room, ids } = pair();
     const [host, guest] = ids;
-    const skip = { type: 'skip-consultation', forQuestion: questionId, skipTo: 'not-the-hosts-choice' };
-    setQuestion(room, host, { questionId, deep: true, skipTo });
+    const skip = { type: 'skip-consultation', forQuestion: questionId, skipTo: 'ignored-choice' };
+    room.settings.intensity = 'deep';
+    setQuestion(room, host, { questionId, deep: true });
+    skip.round = room.round;
     for (const id of ids) {
       const view = viewFor(room, id);
       assert.equal(view.canSkip, true);
@@ -53,34 +54,30 @@ test('either seat can skip letter 14 without leaking an answer or choosing the r
     for (const id of ids) {
       const view = viewFor(room, id);
       assert.equal(view.screen, 'writing');
-      assert.equal(view.questionId, skipTo);
+      assert.notEqual(view.questionId, questionId);
+      assert.notEqual(view.questionId, skip.skipTo);
       assert.equal(view.deep, true);
       assert.equal(view.ownEntry, null);
       assert.equal(view.partnerSubmitted, false);
-      assert.ok(!view.canSkip);
+      assert.ok(view.canSkip);
     }
   }
 });
 
-test('only the designated Deep letter with a replacement can be skipped, including after a completed round', () => {
+test('either participant can skip a follow-up without deleting earlier public answers', () => {
   const { room, ids } = pair();
   const [host, guest] = ids;
   const questionId = 'editorial-couples-episode-148';
-  const skipTo = 'editorial-couples-episode-135';
-  for (const options of [{ questionId, deep: false, skipTo }, { questionId, deep: true },
-    { questionId, deep: true, skipTo: questionId }, { questionId: 'ordinary', deep: true, skipTo }]) {
-    setQuestion(room, host, options);
-    assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: options.questionId }).changed, false);
-  }
+  room.settings.intensity = 'deep';
   setQuestion(room, host, { questionId: 'earlier' });
   revealLite(room, ids);
-  handleMessage(room, host, { type: 'next', questionId, deep: true, skipTo });
+  handleMessage(room, host, { type: 'next', questionId, deep: true });
   assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: 'earlier' }).changed, false);
   for (const id of ids) handleMessage(room, id, { type: 'submit-entry', ...deepEntry() });
   for (const id of ids) handleMessage(room, id, { type: 'submit-prediction', ...deepPrediction() });
   handleMessage(room, host, { type: 'start-deep', total: 2 });
   handleMessage(room, host, { type: 'submit-deep', answer: '未公開' });
-  assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: questionId }).changed, true);
+  assert.equal(handleMessage(room, guest, { type: 'skip-consultation', forQuestion: questionId, round: room.round }).changed, true);
   handleMessage(room, host, { type: 'end' });
   assert.deepEqual(viewFor(room, guest).rounds.map(round => round.questionId), ['earlier']);
 });
@@ -91,15 +88,21 @@ test('the room is two-seat only: the third joiner is rejected', () => {
   assert.equal(room.players.length, 2);
 });
 
-test('only the host sets the question; deep flag rides along', () => {
-  const { room, ids } = pair();
-  assert.equal(handleMessage(room, ids[1], { type: 'set-question', questionId: 'editorial-couples-episode-001', deep: true }).changed, false);
-  const result = handleMessage(room, ids[0], { type: 'set-question', questionId: 'editorial-couples-episode-001', deep: true });
-  assert.equal(result.changed, true);
-  assert.equal(room.game.screen, 'writing');
-  assert.equal(room.game.questionId, 'editorial-couples-episode-001');
+test('the guest confirms the current settings before the host can draw', () => {
+  const { room, ids: [host, guest] } = pair();
+  room.players.forEach(p => { p.online = true; });
+  const start = { type: 'set-question', questionId: 'editorial-couples-episode-135', version: 1 };
+  const ready = { type: 'confirm-settings', ready: true, version: 0 };
+  assert.ok(handleMessage(room, guest, ready).changed);
+  assert.ok(handleMessage(room, host, { type: 'settings', intensity: 'deep', exclude: true }).changed);
+  assert.equal(viewFor(room, guest).settings.exclude, true);
+  assert.ok(!handleMessage(room, host, start).changed);
+  assert.ok(!handleMessage(room, guest, ready).changed);
+  assert.ok(handleMessage(room, guest, { ...ready, version: 1 }).changed);
+  assert.ok(!handleMessage(room, guest, start).changed);
+  assert.ok(!handleMessage(room, host, { ...start, questionId: 'editorial-couples-episode-148' }).changed);
+  assert.ok(handleMessage(room, host, start).changed);
   assert.equal(room.game.deep, true);
-  assert.equal(viewFor(room, ids[0]).questionId, 'editorial-couples-episode-001');
 });
 
 test('the opinion step validates its own field only, and deep needs a stance', () => {
@@ -290,7 +293,7 @@ for (const phase of ['writing', 'predicting']) {
     const { room, ids } = pair();
     setQuestion(room, ids[0], { questionId: 'shown' });
     revealLite(room, ids);
-    handleMessage(room, ids[0], { type: 'next', questionId: 'private' });
+    handleMessage(room, ids[0], { type: 'next', questionId: 'editorial-couples-fit-001' });
     handleMessage(room, ids[0], { type: 'submit-entry', thought: '未公開の意見' });
     if (phase === 'predicting') {
       handleMessage(room, ids[1], { type: 'submit-entry', thought: '未公開の別の意見' });

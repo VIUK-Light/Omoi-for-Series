@@ -7,7 +7,6 @@ const snapshot = page => page.evaluate(key => JSON.parse(sessionStorage.getItem(
 async function choosePredict(page) {
   await page.locator('[data-action="choose-offline"]').click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
-  await page.locator('.choice-guide button').press('Enter');
 }
 async function enterSetup(page) {
   await expect(page.locator('.us-game-list, [data-deck="everyone"]')).toBeVisible();
@@ -129,7 +128,6 @@ test('six people complete one turn each in 24 clicks', async ({ page }) => {
   expect(await snapshot(page)).toBeNull();
   await page.reload();
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
-  await page.locator('.choice-guide button').press('Enter');
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="sync-start"]').click();
   await expect(page.locator('[data-action="sync-ready"]')).toBeVisible();
@@ -454,8 +452,10 @@ test('the three steps overlay the real first question on every new game and can 
   await page.goto('/us/?deck=friends');
   await choosePredict(page);
   await expect(page.locator('[data-deck="friends"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-people], [data-rounds], [data-action="start"]')).toHaveCount(0);
-  await chooseSettings(page, 'friends', 2, 1);
+  await expect(page.locator('[data-people]')).toHaveCount(5);
+  await expect(page.locator('[data-rounds], [data-action="start"]')).toHaveCount(0);
+  await page.locator('[data-people="2"]').click();
+  await page.locator('[data-rounds="1"]').click();
   await page.locator('[data-action="start"]').click();
   const before = await snapshot(page);
   const card = page.locator('#question-card');
@@ -506,8 +506,7 @@ test('each setup choice reveals only the next question and never starts the game
   expect(await snapshot(page)).toBeNull();
   await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
-  await page.locator('.choice-guide button').press('Enter');
-  await expect(page.locator('.us-fieldset legend')).toHaveText(['誰と遊ぶ？']);
+  await expect(page.locator('.us-fieldset legend')).toHaveText(['誰と遊ぶ？', '何人で遊ぶ？']);
 });
 
 test('reviewing the rules preserves deck and chosen length', async ({ page }) => {
@@ -734,7 +733,6 @@ test('Us previews every game before one device choice, then lets the group choos
   expect(await menu.locator('img').evaluateAll(images => images.map(image => image.src))).toEqual(art);
   for (const title of titles) {
     await menu.getByRole('button', { name: title }).press('Space');
-    await page.locator('.choice-guide[open] button').press('Enter');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
     await expect(menu.getByRole('button')).toHaveCount(3);

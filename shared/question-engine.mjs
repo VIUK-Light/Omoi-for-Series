@@ -1,8 +1,6 @@
 // Omoi for Series のカード選択ロジック。既存 Omoi とは独立しています。
 
 export const COUPLES_SHARED_DISCUSSION_OPENING = "あなたはどう考える？";
-// Reviewed letter 14 allows either participant to move on without answering.
-export const COUPLES_SKIPPABLE_EPISODE = "editorial-couples-episode-148";
 
 export function conversationStyleForSelection(series, intensity, selectedStyle) {
   return series === "couples" && intensity === "deep" ? "deep-dive" : selectedStyle;

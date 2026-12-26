@@ -1,4 +1,4 @@
-import { showChoiceGuide } from '../shared/choice-guide.mjs';
+import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
@@ -10,11 +10,11 @@ import { majority, teamResult } from './score.mjs?v=us-games-4';
 import { roundMarkup, roundProgress } from './play-together.mjs?v=live-auth-1';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
 import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
-import { DECK_LABELS } from './deck.mjs?v=live-auth-1';
+import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
 import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
-import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs';
+import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-4';
 import { mountRoomInvite } from '../shared/room-invite.mjs?v=invite-3';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 
@@ -44,6 +44,7 @@ export function createUsOnlineController({
   let view = null;
   let socket = null;
   let connectionLost = false;
+  const deck = new URLSearchParams(location.search).get('deck');
   let audience = 'everyone';
   let rounds = 1;
   let joinCode = new URLSearchParams(location.search).get('room')?.trim().toUpperCase() || '';
@@ -65,7 +66,7 @@ export function createUsOnlineController({
     return getCards().find(card => card.id === id);
   }
   function primary(label, action, extra = '') {
-    return `<button class="us-primary" data-action="${action}" type="button" ${extra}>${label}</button>`;
+    return `<button class="us-primary" data-action="${action}" type="${['create-room', 'join-room'].includes(action) ? 'submit' : 'button'}" ${extra}>${label}</button>`;
   }
   const liveFrameMarkup = props => `<div class="card-stage">${questionCardFrameMarkup(props)}</div>`;
   function notices() {
@@ -191,6 +192,7 @@ export function createUsOnlineController({
     const backToMode = onExit
       ? '<button class="us-text-button" data-action="back-to-mode" type="button">← 端末を選び直す</button>'
       : `<a class="us-text-link" href="${escape(backHref)}">← 端末を選び直す</a>`;
+    const canResume = liveAction === 'join' && savedSeat();
     const entryLinks = `<div class="us-actions live-links">
       ${liveAction ? '<button class="us-text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button>' : backToMode}
       ${termsLink}
@@ -200,10 +202,10 @@ export function createUsOnlineController({
     if (liveAction === 'create') {
       shell(`${art}<h1 class="us-page-title" tabindex="-1">部屋を作る</h1>
         <p class="us-intro">あなたがホストになります。部屋を作ったら、遊び方を選びましょう。</p>
-        <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
+        <form id="us-start-form"><fieldset class="us-fieldset"><legend><label for="online-name">あなたの名前</label></legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="create-room"></div>'}</fieldset>
         <div class="us-start">${primary('部屋を作る', 'create-room', turnstileToken ? '' : 'disabled')}</div>
-        ${entryLinks}`, false, true);
+        </form>${entryLinks}`, false, true);
       mountTurnstileForUs('create-room');
       return;
     }
@@ -211,11 +213,11 @@ export function createUsOnlineController({
     if (liveAction === 'join') {
       shell(`${art}
         <h1 class="us-page-title" tabindex="-1">部屋に合流する</h1><p class="us-intro">${joinCode ? '名前を入力して参加します。' : 'ホストから共有されたルームコードを入力して参加します。'}</p>
-        <fieldset class="us-fieldset"><legend>あなたの名前</legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
-        <fieldset class="us-fieldset"><legend>ルームコード</legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
+        <form id="us-start-form"><fieldset class="us-fieldset"><legend><label for="online-name">あなたの名前</label></legend><div class="online-join-form"><input id="online-name" maxlength="16" placeholder="あなたの名前" value="${escape(joinName)}"></div></fieldset>
+        <fieldset class="us-fieldset"><legend><label for="online-code">ルームコード</label></legend><div class="online-join-form"><input id="online-code" maxlength="6" placeholder="ルームコード" value="${escape(joinCode)}" autocomplete="off"></div></fieldset>
         <fieldset class="us-fieldset"><legend>参加の確認</legend>${turnstileToken ? '<p class="us-helper" role="status">✓ 確認済み</p>' : '<div class="turnstile-slot" data-action="join-room"></div>'}</fieldset>
         <div class="us-start">${primary('合流する', 'join-room', turnstileToken ? '' : 'disabled')}</div>
-        ${entryLinks}`, false, true);
+        </form>${canResume ? primary('このタブの席に戻る', 'resume-seat') : ''}${entryLinks}`, false, true);
       mountTurnstileForUs('join-room');
       if (joinCode) app.querySelector('#online-name')?.focus({ preventScroll: true });
       return;
@@ -368,7 +370,7 @@ export function createUsOnlineController({
         ${v.endedEarly ? '' : '<button class="us-secondary" data-action="continue" type="button">もう1周</button>'}
         <button class="us-secondary" data-action="again" type="button">同じメンバーで最初から</button>`
       : '<p class="us-helper">ホストが次を選びます。</p>';
-    shell(`${resultHeading(v.category, v.endedEarly)}<p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
+    shell(`${resultHeading(v.category, v.endedEarly)}<p class="us-intro">${v.endedEarly ? `${v.completedCount}問を終えました。合計${v.teamPoints}点です。` : `${v.rounds}周、全${v.completedCount}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
       ${v.endedEarly ? '' : teamResult(v.teamPoints ?? v.completedTurns.reduce((sum, turn) => sum + turn.correctIds.length, 0), v.maxPoints)}
       ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
   }
@@ -403,7 +405,8 @@ export function createUsOnlineController({
     const activeControl = app.contains(document.activeElement) ? document.activeElement : null;
     const recovered = view && next.gameNumber !== view.gameNumber && next.players.length < view.players.length;
     const newMatch = view && next.gameNumber !== view.gameNumber && !recovered;
-    const sameScreen = !newMatch && next.screen === lastScreen && next.turnIndex === lastTurnIndex;
+    const newStep = next.step !== view?.step;
+    const sameScreen = !newMatch && !newStep && next.screen === lastScreen && next.turnIndex === lastTurnIndex;
     if (!sameScreen) conditionOpen = false;
     const preserve = sameScreen && (next.mode === 'sync' || next.screen === 'lobby');
     // Replacing the textarea while another player submits interrupts Japanese
@@ -414,12 +417,12 @@ export function createUsOnlineController({
     const gameChanged = next.category !== view?.category;
     if (newMatch || gameChanged || ['results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
     if (next.screen === 'lobby' && !sameScreen) {
-      audience = next.audience ?? 'everyone';
-      rounds = next.rounds ?? 1;
+      audience = isUsDeck(session.audience) ? session.audience : next.audience ?? (isUsDeck(deck) ? deck : 'everyone');
+      rounds = [1, 5, 10].includes(session.rounds) ? session.rounds : next.rounds ?? 1;
     }
     view = next;
     notice = '';
-    adoptDraft(newMatch);
+    adoptDraft(newMatch || newStep);
     if (announce) announcement.textContent = announce;
     if (editing) {
       // Preserve an in-progress IME composition, but make recovery available
@@ -471,7 +474,7 @@ export function createUsOnlineController({
 
   function send(msg) {
     // A message queued by a disconnected device belongs to the game it saw.
-    socket?.send({ ...msg, gameNumber: view?.gameNumber });
+    socket?.send({ ...msg, gameNumber: view?.gameNumber, step: view?.step });
   }
 
   function connect() {
@@ -481,6 +484,7 @@ export function createUsOnlineController({
       playerId: session.playerId,
       seatToken: session.seatToken,
       onMessage: msg => {
+        if (msg.type === 'seat_released') return leave();
         if (msg.type === 'view') renderView(msg.view, msg.announce);
         else if (msg.type === 'announce') announcement.textContent = msg.message;
         else if (msg.type === 'error') { notice = msg.message; render(); }
@@ -514,22 +518,23 @@ export function createUsOnlineController({
     submitting = true;
     const button = app.querySelector('button[data-action="create-room"], button[data-action="join-room"]');
     button.disabled = true;
+    app.querySelector('[data-action="back-to-live-action"]').disabled = true;
+    for (const field of app.querySelectorAll('#online-name, #online-code')) field.disabled = true;
     const name = joinName.trim();
     const body = code ? { kind: 'us', roomId: code, name, turnstileToken } : { kind: 'us', category: null, name, turnstileToken };
     let data;
     try {
       // The creator's seat is reserved by create. A Turnstile token is single-use.
-      const res = await fetch(`${API_BASE}/api/room/${code ? 'join' : 'create'}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      data = await res.json().catch(() => ({}));
+      const response = await requestSeat(app.querySelector('#us-start-form'), API_BASE, body);
+      const { res } = response;
+      data = response.data;
       if (!res.ok || !data.playerId || !data.seatToken || !(code || data.roomId)) {
         notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
           : data.error || (code ? '参加に失敗しました。' : 'ルームを作れませんでした。');
         data = null;
       }
-    } catch {
-      notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
+    } catch (error) {
+      notice = error instanceof RoomRequestError ? error.message : 'サーバーに接続できませんでした。通信状態を確認してください。';
     } finally {
       resetAllSlots();
       turnstileToken = '';
@@ -661,7 +666,11 @@ export function createUsOnlineController({
   app.addEventListener('input', event => {
     if (!active) return;
     if (event.target.id === 'online-name') joinName = event.target.value;
-    else if (event.target.id === 'online-code') joinCode = event.target.value.toUpperCase();
+    else if (event.target.id === 'online-code') {
+      joinCode = event.target.value.toUpperCase();
+      const resume = app.querySelector('[data-action="resume-seat"]');
+      if (resume) resume.hidden = !savedSeat();
+    }
     else if (event.target.id === 'online-reason') {
       if (view?.screen === 'answer') {
         mainDraft.reason = event.target.value;
@@ -678,6 +687,33 @@ export function createUsOnlineController({
     }
   });
 
+  app.addEventListener('submit', event => {
+    if (event.target.id !== 'us-start-form') return;
+    event.preventDefault();
+    if (!active || submitting || event.target.querySelector('button[type="submit"]').disabled) return;
+    switch (liveAction) {
+      case 'create':
+        if (joinName.trim()) enterRoom();
+        else { notice = '名前を入力してください。'; render(); app.querySelector('#online-name')?.focus(); }
+        break;
+      case 'join': {
+        const nameVal = (app.querySelector('#online-name')?.value || joinName).trim();
+        const codeVal = (app.querySelector('#online-code')?.value || joinCode).trim().toUpperCase();
+        if (nameVal) joinName = nameVal;
+        if (codeVal) joinCode = codeVal;
+        if (joinName.trim() && joinCode.trim()) enterRoom(joinCode.trim());
+        else {
+          notice = !joinName.trim() && !joinCode.trim()
+            ? '名前とルームコードを入力してください。'
+            : !joinName.trim() ? '名前を入力してください。' : 'ルームコードを入力してください。';
+          render();
+          app.querySelector(!joinName.trim() ? '#online-name' : '#online-code')?.focus();
+        }
+        break;
+      }
+    }
+  });
+
   document.addEventListener('click', event => {
     if (!active) return;
     const button = event.target.closest('button');
@@ -686,8 +722,8 @@ export function createUsOnlineController({
       openGuide(view.category, true);
       return;
     }
-    if (button.dataset.deck && view?.screen === 'lobby') { audience = button.dataset.deck; render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
-    if (button.dataset.rounds && view?.screen === 'lobby') { rounds = Number(button.dataset.rounds); render(); app.querySelector(`[data-rounds="${rounds}"]`)?.focus({ preventScroll: true }); return; }
+    if (button.dataset.deck && view?.screen === 'lobby') { audience = button.dataset.deck; saveSession({ ...session, audience, rounds }); render(); app.querySelector(`[data-deck="${audience}"]`)?.focus({ preventScroll: true }); return; }
+    if (button.dataset.rounds && view?.screen === 'lobby') { rounds = Number(button.dataset.rounds); saveSession({ ...session, audience, rounds }); render(); app.querySelector(`[data-rounds="${rounds}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.pick) { send({ type: 'pick', questionId: button.dataset.pick }); return; }
     if (button.dataset.answerChoice) { mainDraft.choice = button.dataset.answerChoice; render(); app.querySelector(`[data-answer-choice="${mainDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
@@ -702,11 +738,16 @@ export function createUsOnlineController({
       case 'choose-game':
         if (view?.screen === 'lobby' && view.you.host) {
           send({ type: 'select-game', category: button.dataset.category });
-          showChoiceGuide(button.dataset.category);
         }
         break;
       case 'lobby':
         send({ type: 'lobby' });
+        break;
+      case 'resume-seat':
+        if (submitting) break;
+        submitting = true;
+        button.disabled = true;
+        controller.tryResume().then(ok => { if (!ok) render(); }).finally(() => { submitting = false; });
         break;
       case 'live-create':
         liveAction = 'create';
@@ -738,25 +779,6 @@ export function createUsOnlineController({
         }
         break;
       case 'retry-check': render(); break;
-      case 'create-room':
-        if (joinName.trim()) enterRoom();
-        else { notice = '名前を入力してください。'; render(); app.querySelector('#online-name')?.focus(); }
-        break;
-      case 'join-room': {
-        const nameVal = (app.querySelector('#online-name')?.value || joinName).trim();
-        const codeVal = (app.querySelector('#online-code')?.value || joinCode).trim().toUpperCase();
-        if (nameVal) joinName = nameVal;
-        if (codeVal) joinCode = codeVal;
-        if (joinName.trim() && joinCode.trim()) enterRoom(joinCode.trim());
-        else {
-          notice = !joinName.trim() && !joinCode.trim()
-            ? '名前とルームコードを入力してください。'
-            : !joinName.trim() ? '名前を入力してください。' : 'ルームコードを入力してください。';
-          render();
-          app.querySelector(!joinName.trim() ? '#online-name' : '#online-code')?.focus();
-        }
-        break;
-      }
       case 'sync-start': send({ type: 'sync-start' }); break;
       case 'sync-again':
       case 'sync-submit':
@@ -795,10 +817,11 @@ export function createUsOnlineController({
       case 'toggle-record': toggleRecord(); break;
       case 'finish':
         if (view && !['lobby', 'results', 'sync-results'].includes(view.screen) && view.you.host) {
-          if (view.mode === 'sync') {
+          if (view.mode === 'sync' || view.screen === 'score') {
             const copy = dialog.querySelector('p');
             const original = copy.textContent;
-            copy.textContent = '全員の遊びを終えます。途中の答えは公開しません。';
+            copy.textContent = view.mode === 'sync' ? '全員の遊びを終えます。途中の答えは公開しません。'
+              : '今の問いを含めて、ここまでの結果を表示します。';
             dialog.addEventListener('close', () => { copy.textContent = original; }, { once: true });
           }
           closeSessionTools(app);
@@ -811,13 +834,25 @@ export function createUsOnlineController({
         break;
       case 'cancel-finish': dialog.close(); break;
       case 'set-text-size': setTextSize(app, button.dataset.size); break;
-      case 'leave': leave(); break;
+      case 'leave':
+        if (view?.screen === 'lobby') {
+          send({ type: 'leave-lobby' });
+          notice = '退出を確認しています…';
+          render();
+        } else leave();
+        break;
     }
   });
 
   // --- Public controller API ------------------------------------------------
 
-  return {
+  function savedSeat() {
+    let saved;
+    try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY)); } catch { return null; }
+    return saved?.roomId && saved.playerId && saved.seatToken && saved.apiBase === API_BASE && saved.roomId === joinCode ? saved : null;
+  }
+
+  const controller = {
     isActive: () => active,
     enter({ action = null, roomCode = '', keepNotice = false } = {}) {
       active = true;
@@ -832,9 +867,8 @@ export function createUsOnlineController({
       }
     },
     async tryResume() {
-      let saved = null;
-      try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null'); } catch { /* No saved session. */ }
-      if (!saved?.roomId || !saved.playerId || !saved.seatToken || saved.apiBase !== API_BASE || saved.roomId !== joinCode) return false;
+      const saved = savedSeat();
+      if (!saved) return false;
       ensureConfig();
       session = saved;
       let initialView;
@@ -860,4 +894,5 @@ export function createUsOnlineController({
     },
     getNotice: () => notice,
   };
+  return controller;
 }

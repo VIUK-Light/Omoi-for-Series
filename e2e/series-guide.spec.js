@@ -57,7 +57,7 @@ for (const series of ['adults', 'couples', 'self-care']) {
   });
 }
 
-test('Reloading with the guide open returns to the card and the guide can be reopened', async ({ page }) => {
+test('Reloading restores the guide and one Back returns to the same card', async ({ page }) => {
   await page.goto('/adults/');
   await action(page, 'choose-offline').click();
   await action(page, 'start').click();
@@ -66,6 +66,9 @@ test('Reloading with the guide open returns to the card and the guide can be reo
   const first = await card.getAttribute('data-question-id');
   await openGuide(page);
   await page.reload();
+  await expect(guide(page)).toBeVisible();
+  await page.goBack();
+  await expect(guide(page)).toHaveCount(0);
   await expect(card).toHaveAttribute('data-question-id', first);
   await expect(card).toHaveAttribute('aria-labelledby', 'follow-up-question');
   await action(page, 'next').click();
@@ -150,6 +153,32 @@ test('A fresh visit and a stale card ID do not restart a private one-device sess
   await page.goto('/adults/');
   await expect(action(page, 'choose-offline')).toBeVisible();
   await page.reload();
-  await expect(action(page, 'start')).toBeEnabled();
+  await expect(action(page, 'choose-offline')).toBeVisible();
   await expect(page.locator('#question-card')).toHaveCount(0);
+});
+
+test('all entry pages expose a working retry when the entry module fails', async ({ page }) => {
+  for (const path of ['self-care', 'couples', 'adults', 'us', 'online']) {
+    await page.route(/\/(?:app|online)\.js(?:\?|$)/, route => route.abort(), { times: 1 });
+    await page.goto('/' + path + '/');
+    const help = page.locator('#startup-help');
+    await expect(help.getByRole('link')).toHaveCount(2);
+    await help.getByRole('button', { name: 'もう一度読み込む' }).click();
+    await expect(help).toHaveCount(0);
+    await expect(page.locator('main')).toBeVisible();
+  }
+});
+
+test('a Self-Care question can be skipped directly without opening its follow-up', async ({ page }) => {
+  await page.goto('/self-care/');
+  await page.locator('[data-style="deep-dive"]').click();
+  await action(page, 'start').click();
+  const card = page.locator('#question-card');
+  const first = await card.getAttribute('data-question-id');
+  await expect(action(page, 'reveal')).toHaveText('もう少し考える');
+  await page.getByRole('button', { name: 'この問いを飛ばす' }).click();
+  await expect(card).not.toHaveAttribute('data-question-id', first);
+  await expect(card).toHaveAttribute('aria-labelledby', 'main-question');
+  await action(page, 'finish').click();
+  await expect(page.locator('main')).toContainText('カードを2枚表示しました。');
 });

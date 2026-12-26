@@ -93,7 +93,7 @@ export function playQuiz(room, id, msg) {
     room.quizLength = msg.total;
     return true;
   }
-  if (msg.type === 'quiz-start' && g.screen === 'waiting' && host && room.players.length === 2) {
+  if (msg.type === 'quiz-start' && g.screen === 'waiting' && host && room.players.length === 2 && room.players.every(p => p.online)) {
     startQuiz(room);
     return true;
   }

@@ -113,7 +113,6 @@ for (const reducedMotion of ['no-preference', 'reduce']) {
     await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
     await page.locator('[data-action="choose-offline"]').click();
     await page.locator('[data-action="choose-game"][data-category="predict"]').click();
-    await page.locator('.choice-guide button').press('Enter');
     await page.locator('[data-action="show-intro"]').click();
     for (const action of ['intro-next', 'intro-prev']) {
       await page.locator(`[data-action="${action}"]`).click();
@@ -171,7 +170,7 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
     await page.getByRole('button', { name }).click();
   }
   await expect(page.locator('#main-question')).toBeVisible();
-  await page.getByRole('button', { name: '次へ' }).click();
+  await page.getByRole('button', { name: 'さらに話す' }).click();
   await expect(page.locator('[data-action="next"]')).toBeVisible();
   await page.goBack();
   await expect(dialog).toBeHidden();
@@ -282,6 +281,7 @@ for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], 
     let origin;
     for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/']) {
       await page.goto(path);
+      await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
       const logo = page.locator('header .brand-target');
       await expect(logo).toBeVisible();
       await page.evaluate(() => document.fonts.ready);

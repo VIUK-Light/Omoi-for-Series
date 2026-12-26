@@ -133,7 +133,7 @@ function replies(v, followUp = false) {
 export function consultationStatus(v, draft) {
   if (v.screen === 'writing') {
     if (v.ownEntry) return v.ownEntry.thought !== draft.thought.trim() || v.ownEntry.stance !== draft.stance
-      ? '送信済みの意見に変更があります。' : '意見は送信済みです。相手の記入を待っています。';
+      ? '送信済みの意見に変更があります。' : '意見は送信済みです。相手が意見を送るまで変更できます。';
     return v.partnerSubmitted ? '相手は送信済みです。あなたが送ると予想に進みます。' : 'ふたりの予想がそろうまで、意見は非公開です';
   }
   if (v.screen === 'predicting') {
@@ -161,7 +161,7 @@ function prediction(v, draft, editing) {
       <p>${escape(partner)}の答えを${stanceMarkup(v.ownPrediction.stancePrediction)}と予想しました</p>
     </div>${link('edit-prediction', '予想を変更する')}`;
   }
-  return own + stances(draft.stancePrediction, partner)
+  return own + '<p class="selection-note">最後に送った意見で確定しました。</p>' + stances(draft.stancePrediction, partner)
     + submit(v, draft, 'submit-prediction', '予想', v.ownPrediction, 'prediction');
 }
 
@@ -171,10 +171,10 @@ function nextAction(v, prompts, followUp) {
     return `<p class="selection-note consultation-next">${host}が次へ進むのを待っています</p>`;
   }
   if (!followUp && prompts.length) {
-    return primary('start-deep', 'さらに話す', `data-total="${prompts.length}"`) + link('next', '次の相談へ');
+    return primary('start-deep', 'さらに話す', `data-total="${prompts.length}"`) + link('next', '次の相談へ') + link('change-type', '選び直す');
   }
   if (followUp && v.deepIndex + 1 < v.deepTotal) return primary('next-deep', '次の問いへ');
-  return primary('next', '次の相談へ') + (followUp ? '' : link('change-type', '選び直す'));
+  return primary('next', '次の相談へ') + link('change-type', '選び直す');
 }
 
 export function consultationMarkup(v, draft, panel, text, prompts) {
