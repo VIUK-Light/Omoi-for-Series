@@ -1,6 +1,17 @@
 import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
 
+const DM_MESSAGES = [
+  ['train', 'ミオ', false],
+  ['first', 'ミオ', true],
+  ['bread', 'アオ', false],
+  ['sky', 'ミオ', false],
+  ['second', 'ミオ', true],
+  ['ao', 'アオ', true],
+];
+const DM_REPLAY_ORDER = ['notice', 'ao', 'second', 'first'];
+const DM_RULES = ['opening', 'timetable', 'sunset', 'interval'];
+
 export function validateTeensStories(stories, manifest, cases = investigations) {
   const issues = [];
   const release = manifest?.series?.teens;
@@ -38,20 +49,27 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
   }
 
   function checkMessages(clues, path) {
-    const relevant = { ミオ: 0, アオ: 0 };
-    for (const [index, clue] of clues.entries()) {
-      const field = `${path}.clues[${index}]`;
-      requireText(clue, field, ['time', 'text']);
-      if (!['ミオ', 'アオ'].includes(clue?.sender)) {
-        issues.push(`${field}.sender にはミオかアオを指定してください。`);
-      } else if (clue.relevant === true) {
-        relevant[clue.sender]++;
-      }
-      if (typeof clue?.relevant !== 'boolean') issues.push(`${field}.relevant に真偽値が必要です。`);
-      if (clue && Object.hasOwn(clue, 'source')) issues.push(`${field}.source はDMでは使用しません。`);
+    if (!Array.isArray(clues) || clues.length !== DM_MESSAGES.length) {
+      issues.push(`${path}.clues に送信記録が${DM_MESSAGES.length}件必要です。`);
+      return;
     }
-    if (relevant.ミオ !== 2 || relevant.アオ !== 1) {
-      issues.push(`${path}.clues のうち、ミオの2件とアオの1件を relevant にしてください。`);
+    let previous = -1;
+    for (const [index, [id, sender, relevant]] of DM_MESSAGES.entries()) {
+      const clue = clues[index];
+      const field = `${path}.clues[${index}]`;
+      requireText(clue, field, ['text']);
+      if (clue?.id !== id) issues.push(`${field}.id は ${id} です。`);
+      if (clue?.sender !== sender) issues.push(`${field}.sender は${sender}です。`);
+      if (clue?.relevant !== relevant) issues.push(`${field}.relevant は ${relevant} です。`);
+      if (clue && Object.hasOwn(clue, 'source')) issues.push(`${field}.source はDMでは使用しません。`);
+      const time = typeof clue?.time === 'string' && /^([月火水木金土日]) ([01]\d|2[0-3]):([0-5]\d)$/.exec(clue.time);
+      if (!time) {
+        issues.push(`${field}.time を「水 20:39」の形式にしてください。`);
+        continue;
+      }
+      const minutes = ('月火水木金土日'.indexOf(time[1]) * 24 + Number(time[2])) * 60 + Number(time[3]);
+      if (minutes <= previous) issues.push(`${field}.time は前の送信記録より後にしてください。`);
+      previous = minutes;
     }
   }
 
@@ -64,21 +82,29 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     }
     requireText(puzzle, path, ['question', 'lead', 'discovery']);
     const { clues, pair } = puzzle;
-    if (!Array.isArray(clues) || clues.length !== 5) {
-      issues.push(`${path}.clues に手がかりが5つ必要です。`);
-    } else if (id === 'dm') {
-      checkMessages(clues, path);
-    } else {
-      for (const [index, clue] of clues.entries()) {
-        requireText(clue, `${path}.clues[${index}]`, ['source', 'time', 'text']);
-      }
-    }
     if (id === 'dm') {
+      checkMessages(clues, path);
       requireText(puzzle.morning, `${path}.morning`, ['time', 'text']);
+      if (!Array.isArray(puzzle.memories) || puzzle.memories.length !== DM_RULES.length) {
+        issues.push(`${path}.memories に記憶が4件必要です。`);
+      } else {
+        const rules = new Set(DM_RULES);
+        for (const [index, memory] of puzzle.memories.entries()) {
+          requireText(memory, `${path}.memories[${index}]`, ['who', 'text', 'hint']);
+          if (!rules.delete(memory?.rule)) issues.push(`${path}.memories[${index}].rule は未定義または重複しています。`);
+        }
+      }
       for (const key of ['pair', 'hint']) {
         if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
       }
     } else {
+      if (!Array.isArray(clues) || clues.length !== 5) {
+        issues.push(`${path}.clues に手がかりが5つ必要です。`);
+      } else {
+        for (const [index, clue] of clues.entries()) {
+          requireText(clue, `${path}.clues[${index}]`, ['source', 'time', 'text']);
+        }
+      }
       requireText(puzzle, path, ['hint']);
       if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]
           || ![...pair].every(index => Number.isInteger(index) && index >= 0 && index < 5)) {
@@ -88,14 +114,16 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     checkEnding(puzzle.ending, `${path}.ending`);
     const replay = puzzle.ending?.replay;
     if (id === 'dm' || replay !== undefined) {
-      if (!Array.isArray(replay) || replay.length !== 2) {
-        issues.push(`${path}.ending.replay に時刻を変えた場面が2つ必要です。`);
+      const count = id === 'dm' ? DM_REPLAY_ORDER.length : 2;
+      if (!Array.isArray(replay) || replay.length !== count) {
+        issues.push(`${path}.ending.replay に時刻を変えた場面が${count}つ必要です。`);
       } else {
         for (const [index, moment] of replay.entries()) {
-          requireText(moment, `${path}.ending.replay[${index}]`, ['label', 'who', 'time', 'text', 'advice']);
-          if (id === 'dm' && typeof moment?.exchanged !== 'boolean') {
-            issues.push(`${path}.ending.replay[${index}].exchanged に画像のやり取りの有無が必要です。`);
-          }
+          const field = `${path}.ending.replay[${index}]`;
+          requireText(moment, field, ['label', 'who', 'time', 'text', 'advice']);
+          if (id !== 'dm') continue;
+          if (moment?.before !== DM_REPLAY_ORDER[index]) issues.push(`${field}.before は ${DM_REPLAY_ORDER[index]} です。`);
+          if (moment && Object.hasOwn(moment, 'exchanged')) issues.push(`${field}.exchanged はDMでは使用しません。`);
         }
       }
     }

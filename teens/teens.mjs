@@ -1,7 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { stories } from './stories.mjs?v=5';
-import { investigations } from './investigations.mjs?v=5';
+import { investigations } from './investigations.mjs?v=6';
+import { shuffleTimeline, matchMemories, pastSends } from './timeline.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -101,7 +102,8 @@ function play(story) {
   function choiceButtons(branch) {
     return `<div class="options">${choicesFor(branch).map((choice, i) => `
       <button data-choice="${i}"><span>
-        ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending ? '<small>新しい選択肢</small>' : ''}
+        ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending
+          ? `<small>新しい選択肢${choice.replay ? '　この先で時間を戻せます' : ''}</small>` : ''}
         ${choice.label}
       </span></button>`).join('')}</div>`;
   }
@@ -142,96 +144,127 @@ function play(story) {
     const morning = puzzle.morning;
     page('アオからのDM', morning.time, `
       <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: 'アオ' })}</div>
-      ${next('investigate', '二人のDMを見返す')}`, () => decide(branch));
+      ${next('investigate', 'あの三日間をたどる')}`, () => decide(branch));
     action('investigate').onclick = () => messages(branch);
   }
 
-  // Both views show the same entries. A received item can only be marked
-  // as a send on the other person's screen.
-  const marked = new Set();
-  const senders = ['ミオ', 'アオ'];
-  let viewpoint = senders[0];
+  const cards = puzzle.morning && shuffleTimeline(puzzle.clues);
+  const swaps = [];
 
   function messages(branch) {
-    page(puzzle.question, '二人のDM　／　写真の送受信履歴', `
+    const { clues, memories } = puzzle;
+    page(puzzle.question, '日曜　午前8時00分　／　送信の記録', `
       <p class="lead">${puzzle.lead}</p>
-      <p class="instruction">二人の画面を切り替えて、送った側で選べます。</p>
-      <div class="views" role="group" aria-label="表示するDM">
-        ${senders.map(name => `<button data-view="${name}">${name}の画面</button>`).join('')}
+      <div class="memory-heading">
+        <strong>二人の記憶</strong>
+        <span class="matches" role="status"></span>
       </div>
-      <div class="messages">
-        ${puzzle.clues.map((item, i) => `
-          <button data-clue="${i}">
-            <span><strong></strong><small>${item.time}</small></span>${item.text}
+      <ul class="memories">
+        ${memories.map(memory => `
+          <li><strong>${memory.who}</strong><span>${memory.text}</span></li>`).join('')}
+      </ul>
+      <div class="timeline-tools">
+        <p id="move-help">カードを2枚選んで入れ替える</p>
+        <button class="text-button" data-action="undo">一手戻す</button>
+      </div>
+      <div class="timeline" role="group" aria-label="送信の記録" aria-describedby="move-help">
+        ${clues.map((clue, i) => `
+          <button data-slot="${i}">
+            <span class="stamp">${clue.time}</span>
+            <span class="piece"><span class="card-title"></span>
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 13V3L2 6M5 3l3 3m3-3v10l-3-3m3 3 3-3"/>
+              </svg>
+            </span>
           </button>`).join('')}
       </div>
       <p role="status" class="hint"></p>
-      ${next('connect', '確かめる')}
+      ${next('connect', 'この順で確かめる')}
       <button data-action="assist" class="text-button rewind" hidden>内訳を見て先に進む</button>`,
     () => nextMorning(branch), 'phone dm');
-    const views = main.querySelectorAll('[data-view]');
-    const bubbles = main.querySelectorAll('[data-clue]');
+    const slots = [...main.querySelectorAll('[data-slot]')];
+    const lines = [...main.querySelectorAll('.memories li')];
+    const matches = main.querySelector('.matches');
+    const moveHelp = main.querySelector('#move-help');
     const hint = main.querySelector('.hint');
     const connect = action('connect');
+    const undo = action('undo');
     const assist = action('assist');
-    function update() {
-      for (const button of views) {
-        button.setAttribute('aria-pressed', button.dataset.view === viewpoint);
+    let selected = null;
+    let conflict;
+
+    function draw() {
+      const checks = matchMemories(clues, cards);
+      conflict = memories.find(memory => !checks[memory.rule]);
+      const count = memories.filter(memory => checks[memory.rule]).length;
+      matches.textContent = `${count} / ${memories.length} 一致`;
+      lines.forEach((line, i) => {
+        const matched = checks[memories[i].rule];
+        line.classList.toggle('matched', matched);
+        line.setAttribute('aria-label', `${matched ? '一致' : '未一致'}、${line.textContent}`);
+      });
+      for (const [i, button] of slots.entries()) {
+        button.dataset.card = cards[i].id;
+        button.setAttribute('aria-pressed', selected === i);
+        button.querySelector('.card-title').textContent = cards[i].text;
       }
-      for (const [i, button] of bubbles.entries()) {
-        const sender = puzzle.clues[i].sender;
-        button.disabled = sender !== viewpoint;
-        button.querySelector('strong').textContent = button.disabled ? `${sender}から受信` : `${sender}が送信`;
-        button.setAttribute('aria-pressed', marked.has(i));
+      moveHelp.textContent = selected === null ? 'カードを2枚選んで入れ替える' : '入れ替えるカードをもう1枚選ぶ';
+      undo.disabled = swaps.length === 0;
+      hint.textContent = '';
+      connect.textContent = conflict ? 'この順で確かめる' : '「また」の意味を確かめる';
+      if (!conflict) assist.hidden = true;
+    }
+
+    function swap(a, b) {
+      [cards[a], cards[b]] = [cards[b], cards[a]];
+      selected = null;
+      draw();
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const distance = slots[b].offsetTop - slots[a].offsetTop;
+        for (const [slot, dy] of [[a, distance], [b, -distance]]) {
+          slots[slot].querySelector('.piece').animate(
+            [{ transform: `translateY(${dy}px)` }, { transform: 'none' }],
+            { duration: 240, easing: 'ease-out' });
+        }
       }
-      connect.textContent = marked.size
-        ? `選んだ送信を確かめる（${marked.size}件）`
-        : '「私たちはゼロじゃん」で合ってる？';
     }
-    for (const button of views) {
+
+    slots.forEach((button, i) => {
       button.onclick = () => {
-        viewpoint = button.dataset.view;
-        hint.textContent = '';
-        update();
+        if (selected === null || selected === i) {
+          selected = selected === i ? null : i;
+          draw();
+          return;
+        }
+        swaps.push([selected, i]);
+        swap(selected, i);
       };
-    }
-    for (const [i, button] of bubbles.entries()) {
-      button.onclick = () => {
-        if (marked.has(i)) marked.delete(i);
-        else marked.add(i);
-        hint.textContent = '';
-        update();
-      };
-    }
-    update();
+    });
+    undo.onclick = () => swap(...swaps.pop());
     connect.onclick = () => {
-      const extra = puzzle.clues.some((item, i) => !item.relevant && marked.has(i));
-      const missing = puzzle.clues.find((item, i) => item.relevant && !marked.has(i));
-      if (!extra && !missing) {
+      if (!conflict) {
         unlocked = true;
         recap(branch);
         return;
       }
-      if (!marked.size) {
-        hint.textContent = '転送は確かにゼロ。最初に自分の写真を相手に渡したときは、どうだろう。';
-      } else if (extra) {
-        hint.textContent = '同じ16歳の二人でも、写真の内容によって扱いが変わる。パンや夕焼けも選んでいないかな。';
-      } else if (missing.sender !== viewpoint) {
-        hint.textContent = `こちらの「受信」は、相手にとっては「送信」。${missing.sender}の画面に切り替えてみよう。`;
-      } else {
-        hint.textContent = `${viewpoint}が送った記録をもう一度、最初の日から見返してみよう。`;
-      }
+      hint.textContent = conflict.hint;
       assist.hidden = false;
       assist.scrollIntoView({ block: 'nearest' });
     };
     assist.onclick = () => recap(branch);
+    draw();
   }
 
-  function messageTotals(exchanged) {
-    const counts = senders.map(sender => {
-      const count = exchanged ? puzzle.clues.filter(item => item.sender === sender && item.relevant).length : 0;
-      return `<div><dt>${sender}の送信</dt><dd>${count}件</dd></div>`;
-    });
+  function senderCounts(before) {
+    const sent = pastSends(puzzle.clues, before);
+    return ['ミオ', 'アオ'].map(sender => ({
+      sender, count: sent.filter(item => item.sender === sender).length,
+    }));
+  }
+
+  function messageTotals(before = 'notice') {
+    const counts = senderCounts(before).map(({ sender, count }) =>
+      `<div><dt>${sender}の送信</dt><dd>${count}件</dd></div>`);
     return `<div class="summary">
       <p>裸の写真の送信記録</p>
       <dl class="totals">
@@ -242,7 +275,12 @@ function play(story) {
 
   function recap(branch) {
     page('二人の間で、もう渡してた。', '日曜　午前8時05分', `
-      ${messageTotals(true)}
+      ${messageTotals()}
+      <details class="ordered">
+        <summary>6通を時刻順に見る</summary>
+        <ol>${puzzle.clues.map(item =>
+          `<li><span>${item.time}</span>${item.text}</li>`).join('')}</ol>
+      </details>
       <div class="prose">${paragraphs(puzzle.discovery)}</div>
       ${choiceButtons(branch)}`, () => messages(branch), 'recap');
     bindChoices(branch);
@@ -319,7 +357,10 @@ function play(story) {
         <div class="options">
           ${ending.replay.map((moment, i) => `
             <button data-shift="${i}">
-              <span><small>${moment.time}${seen.has(moment) ? '　選択済み' : ''}</small>${moment.label}</span>
+              <span><small>${moment.time}${seen.has(moment) ? '　選択済み' : ''}</small>${moment.label}
+                ${seen.has(moment) && puzzle.morning ? `<small class="replay-result">送信　${senderCounts(moment.before)
+                  .map(({ sender, count }) => `${sender} ${count}件`).join(' ／ ')}</small>` : ''}
+              </span>
             </button>`).join('')}
         </div>` : ''}
       ${next('answer', 'こたえを見る')}`, () => outcome(branch, ending), 'perspective');
@@ -333,7 +374,7 @@ function play(story) {
     seen.add(moment);
     page(`${moment.who}の視点`, moment.time, `
       <div class="prose">${paragraphs(moment.text)}</div>
-      ${puzzle.morning ? messageTotals(moment.exchanged) : ''}
+      ${puzzle.morning ? messageTotals(moment.before) : ''}
       ${next('answer', 'こたえを見る')}
       <button class="text-button rewind" data-action="rewind">別の場面まで戻ってみる</button>`,
       () => perspective(branch, ending), 'perspective');

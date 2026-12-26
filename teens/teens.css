@@ -129,6 +129,7 @@ blockquote {
 .rewind { display: block; margin: 10px auto 0; text-decoration: underline; text-underline-offset: 4px; }
 .chapter .perspective .options { margin-top: 10px; }
 .chapter .perspective [data-shift] small { color: var(--accent); font-variant-numeric: tabular-nums; }
+.chapter .perspective [data-shift] .replay-result { color: var(--muted); margin: 4px 0 0; }
 .chapter .opening { padding-block: 18px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
@@ -211,50 +212,123 @@ blockquote {
 .chapter .phone > .primary-button { margin-top: 0; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
 
-/* The same five DMs, seen from opposite ends of the conversation. */
-.dm .instruction { margin-top: 6px; }
-.views, .summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 4px; }
-.views { display: flex; margin: 14px 0; gap: 4px; }
-.views button {
-  flex: 1;
-  min-height: 44px;
-  border-radius: 11px;
-  background: transparent;
-  color: var(--muted);
-  border: 1px solid transparent;
-  font-size: 14px;
+/* The clocks stay on the rail as the six memories change places. */
+.memory-heading, .timeline-tools, .piece {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
-.views button[aria-pressed="true"] { background: var(--paper); border-color: var(--accent); color: var(--accent); font-weight: 700; }
-.messages { display: grid; gap: 7px; margin-bottom: 16px; }
-.messages button {
-  display: block;
-  justify-self: end;
-  max-width: 87%;
-  min-width: 62%;
-  padding: 8px 42px 8px 12px;
-  border-color: var(--line);
-  background: var(--paper);
-  border-radius: 14px 14px 3px 14px;
-  font-size: 14px;
-}
-.messages span { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--accent); }
-.messages small { font-size: inherit; font-variant-numeric: tabular-nums; color: var(--muted); }
-.messages button:disabled {
-  justify-self: start;
-  padding-right: 12px;
-  border-color: transparent;
-  border-radius: 14px 14px 14px 3px;
-  cursor: default;
+.memory-heading { margin-top: 14px; font-size: 14px; }
+.matches { font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+.memories {
+  padding: 10px 12px;
+  list-style: none;
   background: var(--tile);
-  opacity: 1;
-  color: var(--ink, var(--brand-ink));
-  -webkit-text-fill-color: currentColor;
+  border-radius: 14px;
+  margin: 6px 0 0;
+  display: grid;
+  gap: 7px;
 }
-.messages button:disabled span { color: var(--muted); }
-.messages button:disabled[aria-pressed="false"]::after { display: none; }
-.messages button[aria-pressed="true"] { padding-right: 42px; background: var(--bubble); border-color: var(--accent); }
+.memories li {
+  display: grid;
+  grid-template-columns: 16px auto 1fr;
+  gap: 7px;
+  line-height: 1.55;
+  font-size: 13px;
+  align-items: start;
+}
+.memories li::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--muted);
+  margin-top: 2px;
+  text-align: center;
+}
+.memories .matched::before {
+  content: "✓";
+  color: var(--paper);
+  background: var(--accent);
+  border-color: var(--accent);
+  font: bold 12px/14px sans-serif;
+}
+.memories strong { color: var(--muted); }
+.memories .matched strong { color: var(--accent); }
+.timeline-tools { color: var(--muted); font-size: 13px; margin-top: 5px; min-height: 44px; }
+.timeline-tools button { font-weight: 700; white-space: nowrap; color: var(--accent); }
+.timeline-tools button:disabled { cursor: default; color: var(--muted); font-weight: 400; }
+.timeline { display: grid; position: relative; gap: 5px; margin-bottom: 16px; }
+.timeline::before {
+  content: "";
+  position: absolute;
+  top: 22px;
+  bottom: 22px;
+  left: 4px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline button {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  align-items: center;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  border-radius: 12px;
+  padding: 0;
+}
+.stamp {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  white-space: pre;
+}
+.stamp::before {
+  content: "";
+  z-index: 1;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--muted);
+  border-radius: 50%;
+  background: var(--paper);
+}
+.piece {
+  pointer-events: none;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 7px 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.piece svg { color: var(--muted); flex: none; }
+.timeline [aria-pressed="true"] .piece { color: var(--accent); border-color: var(--accent); background: var(--bubble); }
+.timeline [aria-pressed="true"] svg, .timeline [aria-pressed="true"] .stamp { color: var(--accent); }
+.timeline [aria-pressed="true"] .stamp::before { background: var(--accent); border-color: var(--accent); }
+@media (hover: hover) {
+  .timeline button:hover .piece { border-color: var(--accent); }
+}
+@media (max-width: 370px) {
+  .memories { padding: 9px; }
+  .memories li { gap: 5px; }
+  .timeline-tools, .timeline-tools .text-button { font-size: 12px; }
+  .timeline button { grid-template-columns: 84px 1fr; }
+  .piece { padding-inline: 9px; }
+}
 .rewind[hidden] { display: none; }
-.summary { padding-block: 10px 12px; margin: 16px 0; }
+.summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 10px 4px 12px; margin: 16px 0; }
+.ordered { margin: -12px 0 8px; color: var(--muted); font-size: 14px; }
+.ordered summary { cursor: pointer; padding: 10px 0; text-align: center; }
+.ordered ol { list-style: none; margin: 0 0 16px; padding: 0 12px; }
+.ordered li { padding-block: 4px; border-bottom: 1px solid var(--line); }
+.ordered li span { font-variant-numeric: tabular-nums; margin-right: 16px; color: var(--accent); }
 .summary p { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
 .totals { display: flex; margin: 0; }
 .totals div { flex: 1; }
@@ -262,14 +336,6 @@ blockquote {
 .totals dt { font-size: 12px; color: var(--muted); }
 .totals dd { margin: 0; font-size: 20px; font-weight: 700; }
 .totals div + div dd { color: var(--accent); }
-@media (max-height: 660px) {
-  .messages button { padding-block: 5px; }
-  .views { margin-block: 8px; }
-}
-@media (hover: hover) {
-  .messages button:enabled:hover, .views button:hover { border-color: var(--accent); }
-}
-
 #support { max-width: 480px; }
 #support .howto-content { font-size: 15px; }
 #support dl { margin-block: 18px; }
