@@ -44,8 +44,8 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
   line-height: 1.5;
   background: var(--tile);
 }
-.covers button { padding: 0; overflow: hidden; flex-wrap: wrap; gap: 0; }
-.covers button > span { padding: 14px 0 16px 18px; }
+.covers button { padding: 9px; overflow: hidden; gap: 13px; }
+.covers button > span { min-width: 0; }
 .covers button::after, .options button::after, .investigate strong::after {
   content: "";
   width: 18px;
@@ -55,25 +55,22 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
   background: var(--muted);
   mask: url("../shared/icons/arrow-right.svg") center / contain no-repeat;
 }
-.covers button::after { margin-right: 14px; }
-.covers img, .opening img { display: block; width: 100%; height: clamp(95px, 16svh, 165px); object-fit: cover; }
+.covers button::after { margin-right: 3px; }
+.opening img { display: block; width: 100%; object-fit: cover; }
+.covers img { display: block; flex: none; width: 33%; height: clamp(72px, 10svh, 92px); object-fit: cover; border-radius: 8px; }
 .covers strong, .covers small { display: block; }
 .covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; }
 .covers small { margin-top: 4px; font-size: 13px; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .note { font-size: 13px; }
 @media (max-width: 719px) {
   .covers { grid-template-columns: 1fr; max-width: 442px; margin-inline: auto; }
-  .covers button { flex-wrap: nowrap; gap: 13px; padding: 9px; }
-  .covers button > span { padding: 0; }
-  .covers button::after { margin-right: 3px; }
-  .covers img { width: 30%; height: clamp(62px, 8.4svh, 78px); border-radius: 8px; }
+  .covers img { width: 30%; height: clamp(62px, 8.4svh, 78px); }
   .intro, #topics summary { font-size: clamp(12px, 3.5vw, 14px); letter-spacing: -.025em; }
 }
 @media (max-height: 720px), (max-width: 359px) {
   .shelf { padding-top: 8px; }
   .covers { margin-block: 6px 14px; gap: 8px; }
-  .covers button { padding: 7px; gap: 9px; flex-wrap: nowrap; }
-  .covers button > span { padding: 0; }
+  .covers button { padding: 7px; gap: 9px; }
   .covers button::after { margin-right: 0; }
   .covers img { width: 29%; height: 56px; border-radius: 8px; }
   .covers small { margin-top: 1px; font-size: 12px; }
@@ -134,7 +131,17 @@ blockquote {
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
 .opening img { border-radius: 12px; height: clamp(100px, 17svh, 180px); margin-bottom: 18px; }
-.perspective .prose { border-left: 2px solid var(--accent); padding-left: 18px; }
+.perspective > .prose { border-left: 2px solid var(--accent); padding-left: 18px; }
+.later { margin-top: 18px; border-block: 1px solid var(--line); }
+.later summary {
+  cursor: pointer;
+  padding-block: 11px;
+  color: var(--accent);
+  font-size: 15px;
+  font-weight: 700;
+}
+.later summary small { margin-left: 12px; font-weight: 400; color: var(--muted); }
+.later .prose { padding-bottom: 18px; }
 .chapter .answer h1 { word-break: keep-all; overflow-wrap: anywhere; }
 .chapter .options { margin-top: 24px; }
 .options button small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
@@ -279,6 +286,44 @@ blockquote {
 @media (max-width: 360px) {
   .drafts button { font-size: 14px; padding-inline: 10px; }
   .memo { padding-inline: 10px; }
+}
+.worksheet { display: grid; gap: 10px; margin-block: 16px 20px; }
+.worksheet button {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  line-height: 1.6;
+  min-height: 46px;
+}
+.worksheet fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+.worksheet legend { font-size: 14px; padding: 0 0 6px; font-weight: 600; }
+.worksheet fieldset div { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; }
+[data-assign] { padding: 6px 4px; font-size: 13px; }
+.worksheet [data-assign][aria-pressed="true"] {
+  color: var(--accent);
+  border-color: currentColor;
+  background: var(--bubble);
+  font-weight: 700;
+}
+[data-cut] {
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  font-size: 15px;
+}
+[data-cut]::after { font-size: 12px; color: var(--accent); content: '消す'; margin-left: auto; flex: none; }
+.worksheet [data-cut][aria-pressed="true"] { background: var(--tile); color: var(--muted); }
+[data-cut][aria-pressed="true"] span { text-decoration: line-through; }
+[data-cut][aria-pressed="true"]::after { content: '戻す'; }
+.worksheet .reconsider { outline: 2px dashed var(--accent); outline-offset: 3px; border-radius: 12px; }
+.worksheet fieldset.reconsider { outline: 0; }
+.worksheet fieldset.reconsider legend { text-decoration: underline dashed var(--accent); text-underline-offset: 4px; }
+.revised .memo { margin: 8px 0 20px; }
+.revised .memo strong { white-space: nowrap; }
+@media (hover: hover) {
+  .worksheet button:hover { border-color: var(--accent); }
 }
 .rewind[hidden] { display: none; }
 .summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 10px 4px 12px; margin: 16px 0; }

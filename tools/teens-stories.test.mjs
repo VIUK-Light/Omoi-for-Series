@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stories } from '../teens/stories.mjs';
 import { investigations } from '../teens/investigations.mjs';
+import { reviews } from '../teens/reviews.mjs';
 import { validateTeensStories } from './verify-teens-stories.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../shared/series-manifest.json', import.meta.url), 'utf8'));
@@ -199,5 +200,39 @@ test('Teens checks the first notification and each alternate timeline', () => {
   for (const key of ['notification.paragraph', 'opening.action', 'replay[0].advice', 'replay[1].exchanged',
     'replay[2].before', 'replay[3].before']) {
     assert.ok(errors.includes(key), errors);
+  }
+});
+
+test('Eight illustrated stories each have five distinct follow-ups one week later', () => {
+  assert.equal(stories.length, 8);
+  const followUps = new Set();
+  for (const story of stories) {
+    const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
+    assert.match(readFileSync(cover, 'utf8'), /<svg .*viewBox="0 0 320 180"/);
+    const endings = [...story.choices.flatMap(branch => branch.choices), investigations[story.id].ending];
+    for (const ending of endings) followUps.add(ending.later);
+  }
+  assert.equal(followUps.size, 40);
+  const edited = structuredClone(stories);
+  delete edited[4].choices[0].choices[1].later;
+  edited[7].choices[1].choices[0].later = investigations.bike.ending.later;
+  const errors = validateTeensStories(edited, manifest).join('\n');
+  assert.match(errors, /login.*later/);
+  assert.match(errors, /bike.*later.*重複/);
+});
+
+test('The unlocked reply requires a valid review for each pair investigation', () => {
+  const edited = structuredClone(reviews);
+  delete edited.job;
+  edited.post.rows[0].answer = 0;
+  edited.record.options[1] = edited.record.options[0];
+  edited.login.rows[2].answer = edited.login.options.length;
+  edited.account.rows = [];
+  for (const row of edited.album.rows) row.answer = false;
+  delete edited.bike.rows[0].hint;
+  const errors = validateTeensStories(stories, manifest, investigations, edited).join('\n');
+  for (const field of ['job.mode', 'post.rows[0].answer', 'record.options', 'login.rows[2].answer',
+    'account.rows', 'album.rows', 'bike.rows[0].hint']) {
+    assert.ok(errors.includes(`reviews.${field}`), errors);
   }
 });
