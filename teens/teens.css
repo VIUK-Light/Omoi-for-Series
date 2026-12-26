@@ -34,7 +34,7 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
 #topics dd + dt { margin-top: 8px; }
 .covers, .options, .clues { display: grid; gap: 12px; }
 .covers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 14px 22px; }
-.covers button, .options button, [data-action="investigate"], [data-clue] {
+.covers button, .options button, .investigate, [data-clue] {
   display: flex;
   text-align: left;
   align-items: center;
@@ -46,7 +46,7 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
 }
 .covers button { padding: 0; overflow: hidden; flex-wrap: wrap; gap: 0; }
 .covers button > span { padding: 14px 0 16px 18px; }
-.covers button::after, .options button::after, [data-action="investigate"] strong::after {
+.covers button::after, .options button::after, .investigate strong::after {
   content: "";
   width: 18px;
   height: 18px;
@@ -137,8 +137,8 @@ blockquote {
 .chapter .answer h1 { word-break: keep-all; overflow-wrap: anywhere; }
 .chapter .options { margin-top: 24px; }
 .options button small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-[data-action="investigate"], .options [data-choice="2"] { background: var(--bubble); border-color: transparent; }
-[data-action="investigate"] {
+.investigate, .options [data-choice="2"] { background: var(--bubble); border-color: transparent; }
+.investigate {
   padding: 14px 16px;
   display: grid;
   gap: 8px;
@@ -147,10 +147,10 @@ blockquote {
   line-height: 1.65;
   margin-top: 20px;
 }
-[data-action="investigate"] strong, .options [data-choice="2"] small { color: var(--accent); font-weight: 700; }
-[data-action="investigate"] strong { display: flex; align-items: center; gap: 6px; }
-[data-action="investigate"] strong::after { background: currentColor; }
-[data-action="investigate"] strong::before {
+.investigate strong, .options [data-choice="2"] small { color: var(--accent); font-weight: 700; }
+.investigate strong { display: flex; align-items: center; gap: 6px; }
+.investigate strong::after { background: currentColor; }
+.investigate strong::before {
   content: "";
   width: 19px;
   height: 19px;
@@ -174,7 +174,7 @@ blockquote {
 }
 .clues span { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
 .clues small { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
-[data-clue] { padding-right: 42px; }
+[data-clue] { position: relative; padding-right: 42px; }
 [data-clue]::after {
   content: "";
   position: absolute;
@@ -211,6 +211,65 @@ blockquote {
 .chapter .phone > .primary-button { margin-top: 0; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
 
+/* The same five DMs, seen from opposite ends of the conversation. */
+.dm .instruction { margin-top: 6px; }
+.views, .summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 4px; }
+.views { display: flex; margin: 14px 0; gap: 4px; }
+.views button {
+  flex: 1;
+  min-height: 44px;
+  border-radius: 11px;
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+  font-size: 14px;
+}
+.views button[aria-pressed="true"] { background: var(--paper); border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.messages { display: grid; gap: 7px; margin-bottom: 16px; }
+.messages button {
+  display: block;
+  justify-self: end;
+  max-width: 87%;
+  min-width: 62%;
+  padding: 8px 42px 8px 12px;
+  border-color: var(--line);
+  background: var(--paper);
+  border-radius: 14px 14px 3px 14px;
+  font-size: 14px;
+}
+.messages span { display: flex; align-items: baseline; gap: 8px; font-size: 12px; color: var(--accent); }
+.messages small { font-size: inherit; font-variant-numeric: tabular-nums; color: var(--muted); }
+.messages button:disabled {
+  justify-self: start;
+  padding-right: 12px;
+  border-color: transparent;
+  border-radius: 14px 14px 14px 3px;
+  cursor: default;
+  background: var(--tile);
+  opacity: 1;
+  color: var(--ink, var(--brand-ink));
+  -webkit-text-fill-color: currentColor;
+}
+.messages button:disabled span { color: var(--muted); }
+.messages button:disabled[aria-pressed="false"]::after { display: none; }
+.messages button[aria-pressed="true"] { padding-right: 42px; background: var(--bubble); border-color: var(--accent); }
+.rewind[hidden] { display: none; }
+.summary { padding-block: 10px 12px; margin: 16px 0; }
+.summary p { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
+.totals { display: flex; margin: 0; }
+.totals div { flex: 1; }
+.totals div + div { border-left: 1px solid var(--line); }
+.totals dt { font-size: 12px; color: var(--muted); }
+.totals dd { margin: 0; font-size: 20px; font-weight: 700; }
+.totals div + div dd { color: var(--accent); }
+@media (max-height: 660px) {
+  .messages button { padding-block: 5px; }
+  .views { margin-block: 8px; }
+}
+@media (hover: hover) {
+  .messages button:enabled:hover, .views button:hover { border-color: var(--accent); }
+}
+
 #support { max-width: 480px; }
 #support .howto-content { font-size: 15px; }
 #support dl { margin-block: 18px; }
@@ -233,7 +292,7 @@ blockquote {
   .prose p + p { margin-top: .65em; }
 }
 @media (hover: hover) {
-  :is(.covers, .options, .clues) button:hover, [data-action="investigate"]:hover { background: var(--bubble); border-color: var(--accent); }
+  :is(.covers, .options, .clues) button:hover, .investigate:hover { background: var(--bubble); border-color: var(--accent); }
 }
 :is(.covers, .options) button:active { background: var(--bubble); }
 @media (prefers-reduced-motion: no-preference) {

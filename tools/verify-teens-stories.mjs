@@ -37,6 +37,24 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     requireText(ending?.perspective, `${path}.perspective`, ['who', 'time', 'text']);
   }
 
+  function checkMessages(clues, path) {
+    const relevant = { ミオ: 0, アオ: 0 };
+    for (const [index, clue] of clues.entries()) {
+      const field = `${path}.clues[${index}]`;
+      requireText(clue, field, ['time', 'text']);
+      if (!['ミオ', 'アオ'].includes(clue?.sender)) {
+        issues.push(`${field}.sender にはミオかアオを指定してください。`);
+      } else if (clue.relevant === true) {
+        relevant[clue.sender]++;
+      }
+      if (typeof clue?.relevant !== 'boolean') issues.push(`${field}.relevant に真偽値が必要です。`);
+      if (clue && Object.hasOwn(clue, 'source')) issues.push(`${field}.source はDMでは使用しません。`);
+    }
+    if (relevant.ミオ !== 2 || relevant.アオ !== 1) {
+      issues.push(`${path}.clues のうち、ミオの2件とアオの1件を relevant にしてください。`);
+    }
+  }
+
   function checkInvestigation(id) {
     const path = `investigations.${id}`;
     const puzzle = cases?.[id];
@@ -44,18 +62,28 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
       issues.push(`${path} の調査データがありません。`);
       return;
     }
-    requireText(puzzle, path, ['question', 'lead', 'hint', 'discovery']);
+    requireText(puzzle, path, ['question', 'lead', 'discovery']);
     const { clues, pair } = puzzle;
     if (!Array.isArray(clues) || clues.length !== 5) {
       issues.push(`${path}.clues に手がかりが5つ必要です。`);
+    } else if (id === 'dm') {
+      checkMessages(clues, path);
     } else {
       for (const [index, clue] of clues.entries()) {
         requireText(clue, `${path}.clues[${index}]`, ['source', 'time', 'text']);
       }
     }
-    if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]
-        || ![...pair].every(index => Number.isInteger(index) && index >= 0 && index < 5)) {
-      issues.push(`${path}.pair には0〜4の異なる整数を2つ指定してください。`);
+    if (id === 'dm') {
+      requireText(puzzle.morning, `${path}.morning`, ['time', 'text']);
+      for (const key of ['pair', 'hint']) {
+        if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
+      }
+    } else {
+      requireText(puzzle, path, ['hint']);
+      if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]
+          || ![...pair].every(index => Number.isInteger(index) && index >= 0 && index < 5)) {
+        issues.push(`${path}.pair には0〜4の異なる整数を2つ指定してください。`);
+      }
     }
     checkEnding(puzzle.ending, `${path}.ending`);
     const replay = puzzle.ending?.replay;
@@ -65,6 +93,9 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
       } else {
         for (const [index, moment] of replay.entries()) {
           requireText(moment, `${path}.ending.replay[${index}]`, ['label', 'who', 'time', 'text', 'advice']);
+          if (id === 'dm' && typeof moment?.exchanged !== 'boolean') {
+            issues.push(`${path}.ending.replay[${index}].exchanged に画像のやり取りの有無が必要です。`);
+          }
         }
       }
     }
