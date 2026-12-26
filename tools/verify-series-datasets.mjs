@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 /**
- * Omoi for 5シリーズの公開用JSONと、新シリーズの未公開ゲートを検証する。
- * Couplesの正本一致は verify-couples-dataset.mjs が担当し、
- * 公開3シリーズの件数・スキーマ・ID・重複を確認し、新2シリーズのスキーマ、
- * レビュー状態、公開マニフェストとの一致を確認する。
+ * 質問データとTeensの分岐ストーリーを公開マニフェストに照らして検証する。
+ * Couplesの正本一致は verify-couples-dataset.mjs が担当する。
  */
 
 import { readFileSync } from "node:fs";
@@ -19,6 +17,8 @@ import { seriesFitIssues } from "./series-fit-rules.mjs";
 import { filterQuestions } from "../shared/question-engine.mjs";
 import { hasVerifiedCouplesConsultation } from "./couples-provided-content.mjs";
 import { validateUsDataset, validateEveryoneDataset, validateUsGames } from "./verify-us-dataset.mjs";
+import { validateTeensStories } from "./verify-teens-stories.mjs";
+import { stories } from "../teens/stories.mjs";
 
 const root = resolve(fileURLToPath(import.meta.url), "../..");
 const expected = Object.fromEntries(["couples", "family", "friends"].map(series => [series, SERIES_CONTRACTS[series]]));
@@ -132,7 +132,7 @@ for (const audience of Object.keys(expected)) {
   } catch (error) { fail(`${audience}: 深掘り質問データを検証できません: ${error.message}`); }
 }
 const manifestIds = Object.keys(manifest?.series || {}).sort();
-if (JSON.stringify(manifestIds) !== JSON.stringify(["adults", "couples", "family", "friends", "self-care", "us"])) fail("公開マニフェストは現行・保存用・Usの6エントリーを管理する必要があります");
+if (JSON.stringify(manifestIds) !== JSON.stringify(["adults", "couples", "family", "friends", "self-care", "teens", "us"])) fail("公開マニフェストには公開5シリーズと保存用2シリーズが必要です");
 
 for (const audience of newSeries) {
   const path = resolve(root, `shared/questions/${audience}.json`);
@@ -261,8 +261,11 @@ try {
   console.log(`us: ${us.questions.length + everyone.questions.length}問（だれとでも${everyone.questions.length}問）・カード12枚・会議3テーマ / ${manifest.series.us?.status || "状態不明"} / Family・Friendsの原文は保存`);
 } catch (error) { fail(`us: 改稿データを検証できません: ${error.message}`); }
 
+for (const issue of validateTeensStories(stories, manifest)) fail(`teens: ${issue}`);
+console.log(`teens: ${stories?.length ?? 0}話 / ${manifest?.series?.teens?.status || "状態不明"}`);
+
 if (failures.length) {
   console.error(`結果: FAIL — ${failures.length}件`);
   process.exit(1);
 }
-console.log("結果: PASS — 既存データ・保存用2シリーズ・Usの契約と公開ゲートに適合しています。");
+console.log("結果: PASS — 質問データ・保存用2シリーズ・Us・Teensの契約と公開ゲートに適合しています。");

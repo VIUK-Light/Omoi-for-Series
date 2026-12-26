@@ -20,7 +20,7 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
 });
 
 test('each series entry has a direct way back to the series selection', async ({ page }) => {
-  for (const series of ['couples', 'us', 'adults', 'self-care']) {
+  for (const series of ['couples', 'us', 'adults', 'self-care', 'teens']) {
     await page.goto(`/${series}/`);
     await expect(page.locator('#welcome')).toHaveCount(0);
     const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
@@ -86,11 +86,12 @@ for (const series of ['adults', 'self-care', 'couples']) {
   });
 }
 
-test('all four series and the Adults label fit on the home screen', async ({ page }) => {
+test('all five series and the Adults label fit on the home screen', async ({ page }) => {
   await page.goto('/');
   await finishHomeGuide(page);
   const links = page.getByRole('navigation', { name: 'シリーズ一覧' }).getByRole('link');
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(5);
+  await expect(links.last()).toHaveAttribute('href', 'teens/');
   await expect(links.nth(2)).toContainText('大人向け');
   await expect(page.getByRole('link', { name: '使い方' })).toHaveAttribute('href', 'howto.html');
   for (const [width, height] of [[320, 568], [390, 844], [1280, 800]]) {
@@ -152,11 +153,11 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   const next = dialog.getByRole('button', { name: '次へ' });
   await expect(next).toBeInViewport({ ratio: 1 });
   await next.click();
-  await expect(dialog).toHaveAccessibleName('Omoi for Series v3の新機能');
+  await expect(dialog).toHaveAccessibleName('Omoi for Series v3.1');
   await expect(dialog.locator('.welcome-top')).not.toHaveText(/2\s*\/\s*2/);
   await expect(dialog.getByRole('button')).toHaveCount(1);
   await expect(dialog.locator('#welcome-usage')).toBeHidden();
-  await expect(dialog.locator('dt')).toHaveText(['Us', 'ふたりクイズ', 'Omoi Live']);
+  await expect(dialog.locator('dt')).toHaveText(['Teens', 'Us', 'ふたりクイズ', 'Omoi Live']);
   await expect(dialog.locator('dd').last()).toContainText('招待リンク');
   const start = dialog.getByRole('button', { name: 'つかってみる' });
   await expect(start).toBeInViewport({ ratio: 1 });
@@ -265,7 +266,7 @@ test('the guide links to each series and its instructions', async ({ page }) => 
   await finishHomeGuide(page);
   await page.getByRole('link', { name: '使い方' }).click();
   await expect(page).toHaveURL('/howto.html');
-  for (const id of ['couples', 'us', 'adults', 'self-care']) {
+  for (const id of ['couples', 'us', 'adults', 'self-care', 'teens']) {
     const links = page.locator(`.guide-series [data-audience="${id}"] a`);
     await expect(links.first()).toHaveAttribute('href', id + '/');
     await expect(links.last()).toHaveAttribute('href', id + '/howto.html');
@@ -279,7 +280,7 @@ for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], 
     await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', '1'));
     await page.setViewportSize({ width, height });
     let origin;
-    for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/']) {
+    for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/', '/teens/']) {
       await page.goto(path);
       await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
       const logo = page.locator('header .brand-target');

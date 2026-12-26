@@ -53,7 +53,7 @@ import { questionCardMarkup, updateQuestionCardSide } from './question-card.mjs?
     preview.hidden = active;
     usage.hidden = active;
     intro.hidden = !active;
-    title.textContent = active ? 'Omoi for Series v3の新機能' : usageTitle;
+    title.textContent = active ? 'Omoi for Series v3.1' : usageTitle;
     next.textContent = active ? 'つかってみる' : '次へ';
     dialog.querySelector('.welcome-body').scrollTop = 0;
     if (dialog.open) title.focus({ preventScroll: true });

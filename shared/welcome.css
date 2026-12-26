@@ -106,8 +106,8 @@ html:has(#welcome[open]) { overflow: hidden; }
 }
 #welcome-v3 dl {
   display: grid;
-  gap: clamp(14px, 3svh, 26px);
-  margin: clamp(20px, 4.5svh, 36px) 12px 0;
+  gap: clamp(8px, 1.75svh, 16px);
+  margin: clamp(14px, 2.6svh, 24px) 12px 0;
 }
 #welcome-v3 dt { font-size: 17px; font-weight: 700; color: var(--ink); }
 #welcome-v3 dd { margin: 2px 0 0; }
@@ -143,7 +143,7 @@ html:has(#welcome[open]) { overflow: hidden; }
   .welcome-scene { grid-row: 1 / 3; padding: 4px 0 12px; }
   #welcome-preview { zoom: .62; }
   .welcome-scene:has(#welcome-preview:not([hidden])) svg { display: none; }
-  #welcome-v3 dl { gap: 8px; margin-top: 12px; }
+  #welcome-v3 dl { gap: 5px; margin-top: 8px; line-height: 1.25; }
   #welcome-v3 dt { font-size: 15px; }
   .welcome-actions { padding: 6px 20px 16px; }
   #welcome-continue { max-width: 320px; min-height: 44px; }

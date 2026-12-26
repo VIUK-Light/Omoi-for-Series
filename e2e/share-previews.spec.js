@@ -11,6 +11,7 @@ test('shared pages expose matching Open Graph and X cards without JavaScript', a
     us: ['/us/', '/us/howto.html', '/family/', '/family/howto.html', '/friends/', '/friends/howto.html'],
     adults: ['/adults/', '/adults/howto.html'],
     'self-care': ['/self-care/', '/self-care/howto.html'],
+    teens: ['/teens/', '/teens/howto.html'],
     online: ['/online/'],
     'couples-invite': ['/couples/invite/'],
     // 質問一覧は、共有した先で話題がわかるようページごとの画像を使う。

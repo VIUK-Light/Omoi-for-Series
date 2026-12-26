@@ -10,6 +10,7 @@
   --chats: #2947ef;
   --moon: #795b79;
   --plant: #b75d47;
+  --plane: #007565;
   --brand-ink: #121215;
 }
 @media (prefers-color-scheme: dark) {
@@ -18,6 +19,7 @@
     --chats: #a9bdff;
     --moon: #dab4df;
     --plant: #ffad9a;
+    --plane: #6ee2c9;
     --brand-ink: #f6f6f7;
   }
 }
@@ -26,12 +28,18 @@
   --chats: #a9bdff;
   --moon: #dab4df;
   --plant: #ffad9a;
+  --plane: #6ee2c9;
   --brand-ink: #f6f6f7;
 }
 [data-audience="couples"] { --brand-color: var(--heart); }
 [data-audience="us"] { --brand-color: var(--chats); }
 [data-audience="adults"] { --brand-color: var(--moon); }
 [data-audience="self-care"] { --brand-color: var(--plant); }
+[data-audience="teens"] {
+  --brand-color: var(--plane);
+  --accent: var(--brand-color);
+  --accent-soft: color-mix(in srgb, var(--brand-color) 12%, transparent);
+}
 
 .sheet > header > h1,
 body header :is(.wordmark, .us-brand) {
@@ -42,6 +50,8 @@ body header :is(.wordmark, .us-brand) {
 }
 body header .brand-prefix { color: inherit; }
 body header .brand-target { color: var(--brand-color, var(--chats)); }
+
+[data-audience="teens"] .howto-note a { color: var(--brand-color); text-underline-offset: 3px; }
 
 /* On narrow screens the hub shares the series gutters. */
 @media (max-width: 959px) {
