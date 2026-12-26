@@ -5,6 +5,7 @@
     "verify:data": "node tools/verify-series-datasets.mjs && node tools/verify-followups.mjs && node tools/verify-display-copy.mjs && node tools/build-us-dataset.mjs --check",
     "test:e2e": "playwright test",
     "dev": "wrangler dev -c wrangler.dev.toml",
+    "predeploy": "npm test && npm run verify:data",
     "deploy": "wrangler deploy"
   },
   "devDependencies": {

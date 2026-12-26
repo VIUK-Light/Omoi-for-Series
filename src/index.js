@@ -1,6 +1,7 @@
 // Cloudflare Worker entry point for the series' Live games.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. GitHub Pages serves the static files.
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 export { Room } from './room.js';
 
 const CORS_HEADERS = {
@@ -88,7 +89,7 @@ async function handleApi(request, env, url) {
 
   if (path === '/api/config' && request.method === 'GET') {
     return jsonResponse({
-      liveProtocol: 4,
+      liveProtocol: LIVE_PROTOCOL,
       maxPlayers: Number(env.MAX_PLAYERS) || 6,
       voiceMaxSeconds: Number(env.VOICE_MAX_SECONDS) || 30,
       voiceAvailable: Boolean(env.VOICE),
