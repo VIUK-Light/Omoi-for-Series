@@ -71,7 +71,8 @@ function shuffle(items, random) {
 // Five questions for the main player: unused ones first, refilled from played
 // ones when the pool runs low.
 function drawCandidates(room, cards, random) {
-  const all = cards.filter(card => card.audience === room.game.audience).map(card => card.id);
+  const pool = cards.filter(card => card.audience === room.game.audience).map(card => card.id);
+  const all = pool.length > CANDIDATES ? pool.filter(id => id !== room.game.questionId) : pool;
   const played = new Set(room.game.completedTurns.map(turn => turn.questionId));
   const fresh = shuffle(all.filter(id => !played.has(id)), random);
   const picked = fresh.slice(0, CANDIDATES);
@@ -87,6 +88,7 @@ function drawCandidates(room, cards, random) {
 function newGame(room, { audience, rounds }, cards, random) {
   return {
     screen: 'pick',
+    step: 0,
     turnIndex: 0,
     rounds,
     initialRounds: rounds,
@@ -164,6 +166,7 @@ function nextTurn(room, cards, random) {
     return;
   }
   game.turnIndex = game.completedTurns.length;
+  game.step = (game.step ?? 0) + 1;
   game.screen = 'pick';
   game.candidates = drawCandidates(room, cards, random);
 }
@@ -175,6 +178,7 @@ function turnView(room) {
   return {
     screen: game.screen,
     turnIndex: game.turnIndex,
+    step: game.step ?? 0,
     round: turns[game.turnIndex]?.round ?? game.rounds,
     nextRound: turns[game.turnIndex + 1]?.round,
     completedCount: game.completedTurns.length,
@@ -263,6 +267,13 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   // Rooms saved with the old retry rules cannot accept the new scoring protocol.
   if (game?.mode === 'sync' && !isSyncGame(game.category)) return result;
   if (type === 'recover-room') return recoverRoom(room, playerId, msg, cards, random, result);
+  if (type === 'leave-lobby' && !game && msg.gameNumber === gameNumberOf(room)) {
+    room.lastSeat ??= room.players.length;
+    room.players = room.players.filter(p => p.id !== playerId);
+    if (room.hostId === playerId) room.hostId = recoveryOwner(room)?.id ?? room.players[0]?.id ?? null;
+    room.gameNumber = gameNumberOf(room) + 1;
+    return { ...result, changed: true };
+  }
   if (type === 'lobby') {
     if (playerId !== room.hostId || !['results', 'sync-results'].includes(game?.screen)) return result;
     // Keep seats, the room code and the last predict settings between games.
@@ -287,6 +298,11 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
     return result;
   }
+  // A pass can redraw even the same card on the same player's turn.
+  if (['pick', 'answer', 'guess', 'guess-pass', 'pass', 'reveal', 'advance'].includes(type)
+      && (msg.step !== (game.step ?? 0) || msg.gameNumber !== gameNumberOf(room))) {
+    return { ...result, error: '問いが変わったため、前の操作は反映されませんでした。今の問いで入力し直してください。' };
+  }
   const main = mainOf(room);
   const isMain = main.id === playerId;
   const turn = room.guesses[game.turnIndex] ?? {};
@@ -295,6 +311,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
   switch (type) {
     case 'pick': {
       if (game.screen !== 'pick' || !isMain || !game.candidates.includes(msg.questionId)) return result;
+      game.step = (game.step ?? 0) + 1;
       game.questionId = msg.questionId;
       game.screen = 'answer';
       result.changed = true;
@@ -347,18 +364,20 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       // パスは主役の権限。他の人が予想や回答の途中でターンを潰せないようにする。
       if (!isMain || !['pick', 'answer', 'guess'].includes(game.screen)) return result;
       clearTurn(room, result, game.turnIndex);
+      game.step = (game.step ?? 0) + 1;
+      game.candidates = drawCandidates(room, cards, random);
       game.screen = 'pick';
       game.questionId = null;
       game.answer = null;
       game.mainReason = null;
-      game.candidates = drawCandidates(room, cards, random);
       result.changed = true;
       result.announce = '同じ主役で、新しい候補を引きました。';
       return result;
     }
     case 'finish': {
       if (game.screen === 'results' || playerId !== room.hostId) return result;
-      clearTurn(room, result, game.turnIndex);
+      if (game.screen === 'score') completeTurn(room, result);
+      else clearTurn(room, result, game.turnIndex);
       game.screen = 'results';
       game.endedEarly = true;
       game.answer = null;

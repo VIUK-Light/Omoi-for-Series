@@ -23,7 +23,7 @@
 - **恋の相談室（Deep）**　32件の恋愛相談を収録しています。相談を一つ読み、ふたりならどう考えるかを話します。性的な話題を含む相談と追加の問いは、設定で除外できます。Omoi Live ではホストが設定します。
 - **ふたりクイズ（Omoi Live 限定）**　「本音」「おとり」「はずれ」の3択から相手の本音を当てます。10テーマ・全100問から、5問・10問・20問のいずれかを選べます。本音を当てると2点、自分のおとりを相手が選ぶと1点です。
 
-Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意見を送ってから相手の答えを予想します。ふたりの予想がそろうと、意見と予想が一緒に開きます。「恋の相談室」で「この相談を飛ばす」が表示されたときは、どちらからでも次に進めます。飛ばした相談は振り返りに残りません。
+Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意見を送ってから相手の答えを予想します。ふたりの予想がそろうと、意見と予想が一緒に開きます。どちらのゲームも、相手が設定を確認してから開始します。答えにくい問いはどちらからでも飛ばせます。飛ばした問いと回答は振り返りに残りません。
 
 [Couples の使い方](https://omoi-for.viuk-light.org/couples/howto.html)
 
@@ -115,8 +115,8 @@ npm run test:e2e
 
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
-3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に `3`、`turnstileEnabled` に `true` を返すことを確かめます。
-4. Adults の Omoi Live を初めて公開するときは、先に Worker を更新してから静的サイトを公開します。旧 Worker も `liveProtocol: 3` を返しますが、Adults の接続をローカル・LAN に限定しています。
+3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に `4`、`turnstileEnabled` に `true` を返すことを確かめます。
+4. 出題番号や開始前の確認を使うため、利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。旧画面を開いたままの参加者には再読み込みを案内してください。
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。

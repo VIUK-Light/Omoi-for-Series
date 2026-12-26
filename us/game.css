@@ -689,3 +689,6 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-large-text .us-session .us-page-title { font-size: clamp(32px, 6vw, 42px); }
 .us-large-text .us-session :is(.us-turn, .us-instruction, .us-primary, .us-helper) { font-size: 18px; }
 .us-large-text .us-progress, .us-large-text .us-progress p + p { font-size: 16px; }
+
+#startup-help { margin: 1rem auto; width: min(90%, 30rem); text-align: center; }
+#us-start-form { display: contents; }

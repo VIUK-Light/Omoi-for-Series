@@ -6,11 +6,11 @@ for (const colorScheme of ['light', 'dark']) {
   test('each series has its own first visit in ' + colorScheme, async ({ page }) => {
     await page.emulateMedia({ colorScheme });
     await page.route('https://**/*', route => route.abort());
-    for (const id of ['couples', 'us', 'adults', 'self-care']) {
+    for (const id of ['couples', 'adults', 'self-care']) {
       await page.goto('/' + id + '/');
       const modal = page.locator('#welcome:modal');
       await expect(modal).toHaveAccessibleName(new RegExp('Omoi for ' + id, 'i'));
-      const count = ['couples', 'us'].includes(id) ? 6 : 4;
+      const count = id === 'couples' ? 6 : 4;
       const button = modal.locator('#welcome-continue');
       const back = modal.getByRole('button', { name: '前の説明に戻る' });
       await expect(back).toBeHidden();
@@ -50,7 +50,8 @@ test('invitations skip the guide without marking a series as visited', async ({ 
     await expect(page.getByPlaceholder('あなたの名前')).toBeVisible();
     await expect(page.locator('#welcome')).toHaveCount(0);
     await page.goto('/' + id + '/');
-    await expect(page.locator('#welcome:modal')).toBeVisible();
+    if (id === 'us') await expect(page.locator('[data-action="choose-offline"]')).toBeVisible();
+    else await expect(page.locator('#welcome:modal')).toBeVisible();
   }
 });
 
@@ -66,17 +67,14 @@ test('leaving a guide partway through keeps it available on the next visit', asy
 
 for (const [id, choices] of Object.entries({
   couples: { lite: 'ふたりの話', deep: '恋の相談室', quiz: 'ふたりクイズ' },
-  us: { solo: 'ひとりじめ', split: 'ぴったり半分', predict: 'なんて答える？' },
 })) {
   test(id + ': each selection shows its own example on every visit', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.addInitScript(id => localStorage.setItem('omoi-for-series:welcome-seen:' + id, '1'), id);
     await page.goto('/' + id + '/');
-    if (id === 'us') await page.locator('[data-action="choose-offline"]').click();
     for (const [key, title] of Object.entries(choices)) {
       for (let visit = 0; visit < 2; visit++) {
-        const attr = id === 'us' ? 'data-category' : 'data-game';
-        await page.locator(`[data-action="choose-game"][${attr}="${key}"]`).click();
+        await page.locator(`[data-action="choose-game"][data-game="${key}"]`).click();
         const guide = page.getByRole('dialog', { name: title, exact: true });
         await expect(guide).toBeVisible();
         await expect(guide.locator('#choice-example')).toContainText('？');
@@ -84,9 +82,20 @@ for (const [id, choices] of Object.entries({
         await expect(next).toBeInViewport({ ratio: 1 });
         await next.click();
         await expect(guide).toHaveCount(0);
-        if (id === 'us') await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
-        else await page.locator('[data-action="back-to-games"]').click();
+        await page.locator('[data-action="back-to-games"]').click();
       }
     }
   });
 }
+
+test('Us opens the device and game choices directly, with a single optional rule guide', async ({ page }) => {
+  await page.goto('/us/?deck=family');
+  await page.locator('[data-action="choose-offline"]').click();
+  await page.locator('[data-category="predict"]').click();
+  await expect(page.locator('dialog[open]')).toHaveCount(0);
+  await expect(page.locator('[data-deck="family"]')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('[data-people="2"]').click();
+  await page.locator('[data-rounds="1"]').click();
+  await page.locator('[data-action="start"]').click();
+  await expect(page.getByRole('dialog', { name: '遊び方' })).toBeVisible();
+});

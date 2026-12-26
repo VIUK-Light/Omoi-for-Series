@@ -191,13 +191,27 @@ export class Room {
 
     const result = flowFor(this.room).handleMessage(this.room, playerId, msg, cardsFor(this.room));
     if (result.error) { ws.send(JSON.stringify({ type: 'error', message: result.error })); return; }
-    if (!result.changed) return;
-    if (msg.type === 'recover-room' && this.room.seatTokens) {
+    if (!result.changed) {
+      // A retry can arrive after the original acknowledgement was lost.
+      if (msg.type === 'end' && this.room.game?.screen === 'ended') {
+        ws.send(JSON.stringify({ type: 'view', view: flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room)) }));
+      }
+      return;
+    }
+    if (['recover-room', 'leave-lobby'].includes(msg.type) && this.room.seatTokens) {
       for (const id of Object.keys(this.room.seatTokens)) {
         if (!this.room.players.some(p => p.id === id)) delete this.room.seatTokens[id];
       }
     }
     await this.save(true);
+    for (const [client, id] of this.sessions) {
+      if (this.room.players.some(p => p.id === id)) continue;
+      this.sessions.delete(client);
+      if (client.readyState === 1) {
+        client.send(JSON.stringify({ type: 'seat_released' }));
+        client.close(1000, 'seat released');
+      }
+    }
     await this.deleteVoice(result.voiceKeys);
     this.pushViews(null, result.announce);
   }

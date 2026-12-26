@@ -1,6 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createRoom, joinRoom, startGame, handleMessage, viewFor, registerVoiceKey } from '../src/online-game.mjs';
+import { createRoom, joinRoom, startGame, handleMessage as dispatch, viewFor, registerVoiceKey } from '../src/online-game.mjs';
+
+function handleMessage(room, id, message, ...args) {
+  return dispatch(room, id, { gameNumber: room.gameNumber, step: room.game?.step ?? 0, ...message }, ...args);
+}
 
 const cards = ['family', 'friends'].flatMap(audience => Array.from({ length: 8 }, (_, index) => ({
   id: `${audience}-${index}`, audience, prompt: `${audience}の問い${index}`, condition: `追加条件${index}`,
@@ -461,4 +465,44 @@ test('both sync games can recover on host loss, reject stale votes and proceed i
     assert.ok(handleMessage(room, b, { type: 'sync-next', match: room.game.match, turnIndex: 0 }, cards).changed);
     assert.equal(viewFor(room, c, cards).turnIndex, 1);
   }
+});
+
+test('a pass invalidates queued actions even when a small deck repeats the card', () => {
+  const { room, ids: [host, guest] } = started(2);
+  const deck = cards.slice(0, 1);
+  const send = (id, type, fields) => handleMessage(room, id, { type, ...fields }, deck, fixed);
+  const answer = () => {
+    assert.ok(send(host, 'pick', { questionId: deck[0].id }).changed);
+    assert.ok(send(host, 'answer', { choice: '1', reason: '今の理由' }).changed);
+  };
+  answer();
+  const step = viewFor(room, guest, deck).step;
+  assert.ok(send(host, 'pass').changed);
+  answer();
+  assert.equal(send(guest, 'guess', { step, choice: '1', reason: '前の理由' }).changed, false);
+  assert.equal(send(host, 'pass', { step }).changed, false);
+  assert.equal(send(host, 'reveal').changed, false);
+  assert.equal(viewFor(room, guest, deck).ownGuess, null);
+  assert.ok(send(guest, 'guess', { choice: '2' }).changed);
+  assert.ok(send(host, 'reveal').changed);
+  assert.ok(send(host, 'finish').changed);
+  assert.equal(viewFor(room, guest, deck).teamPoints, 0);
+  assert.equal(room.game.completedTurns.length, 1);
+});
+
+test('a passed card stays out of the next five when there are alternatives', () => {
+  const state = started(2);
+  picked(state);
+  const previous = state.room.game.questionId;
+  handleMessage(state.room, state.ids[0], { type: 'pass' }, cards, fixed);
+  assert.equal(state.room.game.candidates.length, 5);
+  assert.ok(!state.room.game.candidates.includes(previous));
+});
+
+test('leaving the lobby frees the name but does not reuse the seat', () => {
+  const { room, ids } = makeRoom(2);
+  assert.ok(handleMessage(room, ids[1], { type: 'leave-lobby' }).changed);
+  assert.notEqual(joinRoom(room, '人2').playerId, ids[1]);
+  assert.ok(handleMessage(room, ids[0], { type: 'leave-lobby' }).changed);
+  assert.equal(room.hostId, room.players[0].id);
 });
