@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+  <defs>
+    <linearGradient id="oak" x2=".2" y2="1"><stop stop-color="#a45443"/><stop offset="1" stop-color="#edab70"/></linearGradient>
+    <linearGradient id="paper"><stop stop-color="#fff2cf"/><stop offset=".4" stop-color="#fff4d6"/><stop offset=".48" stop-color="#d2ad7f"/><stop offset=".53" stop-color="#f4ddb6"/><stop offset="1" stop-color="#fff4d1"/></linearGradient>
+    <linearGradient id="bookmark" x2=".6" y2="1"><stop stop-color="#fff5d3"/><stop offset="1" stop-color="#cfdfbd"/></linearGradient>
+    <path id="petal" d="M0 1Q-11-8-7-20L-3-23 0-21 3-23 7-20Q10-10 0 1Z"/>
+    <path id="leaf" d="M0 0Q-19-3-24-20-8-17 0 0Z"/>
+    <g id="cosmos">
+      <g fill="#c34353">
+        <use href="#petal"/><use href="#petal" transform="rotate(88)"/><use href="#petal" transform="rotate(181)"/><use href="#petal" transform="rotate(268)"/>
+      </g>
+      <g fill="#df655f">
+        <use href="#petal" transform="rotate(46)"/><use href="#petal" transform="rotate(136)"/><use href="#petal" transform="rotate(223)"/><use href="#petal" transform="rotate(315)"/>
+      </g>
+      <circle r="7" fill="#972740"/><circle r="5.4" fill="#ffbd44"/>
+      <path stroke="#fff5ad" stroke-linecap="round" stroke-width="2" d="M-2 2h.1m3-3h.1m-4-1h.1m5 5h.1"/>
+    </g>
+  </defs>
+  <path fill="url(#oak)" d="M0 0h320v180H0z"/>
+  <path d="m0 12 320 17M0 72l320 17M0 132l320 17" fill="none" stroke-width="3" stroke="#8c4544" opacity=".4"/>
+  <path d="M63 0h119L70 180H0v-65zM207 0h54L151 180H98Z" fill="#ffd798" opacity=".6"/>
+  <g transform="rotate(-8 143 92)">
+    <path fill="#62393b" opacity=".57" d="M17 31h262v157H17Z"/>
+    <path fill="#245a59" d="M11 19h259v155H11Z"/><path fill="#70a189" d="M16 22h251v146H16Z"/>
+    <path fill="#cb9e6e" d="M21 21h237v139q-72-8-120 8-47-12-117-5Z"/>
+    <path d="M21 158q70-7 117 6 48-15 120-8" stroke="#ffe0ab" stroke-width="2" fill="none"/>
+    <path fill="url(#paper)" d="M21 17q58-8 117 4 55-15 120-7v139q-65-9-120 7-59-12-117-4Z"/>
+    <path stroke="#ceab82" stroke-width="1" d="M31 25q53-6 97 3v122q-47-10-97-3zm118 4q45-12 100-7v121q-54-4-100 9z" fill="none"/>
+    <path d="m138 21 1 138" stroke="#987551" opacity=".5"/>
+    <path fill="#cb9761" opacity=".27" d="M21 17Q79 9 138 21v12L55 153l-34 3Zm117 40v35l-42 59-21 1Z"/>
+    <path fill="#dab78b" d="m21 156 25-3-25-20Z"/>
+  </g>
+  <g transform="translate(175 88) rotate(11)">
+    <rect x="-32" y="-55" width="73" height="128" rx="4" fill="#926340" opacity=".35"/>
+    <rect x="-36" y="-61" width="72" height="127" rx="4" fill="url(#bookmark)" stroke="#bc8e49" stroke-width="1.7"/>
+    <rect x="-31" y="-56" width="62" height="117" rx="1" fill="none" stroke="#cda765"/>
+    <circle cy="-50" r="4" fill="#aa774a"/>
+    <path d="M0-49Q-5-68-21-82l9-1 3-6Q5-65 0-49" fill="#af3946"/>
+    <path d="M0-51Q-1-68 19-79l-2 9 7 2Q9-65 0-51" fill="#dd6859"/>
+    <path d="M-5 54Q7 24-4-14M0 34Q10 23 17 6" fill="none" stroke="#467464" stroke-width="2.6"/>
+    <g fill="#447865"><use href="#leaf" x="0" y="33"/><use href="#leaf" transform="translate(1 18) scale(-.84 .81)"/><use href="#leaf" transform="translate(-2 46) scale(-1 .68)"/></g>
+    <use href="#leaf" transform="translate(0 20) scale(.63)" fill="#819d61"/>
+    <use href="#cosmos" transform="translate(-4 -16) rotate(-12)"/>
+    <use href="#cosmos" transform="translate(18 10) scale(.42)"/>
+    <path d="m-20 43 2-6 2 6 5 2-5 1-2 6-2-6-5-1Z" fill="#cb9a42"/>
+  </g>
+  <path fill="#c14f52" d="M78 92q-7-19 8-25 13 9-8 25ZM95 117q6-15 19-11 0 11-19 11Z"/>
+  <path fill="#933d43" opacity=".3" d="M278 105Q306 78 320 88v92h-34q19-19-8-75Z"/>
+  <circle cx="320" cy="139" r="43" fill="#f6d9ae"/><circle cx="320" cy="139" r="36" fill="#ffedc8"/><circle cx="320" cy="139" r="31" fill="#954936"/>
+  <path d="M293 139q1-19 24-25" fill="none" stroke="#e68f51" stroke-width="3"/>
+</svg>

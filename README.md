@@ -65,8 +65,12 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 - **あとひとり**　友達への闇バイトの紹介
 - **五本目の足**　SNSでの名誉毀損
 - **はい、おしまい**　交際相手との性行為の無断撮影
+- **二つ星の片方**　別れた相手のSNSへの無断ログイン
+- **赤コーナー**　銀行の名義人になりすますためのカードの貸し借り
+- **花のあるページ**　元恋人の私的な性的写真を大人数に送ること
+- **雨の切れ目**　自転車事故での救護と警察への報告
 
-4話それぞれに、行動の組み合わせでたどり着ける4つの結末と、スマホの記録を調べると開くもう一つの結末があります。
+全8話。各話に通常の4つの結末と、記録を手がかりに見つけるもう一つの結末があります。40通りの結末すべてで、もう一人の視点と、主人公に戻って読む一週間後の場面を用意しました。
 
 第1話では、仲直りの翌朝、彼氏から「昨日の写真のことなんだけど」と連絡が来ます。プレイヤーは真帆の立場で返事を選び、彼氏が見つけた高校生の投稿を読みます。「私たちとは違う」と思った理由を確かめ、投稿の最後の一文を自分たちの名前で書き直します。
 
@@ -79,7 +83,7 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 
 </details>
 
-第2〜4話では、主人公のスマホに残った5件の記録から手がかりを2つつなぐと、新しい選択肢が開きます。
+第2〜8話では、主人公のスマホにある5件の記録から手がかりを2つつなぎます。さらに、下書きから根拠のない決めつけや他人の私生活に関わる行を外したり、本人が受け取った返事と自分の解釈を照らし合わせたりすると、新しい選択肢が開きます。
 
 もう一人の視点から同じ出来事を見たあとに「こたえ」があります。犯罪になり得る行動、日本の法律、断るときの言葉、すでに関わったときにできることを紹介します。「相談先」は物語を読む前から開けます。選択は採点、保存、送信しません。一覧に戻るかページを読み直すと、見つけた選択肢もリセットされます。
 
@@ -139,7 +143,7 @@ npm run test:e2e
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
 - Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[ほかの2ゲームで共用する12枚](shared/us-sync-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
-- Teens の[物語とこたえ](teens/stories.mjs)と[手がかりと追加の結末](teens/investigations.mjs)は、質問カードとは別に管理します。`npm run verify:data` で各話の選択肢、手がかりの組み合わせ、結末を検証します。
+- Teens の[物語とこたえ](teens/stories.mjs)、[手がかりと追加の結末](teens/investigations.mjs)、[各話のゲーム](teens/reviews.mjs)は質問カードとは別に管理します。第5〜8話の本文と手がかりは[話ごとのファイル](teens/episodes/)から読み込みます。`npm run verify:data` で各話の選択肢、手がかりの組み合わせ、結末を検証します。
 - リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
 - 旧 Family・Friends の原文と深掘りは保存しています。[移行前のタグ](https://github.com/VIUK-Light/Omoi-for-Series/tree/archive/family-friends-before-us-v3) · [旧データの管理手順](docs/legacy-data-maintenance.md) · [出典と承認の履歴](tools/PROVENANCE.md)
 

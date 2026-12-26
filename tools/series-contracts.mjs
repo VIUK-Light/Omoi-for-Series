@@ -13,7 +13,7 @@ export const SERIES_CONTRACTS = Object.freeze({
 export const US_CONTRACT = Object.freeze({ total: 380, adapted: 316, family: 166, friends: 150, everyone: 64 });
 
 // Story IDs connect each topic to its illustration and help information.
-export const TEENS_STORY_IDS = Object.freeze(['dm', 'job', 'post', 'record']);
+export const TEENS_STORY_IDS = Object.freeze(['dm', 'job', 'post', 'record', 'login', 'account', 'album', 'bike']);
 
 // User-approved content as of 2026-12-20. Approval applies to the exact set,
 // independently of status fields. Only update a digest after a fresh review.

@@ -1,7 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories } from './stories.mjs?v=6';
-import { investigations } from './investigations.mjs?v=8';
+import { reviews } from './reviews.mjs?v=1';
+import { stories } from './stories.mjs?v=7';
+import { investigations } from './investigations.mjs?v=9';
 import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
@@ -41,7 +42,7 @@ function menu(previous) {
   render(`
     <section class="shelf">
       <h1 tabindex="-1">あの日、何を見落とした？</h1>
-      <p class="intro">スマホの記録をつないで、別の結末を探そう。</p>
+      <p class="intro">全8話。スマホの記録をつないで、別の結末を探そう。</p>
       <details id="topics">
         <summary>性に関する話を含みます。各話の内容を確認</summary>
         <dl>${stories.map(story => `<dt>${story.title}</dt><dd>${story.topic}</dd>`).join('')}</dl>
@@ -65,6 +66,9 @@ function menu(previous) {
 // choices and the unlocked reply, including on a shared device.
 function play(story) {
   const puzzle = investigations[story.id];
+  const review = reviews[story.id];
+  const draft = review?.rows.map(() => review.mode === 'cut' ? false : null);
+  const selected = new Set();
   let unlocked = false;
   const seen = new Set();
 
@@ -341,7 +345,6 @@ function play(story) {
       </div>
       <p role="status" class="hint"></p>
       ${next('connect', '記録をつなぐ')}`, () => decide(branch), 'phone');
-    const selected = new Set();
     const clues = main.querySelectorAll('[data-clue]');
     const hint = main.querySelector('.hint');
     const connect = action('connect');
@@ -370,16 +373,91 @@ function play(story) {
         hint.scrollIntoView({ block: 'nearest' });
         return;
       }
-      const linked = puzzle.pair.map(i => `<li>${record(puzzle.clues[i])}</li>`).join('');
-      page('つながった記録', story.title, `
-        <ol class="clues">${linked}</ol>
-        <div class="prose">${paragraphs(puzzle.discovery)}</div>
-        ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
-      action('unlock').onclick = () => {
-        unlocked = true;
-        decide(branch);
-        main.querySelector('[data-choice="2"]').scrollIntoView({ block: 'nearest' });
-      };
+      connected(branch);
+    };
+  }
+
+  function connected(branch) {
+    const linked = puzzle.pair.map(i => `<li>${record(puzzle.clues[i])}</li>`).join('');
+    page('つながった記録', story.title, `
+      <ol class="clues">${linked}</ol>
+      <div class="prose">${paragraphs(puzzle.discovery)}</div>
+      ${next('review', review.title)}`, () => investigate(branch));
+    action('review').onclick = () => edit(branch);
+  }
+
+  function edit(branch) {
+    const cutting = review.mode === 'cut';
+    const rows = review.rows.map((row, i) => cutting
+      ? `<button data-cut="${i}" aria-pressed="${draft[i]}"><span>${row.text}</span></button>`
+      : `<fieldset data-row="${i}">
+          <legend>${row.text}</legend>
+          <div>${review.options.map((option, j) =>
+            `<button data-assign="${j}" aria-pressed="${draft[i] === j}">${option}</button>`).join('')}</div>
+        </fieldset>`);
+    page(review.title, story.title, `
+      <p class="lead">${review.lead}</p>
+      <p class="instruction">${cutting
+        ? '消したい行を押そう。もう一度押すと元に戻せます。'
+        : 'それぞれの行に当てはまるものを一つずつ選ぼう。'}</p>
+      <div class="worksheet">${rows.join('')}</div>
+      <p role="status" class="hint"></p>
+      ${next('check', cutting ? '残った文章を読む' : '記録と照らし合わせる')}
+      <button class="text-button rewind" data-action="skip">元の選択肢に戻る</button>`,
+    () => connected(branch), 'phone review');
+    const hint = main.querySelector('.hint');
+    const parts = main.querySelectorAll('.worksheet > *');
+    function clearHint() {
+      hint.textContent = '';
+      for (const part of parts) part.classList.remove('reconsider');
+    }
+    for (const [i, part] of parts.entries()) {
+      if (cutting) {
+        part.onclick = () => {
+          clearHint();
+          draft[i] = !draft[i];
+          part.setAttribute('aria-pressed', draft[i]);
+        };
+      } else {
+        const options = part.querySelectorAll('button');
+        for (const [j, option] of options.entries()) {
+          option.onclick = () => {
+            clearHint();
+            draft[i] = j;
+            for (const button of options) button.setAttribute('aria-pressed', button === option);
+          };
+        }
+      }
+    }
+    action('skip').onclick = () => decide(branch);
+    action('check').onclick = () => {
+      const missed = review.rows.findIndex((row, i) => row.answer !== draft[i]);
+      if (missed === -1) {
+        revised(branch);
+        return;
+      }
+      parts[missed].classList.add('reconsider');
+      hint.textContent = draft[missed] == null
+        ? `${missed + 1}行目がまだ空いている。${review.rows[missed].text}`
+        : `${missed + 1}行目　${review.rows[missed].hint}`;
+      hint.scrollIntoView({ block: 'nearest' });
+    };
+  }
+
+  function revised(branch) {
+    const lines = review.mode === 'cut'
+      ? review.rows.filter((row, i) => !draft[i]).map(row => row.text)
+      : review.rows.map((row, i) => `${row.text}　<strong>${review.options[draft[i]]}</strong>`);
+    page(review.mode === 'cut' ? '消さずに残った言葉' : 'もう一度、読み返した。', story.title, `
+      <div class="memo">${lines.map(line => `<p>${line}</p>`).join('')}</div>
+      <div class="prose">${paragraphs(review.result)}</div>
+      ${next('unlock', '新しい選択肢を開く')}`, () => edit(branch), 'revised');
+    action('unlock').onclick = () => {
+      unlocked = true;
+      decide(branch);
+      const added = main.querySelector('[data-choice="2"]');
+      added.focus({ preventScroll: true });
+      added.scrollIntoView({ block: 'nearest' });
     };
   }
 
@@ -395,6 +473,10 @@ function play(story) {
     const other = ending.perspective;
     page(`${other.who}の視点`, other.time, `
       <div class="prose">${paragraphs(other.text)}</div>
+      <details class="later">
+        <summary>一週間後を読む<small>主人公の視点</small></summary>
+        <div class="prose">${paragraphs(ending.later)}</div>
+      </details>
       ${ending.replay ? `
         <h2>あの日、どこまで戻れたら？</h2>
         <div class="options">

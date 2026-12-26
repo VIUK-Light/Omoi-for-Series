@@ -1,5 +1,6 @@
 import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
+import { reviews } from '../teens/reviews.mjs';
 
 const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
@@ -10,7 +11,7 @@ const DM_SENDS = [
 ];
 const DM_REPLAY_ORDER = ['notice', 'ao', 'second', 'first'];
 
-export function validateTeensStories(stories, manifest, cases = investigations) {
+export function validateTeensStories(stories, manifest, cases = investigations, activities = reviews) {
   const issues = [];
   const release = manifest?.series?.teens;
   if (release?.status !== 'published' || release.storyFile !== 'teens/stories.mjs'
@@ -41,9 +42,47 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     return choices.entries();
   }
 
+  const laterScenes = new Set();
   function checkEnding(ending, path) {
-    requireText(ending, path, ['label', 'time', 'text', 'advice']);
+    requireText(ending, path, ['label', 'time', 'text', 'advice', 'later']);
     requireText(ending?.perspective, `${path}.perspective`, ['who', 'time', 'text']);
+    if (typeof ending?.later === 'string') {
+      const key = ending.later.trim();
+      if (laterScenes.has(key)) issues.push(`${path}.later が別の結末と重複しています。`);
+      laterScenes.add(key);
+    }
+  }
+
+  function checkReview(id) {
+    const path = `reviews.${id}`;
+    const review = activities?.[id];
+    requireText(review, path, ['title', 'lead', 'result']);
+    if (!['match', 'cut'].includes(review?.mode)) {
+      issues.push(`${path}.mode は match または cut です。`);
+      return;
+    }
+    const { mode, rows, options } = review;
+    if (mode === 'match' && (!Array.isArray(options) || options.length < 2
+        || options.some(item => typeof item !== 'string' || !item.trim())
+        || new Set(options).size !== options.length)) {
+      issues.push(`${path}.options に異なる選択肢が必要です。`);
+      return;
+    }
+    if (!Array.isArray(rows) || rows.length < 2) {
+      issues.push(`${path}.rows に複数の行が必要です。`);
+      return;
+    }
+    for (const [i, row] of rows.entries()) {
+      const field = `${path}.rows[${i}]`;
+      requireText(row, field, ['text', 'hint']);
+      if (mode === 'match' ? !Number.isInteger(row?.answer) || row.answer < 0 || row.answer >= options.length
+        : typeof row?.answer !== 'boolean') {
+        issues.push(`${field}.answer が不正です。`);
+      }
+    }
+    if (mode === 'cut' && new Set(rows.map(row => row?.answer)).size < 2) {
+      issues.push(`${path}.rows に消す行と残す行の両方が必要です。`);
+    }
   }
 
   function checkBeforeReveal(record, path, keys) {
@@ -125,6 +164,7 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
         if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
       }
     } else {
+      checkReview(id);
       if (!Array.isArray(clues) || clues.length !== 5) {
         issues.push(`${path}.clues に手がかりが5つ必要です。`);
       } else {
