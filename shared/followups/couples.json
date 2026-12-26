@@ -157,7 +157,8 @@
     "editorial-couples-episode-151": "あなたはどう考える？",
     "editorial-couples-episode-152": "あなたはどう考える？",
     "editorial-couples-episode-153": "あなたはどう考える？",
-    "editorial-couples-episode-154": "あなたはどう考える？"
+    "editorial-couples-episode-154": "あなたはどう考える？",
+    "editorial-couples-episode-155": "あなたはどう考える？"
   },
   "questionSources": {
     "editorial-couples-episode-011": {
@@ -447,6 +448,12 @@
       "model": "GPT-6",
       "stage": "ai-initial-draft",
       "generatedAt": "2026-12-20"
+    },
+    "editorial-couples-episode-155": {
+      "kind": "codex",
+      "model": "GPT-6",
+      "stage": "ai-initial-draft",
+      "generatedAt": "2026-12-27"
     }
   },
   "discussionQuestions": {
@@ -610,6 +617,12 @@
       "あなたはどう考える？",
       "別れたあとに思い出すのが怖くても、今ふたりで好きになりたいものはある？",
       "家族みたいに落ち着いたなと思うとき、どんな瞬間にもう一度ドキッとする？"
+    ],
+    "editorial-couples-episode-155": [
+      "あなたはどう考える？",
+      "自分が彼の立場なら、何がいちばん引っかかる？",
+      "もう一度信じるために、ふたりで何を話したい？",
+      "実は、彼が同じようなことをしたとき、彼女は嫉妬して怒ったそうです。そのことを踏まえると、彼がするのと彼女がするのとで、何が違うと思う？"
     ]
   },
   "sharedDiscussionOpening": "あなたはどう考える？"
