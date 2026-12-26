@@ -238,6 +238,7 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .discussion-actions button:only-child { max-width: 200px; justify-self: center; }
 .discussion-actions .secondary-button svg { width: 18px; height: 18px; transform: rotate(180deg); }
 .episode-links { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 6px; }
+.episode-links:has([data-action="revisit"]) { border-color: transparent; }
 .episode-links button {
   display: inline-flex;
   justify-content: center;
@@ -248,7 +249,19 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
   color: var(--header-ink, #625c54);
 }
 .episode-links button:hover { color: var(--accent); }
-.episode-links [data-action="revisit"] { text-decoration: underline; text-underline-offset: 4px; }
+.episode-links .text-button[data-action="revisit"],
+.live-consultation main .text-button:is([data-action="online-read-letter"], [data-action="online-review-opinions"]) {
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  color: var(--ink, #272622);
+  font-size: 1rem;
+  font-weight: 700;
+  min-height: 48px;
+  padding: 10px 8px;
+  white-space: normal;
+  text-wrap: balance;
+}
 .episode-links [data-action="next"]::after {
   content: "";
   width: 16px;
@@ -380,9 +393,9 @@ html:has(.series-guide[open]) { overflow: hidden; }
   .card-stage { margin-block: 10px 24px; width: min(100%, 84vw, clamp(280px, 46svh, 302px)); }
 }
 @media (max-height: 760px) {
-  .session-content:has(.discussion-actions) { padding-block: 10px; }
-  .session-content:has(.discussion-actions) .card-stage { margin-block: 10px 24px; }
-  .session-content:has(.discussion-actions) .question-card-inner::before {
+  .session-content:has(.episode-links) { padding-block: 10px; }
+  .session-content:has(.episode-links) .card-stage { margin-block: 10px 24px; }
+  .session-content:has(.episode-links) .question-card-inner::before {
     max-height: max(260px, 100svh - 268px);
   }
   .episode-links { margin-top: 12px; padding-top: 2px; }

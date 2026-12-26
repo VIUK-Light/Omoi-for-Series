@@ -1,0 +1,18 @@
+html:has(.action-confirm[open]) { overflow: hidden; }
+.action-confirm {
+  width: min(360px, 100% - 32px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--paper);
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.action-confirm::backdrop { background: var(--backdrop, rgb(20 17 23 / 45%)); }
+.action-confirm h2 { margin: 0; font-size: clamp(17px, 5.2vw, 20px); line-height: 1.5; }
+.action-confirm p { margin: 12px 0 0; font-size: 14px; line-height: 1.8; white-space: pre-line; }
+.action-confirm-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+.action-confirm-buttons button { flex: 1 0 auto; max-width: 100%; padding-inline: 16px; touch-action: manipulation; }
