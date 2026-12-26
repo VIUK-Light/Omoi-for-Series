@@ -212,123 +212,84 @@ blockquote {
 .chapter .phone > .primary-button { margin-top: 0; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
 
-/* The clocks stay on the rail as the six memories change places. */
-.memory-heading, .timeline-tools, .piece {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.memory-heading { margin-top: 14px; font-size: 14px; }
-.matches { font-size: 13px; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
-.memories {
-  padding: 10px 12px;
-  list-style: none;
+/* The same set of switches is used for a proposed rule and its application. */
+.dm .draft, .case-note, .example {
   background: var(--tile);
+  padding: 14px 16px;
   border-radius: 14px;
-  margin: 6px 0 0;
-  display: grid;
-  gap: 7px;
+  line-height: 1.7;
+  font-size: 14px;
 }
-.memories li {
-  display: grid;
-  grid-template-columns: 16px auto 1fr;
-  gap: 7px;
-  line-height: 1.55;
-  font-size: 13px;
-  align-items: start;
-}
-.memories li::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 1px solid var(--muted);
-  margin-top: 2px;
-  text-align: center;
-}
-.memories .matched::before {
-  content: "✓";
-  color: var(--paper);
-  background: var(--accent);
-  border-color: var(--accent);
-  font: bold 12px/14px sans-serif;
-}
-.memories strong { color: var(--muted); }
-.memories .matched strong { color: var(--accent); }
-.timeline-tools { color: var(--muted); font-size: 13px; margin-top: 5px; min-height: 44px; }
-.timeline-tools button { font-weight: 700; white-space: nowrap; color: var(--accent); }
-.timeline-tools button:disabled { cursor: default; color: var(--muted); font-weight: 400; }
-.timeline { display: grid; position: relative; gap: 5px; margin-bottom: 16px; }
-.timeline::before {
-  content: "";
-  position: absolute;
-  top: 22px;
-  bottom: 22px;
-  left: 4px;
-  width: 1px;
-  background: var(--line);
-}
-.timeline button {
-  display: grid;
-  grid-template-columns: 88px 1fr;
-  align-items: center;
-  background: transparent;
-  border: 0;
-  text-align: left;
-  border-radius: 12px;
-  padding: 0;
-}
-.stamp {
+.dm .draft { margin: 14px 0; font-size: 15px; font-weight: 600; border-bottom-left-radius: 3px; }
+.dm .case-note { margin-top: 14px; }
+.dm .instruction { line-height: 1.65; margin-top: 6px; }
+.dm h2 { margin-top: 16px; }
+.rule-buttons { display: grid; gap: 7px; margin: 14px 0 16px; }
+.rule-buttons button {
   display: flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: var(--muted);
-  white-space: pre;
-}
-.stamp::before {
-  content: "";
-  z-index: 1;
-  width: 7px;
-  height: 7px;
-  border: 1px solid var(--muted);
-  border-radius: 50%;
-  background: var(--paper);
-}
-.piece {
-  pointer-events: none;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 14px;
+  min-height: 46px;
   background: var(--paper);
   border: 1px solid var(--line);
-  border-radius: 11px;
-  min-height: 44px;
-  padding: 7px 12px;
+  border-radius: 12px;
+  text-align: left;
   font-size: 14px;
-  line-height: 1.4;
-  font-weight: 600;
+  line-height: 1.6;
 }
-.piece svg { color: var(--muted); flex: none; }
-.timeline [aria-pressed="true"] .piece { color: var(--accent); border-color: var(--accent); background: var(--bubble); }
-.timeline [aria-pressed="true"] svg, .timeline [aria-pressed="true"] .stamp { color: var(--accent); }
-.timeline [aria-pressed="true"] .stamp::before { background: var(--accent); border-color: var(--accent); }
-@media (hover: hover) {
-  .timeline button:hover .piece { border-color: var(--accent); }
+.rule-buttons button::after {
+  flex: none;
+  margin-left: auto;
+  content: "";
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--muted);
+  border-radius: 6px;
+  text-align: center;
 }
-@media (max-width: 370px) {
-  .memories { padding: 9px; }
-  .memories li { gap: 5px; }
-  .timeline-tools, .timeline-tools .text-button { font-size: 12px; }
-  .timeline button { grid-template-columns: 84px 1fr; }
-  .piece { padding-inline: 9px; }
+.rule-buttons button[aria-pressed="true"] { background: var(--bubble); border-color: var(--accent); }
+.rule-buttons button[aria-pressed="true"]::after {
+  content: "✓";
+  font: 700 14px/18px sans-serif;
+  color: var(--paper);
+  border-color: var(--accent);
+  background: var(--accent);
+}
+@media (hover:hover) {
+  .rule-buttons button:hover { border-color: var(--accent); }
+}
+.people button { padding-block: 14px; }
+.people strong { align-self: start; font-size: 18px; line-height: 1.35; color: var(--accent); }
+.examples:not(:empty) { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.examples button {
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--paper);
+  font-size: 13px;
+  min-height: 44px;
+}
+.examples button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); background: var(--bubble); }
+.unsent { width: fit-content; background: var(--tile); padding: 10px 16px; margin: 18px 0 0 auto; border-radius: 14px 14px 3px 14px; }
+.unsent small { display: block; font-size: 12px; color: var(--muted); }
+.unsent del { text-decoration-color: var(--accent); text-decoration-thickness: 2px; font-size: 15px; }
+.example { color: var(--ink, var(--brand-ink)); }
+.example strong { display: block; color: var(--accent); font-size: 15px; margin-bottom: 6px; }
+.example small { display: block; margin-top: 8px; color: var(--muted); font-size: 12px; }
+.comparison { margin: 12px 0; display: flex; gap: 4px; }
+.comparison div { flex: 1; padding: 8px 2px; text-align: center; border-radius: 10px; background: var(--paper); }
+.comparison dt { color: var(--muted); font-size: 12px; }
+.comparison dd { font-weight: 700; margin: 0; }
+.comparison div:last-child dd, .identities strong { color: var(--accent); }
+.identities { display: flex; justify-content: space-around; color: var(--muted); font-size: 14px; }
+@media (max-width: 360px) {
+  .rule-buttons button { padding-inline: 10px; gap: 7px; }
+  .dm .draft, .example { padding-inline: 12px; }
 }
 .rewind[hidden] { display: none; }
 .summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 10px 4px 12px; margin: 16px 0; }
-.ordered { margin: -12px 0 8px; color: var(--muted); font-size: 14px; }
-.ordered summary { cursor: pointer; padding: 10px 0; text-align: center; }
-.ordered ol { list-style: none; margin: 0 0 16px; padding: 0 12px; }
-.ordered li { padding-block: 4px; border-bottom: 1px solid var(--line); }
-.ordered li span { font-variant-numeric: tabular-nums; margin-right: 16px; color: var(--accent); }
 .summary p { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
 .totals { display: flex; margin: 0; }
 .totals div { flex: 1; }

@@ -1,16 +1,16 @@
 import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
 
-const DM_MESSAGES = [
-  ['train', 'ミオ', false],
-  ['first', 'ミオ', true],
-  ['bread', 'アオ', false],
-  ['sky', 'ミオ', false],
-  ['second', 'ミオ', true],
-  ['ao', 'アオ', true],
+const DM_CONDITIONS = new Map([
+  ['age', true], ['content', true], ['forward', false],
+  ['consent', false], ['money', false], ['delivery', true],
+]);
+const DM_SENDS = [
+  ['first', 'ミオ', 'アオ'],
+  ['second', 'ミオ', 'アオ'],
+  ['ao', 'アオ', 'ミオ'],
 ];
 const DM_REPLAY_ORDER = ['notice', 'ao', 'second', 'first'];
-const DM_RULES = ['opening', 'timetable', 'sunset', 'interval'];
 
 export function validateTeensStories(stories, manifest, cases = investigations) {
   const issues = [];
@@ -48,28 +48,45 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     requireText(ending?.perspective, `${path}.perspective`, ['who', 'time', 'text']);
   }
 
-  function checkMessages(clues, path) {
-    if (!Array.isArray(clues) || clues.length !== DM_MESSAGES.length) {
-      issues.push(`${path}.clues に送信記録が${DM_MESSAGES.length}件必要です。`);
+  function checkConditions(conditions, path) {
+    if (!Array.isArray(conditions) || conditions.length !== DM_CONDITIONS.size) {
+      issues.push(`${path} に条件が${DM_CONDITIONS.size}件必要です。`);
       return;
     }
-    let previous = -1;
-    for (const [index, [id, sender, relevant]] of DM_MESSAGES.entries()) {
-      const clue = clues[index];
-      const field = `${path}.clues[${index}]`;
-      requireText(clue, field, ['text']);
-      if (clue?.id !== id) issues.push(`${field}.id は ${id} です。`);
-      if (clue?.sender !== sender) issues.push(`${field}.sender は${sender}です。`);
-      if (clue?.relevant !== relevant) issues.push(`${field}.relevant は ${relevant} です。`);
-      if (clue && Object.hasOwn(clue, 'source')) issues.push(`${field}.source はDMでは使用しません。`);
-      const time = typeof clue?.time === 'string' && /^([月火水木金土日]) ([01]\d|2[0-3]):([0-5]\d)$/.exec(clue.time);
-      if (!time) {
-        issues.push(`${field}.time を「水 20:39」の形式にしてください。`);
-        continue;
+    const remaining = new Map(DM_CONDITIONS);
+    for (const [index, condition] of conditions.entries()) {
+      const field = `${path}[${index}]`;
+      requireText(condition, field, ['title', 'thought', 'label', 'example', 'explanation']);
+      if (!Array.isArray(condition?.facts) || !condition.facts.length
+          || condition.facts.some(id => !DM_CONDITIONS.has(id))) {
+        issues.push(`${field}.facts に例に当てはまる条件が必要です。`);
       }
-      const minutes = ('月火水木金土日'.indexOf(time[1]) * 24 + Number(time[2])) * 60 + Number(time[3]);
-      if (minutes <= previous) issues.push(`${field}.time は前の送信記録より後にしてください。`);
-      previous = minutes;
+      if (!remaining.delete(condition?.id)) {
+        issues.push(`${field}.id は未定義または重複しています。`);
+      } else if (condition.required !== DM_CONDITIONS.get(condition.id)) {
+        issues.push(`${field}.required が設定と一致しません。`);
+      }
+      if (typeof condition?.initial !== 'boolean') issues.push(`${field}.initial に真偽値が必要です。`);
+    }
+    if (!conditions.some(item => item?.initial === true)) {
+      issues.push(`${path} の初期状態では少なくとも1件の条件を選んでください。`);
+    }
+    if (conditions.every(item => item?.initial === item?.required)) {
+      issues.push(`${path} の初期状態が正解と同じです。`);
+    }
+  }
+
+  function checkSends(sends, path) {
+    if (!Array.isArray(sends) || sends.length !== DM_SENDS.length) {
+      issues.push(`${path} に送信記録が${DM_SENDS.length}件必要です。`);
+      return;
+    }
+    for (const [index, [id, sender, recipient]] of DM_SENDS.entries()) {
+      const send = sends[index];
+      const field = `${path}[${index}]`;
+      if (send?.id !== id) issues.push(`${field}.id は ${id} です。`);
+      if (send?.sender !== sender) issues.push(`${field}.sender は${sender}です。`);
+      if (send?.recipient !== recipient) issues.push(`${field}.recipient は${recipient}です。`);
     }
   }
 
@@ -83,18 +100,10 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     requireText(puzzle, path, ['question', 'lead', 'discovery']);
     const { clues, pair } = puzzle;
     if (id === 'dm') {
-      checkMessages(clues, path);
       requireText(puzzle.morning, `${path}.morning`, ['time', 'text']);
-      if (!Array.isArray(puzzle.memories) || puzzle.memories.length !== DM_RULES.length) {
-        issues.push(`${path}.memories に記憶が4件必要です。`);
-      } else {
-        const rules = new Set(DM_RULES);
-        for (const [index, memory] of puzzle.memories.entries()) {
-          requireText(memory, `${path}.memories[${index}]`, ['who', 'text', 'hint']);
-          if (!rules.delete(memory?.rule)) issues.push(`${path}.memories[${index}].rule は未定義または重複しています。`);
-        }
-      }
-      for (const key of ['pair', 'hint']) {
+      checkConditions(puzzle.conditions, `${path}.conditions`);
+      checkSends(puzzle.sends, `${path}.sends`);
+      for (const key of ['clues', 'memories', 'pair', 'hint']) {
         if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
       }
     } else {
