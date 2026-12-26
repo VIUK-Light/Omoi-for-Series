@@ -1,7 +1,7 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories } from './stories.mjs?v=4';
-import { investigations } from './investigations.mjs?v=4';
+import { stories } from './stories.mjs?v=5';
+import { investigations } from './investigations.mjs?v=5';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -93,30 +93,159 @@ function play(story) {
     action('read').onclick = () => decide();
   }
 
+  function choicesFor(branch) {
+    const choices = (branch ?? story).choices;
+    return branch && unlocked ? [...choices, puzzle.ending] : choices;
+  }
+
+  function choiceButtons(branch) {
+    return `<div class="options">${choicesFor(branch).map((choice, i) => `
+      <button data-choice="${i}"><span>
+        ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending ? '<small>新しい選択肢</small>' : ''}
+        ${choice.label}
+      </span></button>`).join('')}</div>`;
+  }
+
+  function bindChoices(branch) {
+    const options = choicesFor(branch);
+    for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
+      const choice = options[i];
+      button.onclick = () => {
+        seen.add(choice);
+        if (branch) outcome(branch, choice);
+        else decide(choice);
+      };
+    }
+  }
+
   function decide(branch) {
+    if (branch && puzzle.morning) {
+      page(story.title, branch.time, `
+        <div class="prose">${paragraphs(branch.text)}</div>
+        ${next('night', '陸に「おやすみ、また明日」と返す')}`, () => decide());
+      action('night').onclick = () => nextMorning(branch);
+      return;
+    }
     const scene = branch ?? story;
-    const choices = branch && unlocked ? [...branch.choices, puzzle.ending] : scene.choices;
     page(story.title, scene.time, `
       <div class="prose">${paragraphs(scene.text)}</div>
       ${branch && !unlocked ? `
-        <button data-action="investigate">
+        <button class="investigate" data-action="investigate">
           <span>${puzzle.lead}</span><strong>スマホを調べる</strong>
         </button>` : ''}
-      <div class="options">
-        ${choices.map((choice, i) => `
-          <button data-choice="${i}"><span>
-            ${seen.has(choice) ? '<small>選択済み</small>' : i === 2 ? '<small>新しい選択肢</small>' : ''}
-            ${choice.label}
-          </span></button>`).join('')}
-      </div>`, branch ? () => decide() : opening);
+      ${choiceButtons(branch)}`, branch ? () => decide() : opening);
     if (action('investigate')) action('investigate').onclick = () => investigate(branch);
-    for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
+    bindChoices(branch);
+  }
+
+  function nextMorning(branch) {
+    const morning = puzzle.morning;
+    page('アオからのDM', morning.time, `
+      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: 'アオ' })}</div>
+      ${next('investigate', '二人のDMを見返す')}`, () => decide(branch));
+    action('investigate').onclick = () => messages(branch);
+  }
+
+  // Both views show the same entries. A received item can only be marked
+  // as a send on the other person's screen.
+  const marked = new Set();
+  const senders = ['ミオ', 'アオ'];
+  let viewpoint = senders[0];
+
+  function messages(branch) {
+    page(puzzle.question, '二人のDM　／　写真の送受信履歴', `
+      <p class="lead">${puzzle.lead}</p>
+      <p class="instruction">二人の画面を切り替えて、送った側で選べます。</p>
+      <div class="views" role="group" aria-label="表示するDM">
+        ${senders.map(name => `<button data-view="${name}">${name}の画面</button>`).join('')}
+      </div>
+      <div class="messages">
+        ${puzzle.clues.map((item, i) => `
+          <button data-clue="${i}">
+            <span><strong></strong><small>${item.time}</small></span>${item.text}
+          </button>`).join('')}
+      </div>
+      <p role="status" class="hint"></p>
+      ${next('connect', '確かめる')}
+      <button data-action="assist" class="text-button rewind" hidden>内訳を見て先に進む</button>`,
+    () => nextMorning(branch), 'phone dm');
+    const views = main.querySelectorAll('[data-view]');
+    const bubbles = main.querySelectorAll('[data-clue]');
+    const hint = main.querySelector('.hint');
+    const connect = action('connect');
+    const assist = action('assist');
+    function update() {
+      for (const button of views) {
+        button.setAttribute('aria-pressed', button.dataset.view === viewpoint);
+      }
+      for (const [i, button] of bubbles.entries()) {
+        const sender = puzzle.clues[i].sender;
+        button.disabled = sender !== viewpoint;
+        button.querySelector('strong').textContent = button.disabled ? `${sender}から受信` : `${sender}が送信`;
+        button.setAttribute('aria-pressed', marked.has(i));
+      }
+      connect.textContent = marked.size
+        ? `選んだ送信を確かめる（${marked.size}件）`
+        : '「私たちはゼロじゃん」で合ってる？';
+    }
+    for (const button of views) {
       button.onclick = () => {
-        seen.add(choices[i]);
-        if (branch) outcome(branch, choices[i]);
-        else decide(choices[i]);
+        viewpoint = button.dataset.view;
+        hint.textContent = '';
+        update();
       };
     }
+    for (const [i, button] of bubbles.entries()) {
+      button.onclick = () => {
+        if (marked.has(i)) marked.delete(i);
+        else marked.add(i);
+        hint.textContent = '';
+        update();
+      };
+    }
+    update();
+    connect.onclick = () => {
+      const extra = puzzle.clues.some((item, i) => !item.relevant && marked.has(i));
+      const missing = puzzle.clues.find((item, i) => item.relevant && !marked.has(i));
+      if (!extra && !missing) {
+        unlocked = true;
+        recap(branch);
+        return;
+      }
+      if (!marked.size) {
+        hint.textContent = '転送は確かにゼロ。最初に自分の写真を相手に渡したときは、どうだろう。';
+      } else if (extra) {
+        hint.textContent = '同じ16歳の二人でも、写真の内容によって扱いが変わる。パンや夕焼けも選んでいないかな。';
+      } else if (missing.sender !== viewpoint) {
+        hint.textContent = `こちらの「受信」は、相手にとっては「送信」。${missing.sender}の画面に切り替えてみよう。`;
+      } else {
+        hint.textContent = `${viewpoint}が送った記録をもう一度、最初の日から見返してみよう。`;
+      }
+      assist.hidden = false;
+      assist.scrollIntoView({ block: 'nearest' });
+    };
+    assist.onclick = () => recap(branch);
+  }
+
+  function messageTotals(exchanged) {
+    const counts = senders.map(sender => {
+      const count = exchanged ? puzzle.clues.filter(item => item.sender === sender && item.relevant).length : 0;
+      return `<div><dt>${sender}の送信</dt><dd>${count}件</dd></div>`;
+    });
+    return `<div class="summary">
+      <p>裸の写真の送信記録</p>
+      <dl class="totals">
+        <div><dt>第三者へ転送</dt><dd>0件</dd></div>${counts.join('')}
+      </dl>
+    </div>`;
+  }
+
+  function recap(branch) {
+    page('二人の間で、もう渡してた。', '日曜　午前8時05分', `
+      ${messageTotals(true)}
+      <div class="prose">${paragraphs(puzzle.discovery)}</div>
+      ${choiceButtons(branch)}`, () => messages(branch), 'recap');
+    bindChoices(branch);
   }
 
   function investigate(branch) {
@@ -176,7 +305,8 @@ function play(story) {
   function outcome(branch, ending) {
     page(story.title, ending.time, `
       <div class="prose">${paragraphs(ending.text)}</div>
-      ${next('perspective', `${ending.perspective.who}の視点で見る`)}`, () => decide(branch));
+      ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
+      () => puzzle.morning ? recap(branch) : decide(branch));
     action('perspective').onclick = () => perspective(branch, ending);
   }
 
@@ -185,7 +315,7 @@ function play(story) {
     page(`${other.who}の視点`, other.time, `
       <div class="prose">${paragraphs(other.text)}</div>
       ${ending.replay ? `
-        <h2>一通だけ、届く時刻を変えられたら。</h2>
+        <h2>あの日、どこまで戻れたら？</h2>
         <div class="options">
           ${ending.replay.map((moment, i) => `
             <button data-shift="${i}">
@@ -203,8 +333,9 @@ function play(story) {
     seen.add(moment);
     page(`${moment.who}の視点`, moment.time, `
       <div class="prose">${paragraphs(moment.text)}</div>
+      ${puzzle.morning ? messageTotals(moment.exchanged) : ''}
       ${next('answer', 'こたえを見る')}
-      <button class="text-button rewind" data-action="rewind">もう一方の時刻を試す</button>`,
+      <button class="text-button rewind" data-action="rewind">別の場面まで戻ってみる</button>`,
       () => perspective(branch, ending), 'perspective');
     action('answer').onclick = () => answer(branch, ending, moment);
     action('rewind').onclick = () => perspective(branch, ending);
@@ -228,7 +359,7 @@ function play(story) {
       () => moment ? shiftTime(branch, ending, moment) : perspective(branch, ending), 'answer');
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;
-    if (!unlocked) action('search').onclick = () => investigate(branch);
+    if (!unlocked) action('search').onclick = () => puzzle.morning ? messages(branch) : investigate(branch);
   }
 
   opening();
