@@ -111,12 +111,22 @@ npm run test:e2e
 
 ## 公開構成
 
-静的サイトは GitHub Pages が `main` のルートから配信します。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js) が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
+静的サイトは GitHub Pages が `main` のルートから配信します。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
 
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
-3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に `4`、`turnstileEnabled` に `true` を返すことを確かめます。
+3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に[通信仕様](shared/live-spec.mjs)の `LIVE_PROTOCOL` と同じ数値、`turnstileEnabled` に `true` を返すことを確かめます。
 4. 出題番号や開始前の確認を使うため、利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。旧画面を開いたままの参加者には再読み込みを案内してください。
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
+
+### Omoi Live の入室・同期チェック
+
+Workspace のサービスバインディングから `LiveHealth` を呼び出します。一般向けの Worker は従来通り `src/index.js` が応答し、監視用の URL を公開しません。Cloudflare のエントリーポイントは `src/worker.js` です。
+
+Couples・Us・Adults の各チェックは `newUniqueId()` で専用の Durable Object を作成します。呼び出し側から部屋・利用者の指定や任意のメッセージ送信はできません。2席の WebSocket 認証、両者のオンライン表示、ゲーム開始、同一質問 ID の受信を確認します。操作の手順は公開クライアントに合わせています。通信仕様を変えたら [監視用の手順](src/probe.mjs)も更新してください。`npm run deploy` と CI で確認します。利用者の回答・会話・音声は取得せず、外部にはシリーズ名と失敗工程だけを返します。
+
+終了時に部屋を削除します。処理中断時も最後の操作から60秒で失効し、アラームが保存データを削除します。本番の通常ルームの有効期間は従来通り1時間です。公開サイトの通信経路、Turnstile、ブラウザ描画の確認は別途必要です。
+
+ローカルで `npm run test:health` を実行すると、Wrangler のドライランで生成したコードを Miniflare で検証できます。外部のルームを作成しません。

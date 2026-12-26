@@ -1,0 +1,29 @@
+// Release gate: the website, the Worker and the published specification must agree.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import worker from '../src/index.js';
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
+import { checkLiveProtocol } from '../shared/live-api.mjs';
+
+test('the published specification is one plain integer that monitoring can read as text', async () => {
+  const text = await readFile(new URL('../shared/live-spec.mjs', import.meta.url), 'utf8');
+  const found = [...text.matchAll(/^export const LIVE_PROTOCOL = (\d+);$/gm)];
+  assert.equal(found.length, 1);
+  assert.ok(Number.isSafeInteger(LIVE_PROTOCOL) && LIVE_PROTOCOL > 0);
+  assert.equal(Number(found[0][1]), LIVE_PROTOCOL);
+});
+
+test('the Worker API returns the specified protocol and the website accepts it', async () => {
+  const env = { ENVIRONMENT: 'development', TURNSTILE_SECRET: 'test-only' };
+  const response = await worker.fetch(new Request('http://127.0.0.1:8790/api/config'), env);
+  assert.equal(response.status, 200);
+  const config = await response.json();
+  assert.equal(config.liveProtocol, LIVE_PROTOCOL);
+  assert.equal(checkLiveProtocol(config), '');
+});
+
+test('the website rejects every other protocol value', () => {
+  for (const liveProtocol of [LIVE_PROTOCOL - 1, LIVE_PROTOCOL + 1, String(LIVE_PROTOCOL), null, undefined])
+    assert.match(checkLiveProtocol({ liveProtocol }), /更新中/, String(liveProtocol));
+});
