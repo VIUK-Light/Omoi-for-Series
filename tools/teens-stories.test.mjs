@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stories } from '../teens/stories.mjs';
+import { investigations } from '../teens/investigations.mjs';
 import { validateTeensStories } from './verify-teens-stories.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../shared/series-manifest.json', import.meta.url), 'utf8'));
@@ -28,6 +29,29 @@ test('Teens catches missing topics, ambiguous choices and incomplete branches', 
   }
 });
 
+test('Teens needs a teaser and a timestamped passage for each scene, including the other perspective', () => {
+  const edited = structuredClone(stories);
+  const [story] = edited;
+  delete story.teaser;
+  delete story.opening;
+  story.time = 2100;
+  story.text = '\n ';
+  const branch = story.choices[1];
+  delete branch.time;
+  delete branch.text;
+  const ending = branch.choices[0];
+  delete ending.text;
+  delete ending.time;
+  delete ending.perspective.time;
+  delete ending.perspective.who;
+  const errors = validateTeensStories(edited, manifest).join('\n');
+  for (const field of ['teaser', 'opening.time', 'opening.text', 'time', 'text', 'choices[1].time',
+    'choices[1].text', 'choices[1].choices[0].text', 'choices[1].choices[0].time',
+    'choices[1].choices[0].perspective.time', 'choices[1].choices[0].perspective.who']) {
+    assert.ok(errors.includes(`${story.id}.${field}`), errors);
+  }
+});
+
 test('Teens requires the offense, law and a direct e-Gov law link for each answer', () => {
   const edited = structuredClone(stories);
   delete edited[0].crime;
@@ -38,4 +62,45 @@ test('Teens requires the offense, law and a direct e-Gov law link for each answe
   for (const field of ['dm.crime', 'job.law', 'post.lawUrl', 'record.lawUrl']) {
     assert.ok(errors.includes(field), errors);
   }
+});
+
+test('Teens requires a complete investigation and hidden ending for exactly the published stories', () => {
+  const edited = structuredClone(investigations);
+  edited.unknown = edited.dm;
+  delete edited.dm;
+  edited.job.clues.pop();
+  delete edited.post.clues[4].source;
+  delete edited.post.discovery;
+  edited.record.hint = ' ';
+  delete edited.record.ending.perspective.time;
+  delete edited.record.ending.advice;
+  const errors = validateTeensStories(stories, manifest, edited).join('\n');
+  for (const field of ['unknown', 'dm', 'job.clues', 'post.clues[4].source', 'post.discovery',
+    'record.hint', 'record.ending.perspective.time', 'record.ending.advice']) {
+    assert.ok(errors.includes(`investigations.${field}`), errors);
+  }
+});
+
+test('Teens solutions must identify two distinct clues using zero-based indexes', () => {
+  const edited = structuredClone(investigations);
+  for (const pair of [null, [0], [1, 2, 3], [3, 3], [-1, 1], [1, 5], [1, 2.5], ['1', 3]]) {
+    edited.dm.pair = pair;
+    assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /investigations\.dm\.pair/);
+  }
+  edited.dm.pair = [4, 0];
+  assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
+});
+
+test('Teens checks the first notification and each one-minute replay', () => {
+  const edited = structuredClone(stories);
+  const puzzles = structuredClone(investigations);
+  edited[0].opening.notification.paragraph = 100;
+  delete edited[0].opening.action;
+  delete puzzles.dm.ending.replay[0].advice;
+  const errors = validateTeensStories(edited, manifest, puzzles).join('\n');
+  for (const key of ['notification.paragraph', 'opening.action', 'replay[0].advice']) {
+    assert.ok(errors.includes(key), errors);
+  }
+  puzzles.dm.ending.replay.pop();
+  assert.match(validateTeensStories(stories, manifest, puzzles).join('\n'), /replay/);
 });
