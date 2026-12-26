@@ -451,7 +451,9 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
     await page.locator('[data-action="start"]').click(); if (series === 'adults') await page.locator('[data-action="confirm-deep"]').click();
     await expect(page.locator('#question-card')).toBeVisible(); await page.locator('[data-action="reveal"]').click();
     await expect(page.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
-    await page.locator('[data-action="finish"]').click(); await expect(page.getByRole('heading', { name: 'おつかれさま' })).toBeVisible();
+    await page.locator('[data-action="finish"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
+    await expect(page.getByRole('heading', { name: 'おつかれさま' })).toBeVisible();
   }
 });
 

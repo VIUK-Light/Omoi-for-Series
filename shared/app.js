@@ -1,5 +1,5 @@
 import { confirmAction } from "./action-confirm.mjs?v=1";
-import { showChoiceGuide } from './choice-guide.mjs';
+import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
 import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-2";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
@@ -7,15 +7,16 @@ import {
   chooseSessionQuestions,
   filterQuestions,
   discussionPromptsForQuestion,
+  COUPLES_SHARED_DISCUSSION_OPENING,
   conversationStyleForSelection,
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-6";
+import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-7";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-1";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-4";
-import { createAdultsOnline } from "./adults-online.mjs?v=series-6";
+import { createAdultsOnline } from "./adults-online.mjs?v=series-7";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-4";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -475,12 +476,16 @@ function focusQuestion(showFollowUp = false) {
 
 function currentCardText() {
   const prompts = discussionPromptsForQuestion(currentQuestion, audience);
+  const opening = prompts[0] === COUPLES_SHARED_DISCUSSION_OPENING ? 1 : 0;
+  const promptLabel = discussionIndex < opening
+    ? "はじめの問い"
+    : `追加の問い ${discussionIndex + 1 - opening} / ${prompts.length - opening}`;
   return {
     text: displayTextForQuestion(currentQuestion, "text", displayCopies, copyViewport.matches),
     followUp: discussionIndex === 0
       ? displayTextForQuestion(currentQuestion, "followUp", displayCopies, copyViewport.matches) ?? prompts[0]
       : prompts[discussionIndex],
-    followUpLabel: isEpisodeSession() ? `さらに話す ${discussionIndex + 1} / ${prompts.length}` : undefined,
+    followUpLabel: isEpisodeSession() ? promptLabel : undefined,
     textFormat: currentQuestion.textFormat,
   };
 }
@@ -727,7 +732,8 @@ async function loadQuestions() {
     savePlayMode();
     render();
     restoreGuide();
-    if (loadState === "ready" && !roomParam && !sessionActive && (!supportsLive || !playMode)) {
+    const joiningByInvite = roomParam && liveAction === "join";
+    if (loadState === "ready" && !sessionActive && (joiningByInvite || !supportsLive || !playMode)) {
       showSeriesWelcome(audience);
     }
   } catch (error) {

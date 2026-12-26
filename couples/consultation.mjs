@@ -158,15 +158,14 @@ function submit(v, draft, action, label, sent, phase) {
 
 function prediction(v, draft, editing) {
   const partner = v.partnerName ? v.partnerName + 'さん' : '相手';
-  const own = v.ownEntry ? reply(true, '', v.ownEntry.thought, v.ownEntry.stance) : '';
   if (v.ownPrediction && !editing) {
-    return `${own}<div class="consultation-wait" role="status">
+    return `<div class="consultation-wait" role="status">
       <img class="couples-art" src="../shared/art/couples-cups.webp" alt="">
       <p>${escape(partner)}が予想中です</p>
       <p>${escape(partner)}の答えを${stanceMarkup(v.ownPrediction.stancePrediction)}と予想しました</p>
     </div>${link('edit-prediction', '予想を変更する')}`;
   }
-  return own + '<p class="selection-note">最後に送った意見で確定しました。</p>' + stances(draft.stancePrediction, partner)
+  return stances(draft.stancePrediction, partner)
     + submit(v, draft, 'submit-prediction', '予想', v.ownPrediction, 'prediction');
 }
 
