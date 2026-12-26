@@ -14,12 +14,8 @@ async function start(page, series, intensity) {
   if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
   if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('header .wordmark')).toBeVisible();
-  if (series === 'couples') {
-    await expect(page.locator('.site-footer')).toHaveCount(0);
-  } else {
-    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
-    await page.locator(`[data-intensity="${intensity}"]`).click();
-  }
+  await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
+  if (series !== 'couples') await page.locator(`[data-intensity="${intensity}"]`).click();
   if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
   await page.locator('[data-action="start"]').click();
   await expect(page.locator('#main-question')).toBeVisible();
@@ -32,7 +28,7 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
     await expect(header.getByRole('link', { name: 'Omoi for ' + name, exact: true })).toHaveAttribute('href', '../');
     await expect(header.getByRole('link', { name: '使い方' })).toBeVisible();
     await expect(header.locator('.wordmark')).toHaveCSS('font-size', '15px');
-    await expect(page.locator('.site-footer')).toHaveCount(0);
+    await expect(page.locator('.site-copyright')).toBeVisible();
     expect((await header.boundingBox()).height).toBeLessThan(60);
     await expect(header).toBeInViewport({ ratio: 1 });
 
@@ -57,7 +53,7 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
     await page.locator('[data-action="finish"]').click();
     await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
     await expect(header.locator('.wordmark')).toBeVisible();
-    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
+    await expect(page.locator('.site-copyright a')).toHaveAttribute('href', 'https://viuk-light.org/');
   });
 }
 
