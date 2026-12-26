@@ -86,7 +86,7 @@ test('everyone rotates fairly across a complete deck and resumes independently',
 test('six Live players get five fresh everyone candidates even at turn 60', () => {
   const room = createRoom({ code: 'AAA222' });
   const ids = Array.from({ length: 6 }, (_, i) => joinRoom(room, '人' + i).playerId);
-  const send = (id, type, extra = {}) => assert.ok(handleMessage(room, id, { type, ...extra }, all).changed, type);
+  const send = (id, type, extra = {}) => assert.ok(handleMessage(room, id, { type, gameNumber: room.gameNumber, step: room.game?.step, ...extra }, all).changed, type);
   send(ids[0], 'start', { audience: 'everyone', rounds: 10 });
   const played = new Set();
   for (let i = 0; i < 60; i++) {

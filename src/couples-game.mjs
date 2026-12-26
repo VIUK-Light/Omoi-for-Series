@@ -7,22 +7,19 @@
 // the exact same code. Lite and Deep clients look up question IDs locally.
 // The separate quiz flow deals a shared prompt and scores the pair on the server.
 import { playQuiz, quizLobbyView, quizView } from './couples-quiz.mjs';
-import { COUPLES_SKIPPABLE_EPISODE } from '../shared/question-engine.mjs';
+import { chooseSessionQuestions } from '../shared/question-engine.mjs';
+import { couplesPool } from '../couples/pool.mjs';
+import cards from '../shared/questions/couples.json' with { type: 'json' };
 
 const MAX_ENTRIES = 200;
 const STANCES = ['賛成', '反対'];
 const MAX_DEEP_QUESTIONS = 3;
 
-function emptyRound(questionId, deep, skipTo) {
-  // Only the host supplies the replacement card. Neither player can pick a
-  // different destination when skipping, even if the host has disconnected.
-  const allowSkip = deep === true && questionId === COUPLES_SKIPPABLE_EPISODE
-    && typeof skipTo === 'string' && skipTo.trim() && skipTo.trim() !== questionId;
+function emptyRound(questionId, deep) {
   return {
     screen: 'writing', // writing | predicting | revealed | deep-writing | deep-revealed
     questionId,
     deep: deep === true,
-    ...(allowSkip ? { skipTo: skipTo.trim() } : {}),
     entries: {}, // playerId -> { thought, stance? }
     predictions: {}, // playerId -> { prediction? , stancePrediction? }
     deepIndex: 0,
@@ -32,7 +29,7 @@ function emptyRound(questionId, deep, skipTo) {
   };
 }
 
-export function createRoom({ code, category, maxPlayers = 2 } = {}) {
+export function createRoom({ code, category, exclude = false, maxPlayers = 2 } = {}) {
   return {
     code,
     kind: 'couples',
@@ -40,6 +37,7 @@ export function createRoom({ code, category, maxPlayers = 2 } = {}) {
     hostId: null,
     players: [],
     history: [],
+    settings: { intensity: ['deep', 'quiz'].includes(category) ? category : 'lite', exclude: exclude === true, version: 0 },
     game: {
       quizSelected: category === 'quiz',
       screen: 'waiting', // waiting | writing | predicting | revealed | deep-writing | deep-revealed | ended
@@ -59,6 +57,8 @@ export function createRoom({ code, category, maxPlayers = 2 } = {}) {
 function normalize(room) {
   const game = room?.game;
   if (!game) return;
+  room.round ??= 0;
+  room.settings ??= { intensity: game.quizSelected ? 'quiz' : game.deep ? 'deep' : 'lite', exclude: false, version: 0 };
   // Older rooms could archive a draft on a question change, and kept the
   // current round (including drafts) in game after the room had ended.
   if (room.recapVersion !== 1) {
@@ -158,14 +158,23 @@ function archiveCurrentRound(room) {
 
 // The host selects the question from the usual Couples UI and hands its id
 // over; the question text lives on the clients, never in the room state.
-export function setQuestion(room, playerId, { questionId, deep, skipTo } = {}) {
+function poolFor(room) {
+  return couplesPool(cards, room.settings.intensity, room.settings.exclude);
+}
+
+function beginRound(room, questionId, deep) {
+  room.round = (room.round ?? 0) + 1;
+  room.game = emptyRound(questionId, deep);
+}
+
+export function setQuestion(room, playerId, { questionId, deep } = {}) {
   const result = { changed: false, announce: '' };
   if (!room || room.hostId !== playerId) return result;
   if (room.game?.screen === 'ended' || room.game?.screen.startsWith('quiz-')) return result;
   if (typeof questionId !== 'string' || !questionId.trim()) return result;
   normalize(room);
   archiveCurrentRound(room);
-  room.game = emptyRound(questionId.trim(), deep, skipTo);
+  beginRound(room, questionId.trim(), deep);
   result.changed = true;
   return result;
 }
@@ -201,21 +210,42 @@ export function handleMessage(room, playerId, msg) {
   const type = msg?.type;
   // A queued submission from the previous letter can arrive just after a skip.
   if (msg?.forQuestion !== undefined && msg.forQuestion !== game.questionId) return result;
+  if (msg?.round !== undefined && msg.round !== room.round) return result;
+  const settings = room.settings;
+  if (type === 'settings' && game.screen === 'waiting' && playerId === room.hostId) {
+    if (!['lite', 'deep', 'quiz'].includes(msg.intensity)) return result;
+    room.settings = { intensity: msg.intensity, exclude: msg.exclude === true, version: settings.version + 1 };
+    game.quizSelected = msg.intensity === 'quiz';
+    return { ...result, changed: true, announce: '設定が変わりました。内容をご確認ください。' };
+  }
+  if (type === 'confirm-settings' && game.screen === 'waiting' && playerId !== room.hostId
+      && msg.version === settings.version && !game.quizSelected) {
+    settings.confirmed = msg.ready === true;
+    return { ...result, changed: true };
+  }
   if (typeof type === 'string' && type.startsWith('quiz-')) {
     result.changed = playQuiz(room, playerId, msg);
+    if (result.changed && ['quiz-select', 'quiz-lobby'].includes(type)) {
+      room.settings = { intensity: room.game.quizSelected ? 'quiz' : 'lite', exclude: false, version: settings.version + 1 };
+    }
     return result;
   }
   switch (type) {
     case 'set-question': {
-      Object.assign(result, setQuestion(room, playerId, msg));
+      if (game.screen !== 'waiting' || game.quizSelected || !settings.confirmed || msg.version !== settings.version
+          || !room.players.every(p => p.online) || !poolFor(room).some(q => q.id === msg.questionId)) return result;
+      Object.assign(result, setQuestion(room, playerId, { ...msg, deep: settings.intensity === 'deep' }));
       return result;
     }
     case 'skip-consultation': {
-      if (!game.skipTo || msg.forQuestion !== game.questionId) return result;
-      // Discard this consultation, including any private submissions.
-      room.game = emptyRound(game.skipTo, true);
+      if (!['writing', 'predicting', 'revealed', 'deep-writing', 'deep-revealed'].includes(game.screen)
+          || msg.forQuestion !== game.questionId || msg.round !== room.round) return result;
+      const pool = poolFor(room).filter(q => q.id !== game.questionId);
+      const [next] = chooseSessionQuestions(pool, 1, new Set(room.history.map(r => r.questionId))).questions;
+      if (!next) return result;
+      beginRound(room, next.id, settings.intensity === 'deep');
       result.changed = true;
-      result.announce = '次の相談に進みました。';
+      result.announce = '次の問いに進みました。';
       return result;
     }
     case 'submit-entry': {
@@ -281,14 +311,17 @@ export function handleMessage(room, playerId, msg) {
       const deepFinished = game.screen === 'deep-revealed' && game.deepIndex + 1 >= game.deepTotal;
       if ((game.screen !== 'revealed' && !deepFinished) || playerId !== room.hostId) return result;
       const questionId = typeof msg?.questionId === 'string' ? msg.questionId.trim() : '';
+      if (questionId && !poolFor(room).some(q => q.id === questionId)) return result;
       archiveCurrentRound(room);
       if (questionId) {
         // 「次の問いへ」は待機画面を挟まず、そのまま次の問いを始める。
-        room.game = emptyRound(questionId, msg.deep, msg.skipTo);
+        beginRound(room, questionId, settings.intensity === 'deep');
         result.changed = true;
         result.announce = '次の問いです。';
         return result;
       }
+      settings.confirmed = false;
+      settings.version++;
       // 種類を変えたいときだけ、これまでどおり選択画面へ戻す。
       room.game = {
         screen: 'waiting',
@@ -332,12 +365,14 @@ export function viewFor(room, playerId) {
     kind: 'couples',
     questionId: ['waiting', 'ended'].includes(game.screen) ? null : game.questionId ?? null,
     deep: game.deep === true,
-    ...(game.skipTo ? { canSkip: true } : {}),
+    ...(['writing', 'predicting', 'revealed', 'deep-writing', 'deep-revealed'].includes(game.screen)
+      ? { canSkip: true, round: room.round ?? 0 } : {}),
     you: you ? { id: you.id, name: you.name, host: you.id === room.hostId, online: you.online } : null,
     players: room.players.map(player => ({ id: player.id, name: player.name, host: player.id === room.hostId, online: player.online })),
   };
   if (game.screen.startsWith('quiz-') && you) return { ...view, ...quizView(room, playerId) };
   if (game.screen === 'waiting') {
+    view.settings = { ...room.settings };
     // The host's length selection belongs to the upcoming match.
     return game.quizSelected ? { ...view, ...quizLobbyView(room) } : view;
   }

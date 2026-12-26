@@ -42,8 +42,9 @@ async function changeGame(page, game) {
   await page.locator('.choice-guide button').press('Enter');
 }
 
-async function joinLivePair(browser, { deep = false } = {}) {
+async function joinLivePair(browser, { deep = false, beforeCreate } = {}) {
   const host = await newPage(browser);
+  await beforeCreate?.(host);
   await openCreateRoom(host, deep ? 'deep' : 'lite');
   await host.locator('#couples-online-name').fill('かなと');
   await host.getByRole('button', { name: '部屋を作る' }).click();
@@ -62,6 +63,8 @@ async function joinLivePair(browser, { deep = false } = {}) {
 
 async function startLivePair(browser, options) {
   const { host, partner, code } = await joinLivePair(browser, options);
+  await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
+  await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
   await expect(host.locator('#main-question')).toBeVisible({ timeout: 10000 });
   return { host, partner, code, prompt: await host.locator('#main-question').textContent() };
@@ -144,6 +147,8 @@ test('a Lite question opens in the published build where draft follow-ups are un
   await partner.getByRole('button', { name: '合流する' }).click();
 
   await expect(host.getByText('ふたりそろいました。')).toBeVisible({ timeout: 10000 });
+  await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
+  await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
 
   // The card must still render instead of throwing on a null follow-up.
@@ -206,13 +211,14 @@ test('two partners write, predict each other and get the round revealed together
   await expect(host.locator('#question-card .card-series-name')).toHaveText(['Couples', 'Couples']);
   await expect(partner.locator('#main-question')).toHaveText(prompt);
   await expect(partner.locator('.online-reason textarea')).toHaveCount(1);
-  await expect(host.locator('.couples-writing-status')).toHaveText('まだ送信していません。');
+  await expect(host.locator('.couples-writing-status')).toContainText('相手が意見を送るまで変更できます。');
 
   await submitLiteRound(host, partner);
 
   // The prediction step shows the author's own opinion but never the partner's.
   await expect(host.getByText('ふたりの考え')).toBeVisible({ timeout: 10000 });
   await expect(partner.getByText('ふたりの考え')).toBeVisible();
+  for (const page of [host, partner]) await expect(page.locator('#couples-thoughts-title')).toBeFocused();
   await expect(host.getByText('わたしはこの意見に賛成の気持ち')).toBeVisible();
   await expect(host.getByText('わたしはどちらかというと反対')).toBeVisible();
   await expect(host.getByText('お互いの予想')).toBeVisible();
@@ -236,6 +242,8 @@ test('a guest can skip the sensitive consultation while the other seat is writin
     let remaining = 32;
     Math.random = () => remaining-- === 26 ? 0 : 0.99999;
   });
+  await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
+  await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
   const skip = { name: 'この相談を飛ばす' };
   for (const page of [host, partner]) {
@@ -251,8 +259,8 @@ test('a guest can skip the sensitive consultation while the other seat is writin
   await partner.reload();
   await partner.getByRole('button', skip).click();
   for (const page of [host, partner]) {
-    await expect(page.locator('#main-question')).toContainText('名字をからかわれて');
-    await expect(page.getByRole('button', skip)).toHaveCount(0);
+    await expect(page.locator('#main-question')).not.toContainText('せめて手袋をしたい');
+    await expect(page.getByRole('button', skip)).toBeVisible();
     await page.getByRole('button', { name: '意見を書く' }).click();
     await expect(page.locator('#couples-thought')).toHaveValue('');
     await expect(page.locator('input:checked')).toHaveCount(0);
@@ -277,6 +285,8 @@ test('the host filters both initial and subsequent Live consultations for the pa
   await expect(host.getByRole('button', option)).toHaveAttribute('aria-pressed', 'true');
   // With an unfiltered deck this shuffle would pick episode 013, then 014.
   await host.evaluate(() => { Math.random = () => 0; });
+  await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
+  await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
   for (const page of [host, partner]) await expect(page.locator('#main-question')).toContainText('学生の頃は、地味で');
   await openLetters(host, partner);
@@ -972,4 +982,50 @@ test('Live quiz opens on entry, hides answer sources, scores both roles and repl
   await host.locator('[data-action="online-finish"]').click();
   await host.locator('[data-action="online-confirm-finish"]').click();
   await expect(partner.locator('.couples-recap > li')).toHaveCount(5);
+});
+
+test('an interrupted finish retries on reconnect and preserves the same recap', async ({ browser }) => {
+  let interrupted = false;
+  const { host, partner } = await startLivePair(browser, {
+    beforeCreate: page => page.routeWebSocket('**/ws/*', client => {
+      const server = client.connectToServer();
+      client.onMessage(message => {
+        if (!interrupted && JSON.parse(message).type === 'end') {
+          interrupted = true;
+          return Promise.all([client.close({ code: 1001 }), server.close({ code: 1001 })]);
+        }
+        server.send(message);
+      });
+    }),
+  });
+  await submitLiteRound(host, partner);
+  await host.locator('[data-action="online-finish"]').click();
+  await host.locator('[data-action="online-confirm-finish"]').click();
+  for (const page of [host, partner]) {
+    await expect(page.locator('.couples-recap')).toContainText('わたしはこの意見に賛成の気持ち');
+    await expect(page.getByText('1問、話しました。')).toBeVisible();
+  }
+  expect(interrupted).toBe(true);
+});
+
+test('opinion editing closes at partner submission, whitespace is ignored and skipping resets both drafts', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser);
+  const thought = host.getByRole('textbox', { name: 'あなたの意見' });
+  await thought.fill('お茶　');
+  await host.locator('[data-action="online-submit-entry"]').click();
+  const status = host.locator('.couples-writing-status');
+  await expect(status).toContainText('送信済み');
+  await expect(status).not.toContainText('変更あり');
+  await thought.fill('コーヒー');
+  await expect(status).toContainText('変更あり');
+  await partner.locator('#couples-thought').fill('紅茶');
+  await partner.locator('[data-action="online-submit-entry"]').click();
+  await expect(host.locator('.online-own-note')).toContainText('お茶');
+  await expect(host.locator('main')).not.toContainText('コーヒー');
+  await host.getByRole('textbox', { name: '相手の考えの予想' }).fill('ミルク ');
+  await host.locator('[data-action="online-submit-prediction"]').click();
+  await expect(host.locator('.couples-prediction-status')).toContainText('送信済み');
+  await expect(host.locator('.couples-prediction-status')).not.toContainText('変更あり');
+  await partner.getByRole('button', { name: 'この問いを飛ばす' }).click();
+  for (const page of [host, partner]) await expect(page.locator('#couples-thought')).toHaveValue('');
 });

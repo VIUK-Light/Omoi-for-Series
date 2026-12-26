@@ -69,7 +69,7 @@ for (const kind of ['us', 'couples']) {
     assert.equal(storage.deadline, now + HOUR + 1000);
     t.mock.timers.tick(1000);
     const ws = await connect(host);
-    const instruction = kind === 'us' ? { type: 'select-game', category: 'solo' } : { type: 'set-question', questionId: 'q' };
+    const instruction = kind === 'us' ? { type: 'select-game', category: 'solo' } : { type: 'settings', intensity: 'deep' };
     await room.onMessage(ws, JSON.stringify(instruction));
     assert.equal(storage.deadline, now + HOUR + 2000);
     t.mock.timers.tick(HOUR - 1);
@@ -113,6 +113,7 @@ test('official pages pin the Worker, local development uses port 8790, other hos
   assert.equal(base('https://preview.test/?api=auto'), '');
   assert.equal(base('http://192.168.1.20:4174/'), 'http://192.168.1.20:8790');
   assert.match(checkLiveProtocol({}), /更新中/);
+  assert.match(checkLiveProtocol({ liveProtocol: 3 }), /更新中/);
   assert.match(checkLiveProtocol(null), /読み込めません/);
 });
 
@@ -127,4 +128,32 @@ test('production requires Turnstile and allows the website to make authenticated
   assert.equal(result.turnstileEnabled, true);
   assert.equal(checkLiveProtocol(result), '');
   assert.ok(!JSON.stringify(result).includes(env.TURNSTILE_SECRET));
+});
+
+test('a lobby departure revokes every socket and the old credential, but the name is free', async () => {
+  const { post, connect, room, view } = localRoom();
+  const kind = 'us';
+  await post('create', { kind, name: 'A', code: 'ABC234' });
+  const guest = await (await post('join', { kind, name: 'B' })).json();
+  const tabs = [await connect(guest), await connect(guest)];
+  await room.onMessage(tabs[0], JSON.stringify({ type: 'leave-lobby', gameNumber: 0 }));
+  for (const tab of tabs) {
+    assert.equal(tab.readyState, 3);
+    assert.equal(tab.frames.at(-1).type, 'seat_released');
+  }
+  assert.equal((await view(guest.seatToken)).status, 404);
+  const next = await (await post('join', { kind, name: 'B' })).json();
+  assert.ok(next.seatToken);
+  assert.notEqual(next.playerId, guest.playerId);
+});
+
+test('an end retry returns the confirmed view again if the first acknowledgement was lost', async () => {
+  const { post, connect, room } = localRoom();
+  const host = await (await post('create', { kind: 'couples', name: 'A', code: 'ABC234' })).json();
+  const ws = await connect(host);
+  await room.onMessage(ws, JSON.stringify({ type: 'end' }));
+  const first = ws.frames.pop();
+  assert.equal(first.view.screen, 'ended');
+  await room.onMessage(ws, JSON.stringify({ type: 'end' }));
+  assert.deepEqual(ws.frames.at(-1).view, first.view);
 });

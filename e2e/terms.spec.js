@@ -11,9 +11,11 @@ test('the hub opens the terms on a narrow screen and links back to the series', 
   await terms(page).click();
   await expect(page).toHaveURL('/terms.html');
   await expect(page.getByRole('heading', { level: 1, name: '利用規約' })).toBeVisible();
-  const adults = page.locator('main li').filter({ has: page.getByText('Adults', { exact: true }) });
+  const adults = page.locator('#topics + ol li').filter({ has: page.getByText('Adults', { exact: true }) });
   await expect(adults).toContainText('大人向け');
   await expect(adults).not.toContainText(/\d+歳/);
+  await expect(page.locator('#answers + ol')).toContainText('下書き');
+  await expect(page.locator('#live + ol')).toContainText('公開前は自分の送信を取り消せます');
   const toc = page.getByRole('navigation', { name: '利用規約の目次' });
   await toc.locator('summary').click();
   const targets = await toc.getByRole('link').evaluateAll(links => links.map(link => link.hash.slice(1)));

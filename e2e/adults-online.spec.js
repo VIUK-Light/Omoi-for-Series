@@ -99,7 +99,7 @@ async function join(guest, code, invite = false) {
   ]);
   expect(joined.ok()).toBeTruthy();
   await expect(action(guest, 'online-ready')).toBeEnabled();
-  await expect(guest.locator('main')).toHaveText('はるさんと話しますか？ 話す');
+  await expect(guest.locator('main')).toContainText('はるさんと話しますか？');
 }
 
 async function ready(a, b) {
@@ -140,7 +140,7 @@ async function finish(page, other) {
   }
 }
 
-test('Deep invite shows just the partner and action, keeps answers hidden on reload and opens the same follow-up', async ({ page: host, context }) => {
+test('Deep invite shows the partner and topic settings, keeps answers hidden on reload and opens the same follow-up', async ({ page: host, context }) => {
   const guest = await context.newPage();
   const code = await create(host, { level: 'deep', style: 'deep-dive' });
   await host.evaluate(() => {
@@ -151,7 +151,7 @@ test('Deep invite shows just the partner and action, keeps answers hidden on rel
   const invite = await host.evaluate(() => window.invite);
   expect(invite).toEqual({ title: 'Omoi for Adults', url: new URL(`/adults/?room=${code}`, host.url()).href });
   await join(guest, code, invite.url);
-  await expect(host.locator('main')).toHaveText('あきさんと話しますか？ 話す');
+  await expect(host.locator('main')).toContainText('Deep · 深掘り（追加の質問あり）');
   await host.evaluate(() => history.replaceState(null, '', window.invite.url));
   const q = await ready(host, guest);
   expect(q.intensity).toBe('deep');
@@ -197,7 +197,7 @@ test('Lite preserves an active draft, supports withdrawal and pass, and advances
   const guest = await context.newPage();
   const code = await create(host);
   await join(guest, code);
-  await expect(host.locator('main')).toHaveText('あきさんと話しますか？ 話す');
+  await expect(host.locator('main')).toContainText('Lite · 通常（追加の質問なし）');
   const q = await ready(host, guest);
   expect(q.intensity).toBe('lite');
   await selectIfNeeded(guest);
@@ -349,7 +349,7 @@ test('Adults seats stay separate from Couples, stale invitations and ordinary na
   await page.goto('/adults/');
   await expect(action(page, 'choose-offline')).toBeVisible();
   await page.reload();
-  await expect(action(page, 'live-create')).toBeVisible();
+  await expect(action(page, 'choose-offline')).toBeVisible();
   await page.goto('/adults/?room=ZZZZ99');
   await page.reload();
   await expect(page.getByLabel('ルームコード')).toHaveValue('ZZZZ99');
@@ -404,7 +404,7 @@ test('The official Adults page offers Omoi Live and opens invitations using the 
   await serveStaticSite(page, origin);
   await page.route('https://omoi-for-us-online.omoi-live.workers.dev/api/config', route => route.fulfill({
     headers: { 'Access-Control-Allow-Origin': origin },
-    json: { liveProtocol: 3, turnstileEnabled: false },
+    json: { liveProtocol: 4, turnstileEnabled: false },
   }));
   await page.goto(origin + '/adults/');
   await expect(action(page, 'choose-offline')).toBeVisible();

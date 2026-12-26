@@ -28,7 +28,6 @@ async function syncRoom(browser, baseURL, count, category) {
   await action(host, 'create-room').click();
   const room = await host.locator('.online-code').innerText();
   await game(host, category).click();
-  await host.locator('.choice-guide button').press('Enter');
   await expect(game(host, category)).toHaveAttribute('aria-pressed', 'true');
   await expect(action(host, 'sync-start')).toBeDisabled();
   await action(host, 'show-intro').click();
@@ -139,7 +138,6 @@ test('an early finish keeps the same sockets and seats for the next game', async
     await expect(page.locator('.online-players .offline')).toHaveCount(0);
   }
   await game(host, 'predict').click();
-  await host.locator('.choice-guide button').press('Enter');
   await expect(guest.locator('h1')).toHaveText('なんて答える？');
   await action(host, 'start').click();
   await skipGuide(host, guest);

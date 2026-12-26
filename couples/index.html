@@ -23,7 +23,7 @@
   <link rel="canonical" href="https://omoi-for.viuk-light.org/couples/">
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../us/fonts/omoi-us-ui-bold.woff2?v=series-menu-2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../shared/styles.css?v=return-3">
+  <link rel="stylesheet" href="../shared/styles.css?v=series-4">
   <link rel="stylesheet" href="quiz.css?v=card-ui-1">
   <link rel="stylesheet" href="../shared/series-menu.css?v=series-menu-2">
   <link rel="stylesheet" href="menu.css?v=topics-3">
@@ -33,7 +33,16 @@
   <link rel="stylesheet" href="../shared/guide.css?v=1">
 </head>
 <body data-audience="couples">
-  <div id="take-for-app"></div>
-  <script type="module" src="../shared/app.js?v=welcome-2"></script>
+  <div id="take-for-app" aria-busy="true">
+    <main class="content-column"><p role="status">問いを読み込んでいます。</p>
+      <a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></main>
+  </div>
+  <aside id="startup-help" role="alert" hidden>
+    <p>読み込みが完了していません。通信状態を確認してください。</p>
+    <button class="primary-button" type="button">もう一度読み込む</button>
+    <p><a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></p>
+  </aside>
+  <script src="../shared/startup.js"></script>
+  <script id="game-module" type="module" src="../shared/app.js?v=series-4"></script>
 </body>
 </html>

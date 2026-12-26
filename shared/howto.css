@@ -27,7 +27,7 @@
   min-height: 44px;
   color: inherit;
 }
-.guide-series a:first-child { font-weight: 700; color: var(--brand-color); }
+.guide-series a:first-child { font-weight: 700; color: color-mix(in srgb, var(--brand-color) 70%, var(--brand-ink)); }
 .guide details { border-top: 1px solid var(--us-line); }
 .guide summary { padding-block: 12px; cursor: pointer; font-weight: 700; }
 .guide details p { margin-top: 0; }

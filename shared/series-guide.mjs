@@ -77,4 +77,8 @@ export function installSeriesGuide(app) {
     dialog.remove();
     opener?.focus({ preventScroll: true });
   });
+  return () => {
+    const link = app.querySelector("a[data-series-guide]");
+    if (history.state?.seriesGuide && link) open(link);
+  };
 }
