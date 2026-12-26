@@ -71,7 +71,9 @@ button {
   margin-right: -10px;
   cursor: pointer;
 }
-#modeSwitch { color: var(--ink); border-radius: 50%; }
+#modeSwitch { color: var(--ink); border-radius: 12px; height: 44px; padding-block: 2px; }
+#modeSwitch::before { margin-inline: auto; }
+#theme-scope { display: block; font-size: 11px; line-height: 14px; margin-top: 2px; white-space: nowrap; }
 #modeSwitch::before, .hub-links a::after, .series-icon {
   content: "";
   display: block;

@@ -44,7 +44,6 @@ for (const series of ['couples', 'us', 'online']) {
     const code = await host.locator('.online-code').innerText();
     if (series !== 'couples') {
       await host.locator('[data-action="choose-game"][data-category="solo"]').click();
-      await host.locator('.choice-guide button').press('Enter');
       await expect(host.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
     }
     const button = host.getByRole('button', { name: '招待リンクを共有' });
@@ -138,7 +137,7 @@ test('an invite forwards only a valid room code to its own series', async ({ pag
 for (const series of ['couples', 'adults', 'us']) {
   test(series + ': retry verification after a failed widget load without losing the name or submitting an expired token', async ({ page }) => {
     await page.route('**/api/config', route => route.fulfill({
-      json: { liveProtocol: 3, turnstileEnabled: true, turnstileSiteKey: 'test' },
+      json: { liveProtocol: 4, turnstileEnabled: true, turnstileSiteKey: 'test' },
     }));
     let scripts = 0;
     await page.route('https://challenges.cloudflare.com/turnstile/**', route => {
@@ -177,7 +176,7 @@ for (const series of ['couples', 'adults', 'us']) {
   test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
     let compatible = false;
     await page.route('**/api/config', route => route.fulfill({
-      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: 3 } : {}) },
+      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: 4 } : {}) },
     }));
     await page.goto('/' + series + '/');
     await openRoomForm(page, series);
@@ -190,5 +189,18 @@ for (const series of ['couples', 'adults', 'us']) {
     await page.getByRole('button', { name: 'もう一度試す' }).click();
     await expect(submit).toBeEnabled();
     await expect(name).toHaveValue('はな');
+  });
+}
+
+for (const series of ['couples', 'adults', 'us']) {
+  test(series + ': cancelling a slow create returns to the same name', async ({ page }) => {
+    await page.route('**/api/room/create', () => {});
+    await page.goto('/' + series + '/');
+    await openRoomForm(page, series);
+    await page.getByLabel('あなたの名前').fill('ゆう');
+    await page.getByRole('button', { name: '部屋を作る' }).click();
+    await page.getByRole('button', { name: 'キャンセル' }).click();
+    await expect(page.getByLabel('あなたの名前')).toHaveValue('ゆう');
+    await expect(page.getByRole('button', { name: '部屋を作る' })).toBeEnabled();
   });
 }

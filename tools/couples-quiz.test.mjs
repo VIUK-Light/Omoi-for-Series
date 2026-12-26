@@ -9,6 +9,7 @@ function pair() {
   const room = createRoom({ code: 'ABC123' });
   const host = joinRoom(room, 'はる').playerId;
   const partner = joinRoom(room, 'ゆう').playerId;
+  room.players.forEach(p => { p.online = true; });
   const view = id => viewFor(room, id);
   const send = (id, type, fields = {}) => handleMessage(room, id, {
     type: 'quiz-' + type, match: view(id).match, turn: room.game.turn, ...fields,
@@ -120,7 +121,9 @@ test('quiz results can return to Lite, keep the revealed recap, and end only onc
   assert.ok(view(host).quizSelected);
   assert.equal(view(partner).total, 5);
   assert.ok(send(host, 'select', { selected: false }));
-  assert.ok(handleMessage(room, host, { type: 'set-question', questionId: 'lite' }).changed);
+  const { version } = view(partner).settings;
+  assert.ok(handleMessage(room, partner, { type: 'confirm-settings', ready: true, version }).changed);
+  assert.ok(handleMessage(room, host, { type: 'set-question', questionId: 'editorial-couples-fit-001', version }).changed);
   assert.equal(view(partner).screen, 'writing');
   assert.ok(handleMessage(room, host, { type: 'end' }).changed);
   assert.ok(!handleMessage(room, host, { type: 'end' }).changed);

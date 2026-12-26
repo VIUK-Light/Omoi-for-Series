@@ -1,3 +1,4 @@
+import { requestSeat } from './room-request.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
@@ -58,11 +59,12 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
   }
 
   function waiting(v) {
+    const settings = `<p class="selection-note">Adults · ${v.intensity === 'deep' ? 'Deep' : 'Lite'} · ${v.style === 'deep-dive' ? '深掘り（追加の質問あり）' : '通常（追加の質問なし）'}<br>性や身体に関する質問を含みます。</p>`;
     if (!v.partner) return `<h1 class="page-title" tabindex="-1">ふたりのルーム</h1>
-      <p class="online-code" aria-label="ルームコード">${escape(seat.roomId)}</p>
+      ${settings}<p class="online-code" aria-label="ルームコード">${escape(seat.roomId)}</p>
       <p class="selection-note" role="status">相手の参加を待っています…</p>`;
     return `<h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<wbr>話しますか？</h1>
-      ${advance(v, 'online-ready', '話す')}`;
+      ${settings}${advance(v, 'online-ready', '話す')}`;
   }
 
   function advance(v, action, label) {
@@ -283,10 +285,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     if (code) body.roomId = code;
     else Object.assign(body, { category: selectedIntensity, style: selectedStyle });
     try {
-      const res = await fetch(`${apiBase}/api/room/${code ? 'join' : 'create'}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-      });
-      const data = await res.json();
+      const { res, data } = await requestSeat(find('main'), apiBase, body);
       if (!res.ok || !data.playerId) throw new Error(data.error || '部屋に入れませんでした。');
       seat = { roomId: code || data.roomId, playerId: data.playerId };
       connect();
@@ -350,5 +349,9 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
     }
   });
 
-  return { start, resume, isActive: () => Boolean(options) };
+  const hasSeat = code => {
+    const saved = savedSeat.read();
+    return Boolean(code && saved?.playerId && saved.roomId === code);
+  };
+  return { start, resume, hasSeat, isActive: () => Boolean(options) };
 }

@@ -1,12 +1,10 @@
-import { showChoiceGuide } from '../shared/choice-guide.mjs';
-import { showSeriesWelcome } from '../shared/series-welcome.mjs?v=2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=invite-3';
+import { createUsOnlineController } from './us-online.mjs?v=series-4';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
@@ -184,6 +182,7 @@ function modeChoice() {
 
 function setup() {
   const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? check : ''}${label}</button>`).join('');
+  if (setupStep === 'deck' && audience) setupStep = groupSize ? 'rounds' : 'people';
   const peopleChosen = setupStep === 'rounds' || setupStep === 'ready';
   const ready = setupStep === 'ready';
   const people = [2, 3, 4, 5, 6].map(value => `<button class="us-deck us-round" type="button" data-people="${value}" aria-pressed="${peopleChosen && names.length === value}">${value}人</button>`).join('');
@@ -374,7 +373,6 @@ document.addEventListener('click', event => {
       announcement.textContent = '';
       savePlayMode();
       render(true);
-      showChoiceGuide(selectedGame);
       break;
     }
     case 'choose-live':
@@ -512,7 +510,7 @@ async function load() {
     }
     loadState = 'ready'; render();
     app.querySelector('main')?.classList.add('is-arriving');
-    if (!playMode && !parkedGame) showSeriesWelcome('us');
+    if (!playMode) savePlayMode();
   } catch (error) {
     loadState = 'error';
     loadError = error instanceof SyntaxError ? '質問データの形式を確認してください。' : error.message;

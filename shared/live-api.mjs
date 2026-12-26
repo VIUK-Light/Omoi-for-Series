@@ -27,5 +27,5 @@ export function liveApiBase({ allowOverride = false, page = location } = {}) {
 
 export function checkLiveProtocol(config) {
   if (!config) return '参加の確認を読み込めませんでした。';
-  return config.liveProtocol === 3 ? '' : 'Omoi Liveを更新中です。しばらくしてから、もう一度お試しください。';
+  return config.liveProtocol === 4 ? '' : 'Omoi Liveを更新中です。しばらくしてから、もう一度お試しください。';
 }

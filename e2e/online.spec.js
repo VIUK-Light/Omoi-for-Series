@@ -20,7 +20,6 @@ async function newPlayer(browser) {
 async function chooseGame(host, category) {
   const game = host.locator(`[data-action="choose-game"][data-category="${category}"]`);
   await game.click();
-  await host.locator('.choice-guide button').press('Enter');
   await expect(game).toHaveAttribute('aria-pressed', 'true');
 }
 
@@ -513,4 +512,72 @@ test('a lone guest can take over after the host disconnects and invite a new pla
   }
   await expect(guest.locator('[data-action="start"]')).toBeEnabled();
   await expect(newcomer.locator('[data-action="choose-game"]')).toHaveCount(0);
+});
+
+test('a delayed guess cannot cross a pass, affect scoring or appear on the next card', async ({ browser }) => {
+  const { host, code } = await startRoom(browser);
+  const guest = await newPlayer(browser);
+  let release;
+  await guest.routeWebSocket('**/ws/*', client => {
+    const server = client.connectToServer();
+    client.onMessage(message => {
+      if (!release && JSON.parse(message).type === 'guess') {
+        release = () => server.send(message);
+      } else server.send(message);
+    });
+  });
+  await join(guest, code);
+  await host.locator('[data-action="start"]').click();
+  await skipGuide(host, guest);
+  async function answer() {
+    await host.locator('[data-pick]').first().click();
+    await host.locator('[data-answer-choice="1"]').click();
+    await host.locator('#online-reason').fill('自分の理由');
+    await host.locator('[data-action="send-answer"]').click();
+    await guest.locator('[data-guess-choice="1"]').click();
+  }
+  await answer();
+  await guest.locator('#online-reason').fill('前の問いだけの予想');
+  await guest.locator('[data-action="send-guess"]').click();
+  await expect.poll(() => Boolean(release)).toBe(true);
+  await host.locator('[data-action="pass"]').click();
+  await answer();
+  release();
+  await expect(guest.locator('.us-notice')).toContainText('入力し直して');
+  await expect(guest.locator('#online-reason')).toHaveValue('');
+  await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
+  await guest.locator('[data-action="send-guess"]').click();
+  await host.locator('[data-action="reveal"]').click();
+  await expect(host.locator('main')).not.toContainText('前の問いだけの予想');
+});
+
+test('Us honours the linked deck, keeps lobby choices and releases an explicit departure', async ({ browser }) => {
+  const host = await browser.newPage();
+  await host.goto(US + '&deck=family');
+  await host.locator('[data-action="choose-live"]').click();
+  await host.locator('[data-action="live-create"]').click();
+  const name = host.getByLabel('あなたの名前');
+  await name.fill('幹事');
+  await expect(host.locator('[data-action="create-room"]')).toBeEnabled();
+  await name.press('Enter');
+  const code = await host.locator('.online-code').innerText();
+  await chooseGame(host, 'predict');
+  await expect(host.locator('[data-deck="family"]')).toHaveAttribute('aria-pressed', 'true');
+  await host.locator('[data-deck="friends"]').click();
+  await host.locator('[data-rounds="10"]').click();
+  await host.reload();
+  for (const selector of ['[data-deck="friends"]', '[data-rounds="10"]']) {
+    await expect(host.locator(selector)).toHaveAttribute('aria-pressed', 'true');
+  }
+  const guest = await newPlayer(browser);
+  await join(guest, code);
+  await expect(host.locator('[data-action="start"]')).toBeEnabled();
+  await guest.goto('/');
+  await guest.goBack();
+  await guest.getByRole('button', { name: 'このタブの席に戻る' }).click();
+  await guest.locator('[data-action="leave"]').click();
+  await expect(host.locator('.online-players li')).toHaveCount(1);
+  await expect(guest.locator('[data-action="live-join"]')).toBeVisible();
+  await join(guest, code);
+  await expect(host.locator('[data-action="start"]')).toBeEnabled();
 });

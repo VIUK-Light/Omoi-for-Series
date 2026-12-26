@@ -88,7 +88,7 @@ async function handleApi(request, env, url) {
 
   if (path === '/api/config' && request.method === 'GET') {
     return jsonResponse({
-      liveProtocol: 3,
+      liveProtocol: 4,
       maxPlayers: Number(env.MAX_PLAYERS) || 6,
       voiceMaxSeconds: Number(env.VOICE_MAX_SECONDS) || 30,
       voiceAvailable: Boolean(env.VOICE),
@@ -107,7 +107,7 @@ async function handleApi(request, env, url) {
     const roomId = generateRoomCode();
     return roomStub(env, roomId).fetch(new Request('http://internal/internal/create', {
       method: 'POST',
-      body: JSON.stringify({ code: roomId, kind, category: body.category, name: body.name, style: body.style, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
+      body: JSON.stringify({ code: roomId, kind, category: body.category, exclude: body.exclude === true, name: body.name, style: body.style, maxPlayers: Number(env.MAX_PLAYERS) || 6 }),
     }));
   }
 

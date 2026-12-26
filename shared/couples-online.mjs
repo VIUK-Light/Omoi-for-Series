@@ -6,15 +6,16 @@ import { showChoiceGuide } from './choice-guide.mjs';
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
 import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=terms-1';
-import { couplesPool, topicFilterButton } from '../couples/topic-filter.mjs';
+import { requestSeat, RoomRequestError } from './room-request.mjs';
+import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-4';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=topics-1';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-4';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-1';
-import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING, COUPLES_SKIPPABLE_EPISODE } from './question-engine.mjs?v=topics-1';
+import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
-import { liveApiBase } from './live-api.mjs';
+import { liveApiBase } from './live-api.mjs?v=series-4';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
 const MAX_DEEP_QUESTIONS = 3;
@@ -109,8 +110,8 @@ function showQuizGuide({ automatic = false } = {}) {
 }
 
 function render() {
+  if (ending) return shell('<h1 class="page-title">終了を確認中</h1><p class="page-intro" role="status">ルームの終了を確認しています。通信が切れた場合は再接続して自動で再試行します。</p>', { canFinish: false });
   if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
-  if (ending) return shell('<h1 class="page-title">今日はここまで</h1><p class="page-intro" role="status">ルームを終了しています…</p>', { canFinish: false });
   if (confirmingFinish) return finishWarningScreen();
   if (view.screen.startsWith('quiz-')) {
     shell(quiz.markup(view) + `<div class="online-partner-status">${partnerConnectionNote(view)}</div>`);
@@ -169,7 +170,9 @@ function waitingScreen(v) {
     ${waiting ? '<button type="button" data-copy-room-code aria-label="ルームコードをコピー"></button>' : ''}
   </div>`;
   const change = host ? '<button type="button" class="couples-link" data-action="online-change-game">選び直す</button>' : '';
-  const filter = host && intensity === 'deep' ? topicFilterButton() : '';
+  const selected = v.settings?.intensity ?? (v.quizSelected ? 'quiz' : intensity);
+  const filter = selected !== 'deep' ? '' : host ? topicFilterButton(v.settings?.exclude)
+    : `<p class="selection-note" role="status">追加の問いあり・${v.settings.exclude ? '性的な話題を除外します' : '性的な話題を含みます'}</p>`;
   const mode = '<p class="couples-mode">Omoi Live</p>';
   const options = { action: 'online-finish', label: '退出', live: true };
   if (waiting) {
@@ -182,13 +185,14 @@ function waitingScreen(v) {
     });
     mountRoomInvite(app, session.roomId, { path: 'invite/', title: 'Omoi for Couples｜ルームへの招待' });
   } else {
-    // The server only announces the quiz selection before the first card.
-    const heading = host || v.quizSelected
-      ? gameHeading(host ? intensity : 'quiz')
-      : '<h1 tabindex="-1">ふたりのルーム</h1>';
+    const heading = gameHeading(selected);
+    const confirmed = v.settings?.confirmed;
+    const disabled = !partner?.online || (!v.quizSelected && !confirmed);
     const start = host
-      ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button">${intensity === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>`
-      : '<p class="selection-note">ホストが選ぶまでお待ちください。</p>';
+      ? `<div class="selection-actions"><button class="primary-button" data-action="online-draw" type="button" ${disabled ? 'disabled' : ''}>${selected === 'quiz' ? 'ふたりでクイズへ' : '問いを選ぶ'}</button></div>
+         ${!v.quizSelected && !confirmed ? '<p class="selection-note" role="status">相手が設定を確認するまでお待ちください。</p>' : ''}`
+      : v.quizSelected ? '<p class="selection-note">ホストが選ぶまでお待ちください。</p>'
+      : `<div class="selection-actions"><button class="${confirmed ? 'secondary' : 'primary'}-button" type="button" data-action="online-confirm-settings">${confirmed ? '準備を取り消す' : 'この設定で遊ぶ'}</button></div>`;
     app.innerHTML = couplesPage('setup', `
       ${partner?.online ? '<p class="page-intro" role="status">ふたりそろいました。</p>' : ''}
       <ul class="couples-players">
@@ -222,24 +226,24 @@ function partnerConnectionNote(v) {
 
 function writingStatusText(v) {
   const sent = Boolean(v.ownEntry);
-  const edited = sent && v.ownEntry.thought !== draft.thought;
+  const edited = sent && v.ownEntry.thought !== draft.thought.trim();
   if (sent && edited) {
     return v.partnerSubmitted
       ? '送信済みの意見から変更があります。送り直すと、相手も送信済みなので予想の画面へ進みます。'
-      : '送信済みの意見から変更があります。「意見を送り直す」で更新できます。';
+      : '送信済みの意見から変更があります。相手が意見を送るまでに「意見を送り直す」で更新してください。';
   }
   if (sent) {
     return v.partnerSubmitted
       ? 'あなたも相手も送信済みです。まもなく予想の画面へ進みます。'
-      : 'あなたの意見は送信済みです。相手の記入を待っています。公開までは送り直せます。';
+      : 'あなたの意見は送信済みです。相手が意見を送るまで変更できます。';
   }
   if (v.partnerSubmitted) return '相手は送信済みです。あなたが送ると予想の画面へ進みます。';
-  return 'まだ送信していません。';
+  return 'まだ送信していません。相手が意見を送るまで変更できます。';
 }
 
 function writingStatusMarkup(v) {
   const sent = Boolean(v.ownEntry);
-  const edited = sent && v.ownEntry.thought !== draft.thought;
+  const edited = sent && v.ownEntry.thought !== draft.thought.trim();
   const chip = sent ? `<span class="online-tag you">${edited ? '送信済み・変更あり' : '送信済み'}</span> ` : '';
   return `${chip}${escape(writingStatusText(v))}`;
 }
@@ -248,15 +252,16 @@ function writingScreen(v) {
   const card = cardById(v.questionId);
   shell(`${cardMarkup(card, false)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>
-    <div class="online-reason"><p class="online-reason-label">あなたの意見</p><textarea id="couples-thought" maxlength="200" placeholder="この問いについて、あなたはどう思っている？">${escape(draft.thought)}</textarea></div>
+    <div class="online-reason"><label for="couples-thought" class="online-reason-label">あなたの意見</label><textarea id="couples-thought" maxlength="200" placeholder="この問いについて、あなたはどう思っている？">${escape(draft.thought)}</textarea></div>
     <div class="selection-actions"><button class="primary-button${v.ownEntry ? ' is-sent' : ''}" data-action="online-submit-entry" type="button">${v.ownEntry ? '意見を送り直す' : '意見を送る'}</button></div>
-    <p class="selection-note couples-writing-status" role="status">${writingStatusMarkup(v)}</p>`);
+    <p class="selection-note couples-writing-status" role="status">${writingStatusMarkup(v)}</p>
+    <button type="button" class="text-button" data-action="online-skip-consultation">この問いを飛ばす</button>`);
   syncSubmitState();
 }
 
 function predictionStatusText(v) {
   const sent = Boolean(v.ownPrediction);
-  const edited = sent && v.ownPrediction.prediction !== draft.prediction;
+  const edited = sent && v.ownPrediction.prediction !== draft.prediction.trim();
   if (sent && edited) {
     return v.partnerPredictionSubmitted
       ? '送信済みの予想から変更があります。送り直すと、相手も送信済みなので公開されます。'
@@ -273,7 +278,7 @@ function predictionStatusText(v) {
 
 function predictionStatusMarkup(v) {
   const sent = Boolean(v.ownPrediction);
-  const edited = sent && v.ownPrediction.prediction !== draft.prediction;
+  const edited = sent && v.ownPrediction.prediction !== draft.prediction.trim();
   const chip = sent ? `<span class="online-tag you">${edited ? '送信済み・変更あり' : '送信済み'}</span> ` : '';
   return `${chip}${escape(predictionStatusText(v))}`;
 }
@@ -283,13 +288,14 @@ function predictingScreen(v) {
   const own = v.ownEntry
     ? `<section class="online-own-note" aria-label="あなたの意見"><p class="online-reason-label">あなたの意見</p><p class="couples-entry-text">${escape(v.ownEntry.thought)}</p></section>`
     : '';
-  const fields = `<div class="online-reason"><p class="online-reason-label">相手の考えの予想</p><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
+  const fields = `<div class="online-reason"><label for="couples-prediction" class="online-reason-label">相手の考えの予想</label><textarea id="couples-prediction" maxlength="200" placeholder="相手はこう考えているはず…">${escape(draft.prediction)}</textarea></div>`;
   shell(`${cardMarkup(card, false)}
-    <p class="selection-note">ふたりの意見がそろいました。相手の考えを予想してみましょう。意見は公開まで隠れています。</p>
+    <p class="selection-note">ふたりの意見がそろいました。相手の考えを予想してみましょう。下の意見で確定しました。未送信の変更は反映されません。ふたりが予想を送るまで相手には見えません。</p>
     ${own}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}
     <div class="selection-actions"><button class="primary-button${v.ownPrediction ? ' is-sent' : ''}" data-action="online-submit-prediction" type="button">${v.ownPrediction ? '予想を送り直す' : '予想を送る'}</button></div>
-    <p class="selection-note couples-prediction-status" role="status">${predictionStatusMarkup(v)}</p>`);
+    <p class="selection-note couples-prediction-status" role="status">${predictionStatusMarkup(v)}</p>
+    <button type="button" class="text-button" data-action="online-skip-consultation">この問いを飛ばす</button>`);
   syncSubmitState();
 }
 
@@ -302,11 +308,10 @@ function revealedScreen(v) {
     : '<p class="selection-note">ホストが次を選びます。</p>';
   shell(`${cardMarkup(card, true)}
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>
-    <section class="us-discoveries" aria-labelledby="couples-thoughts-title"><h2 id="couples-thoughts-title">ふたりの考え</h2><ul class="couples-compare">${rows}</ul></section>
+    <section class="us-discoveries" aria-labelledby="couples-thoughts-title"><h2 id="couples-thoughts-title" tabindex="-1">ふたりの考え</h2><ul class="couples-compare">${rows}</ul></section>
     <section class="us-discoveries" aria-labelledby="couples-predictions-title"><h2 id="couples-predictions-title">お互いの予想</h2><ul class="couples-compare">${predictions}</ul></section>
     <div class="selection-actions">${actions}</div>
     ${v.you.host ? '<div class="selection-subactions"><button class="text-button" data-action="online-change-type" type="button">問いの種類を変えて選ぶ</button></div>' : ''}`);
-  app.querySelector('#question-card')?.focus?.({ preventScroll: true });
 }
 
 function openConsultationPanel(changes) {
@@ -391,8 +396,14 @@ function refreshPartnerStatus(next) {
 }
 
 function renderView(next, announce) {
+  if (ending && next.screen !== 'ended') return send({ type: 'end' });
+  if (next.settings) {
+    intensity = next.settings.intensity;
+    Object.assign(session, { exclude: next.settings.exclude, intensity });
+    saveSession(session);
+  }
   const sameTurn = view
-    && next.screen === view.screen
+    && next.round === view.round && next.screen === view.screen
     && next.questionId === view.questionId
     && (next.deepIndex ?? null) === (view.deepIndex ?? null);
   // A partner submitting must not replace an input during IME composition.
@@ -403,7 +414,7 @@ function renderView(next, announce) {
     closeQuizGuide();
     quiz.reset();
   }
-  if (view?.screen === 'quiz-results' && next.screen === 'waiting' && next.you.host) {
+  if (!next.settings && view?.screen === 'quiz-results' && next.screen === 'waiting' && next.you.host) {
     intensity = next.quizSelected ? 'quiz' : 'lite';
     saveSession({ ...session, intensity });
   }
@@ -420,7 +431,7 @@ function renderView(next, announce) {
   if (!sameTurn) adoptDraft(next);
   if (predictionSent) panel.editingPrediction = false;
   if (next.screen === 'ended') {
-    clearEndFallback();
+    clearEndRetry();
     ending = false;
     confirmingFinish = false;
     clearSavedState();
@@ -443,6 +454,7 @@ function renderView(next, announce) {
     else if (next.deep) app.querySelector('main h1')?.focus({ preventScroll: true });
     else if (next.screen === 'writing') app.querySelector('#couples-thought')?.focus({ preventScroll: true });
     else if (next.screen === 'predicting') app.querySelector('#couples-prediction')?.focus({ preventScroll: true });
+    else if (next.screen === 'revealed') app.querySelector('#couples-thoughts-title')?.focus({ preventScroll: true });
     else focusQuestionCard(app.querySelector('#question-card'));
   }
 }
@@ -450,13 +462,13 @@ function renderView(next, announce) {
 // --- 送受信 -----------------------------------------------------------------
 
 function send(msg) {
-  if (view?.deep && view.questionId && msg.type !== 'end') {
-    socket?.send({ ...msg, forQuestion: view.questionId });
+  if (view?.questionId && msg.type !== 'end') {
+    socket?.send({ ...msg, forQuestion: view.questionId, round: view.round });
   } else socket?.send(msg);
 }
 
 function drawQuestion(type = 'set-question') {
-  const pool = couplesPool(questions, intensity);
+  const pool = couplesPool(questions, intensity, view.settings?.exclude ?? session.exclude);
   const seen = new Set(usedIds);
   // On rejoin or a skip the current card may not be in the browser's history.
   if (view?.questionId) seen.add(view.questionId);
@@ -464,10 +476,7 @@ function drawQuestion(type = 'set-question') {
   if (!selection.questions.length) { notice = '問いのプールが空です。'; render(); return; }
   usedIds = selection.usedIds;
   const questionId = selection.questions[0].id;
-  const message = { type, questionId, deep: intensity === 'deep' };
-  if (questionId === COUPLES_SKIPPABLE_EPISODE) {
-    message.skipTo = chooseSessionQuestions(pool, 1, usedIds).questions[0]?.id;
-  }
+  const message = { type, questionId, deep: intensity === 'deep', version: view.settings?.version };
   send(message);
 }
 
@@ -479,32 +488,18 @@ function clearSavedState() {
   onEnd?.();
 }
 
-function clearEndFallback() {
+function clearEndRetry() {
   if (endTimer) {
     clearTimeout(endTimer);
     endTimer = null;
   }
 }
 
-function startEndFallback(retryQuiz = view?.screen.startsWith('quiz-')) {
-  clearEndFallback();
-  // A dropped finish message must not leave the partner in a new round.
-  // The room ignores a repeated end. Cancel this retry on acknowledgement.
-  if (retryQuiz) {
-    endTimer = setTimeout(() => {
-      if (!ending) return;
-      send({ type: 'end' });
-      startEndFallback(false);
-    }, 1000);
-    return;
-  }
-  endTimer = setTimeout(() => {
-    endTimer = null;
-    if (!ending) return;
-    ending = false;
-    view = { ...(view ?? {}), screen: 'ended', questionId: null, endedBy: session?.playerId ?? null, rounds: [] };
-    render();
-  }, 3000);
+function requestEnd() {
+  clearEndRetry();
+  if (!ending) return;
+  send({ type: 'end' });
+  endTimer = setTimeout(requestEnd, 3000);
 }
 
 // --- 開始・終了 -------------------------------------------------------------
@@ -515,6 +510,8 @@ function saveSession(next) {
     else sessionStorage.removeItem(SESSION_KEY);
   } catch { /* セッションはこのタブのメモリには残る。 */ }
 }
+
+export function hasCouplesSeat(roomId) { return Boolean(readSavedSession(roomId)); }
 
 function readSavedSession(roomId) {
   if (!roomId) return null;
@@ -540,11 +537,8 @@ function forgetRoomInUrl() {
 async function createOrJoin(code, name, turnstileToken = '') {
   try {
     const body = code ? { kind: 'couples', roomId: code, name, turnstileToken }
-      : { kind: 'couples', category: intensity, name, turnstileToken };
-    const res = await fetch(`${apiBase}/api/room/${code ? 'join' : 'create'}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body),
-    });
-    const data = await res.json().catch(() => ({}));
+      : { kind: 'couples', category: intensity, exclude: excludesSexualTopics(), name, turnstileToken };
+    const { res, data } = await requestSeat(app.querySelector('main'), apiBase, body);
     const roomId = code || data.roomId;
     if (!res.ok || !roomId || !data.playerId || !data.seatToken) {
       notice = data.error === 'bot check failed' ? '確認に失敗しました。もう一度お試しください。'
@@ -552,8 +546,8 @@ async function createOrJoin(code, name, turnstileToken = '') {
       return null;
     }
     return { apiBase, roomId, playerId: data.playerId, seatToken: data.seatToken, name: name.trim(), intensity };
-  } catch {
-    notice = 'サーバーに接続できませんでした。通信状態を確認してください。';
+  } catch (error) {
+    notice = error instanceof RoomRequestError ? error.message : 'サーバーに接続できませんでした。通信状態を確認してください。';
     return null;
   }
 }
@@ -626,7 +620,6 @@ function bindInputs() {
     }
     if (button.dataset.onlineIntensity && changingGame && view.you.host) {
       changingGame = false;
-      const wasQuiz = intensity === 'quiz';
       intensity = button.dataset.onlineIntensity;
       showChoiceGuide(intensity);
       if (intensity === 'quiz') {
@@ -634,7 +627,7 @@ function bindInputs() {
           if (view?.screen === 'waiting' && view.quizSelected) showQuizGuide({ automatic: true });
         }, { once: true });
       }
-      if (wasQuiz !== (intensity === 'quiz')) send({ type: 'quiz-select', selected: intensity === 'quiz' });
+      send({ type: 'settings', intensity, exclude: excludesSexualTopics() });
       if (session) saveSession({ ...session, intensity });
       render();
       app.querySelector('h1')?.focus();
@@ -653,6 +646,12 @@ function bindInputs() {
         render();
         window.scrollTo(0, 0);
         app.querySelector(changingGame ? 'h1' : '[data-action="online-change-game"]')?.focus();
+        return;
+      case 'toggle-topic-filter':
+        send({ type: 'settings', intensity, exclude: excludesSexualTopics() });
+        return;
+      case 'online-confirm-settings':
+        send({ type: 'confirm-settings', version: view.settings.version, ready: !view.settings.confirmed });
         return;
       case 'online-draw':
         if (view?.players.length >= 2 && view.you.host) {
@@ -715,9 +714,8 @@ function bindInputs() {
       case 'online-confirm-finish':
         confirmingFinish = false;
         ending = true;
-        clearSavedState();
-        send({ type: 'end' });
-        startEndFallback();
+        saveSession({ ...session, ending: true });
+        requestEnd();
         render();
         return;
       case 'online-reset':
@@ -768,7 +766,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   active = true;
   confirmingFinish = false;
   ending = false;
-  clearEndFallback();
+  clearEndRetry();
   bindInputs();
   shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   // A manual return in the original tab uses the same private seat as a reload.
@@ -781,6 +779,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     return false;
   }
   intensity = session.intensity ?? intensity;
+  ending = session.ending === true;
   if (quizPreviewed) session.quizGuideShown = true;
   saveSession(session);
   rememberRoomInUrl(session.roomId);
@@ -789,6 +788,7 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   } catch {
     // A temporary HTTP failure must not discard the only credential for this seat.
     attachSocket();
+    if (ending) { requestEnd(); render(); }
     return true;
   }
   if (!view) {
@@ -797,10 +797,14 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
     onStop?.('前のルームに戻れませんでした。新しい部屋を作ってください。', '', true);
     return false;
   }
-  adoptDraft(view);
-  if (view.you.host && view.quizSelected) intensity = 'quiz';
+  const current = view;
+  view = null;
   attachSocket();
-  render();
+  if (ending && current.screen !== 'ended') {
+    view = current;
+    requestEnd();
+    render();
+  } else renderView(current);
   return true;
 }
 
@@ -826,7 +830,7 @@ export function stopCouplesOnline() {
   changingGame = false;
   confirmingFinish = false;
   ending = false;
-  clearEndFallback();
+  clearEndRetry();
   draft = {};
   saveSession(null);
   return roomId;
