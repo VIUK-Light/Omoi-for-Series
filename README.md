@@ -1,6 +1,6 @@
 # Omoi for Series
 
-スマホ1台で遊べる質問カードと会話ゲームです。下の表からシリーズを選ぶと、ブラウザでそのまま始められます。
+スマホ1台で遊べる質問カードや会話ゲーム、ひとりで読めるショートストーリーを用意しています。下の表からシリーズを選ぶと、ブラウザでそのまま始められます。
 
 離れた場所にいる人と遊ぶときは、Couples・Us・Adults のいずれかで「Omoi Live」を選んで招待リンクを送ってください。
 
@@ -12,6 +12,7 @@
 | [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と3つのゲームで遊ぶ | 1台・Omoi Live |
 | [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
+| [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 日常に隠れた犯罪を、選択で結末が変わる物語で疑似体験する（10代向け） | 1台 |
 
 ## Couples
 
@@ -53,6 +54,23 @@ Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意�
 - **[Self-Care](https://omoi-for.viuk-light.org/self-care/howto.html)** は、日常を振り返る Lite 32問と、気持ちや価値観に向き合う Deep 32問の計64問です。回答の入力は不要です。医療的な診断や治療、心理状態の評価は行いません。
 
 Adults の Omoi Live では、部屋を作る人がレベルと会話のスタイルを選びます。ふたりが「話す」を押すと質問が開きます。回答はふたりが送信するまで相手に見えず、それまでは送信を取り消せます。「パス」は相手が同意すると成立します。下書きは同じタブに一時保存され、次の質問へ進むと前の答えは消えます。
+
+## Teens（v3.1）
+
+> 「知らなかった」を、経験する前に経験できるサービス。
+
+誰にも頼まれていない。自分の写真を、自分から送りたい。それでも、どうして危ないんだろう？ ふたつの場面で行動を選び、別の人の視点からも結末を読めます。
+
+- **自分からなら？**　裸の写真をDMで送る
+- **あとひとり**　闇バイトの紹介
+- **この人、知ってる？**　SNSでの個人特定
+- **ふたりだけの記録**　性行為の撮影と同意
+
+4話・全16通りの結末から、それぞれの話の「こたえ」に進めます。どんな行動が犯罪になり得るのかを、日本の法律とともに示します。被害を広げないためにできることや、断るときのひと言、すでに関わってしまったときの行動を紹介します。「相談先」は物語を読む前から開けます。選択の採点、保存、送信はしません。
+
+**企画の背景**　[警察庁「【児童ポルノ事犯】年代別検挙人員の推移」4ページ](https://www.npa.go.jp/hanzaihigai/meeting/keikaku_sakutei_senmon/kaisai/55th/shiryou01_1.pdf#page=4)によると、2024年の検挙人員1,424人のうち、10代は781人（54.8％）でした。10代には18歳と19歳も含まれます。製造・提供・公然陳列・所持等を合わせた数字で、自分の写真を送ったケースに限った集計ではありません。
+
+[Teens の使い方](https://omoi-for.viuk-light.org/teens/howto.html)
 
 ## Omoi Live の始め方
 
@@ -106,6 +124,7 @@ npm run test:e2e
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
 - Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[ほかの2ゲームで共用する12枚](shared/us-sync-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
+- Teens の[物語とこたえ](teens/stories.mjs)は、質問カードとは別に管理します。`npm run verify:data` で各話の選択肢と結末を検証します。
 - リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
 - 旧 Family・Friends の原文と深掘りは保存しています。[移行前のタグ](https://github.com/VIUK-Light/Omoi-for-Series/tree/archive/family-friends-before-us-v3) · [旧データの管理手順](docs/legacy-data-maintenance.md) · [出典と承認の履歴](tools/PROVENANCE.md)
 

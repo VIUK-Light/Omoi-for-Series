@@ -20,7 +20,7 @@ def site_characters():
     # Include nested question, follow-up and display-copy data, plus messages
     # sent by the Live worker. Keep tools, tests and documentation out.
     files = list(ROOT.glob("*.html"))
-    for directory in ("shared", "us", "online", "couples", "adults", "self-care", "family", "friends", "src"):
+    for directory in ("shared", "us", "online", "couples", "adults", "self-care", "teens", "family", "friends", "src"):
         files.extend(path for path in (ROOT / directory).rglob("*")
                      if path.suffix in {".html", ".js", ".mjs", ".css", ".json"})
     characters = set()

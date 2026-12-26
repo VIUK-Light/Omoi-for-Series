@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>日常に隠れた犯罪を疑似体験する物語｜Omoi for Teens</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Omoi for Series">
+  <meta property="og:locale" content="ja_JP">
+  <meta property="og:title" content="Omoi for Teens｜日常に隠れた犯罪">
+  <meta property="og:description" content="「知らなかった」を、経験する前に経験できるサービス。自分から送る写真、友達に紹介するバイト。あなたの選択で結末が変わる、10代のためのショートストーリーです。">
+  <meta property="og:url" content="https://omoi-for.viuk-light.org/teens/">
+  <meta property="og:image" content="https://omoi-for.viuk-light.org/shared/og/teens.png?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Omoi for Teens「こんなとき、どうする？」手紙を運ぶ紙飛行機。">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Omoi for Teens｜日常に隠れた犯罪">
+  <meta name="twitter:description" content="「知らなかった」を、経験する前に経験できるサービス。自分から送る写真、友達に紹介するバイト。あなたの選択で結末が変わる、10代のためのショートストーリーです。">
+  <meta name="twitter:image" content="https://omoi-for.viuk-light.org/shared/og/teens.png?v=1">
+  <meta name="twitter:image:alt" content="Omoi for Teens「こんなとき、どうする？」手紙を運ぶ紙飛行機。">
+  <meta name="description" content="「知らなかった」を、経験する前に経験できるサービス。自分から送る写真、友達に紹介するバイト。あなたの選択で結末が変わる、10代のためのショートストーリーです。">
+  <link rel="canonical" href="https://omoi-for.viuk-light.org/teens/">
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/styles.css?v=series-4">
+  <link rel="stylesheet" href="../shared/series-menu.css?v=series-menu-3">
+  <link rel="stylesheet" href="../shared/wordmark.css?v=5">
+  <link rel="stylesheet" href="teens.css?v=1">
+</head>
+<body data-audience="teens">
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="../">Omoi for <span class="brand-target">Teens</span></a>
+      <div class="header-actions">
+        <a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>
+        <button class="text-button" type="button" id="help" aria-haspopup="dialog" aria-controls="support">相談先</button>
+      </div>
+    </header>
+    <main id="take-for-app" aria-busy="true">
+      <p role="status">物語を読み込んでいます。</p>
+      <noscript>物語を読むには、JavaScriptを有効にしてください。警察への相談は #9110、緊急のときは110番です。</noscript>
+    </main>
+    <aside id="startup-help" role="alert" hidden>
+      <p>物語を読み込めませんでした。通信状態を確認してください。</p>
+      <button class="primary-button" type="button">もう一度読み込む</button>
+    </aside>
+  </div>
+
+  <dialog id="support" class="series-guide" aria-labelledby="support-title" closedby="any">
+    <form class="series-guide-header" method="dialog">
+      <h2 id="support-title">相談先（日本国内）</h2>
+      <button class="text-button" type="submit" autofocus>閉じる</button>
+    </form>
+    <div class="howto-content" tabindex="0">
+      <p>自分から始めたことでも、助けを求めていい。今、自分や家族に危険が迫っているときは、安全な場所から<strong>110番</strong>へ。</p>
+      <dl>
+        <div><dt>警察相談専用電話</dt><dd><a href="tel:%239110">#9110</a></dd></div>
+        <div><dt>性犯罪・性暴力被害者のための<br>ワンストップ支援センター</dt><dd><a href="tel:%238891">#8891</a></dd></div>
+        <div><dt>24時間子供SOSダイヤル</dt><dd><a href="tel:0120078310">0120-0-78310</a></dd></div>
+      </dl>
+      <p>どう話せばいいか迷ったら、身近な大人や学校の先生に、次のひと言を見せても大丈夫。</p>
+      <blockquote>自分からやったこともある。でも、今は怖い。話を聞いて、一緒に相談してほしい。</blockquote>
+    </div>
+  </dialog>
+  <script src="../shared/startup.js"></script>
+  <script id="game-module" type="module" src="teens.mjs?v=1"></script>
+</body>
+</html>

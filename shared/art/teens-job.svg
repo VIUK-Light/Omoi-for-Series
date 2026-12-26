@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" fill="#232338" color="#232338" stroke-linecap="round" stroke-linejoin="round">
+  <style>@media (prefers-color-scheme:dark){svg{color:#fff4d2}}</style>
+  <g fill="none" stroke="currentColor" stroke-width="6">
+    <path d="m73 122-15 19-11-6m77-14 8 21h13M52 85Q24 96 25 71m124 7q21 3 23 24"/>
+    <path d="m24 45-11-3m17-8-7-11m143 10 7-11m2 23 11-2" stroke="#f5903f" stroke-width="5"/>
+  </g>
+  <g transform="rotate(-9 100 78)">
+    <path d="M68 40 57 26m74 15 12-15M100 34V17m-9 1h18" fill="none" stroke="currentColor" stroke-width="7"/>
+    <path fill="#ff6f53" d="M34 42C20 21 54-1 72 17q4 4 0 7L41 45q-5 3-7-3m132 0c14-21-20-43-38-25q-4 4 0 7l31 21q5 3 7-3"/>
+    <circle cx="100" cy="80" r="56" fill="#ec792d"/>
+    <circle cx="100" cy="76" r="55" fill="#ffb32f"/>
+    <circle cx="100" cy="76" r="43" fill="#ffdd84"/>
+    <path d="M100 41v6m-35 29h5m60 0h5m-35 29v6" stroke="#e58b2d" stroke-width="5"/>
+    <ellipse cx="88" cy="76" rx="12" ry="17" fill="#fffef6"/><ellipse cx="113" cy="76" rx="12" ry="17" fill="#fffef6"/>
+    <ellipse cx="84" cy="74" rx="6" ry="9"/><ellipse cx="109" cy="74" rx="6" ry="9"/>
+  </g>
+</svg>

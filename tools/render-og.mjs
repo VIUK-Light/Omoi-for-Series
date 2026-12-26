@@ -7,12 +7,14 @@ import { fileURLToPath } from 'node:url';
 const root = new URL('../', import.meta.url);
 const font = await readFile(new URL('us/fonts/omoi-us-ui-bold.woff2', root), 'base64');
 const themes = {
+  teens: ['Teens', '#007565', 'paper-plane'],
   couples: ['Couples', '#bf3e52', 'heart'],
   us: ['Us', '#2947ef', 'chats'],
   adults: ['Adults', '#7850a0', 'moon-stars'],
   'self-care': ['Self-Care', '#177a62', 'plant'],
 };
 const cards = [
+  ['teens', 'teens', 'こんなとき、<br>どうする？', 92, 'shared/art/teens-dm.svg'],
   ['couples', 'couples', '次に会ったら<br>何したい？', 94, 'shared/art/couples-cups.webp'],
   ['us', 'us', 'かぶったら0点。<br>どれにする？', 88, 'us/art/solo.svg'],
   ['adults', 'adults', '人前でのキス、<br>どこまでなら平気？', 72, 'shared/art/adults-deep.svg'],

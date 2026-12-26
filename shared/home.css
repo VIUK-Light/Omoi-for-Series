@@ -107,13 +107,14 @@ body:has(#welcome[open]) .hub-art { visibility: hidden; }
 .us { --accent: var(--chats); --symbol: url("icons/chats-duotone.svg"); }
 .adults { --accent: var(--moon); --symbol: url("icons/moon-stars-duotone.svg"); }
 .self-care { --accent: var(--plant); --symbol: url("icons/plant-duotone.svg"); }
+.teens { --accent: var(--plane); --symbol: url("icons/paper-plane-duotone.svg"); }
 .hub-links { display: grid; gap: clamp(8px, 1.45svh, 14px); }
 .hub-links a {
   display: grid;
   grid-template-columns: clamp(26px, 7.6vw, 32px) 1fr 20px;
   align-items: center;
   gap: clamp(12px, 4vw, 20px);
-  padding: clamp(12px, 2.35svh, 22px) clamp(18px, 5.4vw, 26px);
+  padding: clamp(12px, 1.86svh, 22px) clamp(18px, 5.4vw, 26px);
   background: var(--tile);
   border-radius: clamp(18px, 5.6vw, 24px);
   color: var(--muted);
@@ -143,9 +144,15 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   main { padding-block: 10px; gap: clamp(18px, 9svh - 32px, 32px); }
   .hub-art { width: clamp(78px, 21svh - 39px, 112px); }
   .hub-intro h2 { margin-top: 12px; font-size: clamp(25px, 4.4svh, 30px); }
-  .hub-links a { padding-block: clamp(10px, 4svh - 12px, 17px); }
+  .hub-links a { padding-block: clamp(9px, 2.3svh - 5px, 14px); }
   .hub-links strong { font-size: 18px; }
   footer { padding-bottom: 2px; }
+}
+@media (max-height: 665px) and (max-width: 959px) {
+  .hub-intro { display: flex; gap: 12px; align-items: center; justify-content: center; }
+  .hub-art { margin: 0; width: 58px; }
+  .hub-intro h2 { margin: 0; font-size: 23px; }
+  .hub-links a { padding-block: 9px; }
 }
 @media (min-width: 960px) {
   main { grid-template-columns: 1fr 1.12fr; gap: min(7vw, 90px); }
@@ -158,9 +165,10 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   .hub-intro { display: flex; gap: 16px; align-items: center; justify-content: center; }
   .hub-art { margin: 0; width: clamp(50px, 16svh, 74px); }
   .hub-intro h2 { margin: 0; font-size: 24px; }
-  .hub-links { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .hub-links { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .hub-links a:last-child { grid-column: 1 / -1; }
   .hub-links a {
-    padding: clamp(8px, 3svh, 16px) clamp(12px, 2.2vw, 21px);
+    padding: clamp(6px, 3svh - 3px, 16px) clamp(12px, 2.2vw, 21px);
     grid-template-columns: 23px 1fr 16px;
     gap: 10px;
     border-radius: 18px;
@@ -192,6 +200,7 @@ footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo
   .hub-links a:nth-child(2) { animation-delay: 125ms; }
   .hub-links a:nth-child(3) { animation-delay: 170ms; }
   .hub-links a:nth-child(4) { animation-delay: 215ms; }
+  .hub-links a:nth-child(5) { animation-delay: 260ms; }
   /* Play the entrance when the hub actually becomes available. */
   body:has(#welcome[open]) .sheet :is(.hub-art svg, .hub-intro h2, .hub-links a) { animation: none; }
   body:has(#welcome[open]) .hub-art { --speak: none; }
