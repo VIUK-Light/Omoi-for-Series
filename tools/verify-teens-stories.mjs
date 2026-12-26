@@ -1,10 +1,8 @@
 import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
 
-const DM_CONDITIONS = new Map([
-  ['age', true], ['content', true], ['forward', false],
-  ['consent', false], ['money', false], ['delivery', true],
-]);
+const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
+const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
 const DM_SENDS = [
   ['first', 'ミオ', 'アオ'],
   ['second', 'ミオ', 'アオ'],
@@ -48,31 +46,52 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     requireText(ending?.perspective, `${path}.perspective`, ['who', 'time', 'text']);
   }
 
-  function checkConditions(conditions, path) {
-    if (!Array.isArray(conditions) || conditions.length !== DM_CONDITIONS.size) {
-      issues.push(`${path} に条件が${DM_CONDITIONS.size}件必要です。`);
-      return;
-    }
-    const remaining = new Map(DM_CONDITIONS);
-    for (const [index, condition] of conditions.entries()) {
-      const field = `${path}[${index}]`;
-      requireText(condition, field, ['title', 'thought', 'label', 'example', 'explanation']);
-      if (!Array.isArray(condition?.facts) || !condition.facts.length
-          || condition.facts.some(id => !DM_CONDITIONS.has(id))) {
-        issues.push(`${field}.facts に例に当てはまる条件が必要です。`);
+  function checkBeforeReveal(record, path, keys) {
+    for (const key of keys) {
+      if (typeof record?.[key] === 'string' && DM_SPOILERS.test(record[key])) {
+        issues.push(`${path}.${key} で先に法的な結論を明かさないでください。`);
       }
-      if (!remaining.delete(condition?.id)) {
-        issues.push(`${field}.id は未定義または重複しています。`);
-      } else if (condition.required !== DM_CONDITIONS.get(condition.id)) {
-        issues.push(`${field}.required が設定と一致しません。`);
+    }
+  }
+
+  function checkDmScenes(puzzle, path) {
+    const { morning, differences, discovery } = puzzle;
+    requireText(morning, `${path}.morning`, ['time', 'text']);
+    checkBeforeReveal(morning, `${path}.morning`, ['time', 'text']);
+    if (!Array.isArray(morning?.replies) || morning.replies.length !== 2) {
+      issues.push(`${path}.morning.replies に返事が2つ必要です。`);
+    } else {
+      const labels = new Set();
+      for (const [index, reply] of morning.replies.entries()) {
+        const field = `${path}.morning.replies[${index}]`;
+        requireText(reply, field, ['label', 'response']);
+        checkBeforeReveal(reply, field, ['label', 'response']);
+        const label = String(reply?.label).trim();
+        if (labels.has(label)) issues.push(`${field}.label が重複しています。`);
+        labels.add(label);
       }
-      if (typeof condition?.initial !== 'boolean') issues.push(`${field}.initial に真偽値が必要です。`);
     }
-    if (!conditions.some(item => item?.initial === true)) {
-      issues.push(`${path} の初期状態では少なくとも1件の条件を選んでください。`);
+    requireText(puzzle, path, ['caseText', 'lastLine']);
+    checkBeforeReveal(puzzle, path, ['question', 'lead', 'caseText', 'lastLine']);
+    if (!Array.isArray(differences) || differences.length !== DM_DIFFERENCES.length) {
+      issues.push(`${path}.differences に違いが${DM_DIFFERENCES.length}件必要です。`);
+    } else {
+      const remaining = new Set(DM_DIFFERENCES);
+      for (const [index, difference] of differences.entries()) {
+        const field = `${path}.differences[${index}]`;
+        requireText(difference, field, ['label', 'quote', 'thought', 'response']);
+        checkBeforeReveal(difference, field, ['label', 'quote', 'thought']);
+        if (!remaining.delete(difference?.id)) issues.push(`${field}.id は未定義または重複しています。`);
+      }
     }
-    if (conditions.every(item => item?.initial === item?.required)) {
-      issues.push(`${path} の初期状態が正解と同じです。`);
+    requireText(puzzle, path, ['call']);
+    if (!/犯罪/.test(puzzle.call) || /児童ポルノ|提供/.test(puzzle.call)) {
+      issues.push(`${path}.call では犯罪の可能性を伝え、法令名は次の場面で明かしてください。`);
+    }
+    for (const term of ['犯罪', '児童ポルノ', '提供']) {
+      if (typeof discovery === 'string' && !discovery.includes(term)) {
+        issues.push(`${path}.discovery で「${term}」に触れてください。`);
+      }
     }
   }
 
@@ -100,10 +119,9 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     requireText(puzzle, path, ['question', 'lead', 'discovery']);
     const { clues, pair } = puzzle;
     if (id === 'dm') {
-      requireText(puzzle.morning, `${path}.morning`, ['time', 'text']);
-      checkConditions(puzzle.conditions, `${path}.conditions`);
+      checkDmScenes(puzzle, path);
       checkSends(puzzle.sends, `${path}.sends`);
-      for (const key of ['clues', 'memories', 'pair', 'hint']) {
+      for (const key of ['conditions', 'clues', 'memories', 'pair', 'hint']) {
         if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
       }
     } else {
@@ -147,9 +165,14 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     if (story?.id !== id) issues.push(`第${index + 1}話のIDは ${id} です。`);
     requireText(story, id, ['title', 'teaser', 'topic', 'time', 'text', 'answer', 'crime', 'reason', 'law', 'lawUrl', 'repair', 'reply']);
     requireText(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
+    if (id === 'dm') {
+      checkBeforeReveal(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
+      checkBeforeReveal(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
+    }
     const notice = story?.opening?.notification;
     if (notice) {
       requireText(notice, `${id}.opening.notification`, ['sender']);
+      if (id === 'dm') checkBeforeReveal(notice, `${id}.opening.notification`, ['sender']);
       if (!Number.isInteger(notice.paragraph) || !String(story.opening.text).split('\n')[notice.paragraph]) {
         issues.push(`${id}.opening.notification.paragraph に通知の段落番号が必要です。`);
       }
@@ -160,6 +183,7 @@ export function validateTeensStories(stories, manifest, cases = investigations) 
     for (const [first, branch] of choicesFor(story, id)) {
       const path = `${id}.choices[${first}]`;
       requireText(branch, path, ['label', 'time', 'text']);
+      if (id === 'dm') checkBeforeReveal(branch, path, ['label', 'time', 'text']);
       for (const [second, ending] of choicesFor(branch, path)) {
         checkEnding(ending, `${path}.choices[${second}]`);
       }

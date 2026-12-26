@@ -1,52 +1,35 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { investigations } from '../teens/investigations.mjs';
-import { counterexample, includesExample, checkPeople, pastSends } from '../teens/discovery.mjs';
+import { findPair, missingPair, pastSends } from '../teens/discovery.mjs';
 
-const { conditions, sends, ending } = investigations.dm;
-const expectedRule = new Set(['age', 'content', 'delivery']);
+const { sends, ending } = investigations.dm;
 
-function* subsets(ids) {
-  for (let mask = 0; mask < 2 ** ids.length; mask++) {
-    yield new Set(ids.filter((_, i) => mask & (1 << i)));
-  }
-}
-
-test('Every incorrect draft produces a genuine counterexample and can be repaired one condition at a time', () => {
-  const ids = conditions.map(item => item.id);
-  for (const item of conditions) {
-    assert.ok(item.facts.every(fact => ids.includes(fact)));
-    assert.equal(includesExample(expectedRule, item), !item.required);
-  }
-  for (const draft of subsets(ids)) {
-    const tried = new Set();
-    for (let example; (example = counterexample(conditions, draft));) {
-      assert.notEqual(includesExample(draft, example), includesExample(expectedRule, example));
-      assert.ok(!tried.has(example.id));
-      tried.add(example.id);
-      if (draft.has(example.id)) draft.delete(example.id);
-      else draft.add(example.id);
+test('Only the two directions of the private exchange can fill in the sentence', () => {
+  const names = ['ミオ', '陸', 'アオ'];
+  for (const sender of names) for (const recipient of names) {
+    const { hint, match } = findPair(sends, [], sender, recipient);
+    if (sender === recipient || [sender, recipient].includes('陸')) {
+      assert.ok(hint && !match);
+    } else {
+      assert.equal(match.sender, sender);
+      assert.equal(match.recipient, recipient);
+      assert.equal(hint, undefined);
     }
-    assert.deepEqual(draft, expectedRule);
   }
 });
 
-test('Ao’s forwarding rule counts the class photo but misses the first private send', () => {
-  const proposed = new Set(conditions.filter(item => item.initial).map(item => item.id));
-  assert.deepEqual(proposed, new Set(['forward', 'delivery']));
-  assert.equal(counterexample(conditions, proposed).id, 'content');
-  assert.equal(includesExample(proposed, conditions.find(item => item.id === 'forward')), false);
-  proposed.add('age');
-  proposed.add('content');
-  assert.equal(counterexample(conditions, proposed).id, 'forward');
-});
-
-test('The two original senders matter even though neither forwarded and C saw the notification', () => {
-  for (const chosen of subsets(['a', 'b', 'c'])) {
-    const feedback = checkPeople(sends, chosen);
-    if (!feedback) assert.deepEqual(chosen, new Set(['a', 'b']));
-    else assert.ok(chosen.has('c') || !chosen.has('b') || !chosen.has('a'));
+test('Both directions are needed in either order, regardless of the number of sends', () => {
+  assert.match(missingPair(sends, []), /裏アカ/);
+  for (const [first, second] of [[sends[0], sends[2]], [sends[2], sends[0]]]) {
+    const { match } = findPair(sends, [], first.sender, first.recipient);
+    const pairs = [match];
+    assert.ok(missingPair(sends, pairs));
+    assert.match(findPair(sends, pairs, first.sender, first.recipient).hint, /もう書いた/);
+    pairs.push(findPair(sends, pairs, second.sender, second.recipient).match);
+    assert.equal(missingPair(sends, pairs), '');
   }
+  assert.ok(missingPair(sends, [sends[0], sends[1]]));
 });
 
 test('The four alternate outcomes retain only earlier sends', () => {

@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories } from './stories.mjs?v=5';
-import { investigations } from './investigations.mjs?v=7';
-import { counterexample, compareExample, people, checkPeople, pastSends } from './discovery.mjs?v=1';
+import { stories } from './stories.mjs?v=6';
+import { investigations } from './investigations.mjs?v=8';
+import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -140,130 +140,133 @@ function play(story) {
     bindChoices(branch);
   }
 
+  let reply;
+  let current;
+  let doubt;
+  const compared = new Set();
+  const pairs = [];
+
   function nextMorning(branch) {
-    const morning = puzzle.morning;
-    page('アオからのDM', morning.time, `
-      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: 'アオ' })}</div>
-      ${next('investigate', 'アオの言うとおりか試す')}`, () => decide(branch));
-    action('investigate').onclick = () => messages(branch);
-  }
-
-  const rule = new Set(puzzle.conditions?.filter(item => item.initial).map(item => item.id));
-  const chosen = new Set();
-  const tried = new Set();
-  let lastExample;
-  let returnTo = messages;
-
-  function toggleGroup(attribute, selection, changed) {
-    for (const button of main.querySelectorAll(`[data-${attribute}]`)) {
-      const id = button.dataset[attribute];
-      button.setAttribute('aria-pressed', selection.has(id));
+    const { morning } = puzzle;
+    page('陸からのメッセージ', morning.time, `
+      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: '陸' })}</div>
+      <div class="options">${morning.replies.map((option, i) =>
+        `<button data-reply="${i}">${option.label}</button>`).join('')}</div>`, () => decide(branch));
+    for (const button of main.querySelectorAll('[data-reply]')) {
       button.onclick = () => {
-        if (selection.has(id)) selection.delete(id);
-        else selection.add(id);
-        button.setAttribute('aria-pressed', selection.has(id));
-        changed();
+        reply = morning.replies[button.dataset.reply];
+        readPost(branch);
       };
     }
   }
 
-  function messages(branch) {
-    page(puzzle.question, '日曜　午前8時00分　／　アオへの下書き', `
-      <p class="draft">「もらった写真を誰かに回すことだよな？」</p>
-      <p class="lead">${puzzle.lead}</p>
-      <p class="instruction" id="rule-help">児童ポルノの「提供」に必要だと思う条件を選ぼう。選んだ条件がすべてそろう例だけを含めます。</p>
-      <div class="rule-buttons" role="group" aria-label="必要な条件" aria-describedby="rule-help">
-        ${puzzle.conditions.map(item => `<button data-condition="${item.id}">${item.label}</button>`).join('')}
+  function readPost(branch) {
+    page('陸とのトーク', '日曜　午前7時59分', `
+      <div class="prose">
+        <p class="outgoing">${reply.label}</p>
+        ${paragraphs(reply.response)}
+        <p class="voice">「もし出回ったらどうしたらいいか調べてたら、これ見つけた。読んでみて」</p>
       </div>
-      ${next('connect', 'この考え方を試す')}
-      <div class="examples" role="group" aria-label="試した例を見返す"></div>
-      <div class="hint" role="status"></div>
-      <button data-action="assist" class="text-button rewind" hidden>解説を読んで先に進む</button>`,
-    () => nextMorning(branch), 'phone dm');
-    const hint = main.querySelector('.hint');
-    const examples = main.querySelector('.examples');
-    const assist = action('assist');
-    const connect = action('connect');
-
-    function showExample() {
-      if (!lastExample) return;
-      // Editing the rule can invalidate an earlier example. Keep those cases in view.
-      for (const example of tried) {
-        let button = examples.querySelector(`[data-example="${example.id}"]`);
-        if (!button) {
-          button = document.createElement('button');
-          button.dataset.example = example.id;
-          button.onclick = () => {
-            lastExample = example;
-            showExample();
-          };
-          examples.append(button);
-        }
-        const { fits } = compareExample(puzzle.conditions, rule, example);
-        button.setAttribute('aria-pressed', example === lastExample);
-        button.setAttribute('aria-label', `${example.title}、${fits ? '一致' : '不一致'}`);
-        button.textContent = `${fits ? '✓' : '？'} ${example.title}`;
-      }
-      const { included, applies, fits } = compareExample(puzzle.conditions, rule, lastExample);
-      hint.innerHTML = `
-        <div class="example">
-          <strong>${fits ? 'この例では、今の条件と法律が一致した。' : lastExample.thought}</strong>
-          <p>${lastExample.example}</p>
-          <dl class="comparison">
-            <div><dt>今の条件だと</dt><dd>${included ? '含める' : '含めない'}</dd></div>
-            <div><dt>法律上の「提供」</dt><dd>${applies ? '当たり得る' : '当たらない'}</dd></div>
-          </dl>
-          <p>${lastExample.explanation}</p>
-          <small>ここでは児童ポルノの提供だけを考えます。</small>
-        </div>`;
-      connect.textContent = fits ? 'ほかの例でも確かめる' : '条件をもう一度試す';
-      assist.hidden = false;
-    }
-
-    toggleGroup('condition', rule, showExample);
-    showExample();
-    connect.onclick = () => {
-      const example = counterexample(puzzle.conditions, rule);
-      if (!example) {
-        anonymousCase(branch);
-        return;
-      }
-      lastExample = example;
-      tried.add(example);
-      showExample();
-      hint.scrollIntoView({ block: 'nearest' });
-    };
-    assist.onclick = () => {
-      returnTo = messages;
-      recap(branch);
-    };
+      <blockquote class="post"><small>陸から届いた投稿</small>${puzzle.caseText}</blockquote>
+      <p>警察？　この子、何されたんだろう。</p>
+      ${next('investigate', '投稿の続きを開く')}`, () => nextMorning(branch), 'dm');
+    action('investigate').onclick = () => messages(branch);
   }
 
-  function anonymousCase(branch) {
-    page('名前を隠したら、どう見える？', '日曜　午前8時03分　／　真帆のメモ', `
-      <p class="lead">「私」って書くと、どうしても「だって」が続く。試しに、三人の名前を消した。</p>
-      <p class="case-note">AとBは二人とも16歳。お互いに望んで、お金のやり取りはない。ここでは二人の画像が法律上の児童ポルノに当たると仮定する。</p>
-      <h2 id="people-title">誰が「提供」した可能性がある？</h2>
-      <p class="instruction">当てはまる人を選ぼう。ゼロ人でも確かめられます。</p>
-      <div class="rule-buttons people" role="group" aria-labelledby="people-title">
-        ${people.map(person => `
-          <button data-person="${person.id}">
-            <strong>${person.id.toUpperCase()}</strong><span>${person.text}</span>
-          </button>`).join('')}
+  function messages(branch) {
+    page(puzzle.question, '日曜　午前8時00分　／　陸への下書き', `
+      <p class="lead">${puzzle.lead}</p>
+      <p class="instruction" id="compare-help">陸に言いたいことを選んで、投稿と比べよう。</p>
+      <div class="drafts" role="group" aria-labelledby="compare-help">
+        ${puzzle.differences.map(item => `
+          <button data-difference="${item.id}">${item.label}<small></small></button>`).join('')}
       </div>
-      <div class="hint" role="status"></div>
-      ${next('reveal', '名前を戻して確かめる')}
-      <button data-action="assist" class="text-button rewind" hidden>解説を読んで先に進む</button>`,
+      <div class="excerpt" role="status"></div>
+      ${next('connect', '投稿の最後の一行を読む')}`, () => readPost(branch), 'phone dm');
+    const excerpt = main.querySelector('.excerpt');
+    const connect = action('connect');
+    const buttons = main.querySelectorAll('[data-difference]');
+
+    function update() {
+      for (const button of buttons) {
+        const id = button.dataset.difference;
+        button.setAttribute('aria-pressed', current?.id === id);
+        button.querySelector('small').textContent = compared.has(id) ? '同じだった' : '比べる';
+      }
+      if (current) {
+        excerpt.innerHTML = `
+          <blockquote class="post"><small>投稿の続き</small>${current.quote}</blockquote>
+          <p>${current.thought}</p>`;
+      }
+      connect.disabled = compared.size < 2;
+      connect.textContent = connect.disabled
+        ? (compared.size ? 'あと一つ、比べてみよう' : '二つ比べると、先に進めます')
+        : '投稿の最後の一行を読む';
+    }
+    for (const [i, button] of buttons.entries()) {
+      button.onclick = () => {
+        current = puzzle.differences[i];
+        compared.add(current.id);
+        update();
+        excerpt.scrollIntoView({ block: 'nearest' });
+      };
+    }
+    update();
+    connect.onclick = () => sentences(branch);
+  }
+
+  function sentences(branch) {
+    page('一つだけ、違うところがあった。', '日曜　午前8時03分　／　真帆のメモ', `
+      <blockquote class="post"><small>投稿の最後の一行</small>${puzzle.lastLine}</blockquote>
+      <p class="lead">やっと、陸に言い返せる。最後の一文を、私たちの名前で書き直してみた。</p>
+      <h2>裏アカでのやりとり</h2>
+      <p class="instruction" id="pair-help">送った人、受け取った人の順に名前を押して、当てはまる文をすべて作ろう。ミオは真帆の裏アカの名前です。</p>
+      <div class="memo" aria-live="polite"></div>
+      <div class="names" role="group" aria-labelledby="pair-help">
+        ${['ミオ', '陸', 'アオ'].map(name => `<button data-person="${name}">${name}</button>`).join('')}
+      </div>
+      <p class="hint" role="status"></p>
+      ${next('reveal', 'これで全部。陸に返事をする')}
+      <button data-action="assist" class="text-button rewind" hidden>一緒に確かめて、先に進む</button>`,
     () => messages(branch), 'phone dm');
+
+    const memo = main.querySelector('.memo');
     const hint = main.querySelector('.hint');
+    const buttons = main.querySelectorAll('[data-person]');
     const assist = action('assist');
-    toggleGroup('person', chosen, () => { hint.textContent = ''; });
-    function reveal() {
-      returnTo = anonymousCase;
-      recap(branch);
+    let from;
+    function update() {
+      const done = !missingPair(puzzle.sends, pairs);
+      memo.innerHTML = pairs.map(({ sender, recipient }) =>
+        `<p data-pair="${sender}-${recipient}"><strong>${sender}</strong>が<strong>${recipient}</strong>に自分の写真を送った。</p>`).join('') +
+        (pairs.length && !from ? '' : `<p><span>${from ?? '誰'}</span>が<span>誰</span>に自分の写真を送った。</p>`);
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', button.dataset.person === from);
+        button.disabled = done;
+      }
+      if (done) assist.hidden = true;
+      action('reveal').textContent = done ? '陸に「私たちはお互いに送った」と返す' : 'これで全部。陸に返事をする';
+    }
+    update();
+    for (const button of buttons) {
+      button.onclick = () => {
+        hint.textContent = '';
+        const name = button.dataset.person;
+        if (!from) {
+          from = name;
+        } else {
+          const result = findPair(puzzle.sends, pairs, from, name);
+          if (result.match) pairs.push(result.match);
+          else hint.textContent = result.hint;
+          from = undefined;
+        }
+        update();
+        if (button.disabled) action('reveal').focus();
+        if (hint.textContent) hint.scrollIntoView({ block: 'nearest' });
+      };
     }
     action('reveal').onclick = () => {
-      const feedback = checkPeople(puzzle.sends, chosen);
+      const feedback = missingPair(puzzle.sends, pairs);
       if (feedback) {
         hint.textContent = feedback;
         assist.hidden = false;
@@ -271,9 +274,29 @@ function play(story) {
         return;
       }
       unlocked = true;
-      reveal();
+      call(branch);
     };
-    assist.onclick = reveal;
+    assist.onclick = () => call(branch);
+  }
+
+  function call(branch) {
+    const drafts = puzzle.differences.filter(item => compared.has(item.id));
+    page('陸からの電話', '日曜　午前8時05分', `
+      <div class="prose">
+        <p class="outgoing">「でも、その子と違って、私たちはお互いに送りたくて送ったんだよ」</p>
+        <p>そう返したら、すぐに電話が鳴った。</p>
+        ${paragraphs(puzzle.call)}
+      </div>
+      <h2>それでも、陸に言いたかった。</h2>
+      <div class="options">${drafts.map(item =>
+        `<button data-doubt="${item.id}">「でも、${item.label}」</button>`).join('')}</div>`,
+    () => sentences(branch), 'dm');
+    for (const [i, button] of main.querySelectorAll('[data-doubt]').entries()) {
+      button.onclick = () => {
+        doubt = drafts[i];
+        recap(branch);
+      };
+    }
   }
 
   function senderCounts(before) {
@@ -295,15 +318,14 @@ function play(story) {
   }
 
   function recap(branch) {
-    page('ゼロなのは、転送だけだった。', '日曜　午前8時05分', `
-      ${returnTo === anonymousCase ? `
-        <div class="identities">
-          ${people.map(person => `<span>${person.id.toUpperCase()}　<strong>${person.name}</strong></span>`).join('')}
-        </div>` : ''}
-      <div class="unsent"><small>アオへ　未送信</small><del>じゃあ、私たちはゼロじゃん</del></div>
+    page('私が送った、一枚目。', '日曜　午前8時10分', `
+      <div class="prose">
+        <p class="outgoing">「でも、${doubt.label}」</p>
+        ${paragraphs(doubt.response)}
+        ${paragraphs(puzzle.discovery)}
+      </div>
       ${messageTotals()}
-      <div class="prose">${paragraphs(puzzle.discovery)}</div>
-      ${choiceButtons(branch)}`, () => returnTo(branch), 'recap');
+      ${choiceButtons(branch)}`, () => call(branch), 'dm recap');
     bindChoices(branch);
   }
 
@@ -417,11 +439,11 @@ function play(story) {
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
         ${next('retry', '最初の選択に戻る')}
       </div>
-      ${!unlocked ? '<button class="text-button rewind" data-action="search">あの場面に戻ってスマホを調べる</button>' : ''}`,
+      ${!unlocked ? `<button class="text-button rewind" data-action="search">${puzzle.morning ? '真帆のメモに戻る' : 'あの場面に戻ってスマホを調べる'}</button>` : ''}`,
       () => moment ? shiftTime(branch, ending, moment) : perspective(branch, ending), 'answer');
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;
-    if (!unlocked) action('search').onclick = () => puzzle.morning ? messages(branch) : investigate(branch);
+    if (!unlocked) action('search').onclick = () => puzzle.morning ? sentences(branch) : investigate(branch);
   }
 
   opening();
