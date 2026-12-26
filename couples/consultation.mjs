@@ -44,7 +44,8 @@ function primary(action, label, extra = '') {
 }
 
 function link(action, label) {
-  return `<button type="button" class="text-button" data-action="online-${action}">${label}</button>`;
+  const popup = action === 'skip-consultation' ? ' aria-haspopup="dialog"' : '';
+  return `<button type="button" class="text-button" data-action="online-${action}"${popup}>${label}</button>`;
 }
 
 function letter(text, v, reviewing, skip) {

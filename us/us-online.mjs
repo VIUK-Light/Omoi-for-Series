@@ -1,4 +1,5 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
+import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
@@ -128,7 +129,7 @@ export function createUsOnlineController({
   function optionText(card, choice) { return card?.options.find(option => option.id === choice)?.text || ''; }
   function tag(label, kind) { return `<span class="online-tag ${kind}">${label}</span>`; }
   function passButton(v, label = 'この問いをパス') {
-    return v.main.id === v.you.id ? `<button class="us-text-button" data-action="pass" type="button">${label}</button>` : '';
+    return v.main.id === v.you.id ? `<button class="us-text-button" data-action="pass" aria-haspopup="dialog" type="button">${label}</button>` : '';
   }
 
   function ensureConfig() {
@@ -326,7 +327,7 @@ export function createUsOnlineController({
       <div class="online-reason"><label class="online-reason-label" for="online-reason">そう予想した理由</label><textarea id="online-reason" maxlength="100" placeholder="主役のどんなところからそう思った？">${escape(guessDraft.reason)}</textarea></div>${recorderMarkup(v)}`;
     shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
       <div class="us-actions">${primary('予想を送る', 'send-guess', guessDraft.choice && !recorder && !guessDraft.uploading ? '' : 'disabled')}<p class="us-helper">一度送ると変更できません。</p>
-        <button class="us-text-button" data-action="guess-pass" type="button" ${recorder || guessDraft.uploading ? 'disabled' : ''}>自分の予想をパス（0点）</button></div>`, true);
+        <button class="us-text-button" data-action="guess-pass" aria-haspopup="dialog" type="button" ${recorder || guessDraft.uploading ? 'disabled' : ''}>自分の予想をパス（0点）</button></div>`, true);
   }
 
   function recorderMarkup(v) {
@@ -407,6 +408,7 @@ export function createUsOnlineController({
     const newMatch = view && next.gameNumber !== view.gameNumber && !recovered;
     const newStep = next.step !== view?.step;
     const sameScreen = !newMatch && !newStep && next.screen === lastScreen && next.turnIndex === lastTurnIndex;
+    if (!sameScreen || recovered || next.ownGuess) closeActionConfirm();
     if (!sameScreen) conditionOpen = false;
     const preserve = sameScreen && (next.mode === 'sync' || next.screen === 'lobby');
     // Replacing the textarea while another player submits interrupts Japanese
@@ -562,6 +564,7 @@ export function createUsOnlineController({
   }
 
   function leave(message = '') {
+    closeActionConfirm();
     closeGuide();
     socket?.close();
     socket = null;
@@ -806,10 +809,26 @@ export function createUsOnlineController({
         break;
       }
       case 'advance': send({ type: 'advance' }); break;
-      case 'pass': send({ type: 'pass' }); break;
+      case 'pass': {
+        const redraw = view.screen === 'pick';
+        confirmAction({
+          title: redraw ? '候補を引き直しますか？' : 'この問いをパスしますか？',
+          description: redraw ? '同じ主役でもう一度、候補を5枚引きます。' : 'この問いの答えと全員の予想が消えます。同じ主役で新しい候補を引きます。',
+          confirmLabel: redraw ? '引き直す' : 'パスする',
+          onConfirm: () => send({ type: 'pass' }),
+        });
+        break;
+      }
       case 'continue': send({ type: 'continue' }); break;
       case 'again': send({ type: 'again' }); break;
-      case 'guess-pass': send({ type: 'guess-pass' }); break;
+      case 'guess-pass':
+        confirmAction({
+          title: '自分の予想をパスしますか？',
+          description: 'この問いの得点は0点になり、あとから予想を送ることはできません。',
+          confirmLabel: 'パスする',
+          onConfirm: () => send({ type: 'guess-pass' }),
+        });
+        break;
       case 'send-guess':
         if (!guessDraft.choice) break;
         send({ type: 'guess', choice: guessDraft.choice, reason: guessDraft.reason, voiceKey: guessDraft.voice });

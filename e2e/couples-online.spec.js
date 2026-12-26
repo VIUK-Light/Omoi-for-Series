@@ -201,6 +201,7 @@ test('the offline Couples flow keeps working after choosing この端末', async
   await page.locator('[data-action="reveal"]').click();
   await expect(page.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
   await page.getByRole('button', { name: '今日はここまで' }).click();
+  await page.getByRole('dialog', { name: 'ここで終わりますか？' }).getByRole('button', { name: '終了する' }).click();
   await expect(page.getByText('おつかれさま')).toBeVisible();
 });
 
@@ -283,8 +284,13 @@ test('a guest can skip the sensitive consultation while the other seat is writin
   await expect(host.locator('.couples-writing-status')).toContainText('送信済み');
   await expect(host.getByRole('button', skip)).toBeVisible();
   await partner.reload();
+  await host.getByRole('button', skip).click();
+  const warning = { name: 'この相談を飛ばしますか？' };
+  await expect(host.getByRole('dialog', warning)).toBeVisible();
   await partner.getByRole('button', skip).click();
+  await partner.getByRole('dialog', warning).getByRole('button', { name: '飛ばす' }).click();
   for (const page of [host, partner]) {
+    await expect(page.getByRole('dialog', warning)).toHaveCount(0);
     await expect(page.locator('#main-question')).not.toContainText('せめて手袋をしたい');
     await expect(page.getByRole('button', skip)).toBeVisible();
     await page.getByRole('button', { name: '意見を書く' }).click();
@@ -1060,6 +1066,14 @@ test('opinion editing closes at partner submission, whitespace is ignored and sk
   await host.locator('[data-action="online-submit-prediction"]').click();
   await expect(host.locator('.couples-prediction-status')).toContainText('送信済み');
   await expect(host.locator('.couples-prediction-status')).not.toContainText('変更あり');
-  await partner.getByRole('button', { name: 'この問いを飛ばす' }).click();
+  const skip = partner.getByRole('button', { name: 'この問いを飛ばす' });
+  const warning = partner.getByRole('dialog', { name: 'この質問を飛ばしますか？' });
+  await partner.locator('#couples-prediction').fill('レモン');
+  await skip.click();
+  await warning.getByRole('button', { name: '戻る' }).click();
+  await expect(partner.locator('#couples-prediction')).toHaveValue('レモン');
+  await expect(host.locator('.couples-prediction-status')).toContainText('送信済み');
+  await skip.click();
+  await warning.getByRole('button', { name: '飛ばす' }).click();
   for (const page of [host, partner]) await expect(page.locator('#couples-thought')).toHaveValue('');
 });

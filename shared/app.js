@@ -1,3 +1,4 @@
+import { confirmAction } from "./action-confirm.mjs?v=1";
 import { showChoiceGuide } from './choice-guide.mjs';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
 import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-2";
@@ -11,10 +12,10 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-5";
+import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-6";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-1";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-4";
-import { createAdultsOnline } from "./adults-online.mjs?v=series-4";
+import { createAdultsOnline } from "./adults-online.mjs?v=series-6";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-4";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -256,7 +257,7 @@ function drawNextQuestion() {
 
 function header({ canFinish = false } = {}) {
   const finishButton = canFinish
-    ? '<button class="text-button" data-action="finish" type="button">今日はここまで</button>'
+    ? '<button class="text-button" data-action="finish" aria-haspopup="dialog" type="button">今日はここまで</button>'
     : "";
   const live = supportsLive && playMode === "live";
   return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>${finishButton}</span></header>`;
@@ -500,7 +501,7 @@ function questionActionsMarkup() {
     if (!revealed && action !== "reveal") return primary;
     const altAction = revealed ? "revisit" : "next";
     const altLabel = revealed ? "元の質問に戻る" : "この問いを飛ばす";
-    return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}" aria-controls="question-card" type="button">${altLabel}</button></div>`;
+    return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}"${revealed ? "" : ' data-skip aria-haspopup="dialog"'} aria-controls="question-card" type="button">${altLabel}</button></div>`;
   }
 
   const previous = revealed && discussionIndex > 0
@@ -508,7 +509,7 @@ function questionActionsMarkup() {
   const revisit = revealed
     ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">相談を読み返す</button>' : "";
   const skip = action !== "next"
-    ? '<button class="text-button" data-action="next" aria-controls="question-card" type="button">次の相談へ</button>' : "";
+    ? '<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">次の相談へ</button>' : "";
   return `<div class="discussion-actions" role="group" aria-label="問いの移動">${previous}${primary}</div>
     <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
@@ -591,6 +592,22 @@ function setQuestionSide(showFollowUp) {
   }
   updateQuestionCardSide(card, showFollowUp);
   if (reducedMotion) complete();
+}
+
+function nextCard() {
+  if (drawNextQuestion()) {
+    render();
+    focusQuestion();
+  }
+}
+
+function finishSession() {
+  finishCardFlip?.(false);
+  sessionActive = false;
+  sessionFinished = true;
+  revealed = false;
+  render();
+  app.querySelector('[data-action="again"]')?.focus();
 }
 
 function renderFinish() {
@@ -952,19 +969,19 @@ app.addEventListener("click", (event) => {
       changeDiscussion(-1);
       break;
     case "next":
-      if (drawNextQuestion()) {
-        render();
-        focusQuestion();
-      }
-      break;
+      if (!button.hasAttribute("data-skip")) return nextCard();
+      return confirmAction({
+        title: isEpisodeSession() ? "この相談を飛ばしますか？" : "この質問を飛ばしますか？",
+        confirmLabel: "飛ばす",
+        onConfirm: nextCard,
+      });
     case "finish":
-      finishCardFlip?.(false);
-      sessionActive = false;
-      sessionFinished = true;
-      revealed = false;
-      render();
-      app.querySelector('[data-action="again"]')?.focus();
-      break;
+      return confirmAction({
+        title: "ここで終わりますか？",
+        confirmLabel: "終了する",
+        cancelLabel: "まだ続ける",
+        onConfirm: finishSession,
+      });
     case "retry":
       loadQuestions();
       break;
