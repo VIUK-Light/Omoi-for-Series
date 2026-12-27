@@ -55,6 +55,7 @@ export function questionCardFrameMarkup({ id, target, frontContent, backContent,
 export function questionCardMarkup({ id, target, text, followUp, followUpLabel, textFormat, solo = false, revealed = false }) {
   const followUpText = typeof followUp === 'string' ? followUp : '';
   return questionCardFrameMarkup({ id, target, revealed,
+    className: isEpisode(id, target) ? "episode-card" : "",
     frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${mainQuestionMarkup({ id, target, text, textFormat })}</h1>`,
     backContent: `<p id="follow-up-progress" class="question-category">${questionMarkup(followUpLabel || (solo ? "もう少し考えてみる" : "もう少し話してみる"))}</p><h2 id="follow-up-question" class="follow-up-text" aria-describedby="follow-up-progress" tabindex="-1">${followUpMarkup(id, target, followUpText)}</h2>`,
   });
