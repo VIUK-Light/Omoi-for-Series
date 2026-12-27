@@ -35,6 +35,7 @@ async function expectScreen(page, ...lines) {
 async function expectScene(page, story, scene) {
   const main = page.locator('main');
   await expectScreen(page, scene.time);
+  if (story.id !== 'dm') await expect(main.locator('section > svg.scene-art')).toBeVisible();
   await expect(main.locator('p')).toContainText(scene.text.split('\n'), { useInnerText: true });
   if (scene.who) await expect(main).toContainText(scene.who, { useInnerText: true });
   await expect(main).not.toContainText(story.reflection?.question ?? story.answer);
@@ -60,11 +61,13 @@ async function readEnding(page, story, ending) {
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
+  await expect(later.locator('svg.scene-art')).toBeVisible();
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
+  await expect(main.locator('section > svg.scene-art')).toBeVisible();
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
     await expectScreen(page, ending.advice, question, context, example, nextStep);
@@ -124,6 +127,7 @@ async function solveGame(page, id, game) {
   const check = action(page, 'check');
   const unlock = action(page, 'unlock');
   await expectScreen(page, game.title, game.submit);
+  await expect(page.locator('main section > svg.scene-art')).toBeVisible();
   const board = page.locator('main .board');
   await expect(board).toBeVisible();
   const initial = await board.innerHTML();
@@ -248,6 +252,7 @@ for (const first of ['job', 'fan']) {
     await expect(advance).toHaveText('ふたりが見ていた景色を読む');
     await advance.press('Enter');
 
+    await expect(page.locator('main section > svg.scene-art')).toBeVisible();
     const firstView = page.locator(`[data-view="${first === 'job' ? 'fan' : 'performer'}"]`);
     const secondView = page.locator(`[data-view="${first === 'job' ? 'performer' : 'fan'}"]`);
     await expect(firstView).toContainText(investigations[first].ending.otherView);

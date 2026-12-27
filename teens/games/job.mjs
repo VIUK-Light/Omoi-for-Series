@@ -52,11 +52,11 @@ function rehearsal({ first, second, side, seen }) {
 
 export const game = {
   lead: '二人が言ったことと、私が想像したことを分けてみよう。',
-  action: '三枚のチケットを裏返す',
+  action: 'チケットを裏返して確かめる',
   title: '二人は何て言ってた？',
   submit: '二人の言葉と比べる',
   resultTitle: 'ソラは何人呼べたんだろう。',
-  result: 'ユウは「行こうか」と聞いてくれた。旅行のお金をどう使うかまでは聞いてない。\nソラのメッセージも読み直した。「どう？　十人いけそう？」\n私、ソラはとっくに十人集めたもんだと思ってた。もしかして、ソラも誰かに聞いてほしかったのかな。',
+  result: 'ユウは「行こうか」と聞いてくれた。まだ「予約したよ」とは言ってない。\nソラのメッセージも読み直した。「どう？　十人いけそう？」\n私、ソラはとっくに十人集めたもんだと思ってた。もしかして、ソラも誰かに聞いてほしかったのかな。',
   create: () => ({ first: '', second: '', seen: {}, side: '' }),
   render(state) {
     const active = state.first && !state.second;

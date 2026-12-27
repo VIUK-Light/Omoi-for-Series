@@ -1,0 +1,125 @@
+// A shared drawing travels from a poster to a phone, then to the school broadcast.
+const at = (drawing, x, y, scale = 1, angle = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${drawing}</g>`;
+const desk = (dark = '#658984', light = '#c8d8ae') => `
+  <path fill="${dark}" d="M0 0h640v200H0Z"/>
+  <path fill="${light}" d="M27 0h214L113 200H0V42Zm242 0h330L471 200H141Z"/>
+  <path opacity=".18" stroke="#294457" stroke-width="2" d="M0 64h640M0 155h640"/>
+  <path opacity=".15" stroke="#fff8be" stroke-width="3" d="M0 67h640M0 158h640"/>`;
+const cat = `
+  <g stroke="#343955" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+    <path fill="none" d="M28 44q44 12 30-15"/>
+    <path fill="#fff2cf" d="M-22 4q-28 2-24-22-6-12-14-1-7 29 28 42l-3 20q5 11 22 6h42q9 1 8-10l-17-43Z"/>
+    <path fill="#fff2cf" d="M-34-22q-6-21-2-38l22 16q12-3 24 0l23-16 1 30q13 37-34 37-43-1-34-29Z"/>
+    <path fill="#ef9857" stroke="none" d="M-34-56q-3 15 1 29 15 4 24-16h-6Z"/>
+    <path fill="#42506a" stroke="none" d="m31-55-20 14q6 13 21 13ZM19 6q-4 19 11 21l-7-22Z"/>
+    <path fill="none" d="M-17-21v4m32-4v4M-5-11q5 7 10 0m-18 38v21m23-21v21m-43-64-12-2m80 2 12-2m-12 9 9 2m-77-2-9 2"/>
+    <path stroke="#dd7350" d="M-62-37l-9-9m19 4-3-10M-69-25l-12-2M-26 6q16 8 45 0"/>
+  </g>
+  <circle cx="-4" cy="14" r="5" fill="#ffbe3a"/>`;
+const poster = `
+  <path fill="#293c57" opacity=".26" d="M-121-73h260V94h-260Z"/>
+  <path fill="#fdf2cd" d="M-130-84h260V84h-260Z"/>
+  <path fill="#8ed2ce" d="M-119-74h238V59h-238Z"/>
+  <circle fill="#ffdc83" cx="63" cy="-35" r="26"/>
+  <path fill="#fff5cf" d="M-119-40h16q12-20 30-6 14-7 27 6h26v6h-99Zm159 17q13-15 25-6 14-3 20 4h34v6H40Z"/>
+  <path fill="#4e6e86" d="M-119 4h31v-21h16v19h45v7h84v-22h26V8h36v51h-238Z"/>
+  <path fill="#35425e" d="M-119 30-58 14l128 8 49 12v25h-238Z"/>
+  <path fill="#ed8559" d="M-119 29-61 10l125 6 55 16-52-5-119-6Z"/>
+  <path stroke="#ffdd98" stroke-width="10" stroke-dasharray="10 5" d="M-109 44H92"/>
+  ${at(cat,0,-17,.73)}
+  <path stroke="#799a91" stroke-width="5" d="M-116 70h40m12 0h38m43 0h44m9 0h38"/>`;
+const pencil = color => `
+  <path fill="#475562" opacity=".24" d="M-4-81h15V65L4 86-4 65Z"/>
+  <path fill="${color}" d="M-8-88H8V62H-8Z"/>
+  <path opacity=".25" fill="#202542" d="M1-88h7V62H1Z"/>
+  <path fill="#f7d9a2" d="M-8 62H8L0 85Z"/>
+  <path fill="#292b46" d="M-3 76h6l-3 9Z"/>`;
+const letter = `
+  <rect x="-99" y="-66" width="212" height="151" fill="#313553" opacity=".22" rx="3"/>
+  <rect x="-105" y="-74" width="210" height="150" fill="#fff6d9" rx="3"/>
+  <path stroke="#80a6a4" stroke-width="2" d="M-88-34H89m-177 20H89M-88 6H89M-88 26H89M-88 46H89"/>
+  <path stroke="#405878" stroke-width="4" stroke-linecap="round" stroke-dasharray="32 8 16 9 10 7" d="M-84-42H39M-84-22H67M-84-2h99"/>
+  <path stroke="#da765c" stroke-width="4" d="M-84 19H49"/>
+  <path stroke="#698488" stroke-width="3" fill="none" d="M68-72v22a9 9 0 0 0 18 0v-28a6 6 0 1 0-12 0v26"/>`;
+const phone = (accent, body) => `
+  <rect x="-57" y="-107" width="139" height="251" rx="21" fill="#23223f" opacity=".3"/>
+  <rect x="-67" y="-120" width="134" height="242" rx="21" fill="#31354f"/>
+  <rect x="-60" y="-113" width="120" height="225" rx="15" fill="#f5f3df"/>
+  <path stroke="#31354f" stroke-linecap="round" stroke-width="8" d="M-15-108h30"/>
+  <circle cx="-41" cy="-83" r="10" fill="${accent}"/>
+  <path stroke="#738b98" stroke-width="5" d="M-24-85h54M-24-77H7"/>
+  ${body}`;
+const bubbles = `<path fill="#bfd9cc" d="M-51-59h89v31h-70l-14 8v-8h-5Zm0 84h95v28h-76l-14 9v-9h-5Z"/>
+  <path fill="#ec916e" d="M-21-11h70V12h-5v8l-14-8h-51Z"/>
+  <path stroke="#485871" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10" d="M-38-43H7M-37 39H-2"/>`;
+const incoming = phone('#e27752',bubbles);
+const sketch = phone('#6dbbad',at(poster,0,-28,.42)+'<path stroke="#9aacaa" stroke-width="5" d="M-50 20h55m-55 14h96m-96 14h56"/>');
+const mixer = `
+  <rect x="-117" y="-76" width="242" height="175" rx="12" fill="#243041"/>
+  <rect x="-120" y="-84" width="242" height="175" rx="12" fill="#36465c"/>
+  <path stroke="#162d41" stroke-width="9" stroke-linecap="round" d="M-94-12v78m36-78v78m36-78v78m36-78v78m36-78v78m36-78v78"/>
+  <path stroke="#e4f0de" stroke-width="14" d="M-107 14h26m10 29h26m10-24h26M1 6h26m10 38h26m10-14h26"/>
+  <path stroke="#f69669" stroke-width="14" d="M-107-40h26M1-40h26"/>
+  <path stroke="#83d6bd" stroke-width="14" d="M-71-40h26m10 0h26m46 0h26m10 0h26"/>
+  <path stroke="#ffd781" stroke-width="5" stroke-dasharray="4 5" d="M-105-62H97"/>`;
+const mic = `
+  <ellipse cx="0" cy="70" rx="56" ry="12" fill="#21334d"/>
+  <path d="M0 64V27m-42-48v9a42 42 0 0 0 84 0v-9" stroke="#30405b" stroke-width="10" fill="none"/>
+  <rect x="-30" y="-87" width="60" height="104" rx="30" fill="#26334e"/>
+  <rect x="-29" y="-86" width="48" height="99" rx="24" fill="#405973"/>
+  <path stroke="#9fc4bf" stroke-width="5" d="M-23-62H8m-36 11H8m-36 11H8m-36 11H8m-34 11H8"/>
+  <circle cx="-6" cy="-4" r="5" fill="#ff9263"/>`;
+const booth = `
+  <path fill="#334760" d="M0 0H640V200H0Z"/><path fill="#849e9b" d="M0 0h640v104H0Z"/>
+  <path fill="#ffdeaa" d="M42 0h155v87H42Zm165 0h238v87H207Zm249 0h144v87H456Z"/>
+  <path fill="#bd8a74" d="M42 87V72l47-30 25 11 18-14 65 17v31ZM207 87V55l49-16 101 7 88-29v70ZM456 87V17l65 32 79-10v48Z"/>
+  <path fill="#243f54" d="M0 91h640v13H0ZM84 0h6v93h-6zm433 0h6v93h-6Z"/>
+  <path fill="#d29d74" d="M0 144l640-28v84H0Z"/>
+  <path fill="#ffd497" d="m131 139 179-8-98 69H0Z"/>`;
+const bunting = `
+  <path stroke="#516575" fill="none" stroke-width="2" d="M-8 8q319 98 662-12"/>
+  <path fill="#ef8259" d="m47 23 34 9-27 29zm186 27 36 3-23 34zm214-8 33-6-8 37Z"/>
+  <path fill="#fff1b3" d="m122 41 34 6-23 29zm224 13 34-3-12 33zm197-30 31-8-4 37Z"/>`;
+const school = `
+  <path fill="#90d2d3" d="M0 0h640v200H0Z"/>
+  <path fill="#fff9d9" d="M22 63q30-7 44-6 12-17 34-5 20-7 32 4l48 6zm364-15 57-5q28-33 57-5l44 7Z"/>
+  <path fill="#fcd89e" d="M0 88h554v112H0Z"/>
+  <path stroke="#648695" stroke-width="30" stroke-dasharray="27 6" d="M0 116h536M0 168h536"/>
+  <path fill="#fff8db" d="M0 81h563v11H0Zm0 57h560v8H0Z"/>
+  <path fill="#458878" d="M0 200V67q68-35 85 21 45 8 43 53 49 5 44 59Zm445 0q-6-23 32-31-1-22 43-40-3-65 43-53 19-44 77-40v164Z"/>`;
+const horn = `
+  <path fill="#465973" d="M-10 0h19v180h-19Z"/>
+  <path fill="#deac78" d="m3-20 72-34v104L3 23h-47v-43Z"/>
+  <path fill="#fff2ce" d="M-44 2v-22H3l72-34v36L2 2Z"/>
+  <ellipse cx="76" cy="-2" rx="25" ry="52" fill="#fef7d6"/>
+  <ellipse cx="76" cy="-2" rx="19" ry="44" fill="#465973"/>
+  <ellipse cx="70" cy="-2" rx="10" ry="21" fill="#223550"/>
+  <path stroke="#f9bb55" stroke-width="6" stroke-linecap="round" d="M110-29l24-12M113 1h31m-34 26 24 13"/>`;
+
+export const post = {
+  opening: booth + at(mic,122,100) + at(poster,348,110,.94,-7) + at(mixer,603,129,.88,8),
+  choice: desk() + at(poster,89,69,.91,-12) + at(sketch,339,101,.8,7) + at(pencil('#f7804a'),516,110,1,30),
+  branches: [
+    desk('#4c626c','#a0bfb2') + at(letter,515,138,.95,-4) + at(incoming,222,103,.94,-15)
+      + '<path stroke="#fff2af" stroke-width="8" stroke-linecap="round" d="M307 48l25-24m-12 50 43-3m-38 28 23 8"/>',
+    booth + at(mixer,97,137,1,-8) + at(incoming,368,111,.73,15) + at(pencil('#39877e'),525,141,1,50),
+  ],
+  outcomes: [
+    desk('#a8696b','#f6b88c') + at(incoming,113,109,1.15,-18) + at(letter,395,96,1.25,4) + at(pencil('#4a6d79'),555,115,1,20),
+    desk() + at(incoming,472,105,.83,14) + at(letter,196,122,1.17,-12) + at(pencil('#ee714f'),292,76,1,-25),
+    booth + at(poster,127,77,.68,-3) + at(sketch,462,112,.8,-8) + at(mic,270,100,.93),
+    booth + at(mic,441,103,1.13) + at(letter,188,147,1,-8) + at(pencil('#6cb8a4'),542,133,.98,25),
+    desk('#497d79','#a7cfad') + at(letter,175,98,1.1,-12) + at(letter,396,102,.93,8) + at(pencil('#fa9958'),530,92,.91,21) + at(pencil('#537298'),564,104,.92,18),
+  ],
+  perspectives: [
+    desk('#444b65','#778697') + at(poster,156,134,1,-14) + at(incoming,453,115,.89,13),
+    desk('#96757c','#e9b897') + at(sketch,128,101,.82,-10) + at(cat,412,123,1.5,10) + at(pencil('#e97452'),581,111,1,-22),
+    desk() + at(poster,361,100,.98,6) + at(pencil('#477ba6'),100,90,1,-18) + at(pencil('#ee8255'),121,98,1,-20),
+    school + bunting + at(horn,182,100,1.22),
+    school + bunting + '<path fill="#415f69" d="M0 161h212v39H0Zm490 0h150v39H490Z"/>' + at(poster,477,124,.69,-4) + at(horn,66,78,.65),
+  ],
+  later: desk() + at(letter,63,95,.83,-15) + at(poster,327,99,1.13,4) + at(pencil('#de7354'),561,95,.96,17),
+  game: booth + at(mixer,310,106,1.05) + at(mic,119,89,.9) + at(letter,554,148,.73,9),
+  answer: school + at(poster,327,98,1.06) + at(pencil('#dc5944'),95,99,.82,-8),
+};

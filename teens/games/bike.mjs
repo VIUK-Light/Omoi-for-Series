@@ -1,8 +1,8 @@
 const points = {
-  self: { label: '私', x: 78, y: 146 },
-  florist: { label: '花屋さん', x: 56, y: 57 },
+  self: { label: '私', x: 150, y: 148 },
+  florist: { label: '花屋さん', x: 58, y: 148 },
   mika: { label: '実花', x: 243, y: 32 },
-  umbrella: { label: '黄色い傘', x: 232, y: 114 },
+  umbrella: { label: '黄色い傘', x: 146, y: 82 },
 };
 const speech = [
   ['self', 'すず', '金曜もお姉ちゃんがいいな'],
@@ -31,7 +31,7 @@ function crossing(state, ready) {
       ${from ? `<path d="M${from.x} ${from.y} L150 82" stroke="#163046" stroke-width="7"/>
         <path d="M${from.x} ${from.y} L150 82" stroke="#ffdc75" stroke-dasharray="7 3" stroke-width="4"/>` : ''}
     </svg>
-    <span style="left:50%;top:45%">横断歩道</span>
+    <span style="left:18%;top:45%">横断歩道</span>
     ${Object.entries(points).map(([key, point]) => {
       const visited = state[key] === true;
       return `<button data-move="${key}" style="left:${point.x / 3}%;top:${point.y / 1.8}%"
@@ -55,11 +55,11 @@ export const game = {
     const ready = state.florist && state.mika;
     return `
       <p>夕食のあと、雨の帰り道を思い返した。妹のすずが何か言っていたのに、私は最初の一言しか聞き取れなかった。</p>
-      <p class="rain-guide">${ready ? 'すずはどこにいた？　地図で選ぼう。' : '地図の「花屋さん」と「実花」を押して、二人に言われたことを思い出そう。'}</p>
+      <p class="rain-guide">${ready ? '横断歩道を渡っていたすずの目印を、地図で選ぼう。' : '地図の「花屋さん」と「実花」を押して、二人に言われたことを思い出そう。'}</p>
       ${crossing(state, ready)}
       <div aria-live="polite" class="rain-talk">
-        ${state.florist ? '<p><b>花屋さん</b>「すずちゃん、帰り道に歌うのが楽しみなんだね」</p>' : ''}
-        ${state.mika ? '<p><b>実花</b>「黄色い傘で横断歩道を渡ってきたとき、歌うパートを選んでたよ」</p>' : ''}
+        ${state.florist ? '<p><b>花屋さん</b>「すずちゃん、『帰りに二人で歌えるもん』って。楽しみなんだね」</p>' : ''}
+        ${state.mika ? '<p><b>実花</b>「すずちゃん、黄色い傘を上げて『今日は私が低いほうね』だって。何の話？」</p>' : ''}
         ${ready ? `<p>すずの場所　<b>${points[state.reply]?.label ?? '地図で選んでね'}</b></p>` : ''}
       </div>
       ${ready ? '<p class="rain-guide">私が自分で聞き取れたのはどこまで？　最後に聞こえた一言を選ぼう。</p>' : ''}
