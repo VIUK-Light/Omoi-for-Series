@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://omoi-for.viuk-light.org/print/">
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../shared/wordmark.css?v=6">
-  <link rel="stylesheet" href="print.css">
+  <link rel="stylesheet" href="print.css?v=2">
   <link rel="stylesheet" href="paper.css">
   <script>
     try {
@@ -44,19 +44,6 @@
           </div>
         </fieldset>
         <p id="update" class="note" hidden></p>
-        <p class="summary" aria-live="polite" aria-atomic="true"></p>
-        <div class="actions">
-          <a id="download" download>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-            PDFを保存
-          </a>
-          <button id="print" type="button">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
-            <span>印刷する</span>
-          </button>
-        </div>
-        <p id="native" hidden>印刷画面で「PDFに保存」を選ぶと、ファイルに保存できます。</p>
-        <p class="license">個人で遊ぶための印刷用です。<a href="#license">利用範囲</a></p>
       </div>
     </section>
     <section id="proof" aria-label="印刷プレビュー" hidden>
@@ -74,6 +61,21 @@
       </button>
       <p class="caption"></p>
     </section>
+    <div id="output" hidden>
+      <p class="summary" aria-live="polite" aria-atomic="true"></p>
+      <div class="actions">
+        <a id="download" download>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+          PDFを保存
+        </a>
+        <button id="print" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
+          <span>印刷する</span>
+        </button>
+      </div>
+      <p id="native" hidden>印刷画面で「PDFに保存」を選ぶと、ファイルに保存できます。</p>
+      <p class="license">個人で遊ぶための印刷用です。<a href="#license">利用範囲</a></p>
+    </div>
     <section class="help">
       <details>
         <summary>自宅・コンビニでの印刷方法</summary>
@@ -97,6 +99,6 @@
     <div id="enlarged"></div>
   </dialog>
   <div id="paper"></div>
-  <script type="module" src="print.mjs"></script>
+  <script type="module" src="print.mjs?v=2"></script>
 </body>
 </html>
