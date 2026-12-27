@@ -1,3 +1,4 @@
+import { investigation as fan } from './episodes/fan.mjs?v=1';
 import { investigation as login } from './episodes/login.mjs?v=3';
 import { investigation as account } from './episodes/account.mjs?v=3';
 import { investigation as album } from './episodes/album.mjs?v=3';
@@ -97,6 +98,7 @@ export const investigations = {
       advice: '第三者への転送がゼロでも、最初に相手に渡した行為が問題になることがある。三件は二人の送信の記録で、犯罪が成立した件数を示すものではない。',
     },
   },
+  fan,
   job: {
     ending: {
       label: 'ソラに「友達に頼むのが、しんどくなってきた」と電話する',
@@ -108,6 +110,7 @@ export const investigations = {
         text: '「十人いけそう？」って送ったのは、自分だけ九人で終わるのが怖かったからだ。\n電話を切って、グループの打ち合わせメモに「次のソロ、くじ引きはどう？」と書いた。',
       },
       later: '私は九人、ソラは十人だった。ソラが歌い出したとき、袖で拍手しながらちょっと泣いた。今日の打ち合わせでは、四人で順番に歌う案も出た。',
+      otherView: 'ソラちゃんのソロが始まった。ステージの端からレンちゃんの手がちょっとだけ見えた。誰よりも大きく拍手してた。',
       advice: 'ソロの決め方を変えたら、誰の負担が減る？　たくさんお客さんを呼んだ人には、どんな思いが残る？',
     },
   },

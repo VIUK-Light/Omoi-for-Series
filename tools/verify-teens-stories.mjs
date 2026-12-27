@@ -2,7 +2,9 @@ import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
 import { games } from '../teens/games/index.mjs';
 
-const REFLECTION_STORIES = new Set(['job', 'account', 'album', 'bike']);
+// The fan plays a second route under the same cover, never a ninth episode.
+const ROUTE_IDS = [...TEENS_STORY_IDS, 'fan'];
+const REFLECTION_STORIES = new Set(['job', 'fan', 'account', 'album', 'bike']);
 const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
 const DM_SENDS = [
@@ -44,7 +46,16 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
   }
 
   const laterScenes = new Set();
-  function checkEnding(ending, path) {
+  const otherViews = new Set();
+  function checkEnding(ending, path, id) {
+    if (id === 'job' || id === 'fan') {
+      requireText(ending, path, ['otherView']);
+      if (typeof ending?.otherView === 'string') {
+        const view = ending.otherView.trim();
+        if (otherViews.has(view)) issues.push(`${path}.otherView が別の結末と重複しています。`);
+        otherViews.add(view);
+      }
+    }
     requireText(ending, path, ['label', 'time', 'text', 'advice', 'later']);
     requireText(ending?.perspective, `${path}.perspective`, ['who', 'time', 'text']);
     if (typeof ending?.later === 'string') {
@@ -144,7 +155,10 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     } else {
       checkGame(id);
     }
-    checkEnding(puzzle.ending, `${path}.ending`);
+    if (Boolean(puzzle.atFirstChoice) !== (id === 'fan')) {
+      issues.push(`${path}.atFirstChoice はファンの視点でだけ有効にしてください。`);
+    }
+    checkEnding(puzzle.ending, `${path}.ending`, id);
     const replay = puzzle.ending?.replay;
     if (id === 'dm' || replay !== undefined) {
       const count = id === 'dm' ? DM_REPLAY_ORDER.length : 2;
@@ -164,18 +178,21 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
 
   const usedGames = new Set();
   for (const [id, game] of Object.entries(activities ?? {})) {
-    if (id === 'dm' || !TEENS_STORY_IDS.includes(id)) issues.push(`games.${id} に対応する物語がありません。`);
+    if (id === 'dm' || !ROUTE_IDS.includes(id)) issues.push(`games.${id} に対応する物語がありません。`);
     if (usedGames.has(game)) issues.push(`games.${id} は他の話と同じゲームです。`);
     usedGames.add(game);
   }
   for (const id of Object.keys(cases ?? {})) {
-    if (!TEENS_STORY_IDS.includes(id)) issues.push(`investigations.${id} に対応する物語がありません。`);
+    if (!ROUTE_IDS.includes(id)) issues.push(`investigations.${id} に対応する物語がありません。`);
   }
-  for (const [index, id] of TEENS_STORY_IDS.entries()) {
+  for (const [index, id] of ROUTE_IDS.entries()) {
     checkInvestigation(id);
-    const story = stories[index];
-    if (story?.id !== id) issues.push(`第${index + 1}話のIDは ${id} です。`);
-    requireText(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
+    const story = id === 'fan' ? stories[TEENS_STORY_IDS.indexOf('job')]?.fan : stories[index];
+    const route = id === 'fan' ? '第2話のファン側' : `第${index + 1}話`;
+    if (story?.id !== id) issues.push(`${route}のIDは ${id} です。`);
+    requireText(story, id, ['title', 'time', 'text']);
+    if (id !== 'fan') requireText(story, id, ['teaser', 'topic']);
+    if (id !== 'job' && story?.fan) issues.push(`${id} にファンの視点は設定できません。`);
     if (REFLECTION_STORIES.has(id)) {
       requireText(story?.reflection, id + '.reflection', ['question', 'context', 'example', 'nextStep']);
       if (['crime', 'law', 'lawUrl', 'answer', 'reason', 'repair', 'reply'].some(field => story?.[field] !== undefined)) {
@@ -222,7 +239,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       requireText(branch, path, ['label', 'time', 'text']);
       if (id === 'dm') checkBeforeReveal(branch, path, ['label', 'time', 'text']);
       for (const [second, ending] of choicesFor(branch, path)) {
-        checkEnding(ending, `${path}.choices[${second}]`);
+        checkEnding(ending, `${path}.choices[${second}]`, id);
       }
     }
   }
