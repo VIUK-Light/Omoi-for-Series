@@ -33,6 +33,7 @@ test('All 13 paths reveal the legal issue in the right order and end without rec
       assert.equal(post.text, last.warned ? dm.post.warned : dm.post.unaware);
       const early = scenes.slice(0, scenes.indexOf(post)).filter(scene => /犯罪/.test(scene.text));
       assert.equal(early.length, last.warned ? 1 : 0);
+      assert.deepEqual(scenes.slice(-3).map(scene => scene.key), ['regret', 'talk', 'end']);
       assert.ok(scenes.at(-1).text.includes(last.label));
       assert.match(scenes.at(-1).text, /別れたきり/);
       assert.match(scenes.at(-1).text, /一生後悔した/);
