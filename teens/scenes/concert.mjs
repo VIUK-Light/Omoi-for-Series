@@ -39,17 +39,19 @@ const phone = `
   <g fill="#56a6a0"><rect x="-29" y="-41" width="44" height="20" rx="7"/><rect x="-29" y="17" width="34" height="18" rx="7"/></g>
   <rect x="-15" y="-12" width="44" height="20" rx="7" fill="#b199d0"/>
   <path d="M-29 53h58" stroke="#c2ced1" stroke-width="8" stroke-linecap="round"/>`;
-const book = `
+const pen = `
+  <path stroke="#e5a473" stroke-width="10" d="m49-34 20 92"/>
+  <path stroke="#51537c" stroke-width="9" d="m46-36 20 92"/>
+  <path fill="#243452" d="m42-36 1-17 8 15Z"/>`;
+const notebook = `
   <path fill="#2c354e" opacity=".27" d="M-105-55H118V72H-105Z"/>
   <path fill="#357576" d="M-112-63H112V65H-112Z"/>
   <path fill="#fff4d3" d="M-106-58Q-61-65 0-54q42-11 106-4V59Q43 53 0 62q-44-10-106-3Z"/>
   <path fill="#f3cb9a" d="M0-54 11-55 0 62Z"/>
   <path fill="none" stroke-width="2" stroke="#dfbda1" d="${repeat(6, i => `M-96 ${i*15-36}h83m26 0h80`)}"/>
   <path fill="none" stroke="#646185" stroke-width="4" d="M-94-36h63M-94-21h24m6 0h37M-94-6h39m5 0h14m-58 15h48"/>
-  <path fill="#e06963" d="M69-59h14v33l-7-6-7 6Z"/>
-  <path stroke="#e5a473" stroke-width="10" d="m49-34 20 92"/>
-  <path stroke="#51537c" stroke-width="9" d="m46-36 20 92"/>
-  <path fill="#243452" d="m42-36 1-17 8 15Z"/>`;
+  <path fill="#e06963" d="M69-59h14v33l-7-6-7 6Z"/>`;
+const book = notebook + pen;
 const ticket = `
   <path fill="#402849" opacity=".28" d="M-72-34H86V48H-72Z"/>
   <path fill="#fff2c3" d="M-78-39H78V-8a8 8 0 0 0 0 16v31H-78V8a8 8 0 0 0 0-16Z"/>
@@ -74,13 +76,14 @@ const cheki = `
   <path fill="#492e69" d="m-39 16 20-4 18 8 17-12 23 6v22h-78Z"/>
   <path stroke="#ffeeb5" stroke-width="5" stroke-linecap="round" d="m-10 27-4-23m26 18 7-27"/>
   <path fill="#e3747e" d="M19 45c-6-10-19 1 0 11 19-10 5-21 0-11Z"/>`;
-const card = `
+const pointCard = (stamps, color) => `
   <rect x="-90" y="-48" width="192" height="115" rx="10" fill="#392d55" opacity=".36"/>
   <rect x="-96" y="-57" width="192" height="114" rx="10" fill="#fff0d2"/>
-  <path fill="#a64e77" d="M-96-48q0-9 10-9H86q10 0 10 9v15H-96Z"/>
+  <path fill="${color}" d="M-96-48q0-9 10-9H86q10 0 10 9v15H-96Z"/>
   ${repeat(10,i=>place(i%5*34-68,(i<5?-7:30),`
-    <circle r="13" fill="${i<7?'#e88283':'#ffe9c0'}" stroke="#e3998d" stroke-width="2"/>
-    ${i<7?'<path fill="#fff4b3" d="m0-10 3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1Z"/>':''}`))}`;
+    <circle r="13" fill="${i<stamps?'#e88283':'#ffe9c0'}" stroke="#e3998d" stroke-width="2"/>
+    ${i<stamps?'<path fill="#fff4b3" d="m0-10 3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1Z"/>':''}`))}`;
+const card = pointCard(7, '#a64e77');
 const pass = `
   <path fill="#2f355d" opacity=".37" d="M-84-43H97V55H-84Z"/>
   <path fill="#74cfce" d="M-90-49H90V49H-90Z"/>
@@ -237,6 +240,73 @@ const sunsetRoad = `
   <path fill="none" stroke="#514260" stroke-width="4" d="M0 157l190-52v29m-35-20v35m-48-22v34m-67-14v40"/>
   <path fill="#ffc090" d="M0 63h68v5H0ZM523 0h5v131h-5Z"/>`;
 
+// A week later, details from the concert turn up in school and at home.
+const camera = `
+  <path d="M-54-24h22l12-14h35l11 14h28v61H-54Z" fill="#322d4d"/>
+  <path d="M-51-17H51V1H-51Z" fill="#887896"/>
+  <path d="M-45-26h13m62 17h12" stroke="#ffe6ac" stroke-width="6"/>
+  <circle cy="4" r="25" fill="#a8bfd2"/><circle cy="4" r="20" fill="#222749"/>
+  <circle cy="4" r="12" fill="#50628c"/><circle cx="-6" cy="-3" r="5" fill="#a3e6dc"/>`;
+const rates = `
+  <path fill="#3c284d" opacity=".3" d="M-114-67h249V88h-249Z"/>
+  <path fill="#fff5d6" d="M-125-76h250V76h-250Z"/>
+  <path fill="#744e83" d="M-125-76h250v38h-250Z"/>
+  <path stroke="#fff0c0" stroke-width="6" d="M-102-56h49m12 0h67"/>
+  ${repeat(3, i=>place(0,i*33-16, `
+    <rect x="-113" y="-14" width="226" height="28" rx="4" fill="${i===0?'#f4c79a':'#efe0c7'}"/>
+    <path stroke="#846282" stroke-width="5" d="M-104 0h${64-i*12}M47 0h13m7 0h34"/>
+    <circle cx="30" r="10" fill="#d79154"/><circle cx="30" r="7" fill="#ffdc86"/>`))}`;
+const songPage = `${notebook}
+  <path fill="#fff4d3" d="M12-23H95V54H12Z"/>
+  <path fill="#ffe6ba" stroke="#eca580" stroke-dasharray="4 3" stroke-width="2" d="M17-32h73v69H17Z"/>
+  <path fill="#df968a" d="M17-32h16L17-16ZM90 37H74l16-16Z"/>
+  ${place(53,2,camera,.37)}
+  <path stroke="#e47e79" stroke-width="5" d="M-88 30h55"/>
+  <path fill="#75528c" d="M-25 30v-22l19-5v21a7 5 0 1 1-3-4V10l-13 3v17a7 5 0 1 1-3-4Z"/>`;
+const bag = color => `
+  <path d="M-30-15q0-42 30-42t30 42" fill="none" stroke="#292745" stroke-width="9"/>
+  <rect x="-71" y="-27" width="142" height="83" rx="15" fill="#292745"/>
+  <rect x="-66" y="-22" width="126" height="72" rx="11" fill="${color}"/>
+  <path d="M-61-10H54M-32-25v76m64-76v76" stroke="#343252" stroke-width="7"/>
+  <path d="M-33-24V-47M33-24V-47" stroke="#292745" stroke-width="8"/>
+  <rect x="-19" y="5" width="38" height="15" rx="2" fill="#dcb599"/>`;
+const runningOrder = `
+  <path fill="#312746" opacity=".37" d="M-139-67h304V91h-304Z"/>
+  <path fill="#fff2d8" d="M-152-78h304V78h-304Z"/>
+  <path fill="#fabe90" d="M-134-78h42v9h-42Zm19 0h63v9h-63Z"/>
+  ${['#edb343','#df7697','#5cb7b2','#9273b8'].map((color,i)=>place(i*66-99,-4,`
+    <path fill="#444263" d="M-10-22h20L6 29H-6Z"/>
+    <circle cy="-26" r="20" fill="${color}"/>
+    <path stroke="#56416b" stroke-width="4" d="M-20-26h40"/>
+    <path stroke="${color}" stroke-width="7" d="M-21 48h42"/>`)).join('')}`;
+const calendar = `
+  <rect x="-103" y="-62" width="222" height="143" rx="7" fill="#453056" opacity=".4"/>
+  <rect x="-111" y="-70" width="222" height="143" rx="7" fill="#ffefd3"/>
+  <path fill="#af607f" d="M-111-70h222v29h-222Z"/>
+  <path stroke="#36365a" stroke-width="8" stroke-linecap="round" d="M-72-77v21M72-77v21"/>
+  ${repeat(28, i=>place(i%7*29-87,Math.floor(i/7)*26-22,'<rect x="-9" y="-7" width="18" height="14" rx="3" fill="#e7c4ab"/>'))}
+  <circle cx="87" cy="30" r="17" fill="none" stroke="#d65162" stroke-width="5"/>
+  <path d="M76 40l27-22" stroke="#d65162" stroke-width="4"/>`;
+const video = `${phone}
+  <path fill="#624686" d="M-39-52h78v103h-78Z"/>
+  <path fill="#bd759e" d="m-31-52 20 0 42 103h-70V-1ZM9-52h12l18 44v59H-27Z"/>
+  <circle r="22" fill="#38254c" opacity=".75"/><path fill="#ffefc0" d="M-6-12 12 0-6 12Z"/>
+  <path stroke="#82678b" stroke-width="4" d="M-31 62H31"/><circle cx="-21" cy="62" r="5" fill="#dc6579"/>`;
+const purchases = `${phone}
+  <path fill="#fff6db" d="M-39-52h78V68h-78Z"/>
+  ${repeat(6,i=>place(0,i*14-40, `
+    <circle cx="-28" r="4" fill="#df7895"/>
+    <path stroke="#63527c" stroke-width="4" d="M-18 0H2m10 0H30"/>`))}
+  <path stroke="#de7787" stroke-width="3" d="M-32 40H32"/>
+  <path stroke="#944576" stroke-width="6" d="M-5 53H30"/>`;
+const jellyfish = `
+  <circle cy="-13" r="57" fill="#a1f6ee" opacity=".1"/>
+  <path stroke="#96e3ff" stroke-width="4" fill="none" stroke-linecap="round"
+    d="M-24-6q20 24 6 41t1 30M-7-9Q7 9 1 26t9 50M13-6q20 27 10 39t0 22M28-8q13 13 8 33"/>
+  <path fill="#7fd5fb" stroke="#d6ffff" stroke-width="3" d="M-41-6C-40-64 39-64 41-6q-10 13-20 0Q10 7 0-6q-10 13-21 0-10 12-20 0Z"/>
+  <path fill="#c5ffff" d="M-28-20q6-19 27-20-13 8-16 21Z"/>
+  <circle cx="16" cy="-21" r="5" fill="#fff9fa"/>`;
+
 export const job = {
   opening: classroom('day', place(192,153,book,.7,-4) + place(395,147,phone,.86,69)),
   choice: classroom('gold', place(226,145,ticket,1.06,8) + place(421,115,phone,1.04,13)),
@@ -258,7 +328,13 @@ export const job = {
     concertHall,
     counter(place(252,113,book,1.15,-10) + place(476,124,phone,.95,16), true),
   ],
-  later: classroom('day', place(480,152,book,.83,9)),
+  later: [
+    classroom('day', place(191,144,camera,1.13) + place(411,106,shop,1.04,14)),
+    counter(place(199,108,book,.91,-12) + place(392,101,rates,1.04,5), true),
+    counter(place(305,102,songPage,1.38,2) + place(429,72,pen,1.25,26), true),
+    windowSeat('dusk', place(223,125,bag('#5e7597')) + place(403,129,bag('#98628c'))),
+    counter(place(180,122,cheki,.99,-17) + place(359,95,runningOrder,1,5)),
+  ],
   game: counter(place(132,99,ticket,1.06,-13) + place(320,90,ticket,1.06,1) + place(505,108,ticket,1.06,11)),
   answer: stage('violet', place(343,79,mic,.76), 'right'),
 };
@@ -284,7 +360,15 @@ export const fan = {
     city('night') + place(424,125,phone,1,-13),
     windowSeat('dusk', place(389,144,pass,.95,-8)),
   ],
-  later: counter(place(183,102,cheki,1.17,-9) + place(447,120,baton,.95,44)),
+  later: [
+    counter(place(200,98,calendar,1,-5) + place(437,124,pass,1.13,12)),
+    aquarium + place(385,102,video,1.08,8),
+    lobby(place(139,131,pointCard(0,'#457898'),.87,-12) + place(408,138,baton,.92,-21)
+      + place(486,131,baton,.98,17)),
+    counter(place(153,111,cheki,.91,-16) + place(324,98,purchases,1,5) + place(514,103,earphones,1.09,15)),
+    wash('#172345','#393367','#5586a9') + place(178,96,jellyfish,1.19,-17) + place(480,79,jellyfish,.82,21)
+      + place(325,105,phone,1.01,-7),
+  ],
   game: counter(place(201,130,ticket,1.12,-9) + place(349,96,book,.96,5) + place(455,113,cheki,1.08,17),true),
   answer: aquarium + place(553,145,baton,.88,-17),
 };
