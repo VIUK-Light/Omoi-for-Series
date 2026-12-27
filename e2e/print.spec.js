@@ -24,7 +24,9 @@ test('preview, selected sheet, saved PDF and print dialog agree', async ({ page 
   await expect(page.locator('#download')).toHaveAttribute('href', /couples-lite-v\d+-p1\.pdf$/);
   await expect(page.locator('#paper .paper-sheet')).toHaveCount(1);
   await expect(page.locator('#thumbnail .paper-guide')).toHaveCount(1);
-  await expect(page.locator('#thumbnail .paper-question')).toHaveCount(8);
+  // A withdrawn card leaves a writable space until a new question takes the slot.
+  await expect(page.locator('#thumbnail .paper-card:not(.paper-guide)')).toHaveCount(8);
+  await expect(page.locator('#thumbnail .paper-question').first()).toBeVisible();
   await expect(page.locator('#thumbnail .paper-head img')).toHaveCount(0);
   await expect(page.locator('#prev')).toBeDisabled();
   await page.locator('#next').click();
@@ -105,5 +107,28 @@ test('an outdated catalog only allows live printing with the corrected card', as
   await page.goto('/print/?series=teens');
   await expect(page.locator('#print')).toHaveText('印刷・PDF保存');
   await expect(page.locator('#paper .paper-sheet')).toHaveAttribute('data-series', 'couples');
+  await expect(page.locator('#download')).toBeHidden();
+});
+
+test('withdrawing one approved question leaves a blank, preserves other numbers and needs no change sheet', async ({ page, request }) => {
+  const catalog = await (await request.get('/print/files/catalog.json')).json();
+  const state = catalog.decks['self-care-lite'];
+  // Start from a populated first sheet regardless of gaps in the published catalog.
+  state.slots = state.slots.filter(Boolean);
+  await page.route('**/print/files/catalog.json', route => route.fulfill({ json: catalog }));
+  const retired = state.slots[0];
+  const number = 'SL-' + String(retired.number).padStart(3, '0');
+  const expected = state.slots.slice(1, 8)
+    .map(entry => 'SL-' + String(entry.number).padStart(3, '0'));
+  await page.route('**/shared/questions/self-care.json', async route => {
+    const json = await (await route.fetch()).json();
+    json.questions.find(q => q.id === retired.id).reviewStatus = 'pending';
+    await route.fulfill({ json });
+  });
+  await page.goto('/print/?series=self-care');
+  await expect(page.locator('#update')).toContainText(number);
+  await expect(page.locator('#thumbnail .paper-blank')).toHaveCount(8 - expected.length);
+  await expect(page.locator('#thumbnail .paper-card:not(.paper-blank, .paper-guide) .paper-head span')).toHaveText(expected);
+  await expect(page.getByRole('radio', { name: '変更分' })).toBeHidden();
   await expect(page.locator('#download')).toBeHidden();
 });
