@@ -318,7 +318,7 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await expect(page.locator('.us-modes')).toHaveCount(0);
   expect(await snapshot(page)).toBeNull();
   await page.reload();
-  await expect(page.locator('.us-game-list button')).toHaveCount(3);
+  await expect(page.locator('.us-game-list button')).toHaveCount(4);
 });
 
 test('damaged saved progress recovers to setup', async ({ page }) => {
@@ -660,12 +660,12 @@ test('Us follows the system palette through a turn without changing the answer',
 
 const menuSizes = [[320, 568], [390, 844], [430, 932], [768, 1024], [834, 700], [1280, 800], [812, 375]];
 
-test('Us fits the game previews in one row with device choices below and a link at the bottom', async ({ page }) => {
+test('Us fits every game preview above the fold with device choices below and a link at the bottom', async ({ page }) => {
   await page.goto('/us/');
   const covers = page.locator('.us-preview li');
   const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
-  await expect(covers).toHaveCount(3);
-  await expect(covers.locator('img[alt=""]')).toHaveCount(3);
+  await expect(covers).toHaveCount(4);
+  await expect(covers.locator('img[alt=""]')).toHaveCount(4);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, img => img.decode()));
@@ -673,12 +673,17 @@ test('Us fits the game previews in one row with device choices below and a link 
   for (const [width, height] of menuSizes) {
     await page.setViewportSize({ width, height });
     const rects = await covers.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
-    const [first, second, third] = rects;
-    expect(first.right).toBeLessThan(second.left);
-    expect(second.right).toBeLessThan(third.left);
+    const [first, second] = rects;
+    // Phones show two rows of two, wider screens a single row.
+    const columns = width < 480 ? 2 : 4;
+    for (const [i, rect] of rects.entries()) {
+      if (i % columns) {
+        expect(rect.left).toBeGreaterThan(rects[i - 1].right);
+        expect(rect.top).toBe(rects[i - 1].top);
+      } else if (i) expect(rect.top).toBeGreaterThan(rects[i - 1].bottom);
+    }
     expect(first.top).toBeGreaterThan(height * 0.12);
     expect(first.top).toBe(second.top);
-    expect(second.top).toBe(third.top);
     expect(Math.max(...rects.map(r => r.height))).toBeLessThan(110);
     const modes = await page.locator('.us-modes').boundingBox();
     expect(modes.y).toBeGreaterThanOrEqual(Math.max(...rects.map(r => r.bottom)));
@@ -700,10 +705,10 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
     const offline = mode === 'offline';
     const choices = page.locator(offline ? '.us-game-toggle' : '.us-modes button');
     const back = page.locator('[data-action="back-to-mode"]');
-    await expect(choices).toHaveCount(offline ? 3 : 2);
+    await expect(choices).toHaveCount(offline ? 4 : 2);
     if (offline) {
-      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度']);
-      await expect(choices.locator('.us-game-copy > span')).toHaveCount(3);
+      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度', '推理戦・3人から']);
+      await expect(choices.locator('.us-game-copy > span')).toHaveCount(4);
     }
     for (const [width, height] of menuSizes) {
       await page.setViewportSize({ width, height });
@@ -711,9 +716,10 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
       expect(rects[0].top).toBeLessThan(height / 2);
       expect(rects.at(-1).bottom).toBeGreaterThan(height / 2);
       for (const [index, rect] of rects.entries()) {
-        expect(rect.height).toBeGreaterThanOrEqual(offline ? 100 : 44);
+        expect(rect.height).toBeGreaterThanOrEqual(!offline ? 44 : height < 520 ? 80 : 100);
         if (!index) continue;
-        if (offline && width >= 640) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
+        // Two games per row; the devices are always stacked.
+        if (offline && index % 2) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
         else expect(rect.top).toBeGreaterThan(rects[index - 1].bottom);
       }
       await expect(back).toBeInViewport({ ratio: 1 });
@@ -725,7 +731,7 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
 
 test('Us previews every game before one device choice, then lets the group choose and switch games', async ({ page }) => {
   await page.goto('/us/');
-  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？'];
+  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの'];
   const menu = page.locator('.us-game-list');
   await expect(menu.locator('li')).toHaveText(titles);
   await expect(menu.getByRole('button')).toHaveCount(0);
@@ -745,7 +751,7 @@ test('Us previews every game before one device choice, then lets the group choos
     await menu.getByRole('button', { name: title }).press('Space');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
-    await expect(menu.getByRole('button')).toHaveCount(3);
+    await expect(menu.getByRole('button')).toHaveCount(4);
   }
   await page.getByRole('button', { name: /端末を選び直す/ }).click();
   await expect(live).toBeVisible();
