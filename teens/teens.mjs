@@ -1,9 +1,9 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=3';
-import { stories } from './stories.mjs?v=15';
-import { investigations } from './investigations.mjs?v=20';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=5';
+import { games } from './games/index.mjs?v=4';
+import { stories } from './stories.mjs?v=16';
+import { investigations } from './investigations.mjs?v=21';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=6';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -151,7 +151,7 @@ function play(episode) {
       </div>
       <div class="show-view" data-view="performer">
         <h2>レンから見たミナ</h2>
-        <p>黄色い光が二回、ぴょん、ぴょんって跳ねた。あ、ミナちゃんだ。私も二回、手を振った。</p>
+        <p>黄色い光が二回、ぴょん、ぴょんって跳ねた。あ、ミナだ。私も二回、手を振った。</p>
         <p>${fan.ending.otherView}</p>
       </div>
       <h2>次のライブで一言だけ話せるなら、ふたりはそれぞれ何を伝えたい？</h2>

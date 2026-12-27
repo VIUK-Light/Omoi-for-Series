@@ -97,7 +97,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     for (const term of ['犯罪', '児童ポルノ', '提供']) {
       if (!String(puzzle.post?.text).includes(term)) issues.push(`${path}.post.text に「${term}」が必要です。`);
     }
-    for (const key of ['regret', 'epilogue']) requireText(puzzle[key], `${path}.${key}`, fields);
+    for (const key of ['regret', 'talk', 'epilogue']) requireText(puzzle[key], `${path}.${key}`, fields);
     if (!String(puzzle.epilogue?.text).includes('{reply}')) issues.push(path + '.epilogue.text に最後の返事が必要です。');
     for (const key of ['opening', 'first', 'search', 'proof', 'station', 'apart', 'last']) {
       requireText(puzzle.riku?.[key], `${path}.riku.${key}`, fields);
