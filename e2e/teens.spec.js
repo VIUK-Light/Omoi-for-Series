@@ -48,6 +48,15 @@ async function expectScene(page, story, scene) {
   }
 }
 
+async function expectPicture(picture, expected) {
+  await expect(picture).toBeVisible();
+  expect(await picture.evaluate((svg, markup) => {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    return svg.isEqualNode(template.content.firstElementChild);
+  }, expected)).toBe(true);
+}
+
 async function readEnding(page, story, ending) {
   await expectScene(page, story, ending);
   await expect(page.locator('main')).not.toContainText(ending.advice);
@@ -61,22 +70,16 @@ async function readEnding(page, story, ending) {
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
-  const picture = later.locator('svg.scene-art');
-  await expect(picture).toBeVisible();
   const { episodeArt } = await import('../teens/scenes/episodes.mjs');
   const { investigations } = await import('../teens/investigations.mjs');
-  const expected = episodeArt(story, investigations[story.id]).later(ending);
-  expect(await picture.evaluate((svg, markup) => {
-    const template = document.createElement('template');
-    template.innerHTML = markup;
-    return svg.isEqualNode(template.content.firstElementChild);
-  }, expected)).toBe(true);
+  const art = episodeArt(story, investigations[story.id]);
+  await expectPicture(later.locator('svg.scene-art'), art.later(ending));
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
-  await expect(main.locator('section > svg.scene-art')).toBeVisible();
+  await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
     await expectScreen(page, ending.advice, question, context, example, nextStep);
