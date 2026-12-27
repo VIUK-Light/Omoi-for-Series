@@ -1,7 +1,7 @@
 // The constellation starts out as he imagined it. Only the links are editable.
 const wishes = {
-  voice: { name: '二人の声', time: '08:12', words: '最後の投映で、二人の声を流していい？', x: 50 },
-  sns: { name: '紬のSNS', time: '08:13', words: '前みたいに紬のSNSに入って、館の返事を確かめてもいい？', x: 150 },
+  voice: { name: '二人の声', time: '08:12', words: '最後の上映で、二人の声を流していい？', x: 50 },
+  sns: { name: '紬のSNS', time: '08:13', words: '前みたいに紬のSNSに入って、科学館の返事を確認してもいい？', x: 150 },
   seat: { name: '隣の席', time: '声に出さず', words: '暗くなったら、いつもの席に二人で座ってもいい？', x: 250 },
 };
 
@@ -37,21 +37,21 @@ function sky({ focused, lit }) {
 
 export const game = {
   action: '星にピントを合わせる',
-  lead: '「よーく見て」。一つに見えた星を、十歳の紬の声が二つに分ける。',
-  title: '「いいよ」が届く星。',
-  submit: 'この星空を映す',
-  resultTitle: '灯ったのは、声の星。',
-  result: '紬が「いいよ」と言ったのは、十歳の僕らの声を流すこと。隣に座りたいっていうのは、僕の願い。\n先月の「もう私のSNSには入らないでね」。あれを取り消す言葉はどこにもなかった。\n館の返事を読むか迷ったとき、僕はもう、紬が入らないでと言った場所にいた。',
+  lead: '今朝の「いいよ」は、どのメッセージへの返信だった？',
+  title: '紬が返事をしたのは？',
+  submit: '選んだ星を確かめる',
+  resultTitle: '「いいよ」は録音の話だった。',
+  result: '「いいよ」が引用していたのは、午前8時12分に送った録音の話だった。8時13分に送ったSNSの質問に返事はない。\n紬は別れたときに「もう私のアカウントには入らないでね」と言っていた。僕はその約束を破った。',
   create: () => ({ focused: false, quoted: false, read: false, lit: { voice: true, sns: true, seat: true } }),
   render(state) {
     const { focused, quoted, lit } = state;
     if (!focused) {
-      return `<p class="star-cue">「いいよ」って、その一言で全部かなう気がした。あの朝の僕の願いを、科学館の天井に映してみる。</p>
+      return `<p class="star-cue">星にピントを合わせて、僕が紬に聞いたことと、心の中で思っていたことを見比べよう。</p>
         <div class="dome">${sky(state)}
           <button data-move="focus">ピントを合わせる</button>
         </div>`;
     }
-    return `<p class="star-cue">紬の「いいよ」を押すと、引用した時刻が見える。三つの星を押して、紬がいいと答えた願いだけを灯そう。</p>
+    return `<p class="star-cue">「いいよ」を押して、どの時刻のメッセージへの返信か確認しよう。下の三つのボタンで、返事のあった星だけを点灯させよう。</p>
       <div class="dome">
         ${sky(state)}
         <button data-move="quote" aria-expanded="${quoted}">
@@ -76,7 +76,7 @@ export const game = {
   },
   check({ focused, read, lit }) {
     if (!focused) return 'まだ一つに重なってる。ピントを合わせたら、いくつに見える？';
-    if (!read) return '紬は答えるほうを引用してくれる。「いいよ」を押して時刻を見てみよう。';
+    if (!read) return '「いいよ」を押して、返信先の時刻を見よう。';
     if (lit.seat) return '隣に座れたらいいな、って僕は思った。その願い、紬にも聞こえてた？';
     if (lit.sns) return '先月は「もう私のSNSには入らないでね」。今朝の「いいよ」に、僕がSNSのことを聞いた時刻がついてる？';
     if (!lit.voice) return '一つだけ、紬が選んで答えてくれた願いがある。八時十二分に聞いたのは何のこと？';

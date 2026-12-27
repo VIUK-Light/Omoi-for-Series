@@ -2,6 +2,7 @@ import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
 import { games } from '../teens/games/index.mjs';
 
+const REFLECTION_STORIES = new Set(['job', 'account', 'album', 'bike']);
 const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
 const DM_SENDS = [
@@ -174,7 +175,32 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     checkInvestigation(id);
     const story = stories[index];
     if (story?.id !== id) issues.push(`第${index + 1}話のIDは ${id} です。`);
-    requireText(story, id, ['title', 'teaser', 'topic', 'time', 'text', 'answer', 'crime', 'reason', 'law', 'lawUrl', 'repair', 'reply']);
+    requireText(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
+    if (REFLECTION_STORIES.has(id)) {
+      requireText(story?.reflection, id + '.reflection', ['question', 'context', 'example', 'nextStep']);
+      if (['crime', 'law', 'lawUrl', 'answer', 'reason', 'repair', 'reply'].some(field => story?.[field] !== undefined)) {
+        issues.push(id + ' の振り返りに法律の解説や正解は設定できません。');
+      }
+    } else {
+      requireText(story, id, ['answer', 'crime', 'reason', 'law', 'lawUrl', 'repair', 'reply']);
+      if (story?.reflection !== undefined) issues.push(id + ' の法律の解説が振り返りで隠れています。');
+    }
+    if (id !== 'dm') {
+      const path = id + '.background';
+      requireText(story?.background, path, ['note']);
+      const sources = story?.background?.sources;
+      if (!Array.isArray(sources) || !sources.length) {
+        issues.push(path + '.sources に参考資料が必要です。');
+      } else {
+        for (const [i, source] of sources.entries()) {
+          const field = path + '.sources[' + i + ']';
+          requireText(source, field, ['name', 'url']);
+          if (!URL.canParse(source?.url) || !/^https:\/\/[^\s<>"']+$/.test(source?.url)) {
+            issues.push(field + '.url に参考資料のHTTPSリンクが必要です。');
+          }
+        }
+      }
+    }
     requireText(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
     if (id === 'dm') {
       checkBeforeReveal(story?.opening, `${id}.opening`, ['time', 'text', 'action']);

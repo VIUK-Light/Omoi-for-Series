@@ -23,7 +23,7 @@ test('Teens catches missing topics, ambiguous choices and incomplete branches', 
   choices[0].label = choices[1].label;
   choices[1].perspective.text = '  ';
   delete choices[1].advice;
-  delete edited[2].repair;
+  delete edited[4].repair;
   const errors = validateTeensStories(edited, manifest).join('\n');
   for (const field of ['ID', 'job.choices[0]', '重複', 'post.choices[1].choices[1].perspective.text', 'advice', 'repair']) {
     assert.ok(errors.includes(field), errors);
@@ -53,14 +53,32 @@ test('Teens needs a teaser and a timestamped passage for each scene, including t
   }
 });
 
-test('Teens requires the offense, law and a direct e-Gov law link for each answer', () => {
+test('Teens requires the offense, law and a direct e-Gov law link for each legal answer', () => {
   const edited = structuredClone(stories);
   delete edited[0].crime;
-  edited[1].law = ' ';
+  edited[4].law = ' ';
   delete edited[2].lawUrl;
   edited[3].lawUrl = 'https://laws.e-gov.go.jp.example.org/law/140AC0000000045';
   const errors = validateTeensStories(edited, manifest).join('\n');
-  for (const field of ['dm.crime', 'job.law', 'post.lawUrl', 'record.lawUrl']) {
+  for (const field of ['dm.crime', 'login.law', 'post.lawUrl', 'record.lawUrl']) {
+    assert.ok(errors.includes(field), errors);
+  }
+});
+
+test('Teens separates open reflections from legal explanations and credits the sources of stories 2–8', () => {
+  const edited = structuredClone(stories);
+  assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['job', 'account', 'album', 'bike']);
+  assert.equal(edited[0].background, undefined);
+  delete edited[1].reflection.context;
+  edited[2].reflection = {};
+  edited[3].background.sources = [];
+  edited[4].background.sources[0].url = 'javascript:void(0)';
+  edited[5].answer = '正解';
+  delete edited[6].background.note;
+  delete edited[7].reflection;
+  const errors = validateTeensStories(edited, manifest).join('\n');
+  for (const field of ['job.reflection.context', 'post の法律', 'record.background.sources',
+    'login.background.sources[0].url', 'account の振り返り', 'album.background.note', 'bike.reflection.question']) {
     assert.ok(errors.includes(field), errors);
   }
 });
