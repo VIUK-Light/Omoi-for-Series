@@ -67,7 +67,7 @@ function menu(previous) {
           <button data-story="${story.id}">
             ${cover(story)}
             <span><span class="play-type">${playTypes[story.id]}</span>
-              <strong>${story.title}</strong><small>${story.teaser.replace('、', '、<wbr>')}</small></span>
+              <strong>${story.title}</strong><small>${story.teaser.replace(/、|日の|のは/g, '$&<wbr>')}</small></span>
           </button>`).join('')}
       </div>
       <p class="note">選んだ内容は保存も送信もしません。</p>
@@ -363,9 +363,11 @@ function createReader(story, page, concert) {
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       <p>${reflection.nextStep}</p>` : `
       <p>${ending.advice}</p>
-      <h2>${story.crime}</h2>
-      <p>${story.reason}</p>
-      <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
+      <div class="law-note">
+        <h2>${story.crime}</h2>
+        <p>${story.reason}</p>
+        <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
+      </div>
       <h2>こんなふうに伝える</h2>
       <blockquote>${story.reply}</blockquote>
       <h2>もう関わっていたら</h2>

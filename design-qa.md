@@ -87,6 +87,7 @@
 | ![雨の帰り道](docs/screenshots/teens-v31-bike-open.png) | ![横断歩道で聞いた声と雨の境目](docs/screenshots/teens-v31-bike-review.png) | ![すずが二人で歌いたかった理由](docs/screenshots/teens-v31-bike-later.png) |
 
 - 画像は Chromium の 390 × 844 CSS px で、スクロール先まで含めています。[PCでの一覧](docs/screenshots/teens-v31-pc.png)と[ダークモードでの一覧](docs/screenshots/teens-v31-dark-menu.png)も確認できます。
+- 一覧は挿絵を上に置いた枠線のカードで、スマートフォンは2列、720px 以上は4列です。物語は各場面の見出しを同じ高さから始め、スマートフォンでは次へ進むボタンを画面の下にそろえます。一覧、第1話、各話の冒頭の画像は変更後のものです。第2〜8話のゲーム以降の画像は変更前の配色と余白です。
 - 320 × 568、360 × 740、390 × 844、568 × 320、1280 × 800 で、ライト・ダークの両方を確認しました。第1話の通常の流れと早く別れる流れ、第2〜8話の各ルートで横にはみ出さないことを確認しました。
 - 第1話は最初の④で[その場で別れ](docs/screenshots/teens-v31-early.png)、二度目の四択は出ません。一週間後、[真帆は母に海の予定を聞かれ](docs/screenshots/teens-v31-maho-apart.png)、[陸は週間予報を見ています](docs/screenshots/teens-v31-riku-apart.png)。
 - 最初の①〜③では二度目の返事を四つから選べます。二度目の④でだけ陸が犯罪に触れ、それ以外は一か月後に県警の公式Xで知ります。投稿は架空です。
