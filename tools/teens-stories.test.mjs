@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { stories } from '../teens/stories.mjs';
 import { investigations } from '../teens/investigations.mjs';
-import { reviews } from '../teens/reviews.mjs';
+import { games } from '../teens/games/index.mjs';
 import { validateTeensStories } from './verify-teens-stories.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../shared/series-manifest.json', import.meta.url), 'utf8'));
@@ -69,29 +69,14 @@ test('Teens requires a complete investigation and hidden ending for exactly the 
   const edited = structuredClone(investigations);
   edited.unknown = edited.dm;
   delete edited.dm;
-  edited.job.clues.pop();
-  delete edited.post.clues[4].source;
-  delete edited.post.discovery;
-  edited.record.hint = ' ';
+  delete edited.job.ending;
+  delete edited.post.ending.text;
   delete edited.record.ending.perspective.time;
   delete edited.record.ending.advice;
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['unknown', 'dm', 'job.clues', 'post.clues[4].source', 'post.discovery',
-    'record.hint', 'record.ending.perspective.time', 'record.ending.advice']) {
+  for (const field of ['unknown', 'dm', 'job.ending', 'post.ending.text',
+    'record.ending.perspective.time', 'record.ending.advice']) {
     assert.ok(errors.includes(`investigations.${field}`), errors);
-  }
-});
-
-test('Teens paired investigations must identify two distinct clues using zero-based indexes', () => {
-  for (const id of ['job', 'post', 'record']) {
-    const edited = structuredClone(investigations);
-    for (const pair of [null, [0], [1, 2, 3], [3, 3], [-1, 1], [1, 5], [1, 2.5], ['1', 3]]) {
-      edited[id].pair = pair;
-      const errors = validateTeensStories(stories, manifest, edited);
-      assert.ok(errors.some(issue => issue.includes(`investigations.${id}.pair`)), `${id}: ${pair}`);
-    }
-    edited[id].pair = [4, 0];
-    assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
   }
 });
 
@@ -221,18 +206,52 @@ test('Eight illustrated stories each have five distinct follow-ups one week late
   assert.match(errors, /bike.*later.*重複/);
 });
 
-test('The unlocked reply requires a valid review for each pair investigation', () => {
-  const edited = structuredClone(reviews);
+test('Teens requires a unique game for each episode after the opening conversation', () => {
+  const edited = { ...games, dm: games.job, bike: games.album };
   delete edited.job;
-  edited.post.rows[0].answer = 0;
-  edited.record.options[1] = edited.record.options[0];
-  edited.login.rows[2].answer = edited.login.options.length;
-  edited.account.rows = [];
-  for (const row of edited.album.rows) row.answer = false;
-  delete edited.bike.rows[0].hint;
+  edited.post = { ...games.post, submit: ' ' };
+  edited.login = { ...games.login, action: '犯罪' };
+  edited.account = { ...games.account, move: null };
   const errors = validateTeensStories(stories, manifest, investigations, edited).join('\n');
-  for (const field of ['job.mode', 'post.rows[0].answer', 'record.options', 'login.rows[2].answer',
-    'account.rows', 'album.rows', 'bike.rows[0].hint']) {
-    assert.ok(errors.includes(`reviews.${field}`), errors);
+  for (const field of ['dm', 'job.create', 'post.submit', 'login.action', 'account.move', 'bike']) {
+    assert.ok(errors.includes(`games.${field}`), errors);
   }
 });
+
+for (const [id, game] of Object.entries(games)) {
+  test(`Teens ${id}: the game starts fresh and every reachable board can reach the hidden ending`, () => {
+    const initial = game.create();
+    assert.ok(game.check(initial), 'no immediate unlock');
+    const queue = new Map([[JSON.stringify(initial), initial]]);
+    const predecessors = new Map();
+    const solved = new Set();
+    for (const [key, state] of queue) {
+      assert.ok(queue.size < 1000, 'finite board');
+      const hint = game.check(state);
+      assert.equal(typeof hint, 'string');
+      if (!hint) solved.add(key);
+      const html = game.render(state);
+      assert.doesNotMatch(html, /data-clue|data-assign|data-cut|児童ポルノ|提供|犯罪|違法|法律|処罰/);
+      const moves = new Set();
+      for (const [tag, move] of html.matchAll(/<button\b[^>]*data-move="([^"]+)"[^>]*>/g)) {
+        assert.ok(!moves.has(move), `duplicate control ${move}`);
+        moves.add(move);
+        if (/\sdisabled\b/.test(tag)) continue;
+        const next = structuredClone(state);
+        game.move(next, move);
+        const nextKey = JSON.stringify(next);
+        if (!predecessors.has(nextKey)) predecessors.set(nextKey, new Set());
+        predecessors.get(nextKey).add(key);
+        queue.set(nextKey, next);
+      }
+      assert.ok(moves.size > 0);
+      assert.equal(JSON.stringify(state), key, 'render and check must leave the board alone');
+    }
+    // A player can correct a mistake on the board, even without a full reset.
+    for (const key of solved) {
+      for (const previous of predecessors.get(key) ?? []) solved.add(previous);
+    }
+    assert.equal(solved.size, queue.size);
+    assert.deepEqual(game.create(), initial);
+  });
+}

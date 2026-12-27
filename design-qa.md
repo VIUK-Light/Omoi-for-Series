@@ -37,7 +37,7 @@
 
 ## Omoi for Teens（v3.1）
 
-一覧では各話のあらすじを短い一文で紹介し、題材は「各話の内容を確認」から開けます。第1話は最初の選択でどちらを選んでも、土曜の夜に陸と仲直りします。翌朝、陸から「昨日の写真のことなんだけど」とメッセージが届きます。
+一覧では各話の遊び方とあらすじを表示し、題材は「各話の内容を確認」から開けます。第1話は最初の選択でどちらを選んでも、土曜の夜に陸と仲直りします。翌朝、陸から「昨日の写真のことなんだけど」とメッセージが届きます。
 
 | 物語一覧 | 第1話の冒頭 | 仲直りした夜 |
 |---|---|---|
@@ -59,16 +59,20 @@
 |---|---|---|
 | ![第三者への転送がなくても二人が送った記録は残る](docs/screenshots/teens-v31-choice.png) | ![戻る場面を選ぶ](docs/screenshots/teens-v31-after.png) | ![自分からでも送らない](docs/screenshots/teens-v31-answer.png) |
 
-| 第1話の一週間後 | 第3話の下書き | 第4話で誰が決めたか |
+| 第1話の一週間後 | 第2話のチケット | 第3話の放送卓 |
 |---|---|---|
-| ![真帆と母の帰り道](docs/screenshots/teens-v31-later.png) | ![確かめられない部分を外す](docs/screenshots/teens-v31-post-review.png) | ![撮影の終わりを決めた人](docs/screenshots/teens-v31-record-review.png) |
+| ![真帆と母の帰り道](docs/screenshots/teens-v31-later.png) | ![裏返したチケットに重ねるユウの本音](docs/screenshots/teens-v31-job-game.png) | ![放送する言葉を選んで校門から聞く](docs/screenshots/teens-v31-post-review.png) |
 
-| 新しい物語 | 記録をつないだあと | もう一人の視点と一週間後 |
+| 第4話で行動を巻き戻す | 僕とハルが知る本数をそろえる | 二人で決めた本数と照らし合わせる |
 |---|---|---|
-| ![二つ星の片方](docs/screenshots/teens-v31-login-open.png) | ![三つのお願いに返事を戻す](docs/screenshots/teens-v31-login-review.png) | ![紬と妹、机の上の二つ星](docs/screenshots/teens-v31-login-later.png) |
-| ![赤コーナー](docs/screenshots/teens-v31-account-open.png) | ![兄と弟の名前](docs/screenshots/teens-v31-account-review.png) | ![兄の視点と次の練習](docs/screenshots/teens-v31-account-later.png) |
-| ![花のあるページ](docs/screenshots/teens-v31-album-open.png) | ![幹事に何を見せるか](docs/screenshots/teens-v31-album-review.png) | ![あの本を借りた理由](docs/screenshots/teens-v31-album-later.png) |
-| ![雨の切れ目](docs/screenshots/teens-v31-bike-open.png) | ![証言に混ざった思い込み](docs/screenshots/teens-v31-bike-review.png) | ![黄色い傘と舞台の映像](docs/screenshots/teens-v31-bike-later.png) |
+| ![ケイに見せるのを止めたら](docs/screenshots/teens-v31-record-stop.png) | ![ハルに本当のことを言ったら](docs/screenshots/teens-v31-record-review.png) | ![その前の場面で止まったら](docs/screenshots/teens-v31-record-before.png) |
+
+| 物語 | ゲームの場面 | もう一人の視点と一週間後 |
+|---|---|---|
+| ![二つ星の片方](docs/screenshots/teens-v31-login-open.png) | ![願いの星を灯す](docs/screenshots/teens-v31-login-review.png) | ![紬と妹、机の上の二つ星](docs/screenshots/teens-v31-login-later.png) |
+| ![赤コーナー](docs/screenshots/teens-v31-account-open.png) | ![グローブを使う人と見ている人が呼ぶ名前](docs/screenshots/teens-v31-account-review.png) | ![兄の視点と次の練習](docs/screenshots/teens-v31-account-later.png) |
+| ![花のあるページ](docs/screenshots/teens-v31-album-open.png) | ![名簿としおりで見せる範囲を決める](docs/screenshots/teens-v31-album-review.png) | ![あの本を借りた理由](docs/screenshots/teens-v31-album-later.png) |
+| ![雨の切れ目](docs/screenshots/teens-v31-bike-open.png) | ![横断歩道で聞いた声と雨の境目](docs/screenshots/teens-v31-bike-review.png) | ![黄色い傘と舞台の映像](docs/screenshots/teens-v31-bike-later.png) |
 
 - 画像は Chromium の 390 × 844 CSS px で、スクロール先まで含めています。[PCでの一覧](docs/screenshots/teens-v31-pc.png)と[ダークモードでの一覧](docs/screenshots/teens-v31-dark-menu.png)も確認できます。
 - 320 × 568、360 × 740、390 × 844、568 × 320、1280 × 800 で、ライト・ダークの両方を確認しました。各話の4つの結末と追加の結末、第1話で時間を戻した4つの場面で横にはみ出しません。
@@ -76,10 +80,11 @@
 - メモでは送った人、受け取った人の順に名前を押します。通知を見た陸を選んだとき、同じ文を作ったとき、片方しか書けていないときは、それぞれヒントが変わります。両方向の文を作ると新しい返事が開きます。途中で「これで全部」を押して「一緒に確かめて、先に進む」を選んでも、通常の4つの結末を読めます。
 - どの進み方でも、陸の電話まで犯罪の可能性を明かしません。電話で真帆が聞き返したあとに、初めて法律の名前と「提供」の意味が出ます。「使い方」の統計も最初は閉じています。
 - 新しい返事を選んだ先で、[土曜の通知](docs/screenshots/teens-v31-time0.png)、[アオの送信前](docs/screenshots/teens-v31-time1.png)、[ミオの二枚目の前](docs/screenshots/teens-v31-time2.png)、[最初の送信前](docs/screenshots/teens-v31-time3.png)に戻れます。試した場面の[送信記録を並べて比較](docs/screenshots/teens-v31-compare.png)できます。
-- 第2〜8話では2つ選ぶと「記録をつなぐ」が有効になります。組み合わせが違うとヒントが出ます。選んだ記録を押すと外れ、別の記録を追加すると先に選んだものと入れ替わります。
-- 第2・3・7話では下書きの行を消したり戻したりできます。第4・5・6・8話では誰が言ったことか、何の返事だったかを記録と照らし合わせます。選び直すときは行ごとにヒントが出ます。「元の選択肢に戻る」から通常の結末にも進めます。
-- 8話それぞれの通常の4つの結末と、記録から見つける追加の結末で、もう一人の視点と「一週間後を読む」を確認しました。40通りの後日談はすべて異なります。
-- 「相談先」と「使い方」を閉じたあとも元の場面に戻れます。選択や調査ではURL、ブラウザの履歴、Web Storage、Cookie に記録を残しません。再読み込みで物語一覧に戻ります。
+- 第2話では選んだせりふによってチケットの裏の言葉が変わります。第3話では差出人・朗読・私の一言を切り替えると、校門での反応が変わります。第4話では巻き戻す場所を変え、レシートに並んだ三つの数字を確かめられます。
+- 第5話は引用した時刻と星の点灯、第6話は動画を見る人と銀行の違い、第7話は名簿の人数としおりに入る二行、第8話は返事の位置と自分に聞こえた範囲に応じて、先に進めるか、どんなヒントが出るかが変わります。
+- 第2〜8話のゲームは、見落とした点をその場で確かめて選び直せます。「物語に戻る」で中断してから再開した場合は途中の状態が残ります。「初めから試す」でそのゲームをリセットできます。
+- 8話それぞれの通常の4つの結末と、ゲームを通して見つける追加の結末で、もう一人の視点と「一週間後を読む」を確認しました。40通りの後日談はすべて異なります。
+- 「相談先」と「使い方」を閉じたあとも元の場面に戻れます。選択やゲームの操作ではURL、ブラウザの履歴、Web Storage、Cookie に記録を残しません。再読み込みで物語一覧に戻ります。
 
 ## シリーズ一覧と Us の確認記録
 

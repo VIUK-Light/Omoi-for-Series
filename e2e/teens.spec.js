@@ -5,7 +5,6 @@ test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } }
 const storyIds = ['dm', 'job', 'post', 'record', 'login', 'account', 'album', 'bike'];
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
-const clue = (page, index) => page.locator(`[data-clue="${index}"]`);
 const reply = (page, index) => page.locator(`[data-reply="${index}"]`);
 const difference = (page, id) => page.locator(`[data-difference="${id}"]`);
 const person = (page, id) => page.locator(`[data-person="${id}"]`);
@@ -67,6 +66,8 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
   const topics = page.locator('details#topics');
   await expect(topics).toHaveJSProperty('open', false);
   await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
+  const labels = await page.locator('.play-type').allTextContents();
+  expect(new Set(labels.filter(Boolean)).size).toBe(stories.length);
   for (const story of stories) {
     const cover = storyButton(page, story.id);
     await expect(cover).toBeVisible();
@@ -80,48 +81,46 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
   for (const story of stories) await expect(topics).toContainText(story.topic, { useInnerText: true });
 });
 
-async function solveReview(page, review) {
+// Try a plausible mistake, then reach the extra ending without leaving the scene.
+const routes = {
+  job: [['sora', 'friend', 'yuu', 'push'], ['undo', 'stop']],
+  post: [['monitor'], ['next', 'host', 'aside', 'monitor']],
+  record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
+  login: [['focus', 'quote'], ['seat', 'sns']],
+  account: [['swap', 'viewers'], ['card', 'swap']],
+  album: [['unfold', 'down', 'down'], ['desk']],
+  bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
+};
+
+async function solveGame(page, id, game) {
   const check = action(page, 'check');
   const unlock = action(page, 'unlock');
-  await expectScreen(page, review.title, review.lead);
-  await expect(unlock).toHaveCount(0);
-  await check.click();
-  await expect(page.locator('main .hint')).toHaveText(/\S/);
-  await expect(unlock).toHaveCount(0);
-  await expect(page.locator('main')).not.toContainText(review.result);
-
-  if (review.mode === 'cut') {
-    await expect(page.locator('[data-cut]')).toHaveCount(review.rows.length);
-    await expect(page.locator('[data-cut][aria-pressed="false"]')).toHaveCount(review.rows.length);
-    const first = page.locator('[data-cut="0"]');
-    await first.click();
-    await expect(first).toHaveAttribute('aria-pressed', 'true');
-    await first.click();
-    await expect(first).toHaveAttribute('aria-pressed', 'false');
-    for (const [i, row] of review.rows.entries()) {
-      const button = page.locator(`[data-cut="${i}"]`);
-      await expect(button).toContainText(row.text);
-      if (row.answer) await button.click();
-      await expect(button).toHaveAttribute('aria-pressed', String(row.answer));
-    }
-  } else {
-    expect(review.mode).toBe('match');
-    await expect(page.locator('[data-row]')).toHaveCount(review.rows.length);
-    await expect(page.locator('[data-assign][aria-pressed="true"]')).toHaveCount(0);
-    for (const [i, row] of review.rows.entries()) {
-      const group = page.locator(`[data-row="${i}"]`);
-      await expect(group).toContainText(row.text);
-      await expect(group.locator('[data-assign]')).toHaveText(review.options);
-      if (i === 0) await group.locator(`[data-assign="${(row.answer + 1) % review.options.length}"]`).click();
-      const button = group.locator(`[data-assign="${row.answer}"]`);
-      await button.click();
-      await expect(button).toHaveAttribute('aria-pressed', 'true');
-      await expect(group.locator('[data-assign][aria-pressed="true"]')).toHaveCount(1);
+  await expectScreen(page, game.title, game.submit);
+  const board = page.locator('main .board');
+  await expect(board).toBeVisible();
+  const initial = await board.innerHTML();
+  for (const moves of routes[id]) {
+    await check.press('Enter');
+    await expect(page.locator('main .feedback')).toHaveText(/\S/);
+    await expect(unlock).toHaveCount(0);
+    await expect(page.locator('main')).not.toContainText(game.resultTitle);
+    for (const move of moves) {
+      await board.locator(`[data-move="${move}"]`).press('Enter');
+      await expect(board.locator('button:focus')).toHaveCount(1);
     }
   }
+  const solved = await board.innerHTML();
+  expect(solved).not.toEqual(initial);
+  await action(page, 'skip').click();
+  await expect(choice(page, 2)).toHaveCount(0);
+  await action(page, 'investigate').click();
+  expect(await board.innerHTML()).toEqual(solved);
   await check.click();
-  await expectScreen(page, review.result);
-  await expect(unlock).toBeVisible();
+  await expectScreen(page, game.resultTitle, game.result);
+  await action(page, 'back').click();
+  expect(await board.innerHTML()).toEqual(solved);
+  await check.click();
+  await unlock.click();
 }
 
 for (const id of storyIds.filter(id => id !== 'dm')) {
@@ -149,10 +148,10 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
     }
   });
 
-  test(`Teens ${id}: connecting clues and completing the review unlock a third choice for this visit`, async ({ page }) => {
+  test(`Teens ${id}: the story game unlocks a third choice for this visit`, async ({ page }) => {
     const { stories } = await import('../teens/stories.mjs');
     const { investigations } = await import('../teens/investigations.mjs');
-    const { reviews } = await import('../teens/reviews.mjs');
+    const { games } = await import('../teens/games/index.mjs');
     const story = stories.find(item => item.id === id);
     const puzzle = investigations[id];
     const branch = story.choices[1];
@@ -168,47 +167,7 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
     await page.goto('/teens/');
     await startBranch();
     await action(page, 'investigate').click();
-    await expectScreen(page, puzzle.lead);
-    await expect(page.locator('main h1')).toContainText(puzzle.question);
-    await expect(page.locator('[data-clue]')).toHaveCount(5);
-    for (const [index, item] of puzzle.clues.entries()) {
-      const button = clue(page, index);
-      await expect(button).toHaveAttribute('aria-pressed', 'false');
-      for (const part of [item.source, item.time, item.text]) await expect(button).toContainText(part);
-    }
-
-    const connect = action(page, 'connect');
-    const unlock = action(page, 'unlock');
-    const [first, second] = puzzle.pair;
-    const other = puzzle.clues.findIndex((_, index) => !puzzle.pair.includes(index));
-    await expect(connect).toBeDisabled();
-    await clue(page, second).click();
-    await expect(clue(page, second)).toHaveAttribute('aria-pressed', 'true');
-    await expect(connect).toBeDisabled();
-    await clue(page, other).click();
-    await expect(connect).toBeEnabled();
-    await clue(page, other).click();
-    await expect(clue(page, other)).toHaveAttribute('aria-pressed', 'false');
-    await expect(connect).toBeDisabled();
-    await clue(page, other).click();
-    await connect.click();
-    await expectScreen(page, puzzle.hint);
-    await expect(unlock).toBeHidden();
-    await expect(page.locator('main')).not.toContainText(puzzle.discovery);
-
-    // Correct the failed attempt, then submit the matching clues in reverse order.
-    await clue(page, other).click();
-    await clue(page, first).click();
-    await connect.click();
-    await expectScreen(page, puzzle.discovery);
-    await expect(unlock).toHaveCount(0);
-    await action(page, 'review').click();
-    await expectScreen(page, reviews[id].title);
-    await action(page, 'back').click();
-    await expectScreen(page, puzzle.discovery);
-    await action(page, 'review').click();
-    await solveReview(page, reviews[id]);
-    await unlock.click();
+    await solveGame(page, id, games[id]);
     await expectScene(page, story, unlocked);
     await choice(page, 2).click();
     await expectScene(page, story, puzzle.ending);
@@ -220,6 +179,30 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
     await startBranch();
   });
 }
+
+test('Teens: a game can be found from a normal ending, restarted, or left to play another story', async ({ page }) => {
+  await page.goto('/teens/');
+  for (const control of readingPath(page, 'login')) await control.click();
+  await action(page, 'search').click();
+  const focus = page.locator('[data-move="focus"]');
+  await focus.click();
+  await page.locator('[data-move="quote"]').click();
+  await page.locator('[data-move="seat"]').click();
+  const seat = page.locator('[data-move="seat"]');
+  await page.locator('#help').click();
+  await page.keyboard.press('Escape');
+  await expect(seat).toHaveAttribute('aria-pressed', 'false');
+  await action(page, 'reset').click();
+  await expect(focus).toBeVisible();
+  await expect(seat).toHaveCount(0);
+  await focus.click();
+  await action(page, 'menu').click();
+  await storyButton(page, 'login').click();
+  await action(page, 'read').click();
+  await choice(page, 0).click();
+  await action(page, 'investigate').click();
+  await expect(focus).toBeVisible();
+});
 
 test('Teens: support is available before reading and both dialogs preserve the current decision', async ({ page }) => {
   const { stories } = await import('../teens/stories.mjs');
@@ -277,7 +260,9 @@ test('Teens: choices stay off the network and out of storage, history and the UR
     }
   });
   page.on('websocket', socket => sent.push(socket.url()));
-  for (const control of readingPath(page, 'post')) {
+  for (const control of [...readingPath(page, 'post').slice(0, 3), action(page, 'investigate'),
+    ...routes.post.flat().map(move => page.locator(`[data-move="${move}"]`)), action(page, 'check'),
+    action(page, 'unlock'), choice(page, 2), action(page, 'perspective'), action(page, 'answer')]) {
     await control.click();
     expect(await state()).toEqual(before);
   }

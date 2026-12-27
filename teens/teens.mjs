@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { reviews } from './reviews.mjs?v=1';
-import { stories } from './stories.mjs?v=7';
-import { investigations } from './investigations.mjs?v=9';
+import { games } from './games/index.mjs?v=1';
+import { stories } from './stories.mjs?v=8';
+import { investigations } from './investigations.mjs?v=10';
 import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
@@ -35,14 +35,18 @@ function paragraphs(text, notice) {
     return /^「.*」$/.test(line) ? `<p class="voice">${line}</p>` : `<p>${line}</p>`;
   }).join('');
 }
-const record = item => `<span><strong>${item.source}</strong><small>${item.time}</small></span>${item.text}`;
 const next = (name, label) => `<button class="primary-button" data-action="${name}">${label}</button>`;
+
+const playTypes = {
+  dm: '投稿と比べる', job: 'チケットを裏返す', post: '放送卓を操作する', record: '時間を巻き戻す',
+  login: '星を灯す', account: '兄弟を入れ替える', album: 'しおりを動かす', bike: '地図に声を重ねる',
+};
 
 function menu(previous) {
   render(`
     <section class="shelf">
       <h1 tabindex="-1">あの日、何を見落とした？</h1>
-      <p class="intro">全8話。スマホの記録をつないで、別の結末を探そう。</p>
+      <p class="intro">全8話。8通りの遊び方で、もう一つの結末へ。</p>
       <details id="topics">
         <summary>性に関する話を含みます。各話の内容を確認</summary>
         <dl>${stories.map(story => `<dt>${story.title}</dt><dd>${story.topic}</dd>`).join('')}</dl>
@@ -51,7 +55,8 @@ function menu(previous) {
         ${stories.map(story => `
           <button data-story="${story.id}">
             ${cover(story)}
-            <span><strong>${story.title}</strong><small>${story.teaser.replace('、', '、<wbr>')}</small></span>
+            <span><span class="play-type">${playTypes[story.id]}</span>
+              <strong>${story.title}</strong><small>${story.teaser.replace('、', '、<wbr>')}</small></span>
           </button>`).join('')}
       </div>
       <p class="note">選んだ内容は保存も送信もしません。</p>
@@ -66,9 +71,8 @@ function menu(previous) {
 // choices and the unlocked reply, including on a shared device.
 function play(story) {
   const puzzle = investigations[story.id];
-  const review = reviews[story.id];
-  const draft = review?.rows.map(() => review.mode === 'cut' ? false : null);
-  const selected = new Set();
+  const game = games[story.id];
+  let state = game?.create();
   let unlocked = false;
   const seen = new Set();
 
@@ -137,7 +141,7 @@ function play(story) {
       <div class="prose">${paragraphs(scene.text)}</div>
       ${branch && !unlocked ? `
         <button class="investigate" data-action="investigate">
-          <span>${puzzle.lead}</span><strong>スマホを調べる</strong>
+          <span>${game.lead}</span><strong>${game.action}</strong>
         </button>` : ''}
       ${choiceButtons(branch)}`, branch ? () => decide() : opening);
     if (action('investigate')) action('investigate').onclick = () => investigate(branch);
@@ -333,125 +337,57 @@ function play(story) {
     bindChoices(branch);
   }
 
+  // Only this visit owns the game state. Leaving the board for the story
+  // keeps it, but returning to the shelf drops the whole play session.
   function investigate(branch) {
-    page(puzzle.question, 'スマホの記録', `
-      <p class="lead">${puzzle.lead}</p>
-      <p class="instruction">手がかりを2つ選んで、つないでみよう。</p>
-      <div class="clues">
-        ${puzzle.clues.map((item, i) => `
-          <button data-clue="${i}" aria-pressed="false">
-            ${record(item)}
-          </button>`).join('')}
-      </div>
-      <p role="status" class="hint"></p>
-      ${next('connect', '記録をつなぐ')}`, () => decide(branch), 'phone');
-    const clues = main.querySelectorAll('[data-clue]');
-    const hint = main.querySelector('.hint');
-    const connect = action('connect');
-    function update() {
-      for (const [i, clue] of clues.entries()) {
-        clue.setAttribute('aria-pressed', selected.has(i));
-      }
-      connect.disabled = selected.size !== 2;
-      connect.textContent = `記録をつなぐ　${selected.size} / 2`;
+    page(game.title, story.title, `
+      <div class="board">${game.render(state)}</div>
+      <p class="feedback" role="status"></p>
+      ${next('check', game.submit)}
+      <div class="game-actions">
+        <button class="text-button" data-action="reset">初めから試す</button>
+        <button class="text-button" data-action="skip">物語に戻る</button>
+      </div>`, () => decide(branch), `game game-${story.id}`);
+
+    const board = main.querySelector('.board');
+    const feedback = main.querySelector('.feedback');
+
+    function showFeedback(text) {
+      feedback.textContent = text || '';
+      if (text) feedback.scrollIntoView({ block: 'nearest' });
     }
-    for (const [i, clue] of clues.entries()) {
-      clue.onclick = () => {
-        hint.textContent = '';
-        if (selected.has(i)) selected.delete(i);
-        else {
-          if (selected.size === 2) selected.delete(selected.values().next().value);
-          selected.add(i);
-        }
-        update();
-      };
-    }
-    update();
-    connect.onclick = () => {
-      if (!puzzle.pair.every(i => selected.has(i))) {
-        hint.textContent = puzzle.hint;
-        hint.scrollIntoView({ block: 'nearest' });
-        return;
-      }
-      connected(branch);
+    board.onclick = event => {
+      const move = event.target.closest('button[data-move]')?.dataset.move;
+      if (!move) return;
+      const message = game.move(state, move);
+      board.dataset.lastMove = move;
+      board.innerHTML = game.render(state);
+      // Preserve the current control for repeated moves, including keyboard
+      // input. If the scene changed, start at the next available action.
+      const control = board.querySelector(`[data-move="${CSS.escape(move)}"]`);
+      const target = (control?.disabled ? control.parentElement.querySelector('[data-move]:enabled') : control)
+        ?? board.querySelector('[data-move]:enabled') ?? action('check');
+      target.focus({ preventScroll: true });
+      target.scrollIntoView({ block: 'nearest' });
+      board.querySelector('[data-reaction]')?.scrollIntoView({ block: 'nearest' });
+      showFeedback(message);
     };
-  }
-
-  function connected(branch) {
-    const linked = puzzle.pair.map(i => `<li>${record(puzzle.clues[i])}</li>`).join('');
-    page('つながった記録', story.title, `
-      <ol class="clues">${linked}</ol>
-      <div class="prose">${paragraphs(puzzle.discovery)}</div>
-      ${next('review', review.title)}`, () => investigate(branch));
-    action('review').onclick = () => edit(branch);
-  }
-
-  function edit(branch) {
-    const cutting = review.mode === 'cut';
-    const rows = review.rows.map((row, i) => cutting
-      ? `<button data-cut="${i}" aria-pressed="${draft[i]}"><span>${row.text}</span></button>`
-      : `<fieldset data-row="${i}">
-          <legend>${row.text}</legend>
-          <div>${review.options.map((option, j) =>
-            `<button data-assign="${j}" aria-pressed="${draft[i] === j}">${option}</button>`).join('')}</div>
-        </fieldset>`);
-    page(review.title, story.title, `
-      <p class="lead">${review.lead}</p>
-      <p class="instruction">${cutting
-        ? '消したい行を押そう。もう一度押すと元に戻せます。'
-        : 'それぞれの行に当てはまるものを一つずつ選ぼう。'}</p>
-      <div class="worksheet">${rows.join('')}</div>
-      <p role="status" class="hint"></p>
-      ${next('check', cutting ? '残った文章を読む' : '記録と照らし合わせる')}
-      <button class="text-button rewind" data-action="skip">元の選択肢に戻る</button>`,
-    () => connected(branch), 'phone review');
-    const hint = main.querySelector('.hint');
-    const parts = main.querySelectorAll('.worksheet > *');
-    function clearHint() {
-      hint.textContent = '';
-      for (const part of parts) part.classList.remove('reconsider');
-    }
-    for (const [i, part] of parts.entries()) {
-      if (cutting) {
-        part.onclick = () => {
-          clearHint();
-          draft[i] = !draft[i];
-          part.setAttribute('aria-pressed', draft[i]);
-        };
-      } else {
-        const options = part.querySelectorAll('button');
-        for (const [j, option] of options.entries()) {
-          option.onclick = () => {
-            clearHint();
-            draft[i] = j;
-            for (const button of options) button.setAttribute('aria-pressed', button === option);
-          };
-        }
-      }
-    }
+    action('reset').onclick = () => {
+      state = game.create();
+      investigate(branch);
+    };
     action('skip').onclick = () => decide(branch);
     action('check').onclick = () => {
-      const missed = review.rows.findIndex((row, i) => row.answer !== draft[i]);
-      if (missed === -1) {
-        revised(branch);
-        return;
-      }
-      parts[missed].classList.add('reconsider');
-      hint.textContent = draft[missed] == null
-        ? `${missed + 1}行目がまだ空いている。${review.rows[missed].text}`
-        : `${missed + 1}行目　${review.rows[missed].hint}`;
-      hint.scrollIntoView({ block: 'nearest' });
+      const hint = game.check(state);
+      if (hint) showFeedback(hint);
+      else discovery(branch);
     };
   }
 
-  function revised(branch) {
-    const lines = review.mode === 'cut'
-      ? review.rows.filter((row, i) => !draft[i]).map(row => row.text)
-      : review.rows.map((row, i) => `${row.text}　<strong>${review.options[draft[i]]}</strong>`);
-    page(review.mode === 'cut' ? '消さずに残った言葉' : 'もう一度、読み返した。', story.title, `
-      <div class="memo">${lines.map(line => `<p>${line}</p>`).join('')}</div>
-      <div class="prose">${paragraphs(review.result)}</div>
-      ${next('unlock', '新しい選択肢を開く')}`, () => edit(branch), 'revised');
+  function discovery(branch) {
+    page(game.resultTitle, story.title, `
+      <div class="prose">${paragraphs(game.result)}</div>
+      ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
     action('unlock').onclick = () => {
       unlocked = true;
       decide(branch);
@@ -521,7 +457,7 @@ function play(story) {
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
         ${next('retry', '最初の選択に戻る')}
       </div>
-      ${!unlocked ? `<button class="text-button rewind" data-action="search">${puzzle.morning ? '真帆のメモに戻る' : 'あの場面に戻ってスマホを調べる'}</button>` : ''}`,
+      ${!unlocked ? `<button class="text-button rewind" data-action="search">${puzzle.morning ? '真帆のメモに戻る' : game.action}</button>` : ''}`,
       () => moment ? shiftTime(branch, ending, moment) : perspective(branch, ending), 'answer');
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;

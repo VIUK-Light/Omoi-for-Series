@@ -1,7 +1,7 @@
-import { investigation as login } from './episodes/login.mjs?v=1';
-import { investigation as account } from './episodes/account.mjs?v=1';
-import { investigation as album } from './episodes/album.mjs?v=1';
-import { investigation as bike } from './episodes/bike.mjs?v=1';
+import { investigation as login } from './episodes/login.mjs?v=2';
+import { investigation as account } from './episodes/account.mjs?v=2';
+import { investigation as album } from './episodes/album.mjs?v=2';
+import { investigation as bike } from './episodes/bike.mjs?v=2';
 
 export const investigations = {
   dm: {
@@ -98,18 +98,6 @@ export const investigations = {
     },
   },
   job: {
-    question: '昨夜、三人の合図を使ったのは誰？',
-    lead: '私たちの合図は「い」「く」「！」だけじゃない。中二の夏、もう一つ決めた。',
-    clues: [
-      { source: '通話履歴', time: '金 22:17', text: 'ソラからの不在着信　2件（22:16、22:17）' },
-      { source: '通話履歴', time: '金 22:02', text: 'ユウからの不在着信　1件' },
-      { source: 'ユウ', time: '金 21:50', text: '明日の当落、私バイトでちょっと見るの遅れるかも' },
-      { source: 'ソラ', time: '金 20:45', text: '私これ行くよ' },
-      { source: '三人のノート', time: '中二の夏', text: '話したいけど言い出せないときは、二回続けて鳴らす。気づいたら折り返す。' },
-    ],
-    pair: [0, 4],
-    hint: '誰から何回かかってきたかと、中二のときの約束を見比べてみよう。',
-    discovery: 'ソラが二回。あの子の「私これ行くよ」のあと、私は折り返しの合図を一晩見落としてた。',
     ending: {
       label: '一晩遅れで、ソラに折り返す',
       time: '土曜　昼過ぎ',
@@ -124,18 +112,6 @@ export const investigations = {
     },
   },
   post: {
-    question: '誰が、誰の名前を読んでほしがってた？',
-    lead: '文化祭で私が読む「声の手紙」。名前の読み方にまで注文をつけてきた人がいた。',
-    clues: [
-      { source: '放送部', time: '昨日 16:02', text: 'お昼の放送、今年は校門のスピーカーも使えるって！' },
-      { source: '差出人一覧', time: '昨日 16:20', text: '昼の部　12:10 写真部／12:15 リツ／12:20 ナオ' },
-      { source: 'ナオ', time: '昨日 21:06', text: '明日で十冊目だよ。あんた、一冊目まだ持ってる？' },
-      { source: '読み上げ原稿', time: '今日 08:12', text: '12:10「写真部です。校門で家族写真、撮ります！」' },
-      { source: '読み上げ原稿', time: '今日 08:14', text: '12:15「猫を描いたのは、相棒のナオです」※名前はゆっくり、はっきり。' },
-    ],
-    pair: [1, 4],
-    hint: '原稿が届いた時刻じゃない。マイクの前で、私がその一行を読むのは何時だっけ。',
-    discovery: '12時15分の手紙は、リツからだ。私がポスターを見るずっと前から、リツはナオの名前を学校中に聞かせたがってた。',
     ending: {
       label: '「二人の声で読まない？」と放送室に誘う',
       time: '放課後　放送室',
@@ -150,18 +126,6 @@ export const investigations = {
     },
   },
   record: {
-    question: '「一本だけ」。僕が数えなかったのは？',
-    lead: 'ケイが何秒見たかばかり考えてた。ハルは先月、僕に確かめてた。あの日の僕の返事と、食い違う記録がある。',
-    clues: [
-      { source: 'ケイ', time: '2/15 16:30', text: '部活終わったよ。駅寄ってく？' },
-      { source: '僕からハルへ', time: '2/14 22:03', text: 'うん、今日撮ったのはあの一本だけだよ' },
-      { source: '撮影情報', time: '2/14 21:46', text: 'さっきハルが見つけた一本の撮影日時' },
-      { source: '共有メモ', time: '2/14 18:10', text: '十七本目。駅のベンチ、十一秒。' },
-      { source: 'ハル', time: '2/14 17:50', text: '肉まんのやつ、あとでちょうだいね' },
-    ],
-    pair: [1, 2],
-    hint: '無断で撮った時刻と、僕が返事を送った時刻を比べてみよう。',
-    discovery: '十七分後だ。黙って撮ったあとで、僕はハルに「一本だけ」と答えてる。',
     ending: {
       label: '「先月、僕は嘘をついた」',
       time: '午後4時22分',
