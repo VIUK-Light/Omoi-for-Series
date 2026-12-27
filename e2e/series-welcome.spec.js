@@ -44,14 +44,21 @@ for (const colorScheme of ['light', 'dark']) {
   });
 }
 
-test('invitations skip the guide without marking a series as visited', async ({ page }) => {
-  for (const id of ['us', 'couples', 'adults']) {
-    await page.goto('/' + id + '/?room=AB23CD');
-    await expect(page.getByPlaceholder('あなたの名前')).toBeVisible();
-    await expect(page.locator('#welcome')).toHaveCount(0);
-    await page.goto('/' + id + '/');
-    if (id === 'us') await expect(page.locator('[data-action="choose-offline"]')).toBeVisible();
-    else await expect(page.locator('#welcome:modal')).toBeVisible();
+test('first-time invitees can read the guide and keep the room code', async ({ page }) => {
+  for (const [id, steps] of [['couples', 6], ['adults', 4]]) {
+    const entry = id === 'couples' ? '/couples/invite/' : '/adults/';
+    await page.goto(entry + '?room=AB23CD');
+    const modal = page.locator('#welcome:modal');
+    for (let step = 1; step <= steps; step++) {
+      await expect(modal.locator('#welcome-progress')).toHaveText(`${step} / ${steps}`);
+      await modal.locator('#welcome-continue').click();
+    }
+    await expect(modal).toHaveCount(0);
+    await expect(page.getByLabel('ルームコード')).toHaveValue('AB23CD');
+    await page.getByPlaceholder('あなたの名前').fill('あき');
+    await page.goto(entry + '?room=EF23GH');
+    await expect(page.getByLabel('ルームコード')).toHaveValue('EF23GH');
+    await expect(modal).toHaveCount(0);
   }
 });
 

@@ -1,20 +1,22 @@
-import { showChoiceGuide } from './choice-guide.mjs';
+import { confirmAction } from "./action-confirm.mjs?v=1";
+import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-1";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-2";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
   filterQuestions,
   discussionPromptsForQuestion,
+  COUPLES_SHARED_DISCUSSION_OPENING,
   conversationStyleForSelection,
   isDevelopmentHost,
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-4";
-import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-1";
-import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-4";
-import { createAdultsOnline } from "./adults-online.mjs?v=series-4";
+import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-8";
+import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-2";
+import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-5";
+import { createAdultsOnline } from "./adults-online.mjs?v=series-7";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-4";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -256,14 +258,10 @@ function drawNextQuestion() {
 
 function header({ canFinish = false } = {}) {
   const finishButton = canFinish
-    ? '<button class="text-button" data-action="finish" type="button">今日はここまで</button>'
+    ? '<button class="text-button" data-action="finish" aria-haspopup="dialog" type="button">今日はここまで</button>'
     : "";
   const live = supportsLive && playMode === "live";
   return `<header class="site-header"><a class="wordmark" href="../">${brandMarkup({ live })}</a><span class="header-actions"><a class="text-button text-link" href="howto.html" data-series-guide aria-haspopup="dialog">使い方</a>${finishButton}</span></header>`;
-}
-
-function footer() {
-  return '<footer class="site-footer"><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">VIUK-Light</a></footer>';
 }
 
 function choiceButton({ group, value, label, description, selected }) {
@@ -277,11 +275,11 @@ function renderUnpublished() {
   const description = devPreview
     ? "審査済みの質問データがありません。"
     : "質問データの確認が終わるまで利用できません。";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ選択へ戻る</a></main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column unpublished-content"><h1 class="page-title">${title}</h1><p class="page-intro">${escapeHtml(description)}</p><a class="primary-button back-to-series" href="../">シリーズ選択へ戻る</a></main></div>`;
 }
 
 function renderEmptyPreview() {
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${setupIntro}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p>${seriesReturn}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${setupIntro}${modeControls()}<p class="selection-note preview-note" role="status">開発プレビュー：質問データがありません。</p>${seriesReturn}</main></div>`;
 }
 
 function modeControls() {
@@ -332,7 +330,7 @@ function renderPlayModeChoice() {
         </div>
       </section>
       ${seriesReturn}
-    </main>${footer()}</div>`;
+    </main></div>`;
 }
 
 function renderLiveActionChoice() {
@@ -348,7 +346,7 @@ function renderLiveActionChoice() {
       </div>
     </section>${notice}
     <div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたに戻る</button></div>
-  </main>${footer()}</div>`;
+  </main></div>`;
 }
 
 async function mountTurnstileSlots() {
@@ -432,7 +430,7 @@ function renderLiveForm(joining) {
       ${fields}
       ${joining ? "" : `<div class="live-settings">${modeControls()}</div>`}
       ${submit}<div class="selection-back"><button class="text-button" data-action="back-to-live-action" type="button">← ルームの入り方に戻る</button></div>${seriesReturn}
-    </main>${footer()}</div>`;
+    </main></div>`;
   }
   mountTurnstileSlots();
 }
@@ -450,7 +448,7 @@ function renderSelection() {
   const backLink = supportsLive
     ? '<div class="selection-back"><button class="text-button" data-action="back-to-mode" type="button">← あそびかたを選び直す</button></div>'
     : "";
-  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${modeControls()}${start}${backLink}${seriesReturn}${loadingNoticeMarkup(pool)}</main>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content"><h1 class="page-title">${setupHeading}</h1>${modeControls()}${start}${backLink}${seriesReturn}${loadingNoticeMarkup(pool)}</main></div>`;
 }
 
 function renderDeepWarning() {
@@ -469,7 +467,7 @@ function renderDeepWarning() {
         <button class="primary-button" data-action="confirm-deep" type="button">続ける <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6"/></svg></button>
         <button class="text-button" data-action="cancel-deep" type="button">戻る</button>
       </div>
-    </main>${footer()}</div>`;
+    </main></div>`;
 }
 
 function focusQuestion(showFollowUp = false) {
@@ -478,12 +476,16 @@ function focusQuestion(showFollowUp = false) {
 
 function currentCardText() {
   const prompts = discussionPromptsForQuestion(currentQuestion, audience);
+  const opening = prompts[0] === COUPLES_SHARED_DISCUSSION_OPENING ? 1 : 0;
+  const promptLabel = discussionIndex < opening
+    ? "はじめの問い"
+    : `追加の問い ${discussionIndex + 1 - opening} / ${prompts.length - opening}`;
   return {
     text: displayTextForQuestion(currentQuestion, "text", displayCopies, copyViewport.matches),
     followUp: discussionIndex === 0
       ? displayTextForQuestion(currentQuestion, "followUp", displayCopies, copyViewport.matches) ?? prompts[0]
       : prompts[discussionIndex],
-    followUpLabel: isEpisodeSession() ? `さらに話す ${discussionIndex + 1} / ${prompts.length}` : undefined,
+    followUpLabel: isEpisodeSession() ? promptLabel : undefined,
     textFormat: currentQuestion.textFormat,
   };
 }
@@ -500,7 +502,7 @@ function questionActionsMarkup() {
     if (!revealed && action !== "reveal") return primary;
     const altAction = revealed ? "revisit" : "next";
     const altLabel = revealed ? "元の質問に戻る" : "この問いを飛ばす";
-    return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}" aria-controls="question-card" type="button">${altLabel}</button></div>`;
+    return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}"${revealed ? "" : ' data-skip aria-haspopup="dialog"'} aria-controls="question-card" type="button">${altLabel}</button></div>`;
   }
 
   const previous = revealed && discussionIndex > 0
@@ -508,7 +510,7 @@ function questionActionsMarkup() {
   const revisit = revealed
     ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">相談を読み返す</button>' : "";
   const skip = action !== "next"
-    ? '<button class="text-button" data-action="next" aria-controls="question-card" type="button">次の相談へ</button>' : "";
+    ? '<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">次の相談へ</button>' : "";
   return `<div class="discussion-actions" role="group" aria-label="問いの移動">${previous}${primary}</div>
     <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
@@ -593,9 +595,25 @@ function setQuestionSide(showFollowUp) {
   if (reducedMotion) complete();
 }
 
+function nextCard() {
+  if (drawNextQuestion()) {
+    render();
+    focusQuestion();
+  }
+}
+
+function finishSession() {
+  finishCardFlip?.(false);
+  sessionActive = false;
+  sessionFinished = true;
+  revealed = false;
+  render();
+  app.querySelector('[data-action="again"]')?.focus();
+}
+
 function renderFinish() {
   const finishCopy = `カードを${questionsAsked}枚表示しました。`;
-  app.innerHTML = `<div class="site-shell"><div class="finish-screen">${header()}<main class="finish-content"><h1 class="page-title">おつかれさま</h1><p class="page-intro">${finishCopy}</p><div class="finish-actions"><button class="primary-button" data-action="again" type="button">もう一度</button><a class="secondary-button" href="../">シリーズ一覧へ</a></div></main></div>${footer()}</div>`;
+  app.innerHTML = `<div class="site-shell"><div class="finish-screen">${header()}<main class="finish-content"><h1 class="page-title">おつかれさま</h1><p class="page-intro">${finishCopy}</p><div class="finish-actions"><button class="primary-button" data-action="again" type="button">もう一度</button><a class="secondary-button" href="../">シリーズ一覧へ</a></div></main></div></div>`;
 }
 
 function renderAfterChoice(button) {
@@ -627,7 +645,7 @@ function render() {
 
 function renderScreen() {
   if (supportsLive && loadState === "loading") {
-    app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${loadingNoticeMarkup([])}</main>${footer()}</div>`;
+    app.innerHTML = `<div class="site-shell">${header()}<main class="content-column selection-content">${loadingNoticeMarkup([])}</main></div>`;
     return;
   }
   if (loadState === "unpublished") {
@@ -714,7 +732,8 @@ async function loadQuestions() {
     savePlayMode();
     render();
     restoreGuide();
-    if (loadState === "ready" && !roomParam && !sessionActive && (!supportsLive || !playMode)) {
+    const joiningByInvite = roomParam && liveAction === "join";
+    if (loadState === "ready" && !sessionActive && (joiningByInvite || !supportsLive || !playMode)) {
       showSeriesWelcome(audience);
     }
   } catch (error) {
@@ -952,19 +971,19 @@ app.addEventListener("click", (event) => {
       changeDiscussion(-1);
       break;
     case "next":
-      if (drawNextQuestion()) {
-        render();
-        focusQuestion();
-      }
-      break;
+      if (!button.hasAttribute("data-skip")) return nextCard();
+      return confirmAction({
+        title: isEpisodeSession() ? "この相談を飛ばしますか？" : "この質問を飛ばしますか？",
+        confirmLabel: "飛ばす",
+        onConfirm: nextCard,
+      });
     case "finish":
-      finishCardFlip?.(false);
-      sessionActive = false;
-      sessionFinished = true;
-      revealed = false;
-      render();
-      app.querySelector('[data-action="again"]')?.focus();
-      break;
+      return confirmAction({
+        title: "ここで終わりますか？",
+        confirmLabel: "終了する",
+        cancelLabel: "まだ続ける",
+        onConfirm: finishSession,
+      });
     case "retry":
       loadQuestions();
       break;

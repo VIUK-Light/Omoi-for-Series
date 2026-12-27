@@ -14,12 +14,8 @@ async function start(page, series, intensity) {
   if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
   if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('header .wordmark')).toBeVisible();
-  if (series === 'couples') {
-    await expect(page.locator('.site-footer')).toHaveCount(0);
-  } else {
-    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
-    await page.locator(`[data-intensity="${intensity}"]`).click();
-  }
+  await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
+  if (series !== 'couples') await page.locator(`[data-intensity="${intensity}"]`).click();
   if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
   await page.locator('[data-action="start"]').click();
   await expect(page.locator('#main-question')).toBeVisible();
@@ -32,7 +28,7 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
     await expect(header.getByRole('link', { name: 'Omoi for ' + name, exact: true })).toHaveAttribute('href', '../');
     await expect(header.getByRole('link', { name: '使い方' })).toBeVisible();
     await expect(header.locator('.wordmark')).toHaveCSS('font-size', '15px');
-    await expect(page.locator('.site-footer')).toHaveCount(0);
+    await expect(page.locator('.site-copyright')).toBeVisible();
     expect((await header.boundingBox()).height).toBeLessThan(60);
     await expect(header).toBeInViewport({ ratio: 1 });
 
@@ -55,14 +51,16 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
     await expect(header.locator('.wordmark')).toHaveCSS('font-size', '17px');
     expect((await page.locator('#question-card').boundingBox()).width).toBeLessThan(340);
     await page.locator('[data-action="finish"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
     await expect(header.locator('.wordmark')).toBeVisible();
-    await expect(page.locator('.site-footer')).toHaveText('VIUK-Light');
+    await expect(page.locator('.site-copyright a')).toHaveAttribute('href', 'https://viuk-light.org/');
   });
 }
 
 test('Couples Deep grows with the consultation and shrinks again on the discussion side', async ({ page }) => {
   await start(page, 'couples', 'deep');
   await page.locator('[data-action="next"]').click();
+  await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
   const scenario = page.locator('.episode-scenario');
   const original = await scenario.textContent();
   const card = page.locator('#question-card');
@@ -85,14 +83,23 @@ test('Couples separates moving through prompts from changing consultations', asy
   const episode = page.getByRole('group', { name: '相談の操作' });
   await button('さらに話す').click();
   await expect(button('前の問いへ')).toHaveCount(0);
+  await expect(page.locator('#follow-up-progress')).toHaveText('はじめの問い');
   await button('次の問いへ').click();
+  await expect(page.locator('#follow-up-progress')).toHaveText('追加の問い 1 / 2');
   const second = await page.locator('#follow-up-question').textContent();
   await expect(prompts.getByRole('button')).toHaveText(['前の問いへ', '次の問いへ']);
   await expect(episode.getByRole('button')).toHaveText(['相談を読み返す', '次の相談へ']);
   await expect(episode).toBeInViewport({ ratio: 1 });
   const row = await prompts.boundingBox();
   expect((await episode.boundingBox()).y).toBeGreaterThan(row.y + row.height);
-  await button('相談を読み返す').click();
+  await button('次の相談へ').click();
+  await page.getByRole('dialog').getByRole('button', { name: '戻る' }).click();
+  await expect(page.locator('.progress')).toHaveText('相談 1');
+  await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
+  const review = button('相談を読み返す');
+  expect((await review.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  await expect(review).toHaveCSS('font-size', '16px');
+  await review.click();
   await button('さらに話す').click();
   await expect(page.locator('#follow-up-question')).toHaveJSProperty('textContent', second);
   await button('前の問いへ').click();

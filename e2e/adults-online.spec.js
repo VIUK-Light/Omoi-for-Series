@@ -152,6 +152,7 @@ test('Deep invite shows the partner and topic settings, keeps answers hidden on 
   const invite = await host.evaluate(() => window.invite);
   expect(invite).toEqual({ title: 'Omoi for Adults', url: new URL(`/adults/?room=${code}`, host.url()).href });
   await join(guest, code, invite.url);
+  await expect(guest.locator('main')).toContainText('ふたりの同意でパスできます');
   await expect(host.locator('main')).toContainText('Deep · 深掘り（追加の質問あり）');
   await host.evaluate(() => history.replaceState(null, '', window.invite.url));
   const q = await ready(host, guest);

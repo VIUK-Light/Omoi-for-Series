@@ -127,7 +127,7 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('Couples Deep remembers the filter and draws only the twenty eligible letters offline', async ({ page }) => {
+test('Couples Deep remembers the filter and draws only the 21 eligible letters offline', async ({ page }) => {
   const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
   await page.goto('/couples/');
   await page.locator('[data-game="lite"]').click();
@@ -146,13 +146,14 @@ test('Couples Deep remembers the filter and draws only the twenty eligible lette
   await filter.click();
   await page.locator('[data-action="start"]').click();
   const seen = [];
-  const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154'];
+  const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154','155'];
   for (let i = 0; i < eligible.length; i++) {
     if (i === 3) await page.reload();
     const card = page.locator('#question-card');
     const id = await card.getAttribute('data-question-id');
     seen.push(id);
     await page.locator('[data-action="next"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
     await expect(card).not.toHaveAttribute('data-question-id', id);
   }
   expect(seen.sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
