@@ -199,10 +199,14 @@ function restoreScreen() {
   if (!question || !Number.isSafeInteger(saved.questionsAsked) || saved.questionsAsked < 1) return;
   const poolIds = new Set(pool.map(item => item.id));
   const used = Array.isArray(saved.usedIds) ? saved.usedIds.filter(id => poolIds.has(id)) : [];
-  usedByPool.set(selectedIntensity, new Set([...used, question.id]));
+  // Older sessions counted across rounds and could carry over the last ID.
+  const roundCount = (saved.questionsAsked - 1) % pool.length + 1;
+  const roundIds = new Set([...used.slice(-roundCount), question.id]);
+  usedByPool.set(selectedIntensity, roundIds);
   currentQuestion = question;
   sessionActive = true;
-  questionsAsked = saved.questionsAsked;
+  // The old draw reset its history to a single ID on the final card.
+  questionsAsked = roundCount === pool.length ? roundCount : roundIds.size;
   revealed = activeConversationStyle() === "deep-dive" && saved.revealed === true;
   if (isEpisodeSession() && Number.isInteger(saved.discussionIndex) && saved.discussionIndex >= 0 &&
       saved.discussionIndex < discussionPromptsForQuestion(question, audience).length) {
@@ -245,13 +249,12 @@ function startSession() {
 function drawNextQuestion() {
   const pool = selectedPool();
   if (!pool.length) return false;
-  const historyKey = selectedIntensity;
-  const previousIds = usedByPool.get(historyKey) || new Set();
-  const selection = chooseSessionQuestions(pool, 1, previousIds);
+  const roundIds = usedByPool.get(selectedIntensity);
+  const selection = chooseSessionQuestions(pool, 1, roundIds);
   if (!selection.questions.length) return false;
   currentQuestion = selection.questions[0];
-  questionsAsked += 1;
-  usedByPool.set(historyKey, selection.usedIds);
+  roundIds.add(currentQuestion.id);
+  questionsAsked = roundIds.size;
   revealed = false;
   discussionIndex = 0;
   cardNeedsEntrance = true;
