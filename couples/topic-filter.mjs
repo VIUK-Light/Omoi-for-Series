@@ -1,5 +1,5 @@
 import { tabState } from "../shared/tab-state.mjs";
-import { couplesPool as selectPool } from "./pool.mjs";
+import { couplesPool as selectPool } from "./pool.mjs?v=2";
 
 const preference = tabState("omoi-for-couples:exclude-sexual-topics:v1");
 let excludeSexualTopics = preference.read() === true;
