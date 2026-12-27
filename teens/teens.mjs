@@ -151,7 +151,7 @@ function play(episode) {
       </div>
       <div class="show-view" data-view="performer">
         <h2>レンから見たミナ</h2>
-        <p>黄色い光が二回、ぴょん、ぴょんって跳ねた。あ、ミナちゃんだ。私も二回、手を振った。</p>
+        <p>黄色い光が二回、ぴょん、ぴょんって跳ねた。あ、ミナだ。私も二回、手を振った。</p>
         <p>${fan.ending.otherView}</p>
       </div>
       <h2>次のライブで一言だけ話せるなら、ふたりはそれぞれ何を伝えたい？</h2>
