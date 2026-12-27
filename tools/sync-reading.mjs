@@ -151,7 +151,7 @@ function withItemList(page, html) {
   const entries = page.prompts
     ? [...html.matchAll(/<h2 id="(\w+)-title">([^<]+)<\/h2>\s*<p class="rule">/g)].map(([, id, name]) => ({ id, name }))
     : listedItems(html).map(item => ({ id: item.match(/<li id="([^"]+)"/)[1], name: plain(listedPrompt(item)) }));
-  assert.equal(entries.length, page.prompts ? 3 : 20, `${page.path}: 構造化データの件数を確認してください`);
+  assert.equal(entries.length, page.prompts ? 4 : 20, `${page.path}: 構造化データの件数を確認してください`);
   const slot = /(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/;
   const data = JSON.parse(html.match(slot)[2]);
   const list = {

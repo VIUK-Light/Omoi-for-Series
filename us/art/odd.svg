@@ -1,0 +1,44 @@
+<svg id="private" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>
+    @media (prefers-color-scheme:dark) { svg { color:#ffe1e4 } }
+    .quiet, .surprise { display:none }
+    #private:target .watch, #reveal:target .watch { display:none }
+    #private:target .quiet, #reveal:target .surprise { display:inline }
+    #reveal:target .leaf { transform:translate(17px,-9px) rotate(16deg) }
+  </style>
+  <g fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 116q-3 14-13 19M116 116l10 9-4 12"/>
+  </g>
+  <path fill="currentColor" d="M71 131q-6-14-13-9c-7 5 1 21 7 19l8-4zm48 4q17-4 18 4c1 6-15 7-20 4l1-7z"/>
+  <g id="reveal">
+    <g class="surprise">
+      <path fill="#e85368" d="M130 104q14 13 27 1c10-10 7-25 19-30 11-4 18 8 14 22-6 23-34 39-62 25Z"/>
+      <path fill="#a92f48" d="m153 108 11 17q8-4 14-11l-14-15q-4 6-11 9m14-22 18 16q5-9 5-17l-16-9q-4 4-7 10"/>
+    </g>
+    <g transform="rotate(-5 98 80)">
+      <path fill="#e85368" d="M49 56q-10-22 2-26 13-2 24 14 24-9 47 0 11-16 24-14 12 4 2 26 9 12 9 29c0 27-24 41-58 41S41 112 41 85q0-17 8-29Z"/>
+      <path fill="#a92f48" d="M54 47q-4-9 0-11 6-1 12 9-7 3-12 9Zm90 0q4-9 0-11-6-1-12 9 7 3 12 9Z"/>
+      <path fill="#a92f48" d="M94 69c4 15-3 31-20 31-13 0-20-8-20-17 0-12 12-21 25-20 7 0 13 1 15 6m14 0c-4 15 3 31 20 31 13 0 20-8 20-17 0-12-12-21-25-20-7 0-13 1-15 6"/>
+      <g class="watch" fill="#fffdf4">
+        <ellipse cx="80" cy="80" rx="9.6" ry="13.6"/>
+        <ellipse cx="122" cy="80" rx="9.6" ry="13.6"/>
+      </g>
+      <g class="watch" fill="#21202b">
+        <ellipse cx="85" cy="81" rx="4.9" ry="7.8"/>
+        <ellipse cx="127" cy="81" rx="4.9" ry="7.8"/>
+      </g>
+      <g stroke="#fffdf4" stroke-width="5" stroke-linecap="round" fill="none">
+        <path class="quiet" d="M69 80q7 8 14 0m34 0q7 8 14 0"/>
+        <path class="surprise" d="M69 85q7-15 14 0m34 0q7-15 14 0"/>
+      </g>
+      <ellipse cx="101" cy="95" rx="6.5" ry="4.8" fill="#21202b"/>
+      <path fill="none" stroke="#21202b" stroke-width="4" stroke-linecap="round" d="M92 106q5 5 9 0 5 5 9 0"/>
+      <g class="leaf">
+        <path fill="#35a873" d="M98 43C78 38 74 20 86 8c18 1 27 17 12 35Z"/>
+        <path fill="none" stroke="#1b6b48" stroke-width="3.6" stroke-linecap="round" d="M89 18q8 11 10 28"/>
+      </g>
+    </g>
+    <path fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" d="m27 76-12-3m14 17-10 4"/>
+    <path class="surprise" fill="#ffb42c" d="M31 28q1 12 12 13-11 2-12 14-2-12-13-14 11-1 13-13"/>
+  </g>
+</svg>

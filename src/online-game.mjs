@@ -4,8 +4,8 @@
 // same code.
 //
 // The room outlives individual games. The host chooses a game in the lobby,
-// then predict runs here and solo/split use the shared sync round rules.
-import { syncView, isSyncGame, resumeSyncRound } from '../shared/us-sync-round.mjs';
+// then predict runs here and the other games use the shared sync round rules.
+import { syncView, isSyncGame, isLastWord, canContinue, resumeSyncRound } from '../shared/us-sync-round.mjs';
 import { handleSyncMessage } from './us-sync-game.mjs';
 import { isUsDeck } from '../us/deck.mjs';
 
@@ -206,7 +206,7 @@ function recoverRoom(room, playerId, msg, cards, random, result) {
   const game = room.game;
   const revision = gameNumberOf(room) + 1;
   const hostChanged = room.hostId !== playerId;
-  if (game && remaining.length < 2) {
+  if (game && !canContinue(game.mode === 'sync' ? game : {}, remaining.length)) {
     clearTurn(room, result, game.turnIndex);
     room.game = null;
     room.guesses = {};
@@ -214,11 +214,10 @@ function recoverRoom(room, playerId, msg, cards, random, result) {
   } else if (game?.mode === 'sync') {
     // Once the last votes are revealed the winner is final, even if the
     // winner leaves before the host opens the results or changes games.
-    const scored = game.screen === 'sync-results' ||
-      (game.screen === 'sync-reveal' && game.turnIndex + 1 === game.hand.length);
+    const scored = isLastWord(game);
     const totals = game.totals;
     if (!resumeSyncRound(game, remaining, random)) return result;
-    if (game.category === 'solo' && scored && !game.endedEarly) {
+    if (game.category !== 'split' && scored && !game.endedEarly) {
       game.standings ??= room.players.map(({ id, name }) => ({ name, points: totals[id] }));
     }
     game.match = revision;

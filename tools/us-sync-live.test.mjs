@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoom, joinRoom, handleMessage, viewFor } from '../src/online-game.mjs';
-import { advance, deal, finish, resumeSyncRound, submit, syncView } from '../shared/us-sync-round.mjs';
+import { accuse, advance, deal, finish, resumeSyncRound, submit, syncView, vote } from '../shared/us-sync-round.mjs';
 
 function lobby(category, n) {
   const room = createRoom({ code: 'ABC234', category });
@@ -291,3 +291,143 @@ for (const screen of ['sync-reveal', 'sync-results']) {
     assert.deepEqual(room.game.totals, { p2: 0, p3: 0 });
   });
 }
+
+const castVote = (room, id, target) => send(room, 'sync-vote', id, { target });
+const oddRoom = n => {
+  const room = lobby('odd', n);
+  room.players.forEach(p => { p.online = true; });
+  assert.ok(send(room, 'sync-start'));
+  return room;
+};
+const answerAll = room => room.players.forEach(({ id }, i) => assert.ok(pick(room, id, i % 4)));
+
+test('odd needs three people and gives exactly one of them the other question', () => {
+  assert.equal(send(lobby('odd', 2), 'sync-start'), false);
+  for (const n of [3, 4, 5, 6]) {
+    const room = oddRoom(n);
+    const views = room.players.map(p => view(room, p.id));
+    const { odd, card } = room.game;
+    for (const v of views) {
+      assert.deepEqual(Object.keys(v.card), ['prompt', 'options']);
+      assert.equal(v.card.prompt, v.you.id === odd ? card.oddPrompt : card.prompt);
+      for (const key of ['odd', 'oddPrompt', 'ownPrompt', 'votes', 'accused']) assert.equal(key in v, false);
+      assert.equal(v.picks, null);
+    }
+  }
+});
+
+test('odd keeps the owner and the votes private until the last vote', () => {
+  const room = oddRoom(4);
+  answerAll(room);
+  assert.equal(room.game.screen, 'sync-vote');
+  const { odd, card } = room.game;
+  const [first, ...rest] = room.players.map(p => p.id).filter(id => id !== odd);
+  assert.equal(castVote(room, first, first), false);
+  assert.equal(castVote(room, first, 'p9'), false);
+  assert.equal(castVote(room, first, undefined), false);
+  assert.equal(castVote(room, 'p9', first), false);
+  assert.equal(castVote(room, first, odd), true);
+  assert.equal(castVote(room, first, rest[0]), false);
+  for (const { id } of room.players) {
+    const v = view(room, id);
+    assert.deepEqual(v.votedIds, [first]);
+    assert.equal(v.card.prompt, card.prompt);
+    assert.equal(v.ownPrompt, id === odd ? card.oddPrompt : card.prompt);
+    for (const key of ['odd', 'oddPrompt', 'votes', 'accused']) assert.equal(key in v, false);
+    if (id !== odd) assert.ok(!JSON.stringify(v).includes(card.oddPrompt));
+  }
+  assert.equal(send(room, 'sync-next'), false);
+  castVote(room, rest[0], odd);
+  castVote(room, rest[1], first);
+  castVote(room, odd, first);
+  const tied = view(room);
+  assert.equal(tied.screen, 'sync-reveal');
+  assert.equal(tied.accused, null);
+  assert.equal(tied.odd, odd);
+  assert.equal(tied.totals[odd], 2);
+  assert.equal(tied.totals[first], 0);
+});
+
+test('odd scores a catch, a miss and a tie for every group size', () => {
+  for (const n of [3, 4, 5, 6]) {
+    const { players } = lobby('odd', n);
+    for (const outcome of ['caught', 'missed', 'tied']) {
+      const game = deal('odd', players, null, fixed);
+      players.forEach(({ id }) => submit(game, id, 0));
+      const innocent = players.find(p => p.id !== game.odd).id;
+      assert.equal(accuse(game, 'p9'), false);
+      assert.ok(accuse(game, { caught: game.odd, missed: innocent, tied: null }[outcome]));
+      assert.equal(accuse(game, game.odd), false);
+      for (const { id } of players) {
+        const expected = outcome === 'caught' ? Number(id !== game.odd) : id === game.odd ? 2 : 0;
+        assert.equal(game.totals[id], expected);
+      }
+    }
+    // A strict majority isn't required, only more votes than anybody else.
+    const game = deal('odd', players, null, fixed);
+    players.forEach(({ id }) => submit(game, id, 0));
+    const innocents = players.map(p => p.id).filter(id => id !== game.odd);
+    innocents.forEach(id => vote(game, id, game.odd));
+    vote(game, game.odd, innocents[0]);
+    assert.equal(game.accused, game.odd);
+  }
+});
+
+test('odd uses both questions of a card and draws the odd one out every round', () => {
+  const { players } = lobby('odd', 3);
+  const owners = new Set();
+  const main = new Set();
+  for (let i = 0; i < 300; i++) {
+    const game = deal('odd', players);
+    owners.add(game.odd);
+    main.add(game.card.prompt);
+    assert.equal(new Set(game.hand).size, 5);
+  }
+  assert.equal(owners.size, 3);
+  assert.equal(main.size, 40);
+});
+
+test('a departure restarts private answers, skips an opened question and ends the game below three', () => {
+  const leave = (room, id) => {
+    room.players.find(p => p.id === id).online = false;
+    const host = room.players.find(p => p.online).id;
+    return send(room, 'recover-room', host, { absent: [id], gameNumber: room.gameNumber });
+  };
+  const choosing = oddRoom(4);
+  const card = choosing.game.hand[0];
+  pick(choosing, 'p1', 0);
+  assert.ok(leave(choosing, 'p4'));
+  assert.equal(choosing.game.screen, 'sync-choose');
+  assert.equal(choosing.game.hand[choosing.game.turnIndex], card);
+  assert.deepEqual(choosing.game.picks, {});
+  assert.notEqual(choosing.game.odd, 'p4');
+
+  const voting = oddRoom(4);
+  answerAll(voting);
+  assert.ok(leave(voting, voting.game.odd));
+  assert.equal(voting.game.screen, 'sync-choose');
+  assert.equal(voting.game.turnIndex, 1);
+  assert.deepEqual(Object.values(voting.game.totals), [0, 0, 0]);
+
+  const small = oddRoom(3);
+  answerAll(small);
+  assert.ok(leave(small, 'p3'));
+  assert.equal(small.game, null);
+  assert.equal(view(small).screen, 'lobby');
+
+  // The last vote never happened, but four rounds were scored and stay final.
+  const last = oddRoom(3);
+  for (let i = 0; i < 5; i++) {
+    answerAll(last);
+    if (i === 4) break;
+    const { odd } = last.game;
+    for (const { id } of last.players) castVote(last, id, id === odd ? last.players.find(p => p.id !== odd).id : odd);
+    send(last, 'sync-next');
+  }
+  const totals = { ...last.game.totals };
+  assert.ok(leave(last, 'p3'));
+  assert.equal(last.game.screen, 'sync-results');
+  assert.deepEqual(view(last).standings.map(p => p.points), Object.values(totals));
+  assert.equal(send(last, 'sync-again'), false);
+  assert.equal(send(last, 'lobby'), true);
+});

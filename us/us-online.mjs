@@ -1,18 +1,19 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=odd-1';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=live-auth-1';
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
+import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=odd-1';
+import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=odd-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=odd-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=odd-1';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
-import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=us-fit-2';
+import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=odd-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-4';
@@ -86,12 +87,14 @@ export function createUsOnlineController({
     const absent = view.players.filter(p => !p.online);
     if (!absent.length) return '';
     const count = view.players.length - absent.length;
+    const ends = !canContinue(view, count);
     const names = absent.map(p => escape(p.name) + 'さん').join('、');
-    const label = view.screen === 'lobby' ? '未接続の席を外す' : count < 2 ? '待機画面に戻る' : '残った人で続ける';
+    const label = view.screen === 'lobby' ? '未接続の席を外す' : ends ? '待機画面に戻る' : '残った人で続ける';
     const host = view.you.host ? '' : 'あなたがホストを引き継ぎます。';
     let detail = '外した人は待機画面で再び参加できます。';
-    if (count < 2 && view.screen !== 'lobby') detail = '今のゲームを終了し、同じコードで参加者を募集できます。';
+    if (ends && view.screen !== 'lobby') detail = '今のゲームを終了し、同じコードで参加者を募集できます。';
     else if (view.screen === 'sync-choose') detail = '今のお題は全員で選び直します。これまでの得点は残ります。';
+    else if (view.screen === 'sync-vote') detail = '今のお題は得点なしで終わります。これまでの得点は残ります。';
     else if (['score', 'sync-reveal'].includes(view.screen)) detail = '公開した結果を残して次へ進みます。';
     else if (view.main && absent.some(p => p.id === view.main.id) && view.screen !== 'results') detail = '今の問いは公開せず、次の人に進みます。';
     return `<section class="us-notice online-recovery">
@@ -234,8 +237,9 @@ export function createUsOnlineController({
 
   function gameSetup(v) {
     if (!v.category) return '';
-    const ready = v.players.length >= 2 && v.players.every(player => player.online);
-    const startButton = (label, action) => `<div class="online-room-actions">${primary(ready ? label : v.players.length < 2 ? '2人そろったらはじめられます' : '参加者の接続を待っています', action, ready ? '' : 'disabled')}</div>`;
+    const min = minPlayers(v.category);
+    const ready = v.players.length >= min && v.players.every(player => player.online);
+    const startButton = (label, action) => `<div class="online-room-actions">${primary(ready ? label : v.players.length < min ? `${min}人そろったらはじめられます` : '参加者の接続を待っています', action, ready ? '' : 'disabled')}</div>`;
     if (v.category !== 'predict') return startButton(`${v.players.length}人ではじめる`, 'sync-start');
 
     const decks = Object.entries(DECK_LABELS).map(([value, label]) => `<button class="us-deck" type="button" data-deck="${value}" aria-pressed="${audience === value}">${audience === value ? checkSvg : ''}${label}${value === 'everyone' ? '' : '用'}</button>`).join('');
@@ -437,7 +441,7 @@ export function createUsOnlineController({
     if (preserve && activeControl && !activeControl.isConnected && !dialog.open) {
       const equivalent = [...app.querySelectorAll('button, a, [tabindex]')].find(element =>
         (activeControl.id && element.id === activeControl.id) ||
-        (activeControl.matches('button') && element.matches('button') && ['action', 'category', 'syncChoice', 'deck', 'rounds']
+        (activeControl.matches('button') && element.matches('button') && ['action', 'category', 'syncChoice', 'syncTarget', 'deck', 'rounds']
           .every(key => element.dataset[key] === activeControl.dataset[key])) ||
         (activeControl.matches('a') && element.matches('a') && element.href === activeControl.href));
       (equivalent || app.querySelector('#sync-instruction'))?.focus({ preventScroll: true });
@@ -789,6 +793,11 @@ export function createUsOnlineController({
         send({ type: button.dataset.action, turnIndex: view.turnIndex, match: view.match,
           choice: button.dataset.syncChoice == null ? undefined : Number(button.dataset.syncChoice) });
         break;
+      case 'sync-vote': {
+        const { turnIndex, match, players } = view;
+        confirmVote(button, players, () => send({ type: 'sync-vote', turnIndex, match, target: button.dataset.syncTarget }));
+        break;
+      }
       case 'start': send({ type: 'start', audience, rounds }); break;
       case 'send-answer':
         if (!mainDraft.choice || !mainDraft.reason.trim()) break;

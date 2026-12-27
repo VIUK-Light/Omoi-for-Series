@@ -71,7 +71,7 @@ for (const category of ['solo', 'split']) {
     await page.getByRole('button', { name: 'ゲームメニュー' }).click();
     await action(page, 'finish').click();
     await action(page, 'confirm-finish').click();
-    await expect(action(page, 'choose-game')).toHaveCount(3);
+    await expect(action(page, 'choose-game')).toHaveCount(4);
     await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   });
 }
@@ -93,7 +93,7 @@ test('six people can tie, and shared-device votes never survive a reload', async
   await expect(page.locator('h1')).toHaveText('全員かぶった！');
   await expect(page.locator('.us-tally li')).toHaveCount(6);
   await page.reload();
-  await expect(action(page, 'choose-game')).toHaveCount(3);
+  await expect(action(page, 'choose-game')).toHaveCount(4);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
@@ -115,7 +115,7 @@ test('the same group goes from solo results to split or prediction setup without
     await action(page, 'sync-next').click();
   }
   await page.getByRole('button', { name: '次のゲームを選ぶ' }).click();
-  await expect(action(page, 'choose-game')).toHaveCount(3);
+  await expect(action(page, 'choose-game')).toHaveCount(4);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
   await expect(page.locator('[data-count="2"]')).toHaveAttribute('aria-pressed', 'true');
@@ -128,4 +128,58 @@ test('the same group goes from solo results to split or prediction setup without
   await skipGuide(page);
   await expect(page.locator('.us-progress')).toContainText('1 / 2 人目');
   await expect(page.locator('.us-progress')).toContainText('0点');
+});
+
+test('odd: hides who had the other question until the group settles on one person', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/us/');
+  await action(page, 'choose-offline').click();
+  // A pair can play the other games; this one needs a third person.
+  await page.locator('[data-action="choose-game"][data-category="solo"]').click();
+  await page.locator('[data-count="2"]').click();
+  await action(page, 'sync-start').click();
+  await page.getByRole('button', { name: 'ゲームメニュー' }).click();
+  await action(page, 'finish').click();
+  await action(page, 'confirm-finish').click();
+  await page.locator('[data-action="choose-game"][data-category="odd"]').click();
+  await expect(action(page, 'sync-count')).toHaveText(['3人', '4人', '5人', '6人']);
+  await expect(page.locator('[data-count="3"]')).toHaveAttribute('aria-pressed', 'true');
+  await action(page, 'sync-start').click();
+  const totals = [0, 0, 0];
+  for (let round = 0; round < 5; round++) {
+    const prompts = [];
+    for (let player = 0; player < 3; player++) {
+      await action(page, 'sync-ready').click();
+      if (!round && !player) await readGuide(page);
+      await expect(action(page, 'sync-submit')).toHaveCount(4);
+      await expect(page.locator('main')).not.toContainText('まぎれもの');
+      prompts.push((await page.locator('h1').textContent()).trim());
+      await pick(page, player).click();
+    }
+    expect(new Set(prompts).size).toBe(2);
+    const odd = prompts.findIndex(text => prompts.filter(other => other === text).length === 1);
+    await action(page, 'sync-reveal').click();
+    await expect(page.locator('h1')).toHaveText(prompts[(odd + 1) % 3]);
+    await expect(page.locator('main')).not.toContainText(prompts[odd]);
+    await expect(page.locator('.us-suspects button')).toHaveCount(3);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    // Backing out of the confirmation leaves the discussion open.
+    const target = round === 0 ? page.locator(`[data-sync-target="p${odd + 1}"]`)
+      : round === 1 ? page.locator('[data-sync-target=""]') : page.locator(`[data-sync-target="p${(odd + 1) % 3 + 1}"]`);
+    await target.click();
+    await page.locator('.action-confirm .secondary-button').click();
+    await expect(page.locator('.us-questions')).toHaveCount(0);
+    await target.click();
+    await page.locator('.action-confirm .primary-button').click();
+    const caught = round === 0;
+    totals.forEach((_, i) => { totals[i] += caught ? Number(i !== odd) : i === odd ? 2 : 0; });
+    await expect(page.locator('h1')).toHaveText(caught ? '見つけた！' : '逃げ切り！');
+    await expect(page.locator('.us-questions dd')).toHaveText([prompts[(odd + 1) % 3], prompts[odd]]);
+    await expect(page.locator('.us-tally li').nth(odd)).toContainText('まぎれもの');
+    await expect(page.locator('.us-tally strong small')).toHaveText(totals.map(points => `計${points}点`));
+    await action(page, 'sync-next').click();
+  }
+  await expect(page.locator('.us-tally strong')).toHaveText([...totals].sort((a, b) => b - a).map(points => `${points}点`));
+  await action(page, 'sync-again').click();
+  await expect(action(page, 'sync-ready')).toBeVisible();
 });
