@@ -3,7 +3,7 @@ import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=4';
 import { stories } from './stories.mjs?v=16';
 import { investigations } from './investigations.mjs?v=18';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=4';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=5';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');

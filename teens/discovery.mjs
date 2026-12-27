@@ -4,7 +4,7 @@ export function mahoScenes(story, dm, first, second) {
   const scenes = [{ key: 'first', title: '陸に、何て言おう？', time: story.time, text: story.text, choices: story.choices }];
   if (!first) return scenes;
 
-  const { account, escalation, post, regret, epilogue } = dm;
+  const { account, escalation, post, regret, talk, epilogue } = dm;
   const status = first.breakup ? 'apart' : 'together';
   scenes.push(
     { key: 'reply', title: '私の返事', time: first.time, reply: first.label, text: first.text },
@@ -27,7 +27,8 @@ export function mahoScenes(story, dm, first, second) {
     { key: 'later', title: '別れて一週間後', time: '真帆の視点', text: last.later, action: '別れて一か月後、Xを開く' },
     { key: 'post', title: post.title, time: post.time, intro: post.intro, post,
       text: last.warned ? post.warned : post.unaware },
-    { key: 'regret', ...regret, action: '真帆のその後を読む' },
+    { key: 'regret', ...regret, action: '次の日へ' },
+    { key: 'talk', ...talk, action: '真帆のその後を読む' },
     { key: 'end', ...epilogue, text: epilogue.text.replace('{reply}', last.label) },
   );
   return scenes;
