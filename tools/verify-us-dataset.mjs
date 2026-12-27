@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertGameDataset } from '../us/deck.mjs';
 import { US_CONTRACT, matchesApprovedSet } from './series-contracts.mjs';
-import { SYNC_CARDS, SYNC_HAND_SIZE } from '../shared/us-sync-cards.mjs';
+import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
 import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
@@ -94,9 +94,9 @@ export function validateUsGames(manifest, cards = SYNC_CARDS) {
     issues.push('未承認のカードを公開できません。');
   }
   if (!matchesApprovedSet('sync', cards)) issues.push('心理戦・協力戦のカードが承認時の内容と一致しません。');
-  if (SYNC_HAND_SIZE !== 5 || ['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 12))
-      || cards.some(card => !distinct(card.solo, 3) || !distinct(card.split, 2))) {
-    issues.push('12枚それぞれに、ひとりじめの3候補とぴったり半分の2候補が必要です。');
+  if (['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 24))
+      || cards.some(card => !distinct(card.solo, 4) || !distinct(card.split, 2))) {
+    issues.push('24枚それぞれに、ひとりじめの4候補とぴったり半分の2候補が必要です。');
   }
   return issues;
 }
@@ -124,5 +124,5 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...validateOddGame(manifest),
   ];
   if (issues.length) { issues.forEach(issue => console.error(`FAIL: ${issue}`)); process.exitCode = 1; }
-  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦12枚、まぎれもの20枚、公開ゲート');
+  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦24枚、まぎれもの20枚、公開ゲート');
 }

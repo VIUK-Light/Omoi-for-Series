@@ -1,7 +1,7 @@
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=odd-1';
-import { accuse, advance, deal, minPlayers, submit, syncView } from '../shared/us-sync-round.mjs?v=odd-1';
-import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=odd-1';
-import { teamResult } from './score.mjs?v=us-games-4';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=bluff-1';
+import { accuse, advance, deal, declare, isLastRound, minPlayers, redeclare, soloPoints, submit, syncView } from '../shared/us-sync-round.mjs?v=bluff-1';
+import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=bluff-1';
+import { recordResult } from './score.mjs?v=bluff-1';
 import { confirmAction } from '../shared/action-confirm.mjs?v=1';
 
 export function roundProgress(v, localPhase) {
@@ -10,9 +10,9 @@ export function roundProgress(v, localPhase) {
   const personal = v.category !== 'split';
   const hideScore = localPhase && (personal || localPhase === 'handoff' || localPhase === 'sealed');
   return {
-    round: `${v.turnIndex + 1} / ${v.totalTurns ?? v.hand.length} 回目`,
+    round: personal ? `${v.turnIndex + 1} / ${v.totalTurns ?? v.hand.length} 回目` : `${v.turnIndex + 1} 回目`,
     turn: games[v.category].title,
-    score: hideScore ? '' : personal ? `合計${v.totals[v.you.id]}点` : `${v.score}点・3点で勝ち`,
+    score: hideScore ? '' : personal ? `合計${v.totals[v.you.id]}点` : `成功${v.score}回・ハート${v.hearts}つ`,
   };
 }
 
@@ -52,6 +52,22 @@ export function confirmVote({ dataset: { action, syncTarget } }, players, onConf
   });
 }
 
+const heartRow = ({ hearts, maxHearts, score }) => `<p class="us-hearts">
+  <span role="img" aria-label="ハート 残り${hearts}つ">${'♥'.repeat(hearts)}${'♡'.repeat(maxHearts - hearts)}</span> 成功${score}回</p>`;
+
+// Solo: the group looks at one phone together and enters what everybody said.
+function declaredMarkup(v, { name, escape, heading, primary }, option) {
+  const next = v.players.find(p => !v.declaredIds.includes(p.id));
+  return heading(usQuestionMarkup(v.card.prompt)) + (next
+    ? `<p id="sync-instruction">せーので「これにする！」と宣言しよう。うそでもOK。</p>
+      <p class="us-goal" role="status">${name(next.id)}の人は、どれを宣言した？</p>
+      <ul class="us-options">${v.card.options.map((_, i) => option(i, 'sync-declare')).join('')}</ul>`
+    : `<p id="sync-instruction">宣言がそろった！ 誰を信じる？<br>このあと、ひとりずつこっそり選ぼう。</p>
+      <ul class="us-options us-declared">${v.card.options.map((_, i) => option(i)).join('')}</ul>
+      <div class="us-actions">${primary('こっそり選びはじめる', 'sync-hide')}</div>`)
+    + (v.declaredIds.length ? '<button type="button" class="us-text-button" data-action="sync-redeclare">宣言を入れ直す</button>' : '');
+}
+
 // Both modes render the same per-player view. Only a revealed view has picks.
 export function roundMarkup(v, { primary, escape }, local = false) {
   const solo = v.category === 'solo';
@@ -63,7 +79,7 @@ export function roundMarkup(v, { primary, escape }, local = false) {
 
   if (v.screen === 'sync-results') {
     let results;
-    if (v.endedEarly) results = '<p class="us-intro">途中で終了しました。今回は勝敗なしです。</p>';
+    if (v.endedEarly) results = `<p class="us-intro">途中で終了しました。今回は${v.category === 'split' ? '記録に残りません' : '勝敗なしです'}。</p>`;
     else if (v.category !== 'split') {
       const standings = v.standings ?? v.players.map(({ id, name }) => ({ name, points: v.totals[id] }));
       const sorted = [...standings].sort((a, b) => b.points - a.points);
@@ -71,7 +87,7 @@ export function roundMarkup(v, { primary, escape }, local = false) {
       const label = winners.length === sorted.length ? '全員引き分け！' : winners.map(p => escape(p.name)).join('・') + 'の勝ち！';
       results = `<p class="us-goal">${label}</p>
         <ol class="us-tally">${sorted.map(p => `<li><b>${escape(p.name)}</b><strong>${p.points}点</strong></li>`).join('')}</ol>`;
-    } else results = teamResult(v.score, v.totalTurns);
+    } else results = recordResult(v);
     const next = v.you.host
       ? primary('次のゲームを選ぶ', local ? 'back-to-games' : 'lobby') +
         (v.players.length < minPlayers(v.category) ? ''
@@ -85,21 +101,39 @@ export function roundMarkup(v, { primary, escape }, local = false) {
   const target = v.target == null ? '' : options.map((s, i) => `${escape(s)} ${i ? v.players.length - v.target : v.target}人`).join('・');
   let body;
   let expression = '';
-  if (v.screen === 'sync-choose') {
+  // Declarations stay next to the prizes while everybody decides whom to believe.
+  const option = (index, action) => {
+    const claims = Object.entries(v.declared ?? {}).filter(([, choice]) => choice === index)
+      .map(([id]) => !local && id === v.you.id ? 'あなた' : name(id));
+    const content = `<span>${escape(options[index])}${claims.length ? `<small>宣言　${claims.join('・')}</small>` : ''}</span>
+      ${solo ? `<strong>${options.length - index}点</strong>` : ''}`;
+    return `<li>${action ? `<button type="button" class="us-option" data-action="${action}" data-sync-choice="${index}">${content}</button>`
+      : `<div class="us-option">${content}</div>`}</li>`;
+  };
+  const choices = action => `<ul class="us-options">${options.map((_, index) => option(index, action)).join('')}</ul>`;
+  const received = (ids, noun, verb) => `<p id="sync-instruction" tabindex="-1" role="status">${noun}を受け付けました。<br>全員が${verb}まで待ってね。<br>${ids.length} / ${v.players.length} 人が${noun}済み</p>`;
+  if (local === 'declare') {
+    body = declaredMarkup(v, { name, escape, heading, primary }, option);
+  } else if (v.screen === 'sync-declare') {
+    const waiting = v.declaredIds.includes(v.you.id);
+    if (waiting) expression = 'private';
+    body = heading(usQuestionMarkup(prompt)) + (waiting ? received(v.declaredIds, '宣言', '宣言する')
+      : `<p id="sync-instruction">まずは宣言。「これにする！」と全員に伝わるよ。うそでもOK。</p>
+        ${choices('sync-declare')}
+        <p class="us-helper">本当に選ぶのは、全員の宣言を見たあとです。</p>`);
+  } else if (v.screen === 'sync-choose') {
     const blind = v.lead === v.you.id;
     const instruction = odd ? '質問は声に出さず、自分の答えをひとつ選ぼう。'
-      : solo ? 'ひとりじめできそうなものを選ぼう。'
+      : solo ? '本当に選ぶものを決めよう。<br>宣言どおりにひとりじめすると、さらに1点。'
       : blind ? 'あなたは本音役。好きな方を選んでね。'
       : `本音役は${name(v.lead)}。どちらを選びそう？`;
     const waiting = v.submittedIds.includes(v.you.id);
     if (waiting) expression = 'private';
-    const choices = options.map((option, index) => `<li><button type="button" class="us-option" data-action="sync-submit" data-sync-choice="${index}">
-      <span>${escape(option)}</span>${solo ? `<strong>${3 - index}点</strong>` : ''}</button></li>`);
     body = heading(usQuestionMarkup(prompt)) + (waiting
-      ? `<p id="sync-instruction" tabindex="-1" role="status">選択を受け付けました。<br>全員が選ぶまで待ってね。<br>${v.submittedIds.length} / ${v.players.length} 人が選択済み</p>`
+      ? received(v.submittedIds, '選択', '選ぶ')
       : `<p id="sync-instruction">${instruction}</p>${target ? `<p class="us-goal">目標　${target}</p>` : ''}
-        <ul class="us-options">${choices.join('')}</ul>
-        <p class="us-helper">ひとつ選ぶと確定します。</p>`);
+        ${choices('sync-submit')}
+        <p class="us-helper">ひとつ選ぶと確定します。</p>`) + (solo || odd ? '' : heartRow(v));
   } else if (v.screen === 'sync-vote') {
     if (!local && v.votedIds.includes(v.you.id)) expression = 'private';
     body = oddVote(v, { name, escape, heading }, local);
@@ -108,11 +142,14 @@ export function roundMarkup(v, { primary, escape }, local = false) {
     const caught = odd && v.accused === v.odd;
     const rows = v.players.map(({ id }) => {
       const i = v.picks[id];
-      const points = (id === v.odd) === caught ? 0 : caught ? 1 : 2;
-      const gain = odd ? (points ? `＋${points}点` : '0点') : counts[i] === 1 ? `＋${3 - i}点` : 'かぶり 0点';
+      const points = solo ? soloPoints(v, id) : (id === v.odd) === caught ? 0 : caught ? 1 : 2;
+      const gain = points ? `＋${points}点` : solo ? 'かぶり 0点' : '0点';
+      const kept = v.declared?.[id] === i;
+      const claim = solo && v.declared[id] != null
+        ? `<small>${kept ? `宣言どおり${points ? '<span>＋1点</span>' : ''}` : `宣言は「${escape(options[v.declared[id]])}」`}</small>` : '';
       const votes = odd && !local ? `<small>${Object.values(v.votes).filter(target => target === id).length}票</small>` : '';
       const role = id === v.lead ? '（本音役）' : id === v.odd ? '<small>まぎれもの</small>' : '';
-      return `<li><b>${name(id)}${role}</b><span>${escape(options[i])}${votes}</span>
+      return `<li><b>${name(id)}${role}</b><span>${escape(options[i])}${votes}${claim}</span>
         ${solo || odd ? `<strong>${gain}<small>計${v.totals[id]}点</small></strong>` : ''}</li>`;
     }).join('');
     const diff = solo || odd ? 0 : Math.abs(counts[0] - v.target);
@@ -120,17 +157,18 @@ export function roundMarkup(v, { primary, escape }, local = false) {
     if (success) expression = 'reveal';
     const verdict = odd ? (caught ? '見つけた！' : '逃げ切り！')
       : solo ? (success ? 'ひとりじめ成功！' : '全員かぶった！')
-      : diff ? `あと${diff}人！ 今回は0点` : 'ぴったり！ ＋1点';
-    const next = v.turnIndex + 1 === v.totalTurns ? '結果を見る' : '次のお題へ';
+      : diff ? `あと${diff}人！` : 'ぴったり！';
+    const next = isLastRound(v) ? '結果を見る' : '次のお題へ';
     body = heading(verdict) + (odd
       ? `<p class="us-goal">まぎれものは${name(v.odd)}${local ? 'の人' : 'さん'}</p>
         <dl class="us-questions"><div><dt>みんなの質問</dt><dd>${escape(prompt)}</dd></div>
         <div><dt>まぎれものの質問</dt><dd>${escape(v.oddPrompt)}</dd></div></dl>`
       : `<p>${usQuestionMarkup(prompt)}</p>`) +
-      (solo || odd ? '' : `<p class="us-goal">目標　${target}</p><p>結果　${options.map((s,i) => escape(s) + ' ' + counts[i] + '人').join('・')}</p>`) +
+      (solo || odd ? '' : `<p class="us-goal">目標　${target}</p><p>結果　${options.map((s,i) => escape(s) + ' ' + counts[i] + '人').join('・')}</p>${heartRow(v)}`) +
       `<ul class="us-tally">${rows}</ul>` + actions(v.you.host ? primary(next, 'sync-next') : wait);
   }
-  const owner = local && v.screen === 'sync-choose' ? `<p class="us-turn">${name(v.you.id)}の人だけが画面を見てね</p>` : '';
+  const owner = local === 'declare' ? '<p class="us-turn">みんなで画面を見てね</p>'
+    : local && v.screen === 'sync-choose' ? `<p class="us-turn">${name(v.you.id)}の人だけが画面を見てね</p>` : '';
   return `${owner}<div class="card-stage us-round-stage">
     <div class="us-play">${gameArt(v.category, expression)}${body}</div>
   </div>`;
@@ -151,6 +189,11 @@ export function createTogetherCards(category, ui, count = 4) {
     phase = 'handoff';
   }
 
+  function startRound() {
+    if (game.screen === 'sync-declare') phase = 'declare';
+    else handoff();
+  }
+
   function render() {
     if (phase === 'setup') {
       const buttons = sizes.map(n =>
@@ -161,7 +204,7 @@ export function createTogetherCards(category, ui, count = 4) {
         <div class="us-start">${ui.primary(`${count}人ではじめる`, 'sync-start')}</div>
         <div class="us-actions"><button class="us-text-button" data-action="back-to-games" type="button">← ゲームを選び直す</button></div>`;
     }
-    const player = pending[0];
+    const player = phase === 'declare' ? null : pending[0];
     if (phase === 'handoff' || phase === 'sealed') {
       const pass = phase === 'handoff';
       return `<div class="us-turn-art">${gameArt(category, pass ? 'private' : '')}</div>
@@ -170,6 +213,7 @@ export function createTogetherCards(category, ui, count = 4) {
         <div class="us-actions">${pass ? ui.primary(player.name + 'が受け取った', 'sync-ready') : ui.primary('せーので公開！', 'sync-reveal')}</div>`;
     }
     const you = { id: player?.id ?? players[0].id, host: true };
+    if (phase === 'declare') return roundMarkup({ ...syncView(game, you.id), declared: game.declared, players, you }, ui, 'declare');
     return roundMarkup({ ...syncView(game, you.id), players, you }, ui, true);
   }
 
@@ -179,6 +223,13 @@ export function createTogetherCards(category, ui, count = 4) {
     } else if ((phase === 'setup' && action === 'sync-start') || (phase === 'results' && action === 'sync-again')) {
       players = Array.from({ length: count }, (_, i) => ({ id: 'p' + (i + 1), name: (i + 1) + '番' }));
       game = deal(category, players, game);
+      startRound();
+    } else if (phase === 'declare' && action === 'sync-declare') {
+      const next = players.find(({ id }) => !Object.hasOwn(game.declared, id));
+      if (!next || !declare(game, next.id, Number(syncChoice))) return false;
+    } else if (phase === 'declare' && action === 'sync-redeclare') {
+      if (!redeclare(game)) return false;
+    } else if (phase === 'declare' && action === 'sync-hide' && game.screen === 'sync-choose') {
       handoff();
     } else if (phase === 'handoff' && action === 'sync-ready') {
       phase = 'pick';
@@ -193,7 +244,7 @@ export function createTogetherCards(category, ui, count = 4) {
       phase = 'reveal';
     } else if (phase === 'reveal' && action === 'sync-next' && advance(game)) {
       if (game.screen === 'sync-results') phase = 'results';
-      else handoff();
+      else startRound();
     } else return false;
     return true;
   }
@@ -203,7 +254,12 @@ export function createTogetherCards(category, ui, count = 4) {
     get players() { return players; },
     get count() { return count; },
     get progress() { return roundProgress(game, phase); },
-    get firstPick() { return phase === 'pick' && game.turnIndex === 0 && pending.length === players.length; },
+    // The first moment the first question is on screen: time for the guide.
+    get opening() {
+      if (game?.turnIndex !== 0) return false;
+      if (category === 'solo') return phase === 'declare' && !Object.keys(game.declared).length;
+      return phase === 'pick' && pending.length === players.length;
+    },
     get active() { return !['setup', 'results'].includes(phase); },
   };
 }

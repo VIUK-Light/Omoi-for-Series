@@ -2,7 +2,7 @@ import { isUsDeck } from './deck.mjs';
 
 // An answer belongs to the current turn only and is never kept in completed turns.
 export const STORAGE_KEY = 'omoi-for-us:game:v1';
-export const GAME_VERSION = 4;
+export const GAME_VERSION = 5;
 export const DEFAULT_ROUNDS = 3;
 const SCREENS = ['choose', 'handoff', 'guess', 'score', 'results'];
 export function catalogSignature(cards) {
@@ -64,6 +64,10 @@ export function createGame({ names, audience, rounds = DEFAULT_ROUNDS }, cards, 
 
 export function mainPlayer(state) { return state.players[state.turnIndex % state.players.length]; }
 export function totalTurns(state) { return state.players.length * state.rounds; }
+// Everyone but the main player shows a prediction, and each correct one is a point.
+export const guesserCount = state => state.players.length - 1;
+export const correctCount = ({ answer, prediction, ...state }) =>
+  prediction === null ? 0 : answer === '1' ? prediction : guesserCount(state) - prediction;
 export function currentCard(state, cards) { return cards.find(card => card.id === state.questionId); }
 
 function nextCard(state, cards, random) {
@@ -112,7 +116,8 @@ export function advanceGame(state, action, cards, random = Math.random) {
       return next;
     case 'REVEAL':
       if (state.screen !== 'guess') return state;
-      if (!['1', '2'].includes(action.prediction)) return state;
+      // How many of the guessers showed "そう". The rest showed "ちがう".
+      if (!Number.isInteger(action.prediction) || action.prediction < 0 || action.prediction > guesserCount(state)) return state;
       next.prediction = action.prediction;
       next.screen = 'score';
       return next;
@@ -134,9 +139,9 @@ export function advanceGame(state, action, cards, random = Math.random) {
       return next;
     case 'ADVANCE':
       if (state.screen !== 'score') return state;
-      if (state.prediction) {
+      if (state.prediction !== null) {
         next.scoredTurns++;
-        if (state.prediction === state.answer) next.teamPoints++;
+        next.teamPoints += correctCount(state);
       }
       next.completedTurns.push({ playerId: mainPlayer(state).id, questionId: state.questionId, correctIds: [...state.correctIds] });
       next.answer = null;
@@ -186,7 +191,14 @@ export function restoreGame(serialized, cards) {
   try {
     const state = JSON.parse(serialized);
     // Version 3 used the same turn flow, with one round and no rounds field.
-    if (state?.version === 3 && !Object.hasOwn(state, 'rounds') && !Object.hasOwn(state, 'initialRounds')) { state.version = GAME_VERSION; state.rounds = 1; state.initialRounds = 1; }
+    if (state?.version === 3 && !Object.hasOwn(state, 'rounds') && !Object.hasOwn(state, 'initialRounds')) { state.version = 4; state.rounds = 1; state.initialRounds = 1; }
+    // Version 4 kept one group prediction per question. Count it for each guesser.
+    if (state?.version === 4 && Array.isArray(state.players)) {
+      state.version = GAME_VERSION;
+      if (Number.isInteger(state.teamPoints)) state.teamPoints *= guesserCount(state);
+      if (state.prediction === '1') state.prediction = guesserCount(state);
+      else if (state.prediction === '2') state.prediction = 0;
+    }
     if (!state || state.version !== GAME_VERSION || !isUsDeck(state.audience) || !SCREENS.includes(state.screen)) return null;
     if (state.catalog !== gameSignature(cards, state.audience)) return null;
     if (!Array.isArray(state.players) || state.players.length < 2 || state.players.length > 6) return null;
@@ -205,9 +217,9 @@ export function restoreGame(serialized, cards) {
       state.teamPoints = state.scoredTurns = 0;
     }
     if (!Number.isInteger(state.teamPoints) || !Number.isInteger(state.scoredTurns) ||
-        state.teamPoints < 0 || state.teamPoints > state.scoredTurns || state.scoredTurns > state.completedTurns.length) return null;
+        state.teamPoints < 0 || state.teamPoints > state.scoredTurns * guesserCount(state) || state.scoredTurns > state.completedTurns.length) return null;
     state.prediction ??= null;
-    if (state.prediction !== null && (state.screen !== 'score' || !['1', '2'].includes(state.prediction))) return null;
+    if (state.prediction !== null && (state.screen !== 'score' || !Number.isInteger(state.prediction) || state.prediction < 0 || state.prediction > guesserCount(state))) return null;
     const validPlayers = (ids, mainId) => Array.isArray(ids) && new Set(ids).size === ids.length && ids.every(id => id !== mainId && state.players.some(player => player.id === id));
     if (state.completedTurns.some((turn, index) => !turn || turn.playerId !== state.players[index % state.players.length].id || !pool.has(turn.questionId) || !validPlayers(turn.correctIds, turn.playerId) || Object.keys(turn).some(key => !['playerId', 'questionId', 'correctIds'].includes(key)))) return null;
     if (!validPlayers(state.correctIds, mainPlayer(state).id)) return null;

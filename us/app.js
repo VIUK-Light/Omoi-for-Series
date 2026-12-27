@@ -1,19 +1,19 @@
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
-import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
+import { createGame, advanceGame, correctCount, currentCard, guesserCount, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=bluff-1';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
-import { gameCardMarkup } from './card-view.mjs?v=odd-1';
+import { gameCardMarkup } from './card-view.mjs?v=bluff-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=odd-1';
+import { createUsOnlineController } from './us-online.mjs?v=bluff-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=odd-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=bluff-1';
 import { tabState } from '../shared/tab-state.mjs';
-import { isSyncGame } from '../shared/us-sync-round.mjs?v=odd-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=odd-1';
-import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { confirmVote, createTogetherCards } from './play-together.mjs?v=odd-1';
+import { isSyncGame } from '../shared/us-sync-round.mjs?v=bluff-1';
+import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=bluff-1';
+import { majority, teamResult } from './score.mjs?v=bluff-1';
+import { confirmVote, createTogetherCards } from './play-together.mjs?v=bluff-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -199,7 +199,7 @@ function setup() {
       <div class="us-rounds">${lengths}</div>
       ${ready ? `<p class="us-helper" id="us-rounds-help" aria-live="polite">1人${rounds}回ずつ主役・全${total}問</p>` : ''}
     </fieldset>` : ''}
-    ${ready ? `<p class="us-goal" aria-live="polite">全${total}問中、${majority(total)}点で勝ち！</p>
+    ${ready ? `<p class="us-goal" aria-live="polite">全${total}問・${total * (names.length - 1)}点満点。${majority(total * (names.length - 1))}点で勝ち！</p>
       ${setupError ? `<p class="us-error" role="alert">${escape(setupError)}</p>` : ''}
       <div class="us-start">${primary('はじめる', 'start')}</div>` : ''}
     <div class="us-actions">${parkedGame ? '<button class="us-secondary" data-action="resume" type="button">前のゲームへ戻る</button>' : ''}<button class="us-text-button" data-action="back-to-games" type="button">← ゲームを選び直す</button></div>`);
@@ -227,8 +227,8 @@ function chooseSetting(key, value) {
 }
 
 function progress() {
-  const goal = majority(game.scoredTurns + totalTurns(game) - game.turnIndex);
-  const points = game.teamPoints + (game.prediction && game.prediction === game.answer ? 1 : 0);
+  const goal = majority((game.scoredTurns + totalTurns(game) - game.turnIndex) * guesserCount(game));
+  const points = game.teamPoints + correctCount(game);
   return {
     round: `${Math.floor(game.turnIndex / game.players.length) + 1} / ${game.rounds} 周目`,
     turn: `${game.turnIndex % game.players.length + 1} / ${game.players.length} 人目`,
@@ -241,15 +241,15 @@ function questionScreen() {
   if (game.screen === 'handoff') {
     shell(`<div class="us-turn-art">${gameArt('predict', 'private')}</div>
       <h1 class="us-page-title" tabindex="-1">スマホを渡してね</h1>
-      <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、予想を始めてください。</p>
-      <div class="us-actions us-handoff-actions">${primary('予想をはじめる', 'receive')}
+      <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、質問タイムです。</p>
+      <div class="us-actions us-handoff-actions">${primary('質問タイムへ', 'receive')}
         <button class="us-text-button" data-action="reselect" type="button">渡す前に答え直す</button>
         <button class="us-text-button" data-action="pass" aria-haspopup="dialog" type="button">この問いをパス</button></div>`, true);
     return;
   }
   const instruction = choosing
     ? `${escape(mainPlayer(game).name)}さんだけが画面を見て答えてね`
-    : `${escape(mainPlayer(game).name)}さんの答えをみんなで予想しよう`;
+    : `${escape(mainPlayer(game).name)}さんに質問して、答えを予想しよう`;
   shell(`<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
     <div class="us-actions"><button class="us-text-button" data-action="pass" aria-haspopup="dialog" type="button">この問いをパス</button></div>`, true);
 }
@@ -261,7 +261,7 @@ function revealScreen() {
 function results() {
   const questions = game.completedTurns.length ? `<section class="us-discoveries" aria-labelledby="us-discoveries-title"><h2 id="us-discoveries-title">今日の問い</h2><details><summary>問いを振り返る</summary><ul>${game.completedTurns.map(turn => `<li><strong>${escape(game.players.find(player => player.id === turn.playerId).name)}</strong><p>${escape(cards.find(card => card.id === turn.questionId).prompt)}</p></li>`).join('')}</ul></details></section>` : '';
   shell(`${resultHeading('predict', game.endedEarly)}<p class="us-intro">${game.endedEarly ? `${game.completedTurns.length}問を終えました。` : `${game.rounds}周、全${game.completedTurns.length}問を遊びました。<br>みんなの、意外な一面は見つかった？`}</p>
-    ${game.scoredTurns && !game.endedEarly ? teamResult(game.teamPoints, game.scoredTurns) : game.scoredTurns ? `<p class="us-goal">${game.scoredTurns}問中${game.teamPoints}点</p>` : ''}
+    ${game.scoredTurns && !game.endedEarly ? teamResult(game.teamPoints, game.scoredTurns * guesserCount(game)) : game.scoredTurns ? `<p class="us-goal">${game.scoredTurns * guesserCount(game)}点中${game.teamPoints}点</p>` : ''}
     ${questions}<div class="us-actions">
       ${primary('次のゲームを選ぶ', 'back-to-games')}
       ${game.endedEarly ? '' : '<button class="us-secondary" data-action="continue" type="button">残りの問いでもう1周</button>'}
@@ -359,7 +359,7 @@ document.addEventListener('click', event => {
     }
     const count = button.dataset.count;
     render(!count);
-    if (button.dataset.action === 'sync-ready' && together.firstPick) openGuide(together.category);
+    if (['sync-start', 'sync-again', 'sync-ready'].includes(button.dataset.action) && together.opening) openGuide(together.category);
     if (count) app.querySelector(`[data-action="sync-count"][data-count="${count}"]`)?.focus({ preventScroll: true });
     return;
   }
@@ -454,7 +454,7 @@ document.addEventListener('click', event => {
     case 'set-text-size': setTextSize(app, button.dataset.size); break;
     case 'receive': act({ type: 'RECEIVE' }); break;
     case 'reselect': act({ type: 'RESELECT' }); break;
-    case 'reveal': act({ type: 'REVEAL', prediction: button.dataset.prediction }); break;
+    case 'reveal': act({ type: 'REVEAL', prediction: Number(button.dataset.prediction) }); break;
     case 'toggle-condition': act({ type: 'TOGGLE_CONDITION' }); break;
     case 'advance': act({ type: 'ADVANCE' }); break;
     case 'continue': act({ type: 'CONTINUE' }); break;

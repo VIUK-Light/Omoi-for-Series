@@ -153,7 +153,7 @@ node tools/validate-grok-questions.mjs --series adults --release-ready
 
 AI初期案を検証しただけでは公開されません。公開にはレビュー状態を`approved`にし、データと[`shared/series-manifest.json`](../shared/series-manifest.json)の公開状態を明示的に変更する必要があります。現在のAdultsとSelf-Careは、2026-10-16のユーザーによる公開指示を`releaseApproval`に記録して公開しました。外部の専門審査を受けたという記録ではありません。Grok/Codexの初期案を自動承認する処理はありません。生成・取り込み・検証・レビューの各段階を分けて管理します。
 
-v3ではUsの380問、心理戦・協力戦のカード12枚、Couples Liteの深掘り116問が承認済みです。両シリーズのプレビューを無効にしています。`npm run verify:data` で、承認済みデータが[承認時の内容](../tools/series-contracts.mjs)と一致しているか、公開設定にプレビューが残っていないかを確認します。改稿後は、再承認を受けた範囲だけ承認記録を更新してください。
+v3ではUsの380問、心理戦・協力戦のカード24枚、Couples Liteの深掘り116問が承認済みです。両シリーズのプレビューを無効にしています。`npm run verify:data` で、承認済みデータが[承認時の内容](../tools/series-contracts.mjs)と一致しているか、公開設定にプレビューが残っていないかを確認します。改稿後は、再承認を受けた範囲だけ承認記録を更新してください。
 
 既存シリーズの深掘りは、内容を人が確認した後に`shared/followups/<series>.json`の`reviewStatus`を`approved`へ変更すると本番でも利用できます。Couples Deepの`discussionQuestions`は`discussionReviewStatus`で承認します。新2シリーズは各質問の承認と、データ・マニフェスト両方の公開状態変更が必要です。
 
