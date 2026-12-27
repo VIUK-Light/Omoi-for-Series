@@ -31,7 +31,7 @@ const option = (key, line) => `<button data-move="${key}">${line}</button>`;
 
 function rehearsal({ first, second, side, seen }) {
   const line = lines[first];
-  if (!line) return `<p class="cue">ユウに返事をする前に、気になることを一つ選ぼう。</p>
+  if (!line) return `<p class="cue">ユウともう少し話す前に、気になることを一つ選ぼう。</p>
     ${Object.entries(lines).map(([key, entry]) => option(key, entry.me)).join('')}`;
 
   if (second) return `${speak('私', line[second])}
