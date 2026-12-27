@@ -1,6 +1,6 @@
 import { TEENS_STORY_IDS } from './series-contracts.mjs';
 import { investigations } from '../teens/investigations.mjs';
-import { reviews } from '../teens/reviews.mjs';
+import { games } from '../teens/games/index.mjs';
 
 const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
@@ -11,7 +11,7 @@ const DM_SENDS = [
 ];
 const DM_REPLAY_ORDER = ['notice', 'ao', 'second', 'first'];
 
-export function validateTeensStories(stories, manifest, cases = investigations, activities = reviews) {
+export function validateTeensStories(stories, manifest, cases = investigations, activities = games) {
   const issues = [];
   const release = manifest?.series?.teens;
   if (release?.status !== 'published' || release.storyFile !== 'teens/stories.mjs'
@@ -53,35 +53,13 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     }
   }
 
-  function checkReview(id) {
-    const path = `reviews.${id}`;
-    const review = activities?.[id];
-    requireText(review, path, ['title', 'lead', 'result']);
-    if (!['match', 'cut'].includes(review?.mode)) {
-      issues.push(`${path}.mode は match または cut です。`);
-      return;
-    }
-    const { mode, rows, options } = review;
-    if (mode === 'match' && (!Array.isArray(options) || options.length < 2
-        || options.some(item => typeof item !== 'string' || !item.trim())
-        || new Set(options).size !== options.length)) {
-      issues.push(`${path}.options に異なる選択肢が必要です。`);
-      return;
-    }
-    if (!Array.isArray(rows) || rows.length < 2) {
-      issues.push(`${path}.rows に複数の行が必要です。`);
-      return;
-    }
-    for (const [i, row] of rows.entries()) {
-      const field = `${path}.rows[${i}]`;
-      requireText(row, field, ['text', 'hint']);
-      if (mode === 'match' ? !Number.isInteger(row?.answer) || row.answer < 0 || row.answer >= options.length
-        : typeof row?.answer !== 'boolean') {
-        issues.push(`${field}.answer が不正です。`);
-      }
-    }
-    if (mode === 'cut' && new Set(rows.map(row => row?.answer)).size < 2) {
-      issues.push(`${path}.rows に消す行と残す行の両方が必要です。`);
+  function checkGame(id) {
+    const path = `games.${id}`;
+    const game = activities?.[id];
+    requireText(game, path, ['title', 'lead', 'action', 'submit', 'resultTitle', 'result']);
+    checkBeforeReveal(game, path, ['title', 'lead', 'action', 'submit']);
+    for (const fn of ['create', 'render', 'move', 'check']) {
+      if (typeof game?.[fn] !== 'function') issues.push(`${path}.${fn} がありません。`);
     }
   }
 
@@ -155,28 +133,15 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       issues.push(`${path} の調査データがありません。`);
       return;
     }
-    requireText(puzzle, path, ['question', 'lead', 'discovery']);
-    const { clues, pair } = puzzle;
     if (id === 'dm') {
+      requireText(puzzle, path, ['question', 'lead', 'discovery']);
       checkDmScenes(puzzle, path);
       checkSends(puzzle.sends, `${path}.sends`);
       for (const key of ['conditions', 'clues', 'memories', 'pair', 'hint']) {
         if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
       }
     } else {
-      checkReview(id);
-      if (!Array.isArray(clues) || clues.length !== 5) {
-        issues.push(`${path}.clues に手がかりが5つ必要です。`);
-      } else {
-        for (const [index, clue] of clues.entries()) {
-          requireText(clue, `${path}.clues[${index}]`, ['source', 'time', 'text']);
-        }
-      }
-      requireText(puzzle, path, ['hint']);
-      if (!Array.isArray(pair) || pair.length !== 2 || pair[0] === pair[1]
-          || ![...pair].every(index => Number.isInteger(index) && index >= 0 && index < 5)) {
-        issues.push(`${path}.pair には0〜4の異なる整数を2つ指定してください。`);
-      }
+      checkGame(id);
     }
     checkEnding(puzzle.ending, `${path}.ending`);
     const replay = puzzle.ending?.replay;
@@ -196,6 +161,12 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     }
   }
 
+  const usedGames = new Set();
+  for (const [id, game] of Object.entries(activities ?? {})) {
+    if (id === 'dm' || !TEENS_STORY_IDS.includes(id)) issues.push(`games.${id} に対応する物語がありません。`);
+    if (usedGames.has(game)) issues.push(`games.${id} は他の話と同じゲームです。`);
+    usedGames.add(game);
+  }
   for (const id of Object.keys(cases ?? {})) {
     if (!TEENS_STORY_IDS.includes(id)) issues.push(`investigations.${id} に対応する物語がありません。`);
   }

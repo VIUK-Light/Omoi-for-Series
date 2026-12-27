@@ -1,0 +1,45 @@
+.game-account .board { font-size: 14px; line-height: 1.65; }
+.game-account .rounds {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block: 14px 8px;
+}
+.game-account .board button { min-height: 44px; font-weight: 700; border-radius: 10px; }
+.game-account .rounds button { border: 1px solid var(--line); background: var(--paper); padding: 5px; line-height: 1.4; font-size: 13px; }
+.game-account .rounds [aria-pressed="true"] { color: var(--accent); background: var(--bubble); border-color: currentColor; }
+.game-account .rounds button:disabled { color: var(--muted); background: var(--tile); cursor: default; }
+.game-account .ring {
+  text-align: center;
+  color: #fffae9;
+  background: radial-gradient(ellipse at top, #354960, #122337 70%);
+  border-radius: 14px;
+  padding: 12px;
+  font-size: 13px;
+}
+.game-account .ring > strong { color: #ffdc94; letter-spacing: .14em; }
+.game-account .ring-names {
+  display: grid;
+  grid-template-columns: 1fr 54px 1fr;
+  align-items: center;
+  margin: 8px -12px 12px;
+  background: linear-gradient(-4deg, transparent 29%, #a34046 30% 32%, transparent 33% 47%,
+      #9eaaac 48% 50%, transparent 51% 65%, #a34046 66% 68%, transparent 69%);
+}
+.game-account .ring-names div {
+  border-radius: 8px;
+  padding: 6px 2px;
+  width: min(88%, 132px);
+  margin-inline: auto;
+  background: #9e2d35;
+  box-shadow: 0 4px #581e2a;
+}
+.game-account .ring-names div:last-child { background: #194d70; box-shadow: 0 4px #102944; }
+.game-account .ring-names b { display: block; font-size: 28px; line-height: 1.4; }
+.game-account .ring svg { width: 100%; filter: drop-shadow(0 3px 4px #0d182a); }
+.game-account .ring button { padding: 6px 22px; font-size: 14px; background: #fff6df; color: #1e2837; border: none; }
+.game-account .ring button::before { content: "⇄"; margin-right: 8px; }
+.game-account .ring button:focus-visible { outline-color: white; outline-offset: 3px; }
+.game-account .corner-voice { margin: 14px 0 8px; }
+.game-account .corner-voice strong { color: var(--accent); font-size: 13px; }
+.game-account .corner-note { font-size: 13px; color: var(--muted); }

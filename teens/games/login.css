@@ -1,0 +1,68 @@
+.game-login .star-cue { font-size: 14px; line-height: 1.7; }
+.game-login .dome {
+  margin-block: 14px;
+  position: relative;
+  border-radius: 16px;
+  padding-bottom: 14px;
+  text-align: center;
+  color: #fff;
+  background: radial-gradient(ellipse at 50% 105%, #3680a3, #31468b 48%, #171843 95%);
+}
+.game-login .dome svg { display: block; width: 100%; }
+.game-login .dome button {
+  padding: 6px 12px;
+  border: 1px solid #8195c6;
+  border-radius: 12px;
+  background: #172455;
+  color: #f2f5ff;
+  font-weight: 700;
+  font-size: 15px;
+  min-height: 46px;
+  line-height: 1.4;
+}
+.game-login .dome button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+.game-login .dome small { display: block; margin-top: 2px; font-size: 12px; font-weight: 400; }
+.game-login [data-move="quote"] {
+  position: absolute;
+  top: 12%;
+  transform: translate(-50%, -18%);
+  left: 50%;
+  width: 150px;
+  background: #e4f8fd;
+  color: #14254c;
+  border-color: #fff;
+}
+.game-login .wishes { display: grid; grid-template-columns: repeat(3, 1fr); }
+.game-login .wishes button {
+  position: relative;
+  padding-inline: 0;
+  margin: 0 6%;
+  font-size: clamp(13px, 3.6vw, 15px);
+}
+/* Include each star in the hit area of its label. */
+.game-login .wishes button::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 100%;
+  padding-top: 53%;
+}
+.game-login .wishes [aria-pressed="true"] {
+  color: #fff6c9;
+  background: #202a50;
+  border-color: currentColor;
+  box-shadow: 0 0 12px #ffeb9280;
+}
+.game-login .sky-notes p {
+  display: grid;
+  grid-template-columns: 5.5em 1fr;
+  gap: 6px;
+  line-height: 1.55;
+  font-size: 14px;
+  padding-block: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.game-login .sky-notes p + p { border-top: 1px solid var(--line); }
+.game-login .sky-notes strong { color: var(--muted); font-size: 13px; }
+@media (hover: hover) {
+  .game-login .dome button:hover { border-color: #fff; box-shadow: 0 0 10px #c7f9ffb8; }
+}

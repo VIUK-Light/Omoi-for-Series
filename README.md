@@ -12,7 +12,7 @@
 | [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と3つのゲームで遊ぶ | 1台・Omoi Live |
 | [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
-| [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | スマホの記録をつないで、日常に隠れた犯罪を疑似体験する物語ゲーム（10代向け） | 1台 |
+| [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 8通りの遊び方で日常に隠れた犯罪を疑似体験する物語ゲーム（10代向け） | 1台 |
 
 ## Couples
 
@@ -70,7 +70,7 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 - **花のあるページ**　元恋人の私的な性的写真を大人数に送ること
 - **雨の切れ目**　自転車事故での救護と警察への報告
 
-全8話。各話に通常の4つの結末と、記録を手がかりに見つけるもう一つの結末があります。40通りの結末すべてで、もう一人の視点と、主人公に戻って読む一週間後の場面を用意しました。
+全8話。各話に通常の4つの結末と、ゲームを通して見つけるもう一つの結末があります。40通りの結末すべてで、もう一人の視点と、主人公に戻って読む一週間後の場面を用意しました。
 
 第1話では、仲直りの翌朝、彼氏から「昨日の写真のことなんだけど」と連絡が来ます。プレイヤーは真帆の立場で返事を選び、彼氏が見つけた高校生の投稿を読みます。「私たちとは違う」と思った理由を確かめ、投稿の最後の一文を自分たちの名前で書き直します。
 
@@ -83,7 +83,17 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 
 </details>
 
-第2〜8話では、主人公のスマホにある5件の記録から手がかりを2つつなぎます。さらに、下書きから根拠のない決めつけや他人の私生活に関わる行を外したり、本人が受け取った返事と自分の解釈を照らし合わせたりすると、新しい選択肢が開きます。
+第2〜8話では最初の選択の後に、その話だけのゲームを遊べます。途中で物語に戻っても、同じ話を開いている間は続きから試せます。
+
+| 物語 | 遊び方 |
+|---|---|
+| あとひとり | 誘いの言葉を選び、チケットを裏返して三人の本音を想像する |
+| 五本目の足 | 放送卓で手紙とマイクを切り替え、校門での聞こえ方を試す |
+| はい、おしまい | 行動を巻き戻して、レシートに書いた三つの本数を比べる |
+| 二つ星の片方 | プラネタリウムに願いを映し、返事が届いた星を灯す |
+| 赤コーナー | 兄弟を交代させ、見る人によって呼ばれる名前がどう変わるかを試す |
+| 花のあるページ | 名簿を広げ、しおりで会話のうち相手に見せるところを決める |
+| 雨の切れ目 | 横断歩道に声を重ね、雨で聞こえなくなったところに境目を引く |
 
 もう一人の視点から同じ出来事を見たあとに「こたえ」があります。犯罪になり得る行動、日本の法律、断るときの言葉、すでに関わったときにできることを紹介します。「相談先」は物語を読む前から開けます。選択は採点、保存、送信しません。一覧に戻るかページを読み直すと、見つけた選択肢もリセットされます。
 
@@ -143,7 +153,7 @@ npm run test:e2e
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
 - Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[ほかの2ゲームで共用する12枚](shared/us-sync-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
-- Teens の[物語とこたえ](teens/stories.mjs)、[手がかりと追加の結末](teens/investigations.mjs)、[各話のゲーム](teens/reviews.mjs)は質問カードとは別に管理します。第5〜8話の本文と手がかりは[話ごとのファイル](teens/episodes/)から読み込みます。`npm run verify:data` で各話の選択肢、手がかりの組み合わせ、結末を検証します。
+- Teens の[物語とこたえ](teens/stories.mjs)、[第1話の会話と各話の追加の結末](teens/investigations.mjs)、[第2〜8話のゲーム](teens/games/)は質問カードとは別に管理します。第5〜8話の本文と結末は[話ごとのファイル](teens/episodes/)から読み込みます。`npm run verify:data` で各話の選択肢、ゲームの構成、結末を検証します。
 - リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
 - 旧 Family・Friends の原文と深掘りは保存しています。[移行前のタグ](https://github.com/VIUK-Light/Omoi-for-Series/tree/archive/family-friends-before-us-v3) · [旧データの管理手順](docs/legacy-data-maintenance.md) · [出典と承認の履歴](tools/PROVENANCE.md)
 

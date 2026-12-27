@@ -1,7 +1,7 @@
-import { story as login } from './episodes/login.mjs?v=1';
-import { story as account } from './episodes/account.mjs?v=1';
-import { story as album } from './episodes/album.mjs?v=1';
-import { story as bike } from './episodes/bike.mjs?v=1';
+import { story as login } from './episodes/login.mjs?v=2';
+import { story as account } from './episodes/account.mjs?v=2';
+import { story as album } from './episodes/album.mjs?v=2';
+import { story as bike } from './episodes/bike.mjs?v=2';
 
 export const stories = [
   {

@@ -1,0 +1,54 @@
+.game-record .receipt-guide { font-size: 14px; line-height: 1.7; }
+.game-record .tabletop {
+  margin-block: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background:
+    linear-gradient(161deg, transparent 32%, #ffd29d55 32% 42%, transparent 42% 49%, #ffcd9a44 49% 71%, transparent 71%),
+    linear-gradient(113deg, #6e3645, #ad5b47 58%, #763748);
+}
+.game-record .receipt {
+  position: relative;
+  width: min(100%, 314px);
+  padding: 10px 16px;
+  margin: auto;
+  transform: rotate(-1deg);
+  box-shadow: 2px 6px 9px #46152c65;
+  color: #483134;
+  background: #fff9e9;
+  line-height: 1.6;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+.game-record .receipt::after,
+.game-record .receipt::before {
+  position: absolute;
+  content: "";
+  inset: auto 0 -4px;
+  height: 5px;
+  background: linear-gradient(135deg, #fff9e9 50%, transparent 52%) 0 0/6px 6px;
+}
+.game-record .receipt::before { top: -4px; bottom: auto; transform: rotate(180deg); }
+.game-record .slip-head, .game-record .slip-line { display: flex; align-items: center; justify-content: space-between; }
+.game-record .slip-head { border-bottom: 1px dashed #96665f; padding-bottom: 6px; margin-bottom: 6px; font-size: 13px; }
+.game-record .slip-head span { border: 1px solid; padding: 0 6px; color: #9c392a; font-weight: 700; }
+.game-record .slip-line strong { font-size: 17px; }
+.game-record .shuttle { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
+.game-record .shuttle div { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.game-record .shuttle strong { display: block; color: var(--brand-ink); font-size: 15px; }
+.game-record [data-move] {
+  min-height: 44px;
+  font-size: 14px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  color: var(--accent);
+  background: var(--paper);
+}
+.game-record [data-move]:disabled { color: var(--muted); opacity: .55; cursor: default; }
+.game-record .memory { margin-block: 10px; font-size: 15px; line-height: 1.65; white-space: pre-line; min-height: 3.3em; }
+.game-record [data-move="stop"] { width: 100%; font-weight: 700; }
+.game-record [aria-pressed="true"] { background: var(--bubble); border-color: currentColor; }
+@media (hover: hover) {
+  .game-record [data-move]:enabled:hover { border-color: var(--accent); }
+}
