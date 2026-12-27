@@ -5,13 +5,7 @@ import { games } from '../teens/games/index.mjs';
 // The fan plays a second route under the same cover, never a ninth episode.
 const ROUTE_IDS = [...TEENS_STORY_IDS, 'fan'];
 const REFLECTION_STORIES = new Set(['job', 'fan', 'account', 'album', 'bike']);
-const DM_DIFFERENCES = ['forward', 'consent', 'money', 'age'];
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
-const DM_SENDS = [
-  ['first', 'ミオ', 'アオ'],
-  ['second', 'ミオ', 'アオ'],
-  ['ao', 'アオ', 'ミオ'],
-];
 
 export function validateTeensStories(stories, manifest, cases = investigations, activities = games) {
   const issues = [];
@@ -32,13 +26,13 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     }
   }
 
-  function choicesFor(scene, path) {
+  function choicesFor(scene, path, count = 2) {
     const choices = scene?.choices;
-    if (!Array.isArray(choices) || choices.length !== 2) {
-      issues.push(`${path} に選択肢が2つ必要です。`);
+    if (!Array.isArray(choices) || choices.length !== count) {
+      issues.push(`${path} に選択肢が${count}つ必要です。`);
       return [];
     }
-    if (String(choices[0]?.label).trim() === String(choices[1]?.label).trim()) {
+    if (new Set(choices.map(item => String(item?.label).trim())).size !== count) {
       issues.push(`${path} の選択肢が重複しています。`);
     }
     return choices.entries();
@@ -83,61 +77,32 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
   }
 
   function checkDmScenes(puzzle, path) {
-    const { night, morning, differences, discovery } = puzzle;
-    requireText(night, path + '.night', ['time', 'text']);
-    checkBeforeReveal(night, path + '.night', ['time', 'text']);
-    const morningFields = ['time', 'text', 'concern', 'thought', 'answer', 'followUp'];
-    requireText(morning, `${path}.morning`, morningFields);
-    checkBeforeReveal(morning, `${path}.morning`, morningFields);
-    if (!Array.isArray(morning?.replies) || morning.replies.length !== 2) {
-      issues.push(`${path}.morning.replies に返事が2つ必要です。`);
-    } else {
-      const labels = new Set();
-      for (const [index, reply] of morning.replies.entries()) {
-        const field = `${path}.morning.replies[${index}]`;
-        requireText(reply, field, ['label', 'response']);
-        checkBeforeReveal(reply, field, ['label', 'response']);
-        const label = String(reply?.label).trim();
-        if (labels.has(label)) issues.push(`${field}.label が重複しています。`);
-        labels.add(label);
+    const fields = ['title', 'time', 'text'];
+    for (const key of ['account', 'escalation', 'second']) {
+      const keys = fields.concat(key === 'second' ? ['question'] : ['together', 'apart']);
+      requireText(puzzle[key], `${path}.${key}`, keys);
+      checkBeforeReveal(puzzle[key], `${path}.${key}`, keys);
+    }
+    for (const [i, choice] of choicesFor(puzzle.second, path + '.second', 4)) {
+      const field = `${path}.second.choices[${i}]`;
+      requireText(choice, field, ['label', 'text', 'perspective', 'later']);
+      checkBeforeReveal(choice, field, ['label']);
+      if (!String(choice?.text).includes('別れよう')) issues.push(field + '.text で別れを伝えてください。');
+      if (Boolean(choice?.warned) !== (i === 3) || (i === 3 && !String(choice?.text).includes('犯罪'))) {
+        issues.push(field + '.warned は二度目の④でだけ陸が犯罪に触れます。');
       }
+      if (i !== 3) checkBeforeReveal(choice, field, ['text', 'later', 'perspective']);
     }
-    requireText(puzzle, path, ['caseText', 'lastLine']);
-    checkBeforeReveal(puzzle, path, ['question', 'lead', 'caseText', 'lastLine']);
-    if (!Array.isArray(differences) || differences.length !== DM_DIFFERENCES.length) {
-      issues.push(`${path}.differences に違いが${DM_DIFFERENCES.length}件必要です。`);
-    } else {
-      const remaining = new Set(DM_DIFFERENCES);
-      for (const [index, difference] of differences.entries()) {
-        const field = `${path}.differences[${index}]`;
-        requireText(difference, field, ['label', 'quote', 'thought', 'response']);
-        checkBeforeReveal(difference, field, ['label', 'quote', 'thought']);
-        if (!remaining.delete(difference?.id)) issues.push(`${field}.id は未定義または重複しています。`);
-      }
-    }
-    requireText(puzzle, path, ['call']);
-    if (!/犯罪/.test(puzzle.call) || /児童ポルノ|提供/.test(puzzle.call)) {
-      issues.push(`${path}.call では犯罪の可能性を伝え、法令名は次の場面で明かしてください。`);
-    }
+    requireText(puzzle.post, path + '.post', [...fields, 'source', 'intro', 'warned', 'unaware']);
     for (const term of ['犯罪', '児童ポルノ', '提供']) {
-      if (typeof discovery === 'string' && !discovery.includes(term)) {
-        issues.push(`${path}.discovery で「${term}」に触れてください。`);
-      }
+      if (!String(puzzle.post?.text).includes(term)) issues.push(`${path}.post.text に「${term}」が必要です。`);
     }
-  }
-
-  function checkSends(sends, path) {
-    if (!Array.isArray(sends) || sends.length !== DM_SENDS.length) {
-      issues.push(`${path} に送信記録が${DM_SENDS.length}件必要です。`);
-      return;
+    for (const key of ['regret', 'epilogue']) requireText(puzzle[key], `${path}.${key}`, fields);
+    if (!String(puzzle.epilogue?.text).includes('{reply}')) issues.push(path + '.epilogue.text に最後の返事が必要です。');
+    for (const key of ['opening', 'first', 'search', 'proof', 'apart', 'last']) {
+      requireText(puzzle.riku?.[key], `${path}.riku.${key}`, fields);
     }
-    for (const [index, [id, sender, recipient]] of DM_SENDS.entries()) {
-      const send = sends[index];
-      const field = `${path}[${index}]`;
-      if (send?.id !== id) issues.push(`${field}.id は ${id} です。`);
-      if (send?.sender !== sender) issues.push(`${field}.sender は${sender}です。`);
-      if (send?.recipient !== recipient) issues.push(`${field}.recipient は${recipient}です。`);
-    }
+    requireText(puzzle, path, ['advice']);
   }
 
   function checkInvestigation(id) {
@@ -148,23 +113,14 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       return;
     }
     if (id === 'dm') {
-      requireText(puzzle, path, ['question', 'lead', 'discovery']);
       checkDmScenes(puzzle, path);
-      checkSends(puzzle.sends, `${path}.sends`);
-      for (const key of ['conditions', 'clues', 'memories', 'pair', 'hint']) {
-        if (Object.hasOwn(puzzle, key)) issues.push(`${path}.${key} はDMでは使用しません。`);
-      }
-    } else {
-      checkGame(id);
+      return;
     }
+    checkGame(id);
     if (Boolean(puzzle.atFirstChoice) !== (id === 'fan')) {
       issues.push(`${path}.atFirstChoice はファンの視点でだけ有効にしてください。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);
-    if (id === 'dm') {
-      requireText(puzzle.epilogue, path + '.epilogue', ['title', 'time', 'text']);
-      if (puzzle.ending?.replay !== undefined) issues.push(path + '.ending.replay は使用しません。');
-    }
   }
 
   const usedGames = new Set();
@@ -226,10 +182,17 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     if (typeof story?.lawUrl === 'string' && !/^https:\/\/laws\.e-gov\.go\.jp\/law\/[A-Za-z0-9]+(?:#[\w-]+)?$/.test(story.lawUrl)) {
       issues.push(`${id}.lawUrl にはe-Gov法令検索の法令ページを指定してください。`);
     }
-    for (const [first, branch] of choicesFor(story, id)) {
+    for (const [first, branch] of choicesFor(story, id, id === 'dm' ? 4 : 2)) {
       const path = `${id}.choices[${first}]`;
       requireText(branch, path, ['label', 'time', 'text']);
-      if (id === 'dm') checkBeforeReveal(branch, path, ['label', 'time', 'text']);
+      if (id === 'dm') {
+        requireText(branch, path, ['perspective', first === 3 ? 'later' : 'reminder']);
+        checkBeforeReveal(branch, path, ['label', 'time', 'text', 'reminder', 'later', 'perspective']);
+        if (Boolean(branch?.breakup) !== (first === 3) || String(branch?.text).includes('別れよう') !== (first === 3)) {
+          issues.push(path + '.breakup は最初の④だけです。');
+        }
+        continue;
+      }
       for (const [second, ending] of choicesFor(branch, path)) {
         checkEnding(ending, `${path}.choices[${second}]`, id);
       }

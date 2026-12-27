@@ -5,9 +5,6 @@ test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } }
 const storyIds = ['dm', 'job', 'post', 'record', 'login', 'account', 'album', 'bike'];
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
-const reply = (page, index) => page.locator(`[data-reply="${index}"]`);
-const difference = (page, id) => page.locator(`[data-difference="${id}"]`);
-const person = (page, id) => page.locator(`[data-person="${id}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 
 const roleButton = (page, role) => page.locator(`[data-role="${role}"]`);
@@ -59,19 +56,13 @@ async function readEnding(page, story, ending) {
   await expect(page.locator('[data-shift]')).toHaveCount(0);
   const later = page.locator('main details.later');
   await expect(later).toHaveJSProperty('open', false);
-  await expect(action(page, story.id === 'dm' ? 'epilogue' : 'answer')).toBeEnabled();
+  await expect(action(page, 'answer')).toBeEnabled();
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
-  if (story.id === 'dm') {
-    await expect(action(page, 'answer')).toHaveCount(0);
-    await action(page, 'epilogue').click();
-    await expectScreen(page, '六十年後', '別れたきり', '一生後悔した', 'BAD END');
-    await expect(page.locator('main .law')).toHaveCount(0);
-  }
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
   if (story.reflection) {
@@ -86,10 +77,6 @@ async function readEnding(page, story, ending) {
     await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
   }
   const background = main.locator('details.background');
-  if (story.id === 'dm') {
-    await expect(background).toHaveCount(0);
-    return;
-  }
   await expect(background).toHaveJSProperty('open', false);
   await background.locator('summary').click();
   await expect(background).toContainText(story.background.note, { useInnerText: true });
@@ -446,211 +433,73 @@ async function expectSaturday(page, story, scene) {
   await expect(action(page, 'investigate')).toHaveCount(0);
 }
 
-async function openMessages(page, story, puzzle, first, response = first) {
-  await choice(page, first).click();
-  await expectSaturday(page, story, { ...story.choices[first], choices: [] });
-  await expectBeforeReveal(page, '半年記念日', '別れよう');
-  await action(page, 'night').click();
-  const { night, morning } = puzzle;
-  await expectBeforeReveal(page, night.time, ...night.text.split('\n'), 'AV', '陸にさえバレなければ');
-  await action(page, 'month').click();
-  await expectBeforeReveal(page, '一か月後', '七か月記念日', 'カレンダー');
-  await expectBeforeReveal(page, morning.time, ...morning.text.split('\n'));
-  await expect(page.locator('[data-reply]')).toHaveCount(2);
-  for (const [index, option] of morning.replies.entries()) {
-    await expect(reply(page, index)).toContainText(option.label);
-  }
-  await reply(page, response).click();
-  await expectBeforeReveal(page, ...morning.replies[response].response.split('\n'), morning.concern, ...morning.thought.split('\n'));
-  await expect(page.locator('main .post')).toHaveCount(0);
-  await expect(action(page, 'respond')).toHaveText(morning.answer + 'と返す');
-  await action(page, 'respond').click();
-  await expectBeforeReveal(page, morning.answer, ...morning.followUp.split('\n'), ...puzzle.caseText.split('\n'));
-  await action(page, 'investigate').click();
-  await expectBeforeReveal(page, puzzle.question, puzzle.lead);
-  await expect(page.locator('[data-choice]')).toHaveCount(0);
-  await expect(page.locator('[data-difference]')).toHaveCount(4);
-  for (const item of puzzle.differences) await expect(difference(page, item.id)).toContainText(item.label);
-}
-
-async function expectCall(page, puzzle) {
-  await expectScreen(page, '陸からの電話', ...puzzle.call.split('\n'), '犯罪', '真帆もだよ', 'もう付き合えない');
-  await expect(page.locator('main')).not.toContainText(/児童ポルノ|提供/);
-  await expect(page.locator('.totals, [data-choice]')).toHaveCount(0);
-}
-
-async function expectDmChoices(page, puzzle, choices) {
-  await expectCall(page, puzzle);
-  await page.locator('[data-doubt]').first().click();
-  await expectScreen(page, ...puzzle.discovery.split('\n'), '犯罪', '児童ポルノ', '提供');
-  await expect(page.locator('.totals dd')).toHaveText(['0件', '2件', '1件']);
-  await expect(page.locator('[data-choice]')).toHaveCount(choices.length);
-  for (const [index, option] of choices.entries()) {
-    await expect(choice(page, index)).toContainText(option.label);
-  }
-}
-
-async function compare(page, puzzle, id) {
-  const item = puzzle.differences.find(option => option.id === id);
-  const button = difference(page, id);
-  await button.click();
-  await expect(button).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('[data-difference][aria-pressed="true"]')).toHaveCount(1);
-  await expectBeforeReveal(page, ...item.quote.split('\n'), ...item.thought.split('\n'));
-}
-
-async function expectSentence(page, puzzle, pairs) {
-  await expectBeforeReveal(page, ...puzzle.lastLine.split('\n'));
-  await expect(page.locator('[data-person]')).toHaveCount(3);
-  await expect(page.locator('[data-pair]')).toHaveCount(pairs.length);
-  for (const pair of pairs) await expect(page.locator(`[data-pair="${pair}"]`)).toBeVisible();
-}
-
-async function addPair(page, from, to) {
-  await person(page, from).click();
-  await person(page, to).click();
-}
-
-async function expectFeedback(page, puzzle, pairs) {
-  await expect(page.locator('main .hint')).toHaveText(/\S/);
-  await expectSentence(page, puzzle, pairs);
-}
-
-test('Teens dm: two distinct comparisons are needed and all four keep the discovery hidden', async ({ page }) => {
-  await page.goto('/teens/');
-  const { story, puzzle } = await startDm(page);
-  await openMessages(page, story, puzzle, 1);
-  const connect = action(page, 'connect');
-  await expect(connect).toBeDisabled();
-  for (let i = 0; i < 2; i++) {
-    await compare(page, puzzle, 'consent');
-    await expect(connect).toBeDisabled();
-  }
-  for (const id of ['age', 'forward', 'money']) {
-    await compare(page, puzzle, id);
-    await expect(connect).toBeEnabled();
-  }
-  await connect.click();
-  await expectSentence(page, puzzle, []);
-  await addPair(page, 'アオ', 'ミオ');
-  await addPair(page, 'ミオ', 'アオ');
-  await action(page, 'reveal').click();
-  for (const item of puzzle.differences) {
-    await expectCall(page, puzzle);
-    const doubt = page.locator(`[data-doubt="${item.id}"]`);
-    await expect(doubt).toContainText(item.label);
-    await doubt.click();
-    await expectScreen(page, item.label, item.response, '児童ポルノ', '提供');
-    await action(page, 'back').click();
-  }
-  await action(page, 'back').click();
-  await action(page, 'back').click();
-  await expectBeforeReveal(page, puzzle.question, puzzle.lead);
-  await expect(connect).toBeEnabled();
-});
-
-test('Teens dm: help preserves the four ordinary endings without revealing the new reply', async ({ page }) => {
-  await page.goto('/teens/');
-  const { story, puzzle } = await startDm(page);
-  for (const [first, branch] of story.choices.entries()) {
-    for (const [second, ending] of branch.choices.entries()) {
-      await test.step(`choices ${first + 1} → help → ${second + 1}`, async () => {
-        await openMessages(page, story, puzzle, first, second);
-        await compare(page, puzzle, 'forward');
-        await compare(page, puzzle, 'age');
-        await action(page, 'connect').click();
-        await expectSentence(page, puzzle, []);
-        await action(page, 'reveal').click();
-        await expectFeedback(page, puzzle, []);
-        await action(page, 'assist').click();
-        await expectDmChoices(page, puzzle, branch.choices);
-        await choice(page, second).click();
-        await readEnding(page, story, ending);
-        await action(page, 'retry').click();
-        await expectSaturday(page, story, story);
-      });
+for (const firstIndex of [0, 1, 2, 3]) {
+  test('Teens dm: Riku follows Maho’s ending only, first reply ' + (firstIndex + 1), async ({ page }) => {
+    test.setTimeout(60000);
+    await page.goto('/teens/');
+    const { story, puzzle } = await startDm(page);
+    const first = story.choices[firstIndex];
+    const advance = () => action(page, 'next').click();
+    const main = page.locator('main');
+    for (const secondIndex of first.breakup ? [null] : [0, 1, 2, 3]) {
+      await expect(action(page, 'riku')).toHaveCount(0);
+      await expect(main.locator('[data-choice]')).toHaveCount(4);
+      await choice(page, firstIndex).click();
+      await expectBeforeReveal(page, first.label, ...first.text.split('\n'));
+      await advance();
+      await expectBeforeReveal(page, first.breakup ? puzzle.account.apart : puzzle.account.together);
+      await advance();
+      await expectBeforeReveal(page, ...puzzle.escalation.text.split('\n'));
+      await advance();
+      const last = first.breakup ? first : puzzle.second.choices[secondIndex];
+      if (!first.breakup) {
+        await expectBeforeReveal(page, first.reminder, puzzle.second.question);
+        await expect(main.locator('[data-choice]')).toHaveCount(4);
+        await choice(page, secondIndex).click();
+        await expectScreen(page, last.label, '別れよう');
+        if (secondIndex === 3) await expect(main).toContainText('犯罪');
+        else await expectBeforeReveal(page);
+        await advance();
+      }
+      await expectScreen(page, '別れて一週間後', ...last.later.split('\n'));
+      await expect(action(page, 'riku')).toHaveCount(0);
+      await advance();
+      await expectScreen(page, '別れて一か月後', '公式X', '架空', '犯罪',
+        ...(last.warned ? puzzle.post.warned : puzzle.post.unaware).split('\n'));
+      await advance();
+      await expectScreen(page, '私って、クズだ');
+      await expect(action(page, 'riku')).toHaveCount(0);
+      await advance();
+      await expectScreen(page, 'BAD END', '一生後悔した', last.label);
+      await action(page, 'riku').click();
+      await expectScreen(page, '陸の視点', puzzle.riku.opening.title);
+      await advance();
+      await expectScreen(page, first.label, ...first.perspective.split('\n'));
+      await advance();
+      if (first.breakup) {
+        await expectScreen(page, puzzle.riku.apart.title);
+      } else {
+        await expectScreen(page, puzzle.riku.search.title);
+        await advance();
+        await expectScreen(page, puzzle.riku.proof.title);
+        await advance();
+        await expectScreen(page, last.label, ...last.perspective.split('\n'));
+      }
+      await advance();
+      await expectScreen(page, puzzle.riku.last.title, ...puzzle.riku.last.text.split('\n'));
+      await action(page, 'answer').click();
+      await expectScreen(page, story.answer, puzzle.advice, story.crime, story.repair);
+      await expect(main.locator('.law')).toHaveAttribute('href', story.lawUrl);
+      await expect(action(page, 'search')).toHaveCount(0);
+      await action(page, 'retry').click();
+      await expectSaturday(page, story, story);
     }
-  }
-});
+  });
+}
 
-test('Teens dm: both directions matter, notifications and duplicate pairs do not count', async ({ page }) => {
+test('Teens dm: keyboard navigation keeps the two perspectives private and resets later choices', async ({ page }) => {
   await page.goto('/teens/');
   const { story, puzzle } = await startDm(page);
-  await openMessages(page, story, puzzle, 0);
-  await compare(page, puzzle, 'money');
-  await compare(page, puzzle, 'consent');
-  const connect = action(page, 'connect');
-  const reveal = action(page, 'reveal');
-  const assist = action(page, 'assist');
-  await connect.click();
-  await expectSentence(page, puzzle, []);
-  await expect(assist).toBeHidden();
-  await addPair(page, 'ミオ', '陸');
-  await expectFeedback(page, puzzle, []);
-  await expect(assist).toBeHidden();
-  const first = ['ミオ-アオ'];
-  const both = [...first, 'アオ-ミオ'];
-  await addPair(page, 'ミオ', 'アオ');
-  await expectSentence(page, puzzle, first);
-  await addPair(page, 'ミオ', 'アオ');
-  await expectFeedback(page, puzzle, first);
-  await expect(assist).toBeHidden();
-  await reveal.click();
-  await expectFeedback(page, puzzle, first);
-  await assist.click();
-  await expectDmChoices(page, puzzle, story.choices[0].choices);
-  await action(page, 'back').click();
-  await expectCall(page, puzzle);
-  await action(page, 'back').click();
-  await expectSentence(page, puzzle, first);
-  await action(page, 'back').click();
-  await expectBeforeReveal(page, puzzle.question);
-  await expect(connect).toBeEnabled();
-  await connect.click();
-  await expectSentence(page, puzzle, first);
-  await addPair(page, 'アオ', 'ミオ');
-  await expectSentence(page, puzzle, both);
-  await reveal.click();
-
-  await expect(page.locator('[data-doubt]')).toHaveCount(2);
-  await expect(page.locator('[data-doubt="forward"], [data-doubt="age"]')).toHaveCount(0);
-  const unlocked = branch => [...branch.choices, puzzle.ending];
-  await expectDmChoices(page, puzzle, unlocked(story.choices[0]));
-  await action(page, 'back').click();
-  await expectCall(page, puzzle);
-  await action(page, 'back').click();
-  await expectSentence(page, puzzle, both);
-  await reveal.click();
-  await expectCall(page, puzzle);
-  await page.locator('[data-doubt]').first().click();
-  await choice(page, 2).click();
-  await readEnding(page, story, puzzle.ending);
-
-  await action(page, 'retry').click();
-  await openMessages(page, story, puzzle, 1);
-  await expect(connect).toBeEnabled();
-  await connect.click();
-  await expectSentence(page, puzzle, both);
-  await reveal.click();
-  await expectDmChoices(page, puzzle, unlocked(story.choices[1]));
-  await action(page, 'menu').click();
-  await startDm(page);
-  await openMessages(page, story, puzzle, 0);
-  await expect(connect).toBeDisabled();
-  await compare(page, puzzle, 'forward');
-  await compare(page, puzzle, 'consent');
-  await connect.click();
-  await expectSentence(page, puzzle, []);
-  await expect(assist).toBeHidden();
-  await reveal.click();
-  await assist.click();
-  await expectDmChoices(page, puzzle, story.choices[0].choices);
-});
-
-test('Teens dm: keyboard users reach the epilogue without rewinding or leaving a trace', async ({ page }) => {
-  await page.goto('/teens/');
-  const { story, puzzle } = await startDm(page);
-  const { ending } = puzzle;
   const snapshot = () => page.evaluate(() => ({
     url: location.href, history: history.state, entries: history.length,
     local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie,
@@ -659,26 +508,27 @@ test('Teens dm: keyboard users reach the epilogue without rewinding or leaving a
   const sent = [];
   page.on('request', req => sent.push(req.url()));
   page.on('websocket', socket => sent.push(socket.url()));
-  await openMessages(page, story, puzzle, 0);
-  for (const id of ['age', 'money']) await difference(page, id).press('Enter');
-  await action(page, 'connect').press('Enter');
-  for (const id of ['アオ', 'ミオ', 'ミオ', 'アオ']) await person(page, id).press('Enter');
-  await expectSentence(page, puzzle, ['アオ-ミオ', 'ミオ-アオ']);
-  await action(page, 'reveal').press('Enter');
-  await expectCall(page, puzzle);
-  await page.locator('[data-doubt="money"]').press('Enter');
-  await choice(page, 2).press('Enter');
-  await action(page, 'perspective').press('Enter');
-  await expect(page.locator('[data-shift]')).toHaveCount(0);
-  await action(page, 'epilogue').press('Enter');
-  const { epilogue } = puzzle;
-  await expectScreen(page, epilogue.title, epilogue.time, ...epilogue.text.split('\n'), 'BAD END');
-  await action(page, 'answer').press('Enter');
-  await expectScreen(page, ending.advice, story.answer);
-  await action(page, 'back').press('Enter');
+  const press = key => action(page, key).press('Enter');
+  await choice(page, 0).press('Enter');
+  for (let i = 0; i < 3; i++) await press('next');
+  await choice(page, 3).press('Enter');
+  await expectScreen(page, '犯罪');
+  await press('back');
+  await choice(page, 1).press('Enter');
+  await expectBeforeReveal(page, '昨日、向こうから連絡が来たよ');
+  for (let i = 0; i < 4; i++) await press('next');
+  await expectScreen(page, 'BAD END', puzzle.second.choices[1].label);
+  await press('riku');
+  await press('back');
   await expectScreen(page, 'BAD END');
-  await action(page, 'back').press('Enter');
-  await expectScreen(page, ending.perspective.who, ending.perspective.time);
+  await press('answer');
+  await expectScreen(page, story.answer);
+  await press('back');
+  await expectScreen(page, 'BAD END');
   expect(await snapshot()).toEqual(before);
   expect(sent).toEqual([]);
+  await press('menu');
+  await storyButton(page, 'dm').press('Enter');
+  await expectSaturday(page, story, story.opening);
+  await expect(action(page, 'riku')).toHaveCount(0);
 });

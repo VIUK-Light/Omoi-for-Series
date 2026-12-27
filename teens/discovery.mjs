@@ -1,20 +1,53 @@
-// Each sentence describes a direction. Repeated sends have the same two roles.
-export function findPair(sends, pairs, sender, recipient) {
-  if (sender === recipient) return { hint: '同じ名前を選んだので、最初から選び直せるよ。' };
-  if (sender === '陸') return { hint: '陸が送ったのは投稿のリンク。今は裏アカの話だ。' };
-  if (recipient === '陸') return { hint: '陸が見たのは通知の文字だけ。写真が届いたのは誰のスマホ？' };
-  const match = sends.find(item => item.sender === sender && item.recipient === recipient);
-  if (!match) return { hint: 'その二人の間で、写真のやりとりはあった？' };
-  if (pairs.includes(match)) return { hint: 'その二人はもう書いた。同じ人に何度送っても、一文でいい。' };
-  return { match };
+// Only append scenes after the reader has made the corresponding choice.
+// Rebuilding the path when a choice changes also discards the later dialogue.
+export function mahoScenes(story, dm, first, second) {
+  const scenes = [{ key: 'first', title: '陸に、何て言おう？', time: story.time, text: story.text, choices: story.choices }];
+  if (!first) return scenes;
+
+  const { account, escalation, post, regret, epilogue } = dm;
+  const status = first.breakup ? 'apart' : 'together';
+  scenes.push(
+    { key: 'reply', title: '私の返事', time: first.time, reply: first.label, text: first.text },
+    { key: 'account', ...account, text: [account[status], account.text].join('\n') },
+    { key: 'escalation', ...escalation, text: [escalation.text, escalation[status]].join('\n') },
+  );
+  if (!first.breakup) {
+    scenes.push({
+      key: 'second', ...dm.second,
+      text: [dm.second.text, first.reminder, dm.second.question].join('\n'),
+    });
+    if (!second) return scenes;
+    scenes.push({
+      key: 'breakup', title: '始発のホーム', time: dm.second.time, reply: second.label, text: second.text,
+    });
+  }
+
+  const last = first.breakup ? first : second;
+  scenes.push(
+    { key: 'later', title: '別れて一週間後', time: '真帆の視点', text: last.later, action: '別れて一か月後、Xを開く' },
+    { key: 'post', title: post.title, time: post.time, intro: post.intro, post,
+      text: last.warned ? post.warned : post.unaware },
+    { key: 'regret', ...regret, action: '真帆のその後を読む' },
+    { key: 'end', ...epilogue, text: epilogue.text.replace('{reply}', last.label) },
+  );
+  return scenes;
 }
 
-export function missingPair(sends, pairs) {
-  if (!pairs.length) return '最初に、裏アカで「ほしい人いる？」と書いたのは誰だっけ。';
-  const missing = sends.find(send => !pairs.some(pair =>
-    pair.sender === send.sender && pair.recipient === send.recipient));
-  if (!missing) return '';
-  return missing.sender === 'アオ'
-    ? '金曜の夜、ミオのスマホにも一枚届いた。送ったのは誰？'
-    : 'アオが「また送ってくれてありがと」と言った相手は誰？';
+// Riku hears the same replies. He never sees the private narration on Maho's phone.
+export function rikuScenes(dm, first, second) {
+  const { riku } = dm;
+  const scenes = [
+    riku.opening,
+    { ...riku.first, text: [riku.first.text, first.label, first.perspective].join('\n') },
+  ];
+  if (first.breakup) {
+    scenes.push(riku.apart);
+  } else {
+    scenes.push(riku.search, riku.proof, {
+      title: '聞くのは、これで最後', time: '半年記念日　駅のホーム',
+      text: [first.reminder, dm.second.question, second.label, second.perspective].join('\n'),
+    });
+  }
+  scenes.push(riku.last);
+  return scenes;
 }

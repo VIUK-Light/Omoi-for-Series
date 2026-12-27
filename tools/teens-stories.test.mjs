@@ -8,7 +8,7 @@ import { validateTeensStories } from './verify-teens-stories.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../shared/series-manifest.json', import.meta.url), 'utf8'));
 
-test('Teens publishes standalone stories with two choices at each decision and help after every ending', () => {
+test('Teens publishes standalone stories with validated decisions and help after every ending', () => {
   assert.deepEqual(validateTeensStories(stories, manifest), []);
   const invalid = structuredClone(manifest);
   invalid.series.teens.questionFile = 'teens.json';
@@ -32,7 +32,7 @@ test('Teens catches missing topics, ambiguous choices and incomplete branches', 
 
 test('Teens needs a teaser and a timestamped passage for each scene, including the other perspective', () => {
   const edited = structuredClone(stories);
-  const [story] = edited;
+  const story = edited[2];
   delete story.teaser;
   delete story.opening;
   story.time = 2100;
@@ -83,7 +83,7 @@ test('Teens separates open reflections from legal explanations and credits the s
   }
 });
 
-test('Teens requires a complete investigation and hidden ending for exactly the published stories', () => {
+test('Teens requires each published story to include its interactive content', () => {
   const edited = structuredClone(investigations);
   edited.unknown = edited.dm;
   delete edited.dm;
@@ -98,126 +98,71 @@ test('Teens requires a complete investigation and hidden ending for exactly the 
   }
 });
 
-test('Teens DM needs a case, two distinct replies and four differences in any order', () => {
-  const edited = structuredClone(investigations);
-  const { morning, differences } = edited.dm;
-  differences.reverse();
-  assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
-  morning.replies[1].label = ` ${morning.replies[0].label} `;
-  delete morning.replies[0].response;
-  delete morning.answer;
-  delete edited.dm.caseText;
-  edited.dm.lastLine = ' ';
-  differences[0].id = 'unknown';
-  differences[1].id = differences[2].id;
-  differences[1].label = ' ';
-  delete differences[2].quote;
-  delete differences[3].thought;
-  delete differences[3].response;
-  const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['morning.replies[1].label', 'morning.replies[0].response', 'morning.answer', 'caseText', 'lastLine',
-    'differences[0].id', 'differences[2].id', 'differences[1].label', 'differences[2].quote', 'differences[3].thought', 'differences[3].response']) {
-    assert.ok(errors.includes(`investigations.dm.${field}`), errors);
-  }
-});
-
-test('Teens DM saves the legal reveal until after the comparisons', () => {
+test('Teens DM requires two distinct sets of four responses', () => {
   const edited = structuredClone(stories);
-  const story = edited[0];
-  story.opening.text += '違法';
-  story.text += '法律';
-  story.choices[0].label += '処罰';
-  story.choices[1].text += '児童ポルノ';
   const cases = structuredClone(investigations);
-  const { dm } = cases;
-  dm.night.text += '犯罪';
-  dm.morning.text += '提供';
-  dm.morning.followUp += '犯罪';
-  dm.morning.replies[0].label += '犯罪';
-  dm.morning.replies[1].response += '法律';
-  for (const key of ['question', 'lead', 'caseText', 'lastLine']) dm[key] += '犯罪';
-  for (const key of ['label', 'quote', 'thought']) dm.differences[0][key] += '児童ポルノ';
-  const errors = validateTeensStories(edited, manifest, cases);
-  for (const field of ['opening.text', 'text', 'choices[0].label', 'choices[1].text']) {
-    assert.ok(errors.some(issue => issue.startsWith(`dm.${field} `)), errors);
-  }
-  for (const field of ['night.text', 'morning.text', 'morning.followUp', 'morning.replies[0].label', 'morning.replies[1].response',
-    'question', 'lead', 'caseText', 'lastLine', 'differences[0].label', 'differences[0].quote', 'differences[0].thought']) {
-    assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
-  }
+  edited[0].choices[2].label = edited[0].choices[1].label;
+  cases.dm.second.choices.pop();
+  const errors = validateTeensStories(edited, manifest, cases).join('\n');
+  assert.match(errors, /dm .*重複/);
+  assert.match(errors, /dm.second .*4つ/);
 });
 
-test('Teens DM names the offense and explains provision in the reveal', () => {
-  for (const call of ['気をつけてね', '児童ポルノの提供は犯罪']) {
-    const edited = structuredClone(investigations);
-    edited.dm.call = call;
-    const errors = validateTeensStories(stories, manifest, edited);
-    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.call ')), errors);
-  }
-  for (const term of ['犯罪', '児童ポルノ', '提供']) {
-    const edited = structuredClone(investigations);
-    edited.dm.discovery = edited.dm.discovery.replaceAll(term, '');
-    const errors = validateTeensStories(stories, manifest, edited);
-    assert.ok(errors.some(issue => issue.startsWith('investigations.dm.discovery ') && issue.includes(term)), errors);
-  }
-});
-
-test('Teens DM validates the morning, both directions of the exchange and rejects the old puzzles', () => {
-  const edited = structuredClone(investigations);
-  const { dm } = edited;
-  delete dm.morning;
-  dm.pair = [2, 3];
-  dm.hint = '旧ヒント';
-  dm.conditions = [];
-  dm.clues = [];
-  dm.memories = [];
-  dm.sends[0].id = 'second';
-  dm.sends[1].recipient = '陸';
-  dm.sends[2].sender = 'ミオ';
-  const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['morning.time', 'morning.text', 'pair', 'hint', 'conditions', 'clues', 'memories',
-    'sends[0].id', 'sends[1].recipient', 'sends[2].sender']) {
-    assert.ok(errors.includes(`investigations.dm.${field}`), errors);
-  }
-});
-
-test('Teens DM rejects missing replies, differences, sends and epilogue', () => {
-  const edited = structuredClone(investigations);
-  edited.dm.morning.replies.pop();
-  edited.dm.differences.pop();
-  edited.dm.sends.pop();
-  delete edited.dm.epilogue;
-  const errors = validateTeensStories(stories, manifest, edited);
-  for (const field of ['morning.replies', 'differences', 'sends', 'epilogue.text']) {
-    assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
-  }
-});
-
-test('Teens checks the first notification and rejects alternate timelines', () => {
+test('Teens DM reserves the early breakup and the warning for the respective fourth replies', () => {
   const edited = structuredClone(stories);
-  const puzzles = structuredClone(investigations);
-  edited[0].opening.notification.paragraph = 100;
-  delete edited[0].opening.action;
-  puzzles.dm.ending.replay = [];
-  const errors = validateTeensStories(edited, manifest, puzzles).join('\n');
-  for (const key of ['notification.paragraph', 'opening.action', 'ending.replay']) {
-    assert.ok(errors.includes(key), errors);
-  }
+  const cases = structuredClone(investigations);
+  edited[0].choices[0].breakup = true;
+  delete edited[0].choices[3].breakup;
+  cases.dm.second.choices[1].warned = true;
+  cases.dm.second.choices[2].text = '違う';
+  delete cases.dm.second.choices[3].warned;
+  const errors = validateTeensStories(edited, manifest, cases).join('\n');
+  for (const key of ['choices[0].breakup', 'choices[3].breakup', 'second.choices[1].warned',
+    'second.choices[2].text', 'second.choices[3].warned']) assert.ok(errors.includes(key), errors);
 });
 
-test('The eight illustrated stories have five distinct follow-ups per playable role', () => {
+test('Teens DM delays the warning until the confession or the post', () => {
+  const edited = structuredClone(stories);
+  const cases = structuredClone(investigations);
+  edited[0].opening.text += '違法';
+  edited[0].choices[1].reminder += '提供';
+  cases.dm.account.apart += '処罰';
+  cases.dm.escalation.text += '児童ポルノ';
+  cases.dm.second.choices[2].text += '犯罪';
+  cases.dm.post.text = '注意';
+  const errors = validateTeensStories(edited, manifest, cases).join('\n');
+  for (const key of ['opening.text', 'choices[1].reminder', 'account.apart', 'escalation.text',
+    'second.choices[2].text', 'post.text']) assert.ok(errors.includes(key), errors);
+});
+
+test('Teens DM needs both perspectives and a complete closing scene', () => {
+  const edited = structuredClone(stories);
+  const cases = structuredClone(investigations);
+  delete edited[0].choices[2].perspective;
+  delete cases.dm.riku.apart;
+  delete cases.dm.riku.proof;
+  delete cases.dm.second.choices[3].later;
+  delete cases.dm.post.unaware;
+  delete cases.dm.epilogue;
+  const errors = validateTeensStories(edited, manifest, cases).join('\n');
+  for (const key of ['choices[2].perspective', 'riku.apart.title', 'riku.proof.text', 'second.choices[3].later',
+    'post.unaware', 'epilogue.text']) assert.ok(errors.includes(key), errors);
+});
+
+test('All eight stories have covers and the game routes have five unique follow-ups per role', () => {
   assert.equal(stories.length, 8);
   const followUps = new Set();
   for (const story of stories) {
     const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
     assert.match(readFileSync(cover, 'utf8'), /<svg .*viewBox="0 0 320 180"/);
+    if (story.id === 'dm') continue;
     for (const role of [story, story.fan].filter(Boolean)) {
       const endings = [...role.choices.flatMap(branch => branch.choices), investigations[role.id].ending];
       assert.equal(endings.length, 5);
       for (const ending of endings) followUps.add(ending.later);
     }
   }
-  assert.equal(followUps.size, 45);
+  assert.equal(followUps.size, 40);
   const edited = structuredClone(stories);
   delete edited[4].choices[0].choices[1].later;
   edited[7].choices[1].choices[0].later = investigations.bike.ending.later;
