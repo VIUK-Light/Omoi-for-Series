@@ -1,7 +1,7 @@
 import { confirmAction } from "./action-confirm.mjs?v=1";
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-2";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-3";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,
@@ -152,6 +152,7 @@ const selectedPool = () => couples
   ? couplesPool(questions, selectedIntensity)
   : filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => couples && selectedIntensity === "deep";
+const isLastQuestion = () => questionsAsked >= selectedPool().length;
 const activeConversationStyle = () => conversationStyleForSelection(audience, selectedIntensity, selectedStyle);
 
 // Store identifiers, not the card text. On reload only the current, approved
@@ -197,11 +198,17 @@ function restoreScreen() {
   const question = pool.find(item => item.id === saved.questionId);
   if (!question || !Number.isSafeInteger(saved.questionsAsked) || saved.questionsAsked < 1) return;
   const poolIds = new Set(pool.map(item => item.id));
-  const used = Array.isArray(saved.usedIds) ? saved.usedIds.filter(id => poolIds.has(id)) : [];
-  usedByPool.set(selectedIntensity, new Set([...used, question.id]));
+  const savedIds = Array.isArray(saved.usedIds) ? saved.usedIds : [];
+  // Older endless sessions carried over the last ID and could clear history
+  // before a round ended. Only the counter still records their position.
+  const completeHistory = savedIds.length === saved.questionsAsked;
+  const roundCount = (saved.questionsAsked - 1) % pool.length + 1;
+  const used = completeHistory ? savedIds : savedIds.slice(-roundCount);
+  const roundIds = new Set([...used.filter(id => poolIds.has(id)), question.id]);
+  usedByPool.set(selectedIntensity, roundIds);
   currentQuestion = question;
   sessionActive = true;
-  questionsAsked = saved.questionsAsked;
+  questionsAsked = completeHistory ? roundIds.size : roundCount;
   revealed = activeConversationStyle() === "deep-dive" && saved.revealed === true;
   if (isEpisodeSession() && Number.isInteger(saved.discussionIndex) && saved.discussionIndex >= 0 &&
       saved.discussionIndex < discussionPromptsForQuestion(question, audience).length) {
@@ -233,7 +240,8 @@ function startSession() {
   questionsAsked = 1;
   sessionActive = true;
   sessionFinished = false;
-  usedByPool.set(historyKey, selection.usedIds);
+  // Previous play only influences the first draw. A replay gets a full deck.
+  usedByPool.set(historyKey, new Set([currentQuestion.id]));
   revealed = false;
   discussionIndex = 0;
   cardNeedsEntrance = true;
@@ -243,13 +251,12 @@ function startSession() {
 function drawNextQuestion() {
   const pool = selectedPool();
   if (!pool.length) return false;
-  const historyKey = selectedIntensity;
-  const previousIds = usedByPool.get(historyKey) || new Set();
-  const selection = chooseSessionQuestions(pool, 1, previousIds);
+  const roundIds = usedByPool.get(selectedIntensity);
+  const selection = chooseSessionQuestions(pool, 1, roundIds);
   if (!selection.questions.length) return false;
   currentQuestion = selection.questions[0];
+  roundIds.add(currentQuestion.id);
   questionsAsked += 1;
-  usedByPool.set(historyKey, selection.usedIds);
   revealed = false;
   discussionIndex = 0;
   cardNeedsEntrance = true;
@@ -492,16 +499,18 @@ function currentCardText() {
 
 function questionActionsMarkup() {
   const episode = isEpisodeSession();
+  const last = isLastQuestion();
   const more = episode && revealed && discussionIndex + 1 < discussionPromptsForQuestion(currentQuestion, audience).length;
   const action = activeConversationStyle() === "deep-dive" && !revealed ? "reveal" : more ? "advance-discussion" : "next";
   const label = action === "reveal" ? (series.solo ? "もう少し考える" : "さらに話す")
-    : episode ? (more ? "次の問いへ" : "次の相談へ") : "次へ";
+    : more ? "次の問いへ" : last ? "終了する" : episode ? "次の相談へ" : "次へ";
+  const skipLabel = last ? "飛ばして終了" : episode ? "次の相談へ" : "この問いを飛ばす";
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>';
   const primary = `<button class="primary-button" data-action="${action}" aria-controls="question-card" type="button"><span data-action-label>${label}</span> ${arrow}</button>`;
   if (!episode) {
     if (!revealed && action !== "reveal") return primary;
     const altAction = revealed ? "revisit" : "next";
-    const altLabel = revealed ? "元の質問に戻る" : "この問いを飛ばす";
+    const altLabel = revealed ? "元の質問に戻る" : skipLabel;
     return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}"${revealed ? "" : ' data-skip aria-haspopup="dialog"'} aria-controls="question-card" type="button">${altLabel}</button></div>`;
   }
 
@@ -510,7 +519,7 @@ function questionActionsMarkup() {
   const revisit = revealed
     ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">相談を読み返す</button>' : "";
   const skip = action !== "next"
-    ? '<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">次の相談へ</button>' : "";
+    ? `<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">${skipLabel}</button>` : "";
   return `<div class="discussion-actions" role="group" aria-label="問いの移動">${previous}${primary}</div>
     <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
@@ -596,6 +605,7 @@ function setQuestionSide(showFollowUp) {
 }
 
 function nextCard() {
+  if (isLastQuestion()) return finishSession();
   if (drawNextQuestion()) {
     render();
     focusQuestion();
@@ -974,6 +984,7 @@ app.addEventListener("click", (event) => {
       if (!button.hasAttribute("data-skip")) return nextCard();
       return confirmAction({
         title: isEpisodeSession() ? "この相談を飛ばしますか？" : "この質問を飛ばしますか？",
+        description: isLastQuestion() ? "最後のカードです。飛ばすと終了します。" : "",
         confirmLabel: "飛ばす",
         onConfirm: nextCard,
       });
