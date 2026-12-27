@@ -1,7 +1,7 @@
 import { confirmAction } from "./action-confirm.mjs?v=1";
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
-import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-2";
+import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-3";
 import { assertDisplayCopy, displayTextForQuestion, MOBILE_COPY_QUERY } from "./display-copy.mjs";
 import {
   chooseSessionQuestions,

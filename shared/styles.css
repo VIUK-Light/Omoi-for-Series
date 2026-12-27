@@ -161,11 +161,12 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 }
 .progress { color: #706a64; font-size: 12px; font-variant-numeric: tabular-nums; letter-spacing: .08em; line-height: 18px; margin: 0; }
 .card-stage {
+  --card-width: clamp(268px, 82vw, 312px);
   flex: none;
   isolation: isolate;
   margin: 16px 0 36px;
   position: relative;
-  width: min(100%, clamp(268px, 82vw, 312px));
+  width: min(100%, var(--card-width));
 }
 .card-stage::before, .card-stage::after { background: #fdfcfb; border: 1px solid #e2ddd6; border-radius: 16px; content: ""; inset: 0; pointer-events: none; position: absolute; }
 .card-stage::before { box-shadow: 0 6px 10px #30291e08; transform: translateY(6px) rotate(-1.5deg); z-index: -1; }
@@ -213,13 +214,27 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 }
 .question-line { display: inline-block; max-width: 100%; }
 /* Stagger the stack without rotating a potentially page-long edge. */
-.card-stage:has(.episode-scenario)::before { transform: translate(-3px, 6px); }
-.card-stage:has(.episode-scenario)::after { transform: translate(3px, 10px); }
-/* Only a visible consultation needs the wider reading column and extra height. */
-.session-content .card-stage:has(.question-card-front[aria-hidden="false"] .episode-scenario) { width: min(100%, 400px); }
-.session-content .question-card-front[aria-hidden="true"]:has(.episode-scenario) { contain: size; overflow: clip; }
+.card-stage:has(> .episode-card)::before { transform: translate(-3px, 6px); }
+.card-stage:has(> .episode-card)::after { transform: translate(3px, 10px); }
+/* Size the stack from the card itself. Its flip state survives prompt text replacements. */
+.session-content .card-stage:has(> .episode-card) { width: fit-content; max-width: 100%; }
+.session-content .episode-card { width: 400px; max-width: 100%; }
+.session-content .episode-card.is-revealed { width: var(--card-width); }
+.session-content .episode-card.is-revealed .question-card-front { contain: size; overflow: clip; }
 .question-text:has(.episode-prompt) { display: grid; gap: 24px; }
-.episode-scenario { display: block; font-size: 1.125rem; font-weight: 400; line-height: 1.8; text-align: left; text-wrap: pretty; }
+/* Center short authored lines as a block and let prose fill the reading column. */
+.episode-scenario {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.8;
+  text-align: justify;
+  text-wrap: pretty;
+  word-break: normal;
+}
 .episode-prompt { display: inline-block; }
 .episode-name { white-space: nowrap; }
 .question-text:focus, .follow-up-text:focus { outline: none; }
@@ -390,7 +405,7 @@ html:has(.series-guide[open]) { overflow: hidden; }
 @media (max-height: 660px) {
   .session-shell { padding-block: 16px; }
   .session-content { padding-block: 10px; }
-  .card-stage { margin-block: 10px 24px; width: min(100%, 84vw, clamp(280px, 46svh, 302px)); }
+  .card-stage { margin-block: 10px 24px; --card-width: min(84vw, clamp(280px, 46svh, 302px)); }
 }
 @media (max-height: 760px) {
   .session-content:has(.episode-links) { padding-block: 10px; }
