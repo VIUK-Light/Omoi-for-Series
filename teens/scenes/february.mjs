@@ -95,6 +95,48 @@ const bun = `
   <path fill="#ad5b3f" d="M14 8q5-31 16-28 17-3 16 27l-9 8Z"/>
   <path fill="none" stroke="#ffeac5" stroke-width="5" stroke-linecap="round" opacity=".83" d="M-23-62q-10-12-1-21t0-23M13-53q-11-14 0-27t0-21"/>`;
 
+const paper = `
+  <path fill="#382947" opacity=".34" d="M-111-55H94V96h-205Z"/>
+  <path fill="#fff1dc" d="M-100-67h205V83h-205Z"/>
+  <path stroke="#b8b1af" stroke-width="2" d="M-81-26H86M-81-3H86M-81 20H86M-81 43H86M-81 66H86"/>`;
+const rewrite = paper + `
+  <path stroke="#988b8c" stroke-dasharray="12 4 26 6" stroke-width="6" d="M-80-36H25"/>
+  <path stroke="#cf6657" stroke-width="3" d="M-84-32 32-41m-114 4H34"/>
+  <path stroke="#343653" stroke-dasharray="23 6 9 4" stroke-width="6" d="M-79-12H67"/>`;
+const notebook = `
+  <rect fill="#34344e" x="-158" y="-81" width="317" height="179" rx="7"/>
+  <path fill="#fff1cf" d="M-150-75q82-10 150 5 72-13 150-5V84q-83-7-150 7-65-15-150-7Z"/>
+  <path stroke="#cdb9ab" stroke-width="4" d="M0-70V90"/>
+  <path stroke="#9ca2ad" stroke-width="2" d="M-132-28h114m35 0h115M-132-3h114m35 0h115M-132 22h114m35 0h115M-132 47h114m35 0h115"/>
+  <path stroke="#4e4b6c" stroke-width="5" stroke-dasharray="22 4 8 6" d="M-132-39h97m-97 25h114m-114 25h70"/>
+  <path fill="#dc584e" d="M98 28h12v76l-6-6-6 6Z"/>`;
+const draft = phone(`
+  <rect x="-18" y="-53" width="56" height="31" rx="7" fill="#82c2ae"/>
+  <path stroke="#42435f" stroke-width="4" d="M-10-42h35m-35 10h22"/>
+  <rect x="-37" y="12" width="74" height="23" rx="6" fill="#f9dec6"/>
+  <path stroke="#5b5773" stroke-width="4" d="M-29 24H-4"/>
+  <path stroke="#218987" stroke-width="2" d="M2 17v12"/>
+  <path stroke="#9896ad" stroke-width="6" stroke-dasharray="6 4" d="M-32 46h65m-65 11h65m-56 11h43"/>`);
+const stationEntrance = town(true) + `
+  <path fill="#403d55" d="M75 200V32h478v168Z"/>
+  <path fill="#746177" d="M75 74h478v126H75Z"/>
+  <path fill="#38334b" d="M35 24h558v17H35Z"/>
+  <path fill="#d5846c" d="M35 18h558v9H35Z"/>
+  <path fill="#ffe7af" d="M106 99h75v59h-75Zm335 0h79v59h-79Z"/>
+  <path stroke="#3e3e5d" stroke-width="7" d="M145 98v60m334-60v60M93 121h98m243 0h92"/>
+  <path fill="#302f4a" d="M200 82h220v118H200Z"/>
+  <path fill="#ffcd8d" d="M212 94h94v106h-94Zm102 0h94v106h-94Z"/>
+  <path fill="#fff0c4" d="M212 94h74l-74 73Zm102 2h39l-39 38Z"/>
+  <path fill="#6f5363" d="M212 179h94v21h-94Zm102 0h94v21h-94Z"/>
+  <path stroke="#785a68" stroke-width="5" d="M290 138v25m38-25v25"/>
+  <path fill="#f5bf72" d="m310 32 5 11 11-4-4 11 11 6-12 4 1 12-12-6-11 6 1-12-12-4 11-6-5-11 11 4Z"/>
+  <circle cx="310" cy="54" r="8" fill="#fff3ae"/>
+  <circle cx="195" cy="71" r="28" fill="#ff554e" opacity=".25"/>
+  <circle cx="195" cy="71" r="13" fill="#fc5046"/><circle cx="193" cy="68" r="6" fill="#ffc88b"/>`;
+const handout = paper + `
+  <path stroke="#64647d" stroke-width="8" d="M-41-44h86"/>
+  <path stroke="#86839a" stroke-width="5" stroke-dasharray="26 5 11 7" d="M-78-11H64M-78 12H79M-78 35H22"/>`;
+
 export const record = {
   opening: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(phone(),306,168,.66,73),
   choice: table + at(tea,121,50,1.39) + at(phone(),357,95,1,19) + at(note,608,154,.91,-12),
@@ -116,7 +158,17 @@ export const record = {
     town(true) + '<path fill="#985658" d="M0 107h640v93H0Z"/><path stroke="#543452" stroke-width="6" d="M0 138h640M0 177h640"/>' + at(bun,328,129,1.13),
     table + '<path fill="#282443" opacity=".57" d="M0 0h640v200H0Z"/>' + at(mug('#66b2ae'),155,105,1.1) + at(message,318,105,.83,-15) + at(mug('#f79775'),481,141),
   ],
-  later: school + at(books,479,145,1.35) + at(note,248,178,.9,67) + at(pen,292,170,.82,77),
+  later: [
+    table + at(books,52,120,1.39,8) + at(rewrite,309,102,1.24,-7) + at(pen,464,99,1.05,18),
+    town() + '<path fill="#3b3450" d="M0 151H640V200H0Z"/><path fill="#f39070" opacity=".55" d="M373 151h108L310 200H122Z"/>'
+      + '<path stroke="#26243b" stroke-width="6" d="M0 107h640M0 138h640M67 86v79m208-79v79m280-79v79"/>'
+      + at(bike,411,117,1.32),
+    table + '<path fill="#312743" opacity=".5" d="M0 0h640v200H0Z"/>'
+      + at(draft,138,104,.96,-13) + at(notebook,391,100,.98,4) + at(pen,427,98,1,21),
+    stationEntrance,
+    table + at(handout,402,105,1.02,3) + at(handout,387,98,1.02,6)
+      + at(handout,362,86,1.02,-2) + at(handout,130,116,1.02,-18) + at(pen,561,115,.96,21),
+  ],
   game: table + at(note,317,99,1.13,4) + at(pen,209,119,1,-24) + at(phone(),560,70,1.26,-24),
   answer: school + at(mug('#eb8566'),199,130,1.11) + at(books,377,161,1.1) + at(pen,383,113,.78,87),
 };
