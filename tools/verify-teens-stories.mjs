@@ -99,7 +99,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     }
     for (const key of ['regret', 'talk', 'epilogue']) requireText(puzzle[key], `${path}.${key}`, fields);
     if (!String(puzzle.epilogue?.text).includes('{reply}')) issues.push(path + '.epilogue.text に最後の返事が必要です。');
-    for (const key of ['opening', 'first', 'search', 'proof', 'apart', 'last']) {
+    for (const key of ['opening', 'first', 'search', 'proof', 'station', 'apart', 'last']) {
       requireText(puzzle.riku?.[key], `${path}.riku.${key}`, fields);
     }
     requireText(puzzle, path, ['advice']);
