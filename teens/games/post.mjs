@@ -27,7 +27,7 @@ function switchButton(channel, active) {
 }
 
 export const game = {
-  lead: '明日の放送で読む手紙が届いている。誰が何を書いたんだろう。',
+  lead: '明日の放送用に先週集めた「声の手紙」。誰が何を書いたんだろう。',
   action: '放送室でリハーサルする',
   title: '校門まで、どう聞こえる？',
   submit: 'リハーサルを終える',
@@ -37,7 +37,7 @@ export const game = {
   render(state) {
     const slot = letters[state.slot];
     const mix = channels.filter(channel => state[channel.key]).map(channel => channel.line(slot));
-    return `<p class="brief">矢印で猫の手紙を探そう。二人の名前が伝わるように、差出人と手紙の本文だけを読んで、校門での聞こえ方を試そう。</p>
+    return `<p class="brief">今は練習中。音は放送室の外には流れない。矢印で猫の手紙を探そう。二人の名前が伝わるように、差出人と手紙の本文だけを読んで、校門での聞こえ方を試そう。</p>
       <div class="console">
         <div class="tuner">
           <button data-move="prev" aria-label="前の手紙">‹</button>
@@ -51,7 +51,7 @@ export const game = {
         <p>${mix.length ? mix.join('') : '（無音）'}</p>
         ${slot.note ? `<small>余白のメモ　${slot.note}</small>` : ''}
       </div>
-      <button data-move="monitor">校門での聞こえ方を試す</button>
+      <button data-move="monitor">校門でどう聞こえるか試す</button>
       ${state.monitored ? `<div class="gate" data-reaction role="status"><small>もしも、校門で聞いたら</small><p>${listener(state)}</p></div>` : ''}`;
   },
   move(state, key) {
@@ -64,7 +64,7 @@ export const game = {
     }
   },
   check(state) {
-    if (!state.monitored) return '今の原稿、放送室の外ではどう聞こえる？　校門で試してみよう。';
+    if (!state.monitored) return '今の原稿、放送室の外ではどう聞こえる？　校門での聞こえ方を試そう。';
     if (state.aside) return 'ナオの名前が抜けてるのは見た。リツが消したところも見た？　私の一言までマイクに入ってる。';
     if (state.slot !== 1) return 'あと一通、猫の話があったはず。時刻の横の矢印で別の手紙を探してみよう。';
     if (!state.letter) return '手紙の中にしか出てこない名前がある。朗読のスイッチ、入ってる？';
