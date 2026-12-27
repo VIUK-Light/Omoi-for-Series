@@ -163,9 +163,10 @@ blockquote {
 .chapter .opening { padding-block: 18px 24px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
-/* The cover carries over from the shelf and opens the chapter. */
+/* Role selection keeps the concert cover from the shelf. */
 .opening img { order: -1; flex: none; display: block; width: 100%; border-radius: 14px; height: clamp(110px, 21svh, 230px); object-fit: cover; margin-bottom: 18px; }
 .scene-art { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 5; border-radius: 14px; margin-bottom: 18px; }
+.game .scene-art { margin-bottom: 14px; }
 /* A tinted page marks the switch to the other person's side. */
 .perspective > .prose { background: var(--bubble); border-radius: 14px; padding: 18px 20px; }
 .perspective > .prose .voice { margin-left: 0; }

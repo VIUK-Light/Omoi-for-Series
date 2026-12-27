@@ -1,0 +1,122 @@
+// The cafe window, the evening walk and the memory of a winter station.
+const at = (piece, x, y, size = 1, angle = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${size})">${piece}</g>`;
+const town = (night = false) => `
+  <defs><linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="${night ? '#303759' : '#9980a0'}"/>
+    <stop offset=".64" stop-color="${night ? '#926683' : '#ffac83'}"/>
+    <stop offset="1" stop-color="#ffe4ac"/>
+  </linearGradient></defs>
+  <path fill="url(#sky)" d="M0 0h640v200H0Z"/>
+  <circle cx="466" cy="71" r="${night ? 14 : 36}" fill="#ffedb8"/>
+  <path fill="#ffdab4" opacity=".56" d="m25 39 100-9 141 6-77 3-5 4Zm311 33 123-9 27 3 154-5v5l-185 5-42 5Z"/>
+  <path fill="#75607b" d="M0 60h84v38h29V73h45v32h69v-9h119V73h76v35h66V88l54-27 55 30h43v109H0Z"/>
+  <path fill="#414663" d="M0 109h62V83h83v57h46v-20l40-28 46 27v16h79v-23h57v35h110v-45h76V65h41v135H0Z"/>
+  <path stroke="#ffcc90" stroke-width="8" stroke-dasharray="11 9" d="M77 100h58m83 24h37m278-6h48M355 86h50m205-5h22"/>
+  <path fill="none" stroke="#323752" stroke-width="2" d="M0 15q235 102 531 0l109 15M0 30q245 101 531-8L640 50"/>
+  <path stroke="#343550" stroke-width="7" d="M530 0v163M500 22h56M99 24v96M78 45h40"/>
+  <path fill="#262e49" d="M0 159h640v41H0Z"/>`;
+const cafe = town() + `
+  <path stroke="#383653" stroke-width="16" d="M211 0v115M575 0v119M0 110h640"/>
+  <path fill="#783f57" d="M0 84h129q22 0 22 19v43H0ZM522 96q0-18 18-18h100v69H522Z"/>
+  <path fill="#bf796a" d="M0 132h640v68H0Z"/>
+  <path fill="#ffc988" d="M220 132h320l-126 68H88Z"/>
+  <path fill="#fff1cd" opacity=".23" d="M303 0h55L230 111h-55Zm70 0h10L255 111h-10Z"/>`;
+const tea = `
+  <ellipse cy="48" rx="56" ry="10" fill="#4a2949" opacity=".5"/>
+  <path fill="none" stroke="#40324c" stroke-width="6" d="M0 23l21-85 21-8"/>
+  <path fill="#ffefd0" fill-opacity=".6" stroke="#ffeec9" stroke-width="4" d="M-31-34h62l-7 76q-24 8-48 0Z"/>
+  <path fill="#ad4332" d="M-26-14h52l-5 51q-21 7-42 0Z"/>
+  <circle cx="9" cy="1" r="17" fill="#ffb941" stroke="#ffe587" stroke-width="4"/>
+  <path fill="none" stroke="#ffe692" stroke-width="2" d="M-7 1h32M9-15v32M-2-10l22 22M-2 12l22-22"/>
+  <path fill="#ffecc1" opacity=".7" d="m-16-23 15-4 4 15-15 5Zm4 29 13 5-3 14-16-6Z"/>
+  <path stroke="#fffbdc" stroke-width="4" d="M-22-26l4 49"/>`;
+const table = `
+  <path fill="#a46058" d="M0 0h640v200H0Z"/>
+  <path fill="#edaa76" d="M106 0h183L99 200H0v-85Zm201 0h279L396 200H117Z"/>
+  <path opacity=".33" stroke="#682f45" stroke-width="3" d="M0 37h640M0 120h640M0 179h640"/>
+  <path opacity=".45" stroke="#ffdb91" stroke-width="2" d="M0 40h640M0 123h640M0 182h640"/>`;
+const note = `
+  <path fill="#4d3149" opacity=".45" d="M-62-75H45l11 13V88H-62Z"/>
+  <path fill="#ffefd7" d="M-52-78H54V70l-15 9-8-6-7 6-8-6-7 6-8-6-7 6-8-6-7 6-8-6-7 6-16-9Z"/>
+  <path stroke="#646079" stroke-width="5" stroke-linecap="round" stroke-dasharray="25 8 5 9 30" d="M-36-53h58M-36-25h74M-36-2h66"/>
+  <path stroke="#daa990" stroke-width="2" d="M-36 28h71M-36 48h71"/>`;
+const pen = `
+  <path fill="#323656" d="M-7-68h14v119L0 71l-7-20Z"/>
+  <path fill="#d8e3e5" d="M-7 51H7L0 65ZM-7-55H7v6H-7Z"/>
+  <path stroke="#8cb3bd" stroke-width="3" d="M-4-49v90M4-53h9v34"/>`;
+const phone = (screen = '') => `
+  <rect x="-54" y="-86" width="103" height="186" rx="17" fill="#4d3149" opacity=".5"/>
+  <rect x="-49" y="-91" width="100" height="182" rx="15" fill="#222641"/>
+  <rect x="-43" y="-85" width="88" height="166" rx="10" fill="#454965"/>
+  <path fill="#71748a" opacity=".35" d="M-43-35 7-85h27l-77 78Zm0 38 88-88v24l-88 88Z"/>
+  <rect x="-13" y="-86" width="27" height="6" rx="3" fill="#222641"/>${screen}`;
+const message = phone(`
+  <rect x="-36" y="-36" width="65" height="30" rx="9" fill="#ffe4b8"/>
+  <rect x="-24" y="4" width="60" height="36" rx="9" fill="#78c3bd"/>
+  <path stroke="#555570" stroke-linecap="round" stroke-width="4" d="M-26-25h38m-38 9h23M-14 17h38m-38 10H8"/>`);
+const call = phone(`
+  <circle cy="-15" r="18" fill="#ffe0ba"/><circle cx="-20" cy="49" r="12" fill="#f47a73"/>
+  <circle cx="20" cy="49" r="12" fill="#80d2ba"/>
+  <path stroke="#ffdfa4" stroke-width="7" stroke-linecap="round" fill="none" d="M73-50q23 33 0 68m18-84q34 48 0 102M-72-54q-26 40 0 75m-19-89q-34 51 0 103"/>`);
+
+const mug = color => `
+  <ellipse cy="33" rx="56" ry="10" fill="#3c324c" opacity=".42"/>
+  <path fill="none" stroke="${color}" stroke-width="10" d="M28-19q38-5 24 20-6 12-26 12"/>
+  <path fill="${color}" d="M-35-29h70l-5 52q-3 18-30 17-26 0-30-17Z"/>
+  <ellipse cy="-28" rx="35" ry="10" fill="#ffebcb"/><ellipse cy="-27" rx="30" ry="7" fill="#713e46"/>
+  <path fill="none" stroke="#fffbd9" stroke-width="5" opacity=".67" d="M-13-46q-11-12 1-26t0-25M5-44q-8-9 1-19t1-23"/>`;
+const street = town(true) + `
+  <path stroke="#20253f" stroke-width="7" d="M0 127h640M0 148h640"/>
+  <path stroke="#20253f" stroke-width="37" stroke-dasharray="6 54" d="M20 146h620"/>
+  <path fill="#ffc88e" opacity=".31" d="M146 30h53l138 170H5Z"/>
+  <path fill="none" stroke="#242742" stroke-width="11" d="M108 182V57q0-31 57-31"/>
+  <rect x="149" y="19" width="64" height="13" rx="6" fill="#fff4cc"/>`;
+const bike = `
+  <g stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <g stroke="#191d36" stroke-width="8"><circle cx="-66" r="44"/><circle cx="71" r="44"/></g>
+    <path stroke="#e69c71" stroke-width="5" d="M-66 0h67L-26-75M-66 0l45-58 67-7L0 0M71 0 41-89l-17-6"/>
+    <path stroke="#212441" stroke-width="10" d="M-41-77h25M11-97h16"/>
+  </g><path fill="#3a3a54" stroke="#20223a" stroke-width="3" d="M55-85h51l-7 32H61Z"/>`;
+const school = town() + `
+  <path stroke="#494159" stroke-width="12" d="M120 0v152M420 0v152M0 113h640"/>
+  <path fill="#575b72" d="M0 138h640v62H0Z"/>
+  <path fill="#eba574" d="M149 138h266l-89 62H57Z"/>
+  <path fill="#e8b8a4" d="M0 0h79L54 89l19 53H0Zm640 0H518l47 89-30 53h105Z"/>
+  <path fill="#b36c6d" d="M0 82h57v14H0Zm560 0h80v14h-80Z"/>`;
+const books = `
+  <path fill="#273650" d="M-71-18H71v26H-71Z"/><path fill="#f8dab2" d="M-64-13H71V2H-64Z"/>
+  <path fill="#b56058" d="M-55-39H61v21H-55Z"/><path fill="#fff0c9" d="M-55-35H55v13H-55Z"/>`;
+const bun = `
+  <path fill="#ecaf7b" d="M-141 13l64-52 143 3 76 54-70 37H-99Z"/>
+  <path fill="#ffedd1" d="M-132 13l56-42 118-6 85 53-81 34-124-1Z"/>
+  <path fill="#ffcb8b" d="M-15 17q-49 26-85-4-3-58 70-60ZM9 18q47 29 88-5-3-55-69-58Z"/>
+  <path fill="#fff3d2" d="M-16 14q-36 4-47-1-3-39 33-60ZM9 18Q50 32 55 8 49-32 28-45Z"/>
+  <path fill="#ad5b3f" d="M14 8q5-31 16-28 17-3 16 27l-9 8Z"/>
+  <path fill="none" stroke="#ffeac5" stroke-width="5" stroke-linecap="round" opacity=".83" d="M-23-62q-10-12-1-21t0-23M13-53q-11-14 0-27t0-21"/>`;
+
+export const record = {
+  opening: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(phone(),306,168,.66,73),
+  choice: table + at(tea,121,50,1.39) + at(phone(),357,95,1,19) + at(note,608,154,.91,-12),
+  branches: [
+    town() + at(bike,363,135,.94) + '<path stroke="#322c47" stroke-width="21" d="M153 0v200M518 0v200M0 184h640"/>',
+    cafe + at(tea,133,98,.97) + at(message,372,118,.85,16),
+  ],
+  outcomes: [
+    table + at(note,304,95,1.08,-8) + at(pen,405,98,1.1,19) + at(tea,578,43,1.3),
+    cafe + at(tea,208,129) + at(tea,422,97,.94) + '<path fill="#39354f" d="M510 200v-86q0-24 26-24h104v110Z"/>',
+    table + at(call,268,103,.94,-13) + at(tea,521,103,1.23),
+    school + at(books,168,153,1.3) + at(mug('#658e92'),404,129,.93),
+    table + at(message,356,102,.97,8) + at(note,149,142,1,-16) + at(pen,497,123,1,22),
+  ],
+  perspectives: [
+    street + at(message,391,124,1,-12),
+    street + at(bike,301,140,1.15),
+    town(true) + '<path fill="#242541" d="M0 0h101l-79 135q301 38 589-4L530 0h110v200H0Z"/><path stroke="#242541" stroke-width="11" d="M320 0v32"/><rect x="236" y="17" width="168" height="42" rx="13" fill="#242541"/><rect x="242" y="23" width="156" height="30" rx="9" fill="#776784"/><path stroke="#ffd897" stroke-width="6" stroke-dasharray="9 14" d="M251 44h137"/>',
+    town(true) + '<path fill="#985658" d="M0 107h640v93H0Z"/><path stroke="#543452" stroke-width="6" d="M0 138h640M0 177h640"/>' + at(bun,328,129,1.13),
+    table + '<path fill="#282443" opacity=".57" d="M0 0h640v200H0Z"/>' + at(mug('#66b2ae'),155,105,1.1) + at(message,318,105,.83,-15) + at(mug('#f79775'),481,141),
+  ],
+  later: school + at(books,479,145,1.35) + at(note,248,178,.9,67) + at(pen,292,170,.82,77),
+  game: table + at(note,317,99,1.13,4) + at(pen,209,119,1,-24) + at(phone(),560,70,1.26,-24),
+  answer: school + at(mug('#eb8566'),199,130,1.11) + at(books,377,161,1.1) + at(pen,383,113,.78,87),
+};
