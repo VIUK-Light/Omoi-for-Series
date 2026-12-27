@@ -69,7 +69,15 @@
 }
 .paper-head b { font-size: 9pt; color: #494643; letter-spacing: -.03em; }
 .paper-head em { color: var(--tone); font-style: normal; }
-.paper-question { display: grid; align-content: center; font-size: 14pt; line-height: 1.44; font-weight: 700; }
+/* Allow a sixth line when the printer rounds a full-width glyph up. */
+.paper-question {
+  display: grid;
+  align-content: center;
+  font-size: 14pt;
+  line-height: 1.34;
+  font-weight: 700;
+  text-rendering: geometricPrecision;
+}
 .paper-question p, .paper-extra p { white-space: pre-line; }
 .paper-extra {
   font-size: 11pt;
