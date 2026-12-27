@@ -17,6 +17,7 @@ body[data-audience="teens"] {
 }
 main { flex: 1; display: flex; flex-direction: column; }
 button { cursor: pointer; touch-action: manipulation; }
+.site-header .text-button { min-height: 44px; font-size: 14px; }
 #help { color: var(--accent); font-weight: 700; }
 main :is(h1, h2, p, figure), #support h2 { margin: 0; }
 h1 { font-size: clamp(23px, 6.5vw, 32px); line-height: 1.5; letter-spacing: -.045em; text-wrap: balance; outline: none; }
@@ -26,15 +27,14 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
 .shelf h1 { margin-bottom: 6px; }
 .intro, .note, #topics { color: var(--muted); font-size: 14px; text-wrap: balance; }
 #topics { width: fit-content; max-width: 100%; margin: 4px auto 0; }
-#topics summary { cursor: pointer; padding-block: 10px; font-size: 13px; text-underline-offset: 4px; }
+#topics summary { justify-content: center; cursor: pointer; padding-block: 10px; font-size: 13px; text-underline-offset: 4px; }
 #topics summary:hover { text-decoration: underline; }
 #topics dl { text-align: left; margin: 4px 0 12px; background: var(--tile); padding: 14px 20px; border-radius: 14px; }
 #topics dt { font-weight: 700; }
 #topics dd { margin: 0; }
 #topics dd + dt { margin-top: 8px; }
-.covers, .options { display: grid; gap: 12px; }
-.covers { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 14px 22px; }
-.covers button, .options button, .investigate {
+.options { display: grid; gap: 12px; }
+.options button, .investigate {
   display: flex;
   text-align: left;
   align-items: center;
@@ -44,9 +44,7 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
   line-height: 1.5;
   background: var(--tile);
 }
-.covers button { padding: 9px; overflow: hidden; gap: 13px; }
-.covers button > span { min-width: 0; }
-.covers button::after, .options button::after, .investigate strong::after {
+.options button::after, .investigate strong::after {
   content: "";
   width: 18px;
   height: 18px;
@@ -55,43 +53,66 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
   background: var(--muted);
   mask: url("../shared/icons/arrow-right.svg") center / contain no-repeat;
 }
-.covers button::after { margin-right: 3px; }
-.opening img { display: block; width: 100%; object-fit: cover; }
-.covers img { display: block; flex: none; width: 33%; height: clamp(72px, 10svh, 92px); object-fit: cover; border-radius: 8px; }
+
+/* The illustrations lead. Outlined cards match the other series' menus. */
+.covers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-block: 16px 24px;
+}
+.covers button {
+  display: flex;
+  scroll-margin-block: 12px;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+  text-align: left;
+  line-height: 1.5;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.covers img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
+.covers button > span { display: block; padding: 11px 12px 14px; }
 .covers strong, .covers small, .play-type { display: block; }
-.play-type { color: var(--accent); font-size: 12px; font-weight: 600; margin-bottom: 2px; }
-.covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; }
-.covers small { margin-top: 4px; font-size: 13px; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
+.play-type { color: var(--accent); font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; letter-spacing: -.02em; line-height: 1.4; }
+.covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; margin-top: 1px; }
+.covers small { margin-top: 3px; font-size: clamp(12px, 3.3vw, 13px); line-height: 1.6; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .note { font-size: 13px; }
 @media (max-width: 719px) {
-  .covers { grid-template-columns: 1fr; max-width: 442px; margin-inline: auto; }
-  .covers img { width: 30%; height: clamp(70px, 9.5svh, 88px); }
   .intro, #topics summary { font-size: clamp(12px, 3.5vw, 14px); letter-spacing: -.025em; }
 }
-@media (max-height: 720px), (max-width: 359px) {
-  .shelf { padding-top: 8px; }
-  .covers { margin-block: 6px 14px; gap: 8px; }
-  .covers button { padding: 7px; gap: 9px; }
-  .covers button::after { margin-right: 0; }
-  .covers img { width: 29%; height: 70px; border-radius: 8px; }
-  .covers small { margin-top: 1px; font-size: 12px; }
-  .note { font-size: 12px; }
-  .series-return { margin-top: 6px; }
+@media (min-width: 720px) {
+  .covers { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
-@media (min-width: 540px) and (max-height: 520px) {
-  .site-shell { padding-top: 6px; }
-  .covers { max-width: none; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .covers img { width: 25%; }
-  .covers strong { font-size: 15px; }
-  .shelf h1 { font-size: 22px; }
+/* On a desktop, all eight stories fit the hub grid without scrolling. */
+@media (min-width: 960px) {
+  .shelf { margin-inline: calc((100% - var(--hub-width)) / 2); }
+  .covers { gap: 16px; margin-block: 20px 24px; }
+  .covers button > span { padding: 12px 14px 15px; }
+}
+@media (max-width: 359px) {
+  .shelf { padding-top: 8px; }
+  .covers { gap: 8px; margin-top: 8px; }
+  .covers button > span { padding: 8px 9px 11px; }
 }
 
 .chapter { width: min(100%, 512px); margin-inline: auto; flex: 1; display: flex; flex-direction: column; }
 .chapter nav { display: flex; align-items: center; border-bottom: 1px solid var(--line); margin-top: 8px; }
 .chapter .text-button { font-size: 13px; min-height: 44px; }
 [data-action="menu"] { margin-left: auto; }
-.previous::before { content: "‹"; margin-right: 6px; }
-.chapter section { margin-block: auto; padding-block: clamp(20px, 5svh, 48px); font-size: clamp(15px, 4.25vw, 17px); }
+.previous { display: inline-flex; align-items: center; gap: 5px; }
+.previous::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: url("../shared/icons/caret-down.svg") center / contain no-repeat;
+  transform: rotate(90deg);
+}
+/* Every scene starts at the same height, so the heading stays put between pages. */
+.chapter section { display: flex; flex-direction: column; flex: 1; padding-block: clamp(20px, 3.5svh, 36px) 24px; font-size: clamp(15px, 4.25vw, 17px); }
 .chapter h1 { margin: 5px 0 18px; font-size: clamp(22px, 6vw, 28px); }
 .chapter h2 { margin: 22px 0 6px; }
 blockquote {
@@ -106,8 +127,14 @@ blockquote {
 .options button::after { background: var(--accent); }
 .chapter h2, .options button { text-wrap: balance; }
 .chapter h2 + blockquote { margin-top: 8px; }
-.chapter section > .primary-button { width: 100%; margin-top: 24px; }
-.law { display: inline-block; font-size: 13px; color: var(--accent); text-underline-offset: 4px; margin-top: 4px; }
+.chapter section > :is(.eyebrow, h1, h2, p, blockquote, .prose) { flex: none; }
+.chapter section > .primary-button { width: 100%; flex: none; margin-top: 24px; }
+/* On phones, the button to turn the page stays within reach of the thumb. */
+@media (max-width: 640px) and (min-height: 661px) {
+  .chapter section > :has(+ .primary-button:last-child) { margin-bottom: 24px; }
+  .chapter section > .primary-button:last-child { margin-top: auto; }
+}
+.law { display: inline-block; align-self: flex-start; font-size: 13px; color: var(--accent); text-underline-offset: 4px; margin-top: 4px; }
 .ending-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
 .ending-actions button { flex: 1 0 max-content; padding-inline: 14px; }
 
@@ -124,7 +151,7 @@ blockquote {
   background: currentColor;
 }
 .notice small { margin-left: auto; color: var(--muted); font-weight: 400; }
-.rewind { display: block; margin: 10px auto 0; text-decoration: underline; text-underline-offset: 4px; }
+.rewind { display: block; align-self: center; margin: 10px auto 0; text-decoration: underline; text-underline-offset: 4px; }
 .epilogue .end-mark {
   margin-top: 2.5em;
   text-align: center;
@@ -133,12 +160,29 @@ blockquote {
   font-weight: 700;
   color: var(--muted);
 }
-.chapter .opening { padding-block: 18px; }
+.chapter .opening { padding-block: 18px 24px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
-.opening img { border-radius: 12px; height: clamp(100px, 17svh, 180px); margin-bottom: 18px; }
-.perspective > .prose { border-left: 2px solid var(--accent); padding-left: 18px; }
+/* The cover carries over from the shelf and opens the chapter. */
+.opening img { order: -1; flex: none; display: block; width: 100%; border-radius: 14px; height: clamp(110px, 21svh, 230px); object-fit: cover; margin-bottom: 18px; }
+/* A tinted page marks the switch to the other person's side. */
+.perspective > .prose { background: var(--bubble); border-radius: 14px; padding: 18px 20px; }
+.perspective > .prose .voice { margin-left: 0; }
 .later { margin-top: 18px; border-block: 1px solid var(--line); }
+/* One disclosure mark for the shelf and every chapter. */
+#topics summary, .later summary, .background summary { list-style: none; }
+:is(#topics, .later, .background) summary::-webkit-details-marker { display: none; }
+#topics summary, .background summary, .later summary { display: flex; align-items: center; gap: 8px; }
+:is(#topics, .later, .background) summary::after {
+  content: "";
+  width: 15px;
+  height: 15px;
+  flex: none;
+  background: currentColor;
+  mask: url("../shared/icons/caret-down.svg") center / contain no-repeat;
+}
+:is(.later, .background) summary::after { margin-left: auto; }
+:is(#topics, .later, .background)[open] > summary::after { transform: rotate(180deg); }
 .later summary {
   cursor: pointer;
   padding-block: 11px;
@@ -146,9 +190,12 @@ blockquote {
   font-size: 15px;
   font-weight: 700;
 }
-.later summary small { margin-left: 12px; font-weight: 400; color: var(--muted); }
+.later summary small { margin-left: 4px; font-weight: 400; color: var(--muted); }
 .later .prose { padding-bottom: 18px; }
 .chapter .answer h1 { word-break: keep-all; overflow-wrap: anywhere; }
+.law-note { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 12px; margin-top: 20px; }
+.chapter .law-note h2 { margin-top: 0; text-wrap: wrap; word-break: auto-phrase; }
+.chapter .answer blockquote { margin-bottom: 0; }
 .answer .background {
   margin-top: 24px;
   border-block: 1px solid var(--line);
@@ -197,9 +244,9 @@ blockquote {
   font-size: 15px;
 }
 .dm .post {
-  background: var(--tile);
-  border-radius: 4px 14px 14px;
-  border-left: 3px solid var(--accent);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 14px;
   padding: 13px 16px;
   font-size: 15px;
   font-weight: 400;
@@ -215,8 +262,9 @@ blockquote {
 .game .board button { touch-action: manipulation; }
 .game .feedback:not(:empty) {
   margin-top: 14px;
-  border-left: 3px solid var(--accent);
-  padding-left: 12px;
+  background: var(--bubble);
+  border-radius: 12px;
+  padding: 11px 14px;
   font-size: 14px;
   line-height: 1.7;
 }
