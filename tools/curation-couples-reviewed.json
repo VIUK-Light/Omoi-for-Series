@@ -430,7 +430,7 @@
     {
       "number": 21,
       "title": "彼女のことが信用できなくなりました",
-      "sexualTopics": true,
+      "sexualTopics": false,
       "question": {
         "id": "editorial-couples-episode-155",
         "audience": "couples",
