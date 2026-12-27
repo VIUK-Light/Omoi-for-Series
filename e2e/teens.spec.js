@@ -116,7 +116,7 @@ const routes = {
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
   login: [['focus', 'quote'], ['seat', 'sns']],
   account: [['swap', 'last', 'swap'], ['next', 'swap']],
-  album: [['unfold', 'down', 'down'], ['desk']],
+  album: [['unfold'], ['down', 'down']],
   bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
 };
 
@@ -471,6 +471,9 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await expectScreen(page, '私って、クズだ');
       await expect(action(page, 'riku')).toHaveCount(0);
       await advance();
+      await expectScreen(page, ...puzzle.talk.text.split('\n'));
+      await expect(action(page, 'riku')).toHaveCount(0);
+      await advance();
       await expectScreen(page, 'BAD END', '一生後悔した', last.label);
       await action(page, 'riku').click();
       await expectScreen(page, '陸の視点', puzzle.riku.opening.title);
@@ -517,7 +520,7 @@ test('Teens dm: keyboard navigation keeps the two perspectives private and reset
   await press('back');
   await choice(page, 1).press('Enter');
   await expectBeforeReveal(page, ...puzzle.second.choices[1].text.split('\n'));
-  for (let i = 0; i < 4; i++) await press('next');
+  for (let i = 0; i < 5; i++) await press('next');
   await expectScreen(page, 'BAD END', puzzle.second.choices[1].label);
   await press('riku');
   await press('back');

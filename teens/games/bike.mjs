@@ -12,7 +12,7 @@ const speech = [
 
 function crossing(state, ready) {
   const from = points[state.reply];
-  return `<div class="crossing" role="group" aria-label="${ready ? 'すずが話していた場所' : '話を聞く場所'}">
+  return `<div class="crossing" role="group" aria-label="${ready ? 'すずが話していた場所' : '思い出す場所'}">
     <svg viewBox="0 0 300 180" aria-hidden="true">
       <defs>
         <pattern id="shower" width="29" height="38" patternUnits="userSpaceOnUse">
@@ -36,7 +36,7 @@ function crossing(state, ready) {
       const visited = state[key] === true;
       return `<button data-move="${key}" style="left:${point.x / 3}%;top:${point.y / 1.8}%"
         ${ready ? `aria-pressed="${state.reply === key}"` : key === 'umbrella' ? 'disabled' : ''}
-        >${!ready && visited ? '<span aria-label="聞いた">✓ </span>' : ''}${point.label}</button>`;
+        >${!ready && visited ? '<span aria-label="思い出した">✓ </span>' : ''}${point.label}</button>`;
     }).join('')}
   </div>`;
 }
@@ -54,8 +54,8 @@ export const game = {
   render(state) {
     const ready = state.florist && state.mika;
     return `
-      <p>雨の中で、妹のすずが何か言っていた。私は最初の一言しか聞き取れなかった。</p>
-      <p class="rain-guide">${ready ? 'すずはどこにいた？　地図で選ぼう。' : '地図の「花屋さん」と「実花」を押して、妹が何と言ったか聞いてみよう。'}</p>
+      <p>夕食のあと、雨の帰り道を思い返した。妹のすずが何か言っていたのに、私は最初の一言しか聞き取れなかった。</p>
+      <p class="rain-guide">${ready ? 'すずはどこにいた？　地図で選ぼう。' : '地図の「花屋さん」と「実花」を押して、二人に言われたことを思い出そう。'}</p>
       ${crossing(state, ready)}
       <div aria-live="polite" class="rain-talk">
         ${state.florist ? '<p><b>花屋さん</b>「すずちゃん、帰り道に歌うのが楽しみなんだね」</p>' : ''}
@@ -83,8 +83,8 @@ export const game = {
     else if (/^rain[123]$/.test(key)) state.rain = Number(key.at(-1));
   },
   check(state) {
-    if (!state.florist) return '地図の「花屋さん」を押して話を聞こう。';
-    if (!state.mika) return '向かいのバス停にいた実花にも聞いてみよう。';
+    if (!state.florist) return '地図の「花屋さん」を押して、言われたことを思い出そう。';
+    if (!state.mika) return '向かいのバス停にいた実花の言葉も思い出そう。';
     if (state.reply !== 'umbrella') return 'すずの傘は何色だった？　地図の上で選ぼう。';
     if (!state.rain) return '自分で聞いた最後の一言を、地図の下から選ぼう。';
     if (state.rain !== 1) return '私は「金曜もお姉ちゃんがいいな」の続きは聞き取れなかった。';

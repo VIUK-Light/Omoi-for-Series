@@ -29,8 +29,17 @@
   width: 9px;
   height: 9px;
 }
-.game-album .hosts { color: #aa4036; }
 .game-album .guests { color: #387171; }
+.game-album .plate {
+  display: block;
+  width: fit-content;
+  margin: 10px auto;
+  padding: 8px 18px;
+  color: #3d2a17;
+  background: linear-gradient(#e3bd86,#d2a566);
+  border-radius: 4px;
+  font-weight: 600;
+}
 .game-album .roll p { font-size: 13px; }
 .game-album .roll small { display: block; }
 .game-album .board button {
@@ -50,12 +59,8 @@
   background: linear-gradient(#dfc297,#f5deb5 18%,#f8e6c2);
   border: 1px dashed #976141;
 }
-.game-album .audience, .game-album .slide { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.game-album .audience { margin-top: 12px; }
-.game-album .audience button { background: transparent; border-color: #75aaa2; font-size: clamp(12px, 3.7vw, 14px); }
-.game-album .audience [aria-pressed=true] { color: #123a34; background: #feefcd; }
+.game-album .slide { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .game-album .board button:focus-visible { outline-offset: 1px; outline: 3px solid var(--accent); }
-.game-album .audience button:focus-visible { outline-color: #ffe9ab; }
 .game-album .book-leaf {
   margin: 12px 0;
   padding: 10px 0;
