@@ -127,6 +127,31 @@ const folders = `
     <path fill="#ffecbb" d="M11 14h26v49H11Z"/><circle cx="24" cy="99" r="9" fill="#39425b"/>`))}
   <path fill="#ac7258" d="M0 127h640v73H0Z"/><path fill="#ffdb8a" opacity=".35" d="M340 0h211L385 200H150Z"/>`;
 
+// The class proof stays on the table. The photo on the phone is just the two friends.
+const portraits = (n, width) => `
+  <rect x="${-width/2}" y="-42" width="${width}" height="84" fill="#93cbd3"/>
+  <path fill="#487c67" d="M${-width/2} 4q${width/2} -30 ${width} 0v38h-${width}Z"/>
+  ${row(n,i=>at((i-(n-1)/2)*width/n,38,`
+    <path fill="#354568" d="M-36 0v-14q4-18 36-20 32 2 36 20V0Z"/>
+    <path fill="#fff3d5" d="M-13-33h26L0-10Z"/>
+    <circle cy="-49" r="21" fill="#ffc68c"/>
+    <path fill="${i%2?'#54404c':'#29354c'}" d="M-21-42q-5-31 22-31 25 0 21 32l-13-17-6 10-5-9-17 8Z"/>`,width/n/78))}
+  ${at(12,33,cosmos('#ee7889'),n === 2 ? .39 : .23)}${at(-width/2+8,34,cosmos('#ffb7a2'),n === 2 ? .34 : .21)}`;
+const press = `
+  <path d="M75-12q27 1 36 33t48 6q26-13 56 1" fill="none" stroke="#40455c" stroke-width="6"/>
+  <path fill="none" stroke="#fff9ec" stroke-width="17" d="M-49 5q8-52 43-52h70l9 51"/>
+  <path fill="#fff6df" d="M-96 31q28-53 86-53h86l8 55Z"/>
+  <path fill="#e96d63" d="M-68 21Q-40-9-2-9h65l4 30Z"/>
+  <path stroke="#474363" stroke-width="9" d="M-96 33H87"/><circle cx="46" cy="5" r="7" fill="#ffcc6c"/>
+  <path d="M-91 4q-16-13-8-28t-2-21m-23 33q-14-17-6-30t0-21" fill="none" stroke="#fffbe2" stroke-width="6" opacity=".8" stroke-linecap="round"/>`;
+const planted = `
+  <path fill="#95cbd2" d="M-71-52H71V40H-71Z"/>
+  <path fill="#638b68" d="M-71 3v-24l43 4 20-10 79 8V3Z"/>
+  <path fill="#9a5c48" d="M-71-9H71V40H-71Z"/>
+  <path stroke="#c3895b" stroke-width="5" d="M-71-6H71M-71 33H71"/>
+  <path stroke="#633d43" stroke-width="3" stroke-dasharray="6 8" d="M-65 3H60M-51 20H61"/>
+  <path fill="#f3d6a9" d="M16-31H54v18H37v31h-4v-31H16Z"/>`;
+
 export const album = {
   opening: `${sky(gold)}${classroom}${trees}${bed}`,
   choice: `${wood}${at(310,110,albumBook,1,-6)}${at(248,99,print(field),.77,-4)}${at(545,21,pencil,1,22)}`,
@@ -151,7 +176,27 @@ export const album = {
     `${schoolGate}${at(325,171,phone(),1.34,14)}`,
     `${folders}${at(276,148,print(field),1.1,11)}${at(422,155,print('<path fill="#8bc5c6" d="M-71-52H71V40H-71Z"/><path fill="#986756" d="M-71-12H71V40H-71Z"/>'),.98,-9)}`,
   ],
-  later: `${wood}${at(285,101,albumBook,.92,3)}${at(379,110,seeds,1.2,12)}${at(149,86,cosmos('#e67281'),1.28)}`,
+  later: [
+    `${wood}${at(224,102,print(portraits(5,142)),1.25,-9)}
+      ${at(435,103,phone('#4a617b')+at(0,0,portraits(2,152),.77,90),1.32,-77)}`,
+    `${sky(gold)}${trees}<path fill="#8eae61" d="M0 134h640v66H0Z"/>
+      <path fill="#fed394" d="M371 134h54l123 66H135Z"/>
+      <path stroke="#594758" stroke-width="6" d="M471 134l-11 42m120-42 9 42"/>
+      <path stroke="#c38159" stroke-width="11" d="M452 111h148m-148 16h148m-157 14h166"/>
+      ${at(95,16,shirt,1.84)}${at(361,145,camera,1.16,7)}`,
+    `${wood}<path fill="#8ec7c5" d="M48 200 77 49 216 5h83l119 46 59 149Z"/>
+      <path fill="#638f9e" d="M202 13h108l-54 52Z"/>
+      <path fill="#bbe0d1" d="m194 5 59 51-47 24-28-65Zm118 0-55 51 43 24 25-65Z"/>
+      <path stroke="#649da2" stroke-width="4" d="M254 57v143M129 84 103 200"/>
+      ${row(3,i=>`<circle fill="#fdf2cc" cx="266" cy="${86+i*41}" r="6"/>`)}
+      ${at(432,113,press,1.15)}`,
+    `${wood}${at(214,77,seeds,1.43,-12)}${at(406,125,seeds,1.35,9)}
+      ${at(527,11,pencil,.99,14)}${at(112,153,cosmos('#eb6d81'),.91)}
+      ${row(9,i=>`<ellipse cx="${164+i*15}" cy="${149+i*37%39}" rx="2.8" ry="9" fill="#5f3941" transform="rotate(${i*29} ${164+i*15} ${149+i*37%39})"/>`)}`,
+    `${wood}${at(310,101,albumBook+at(-82,-12,planted,.88)+at(85,-12,field,.88)+
+      '<path stroke="#9a7662" stroke-width="5" stroke-linecap="round" d="M-130 34h57m99 0h43m9 0h44"/>',1.24,-2)}
+      ${at(560,124,cosmos('#ef7980'),1.3,8)}`,
+  ],
   game: `${sky(gold)}${trees}${bed}<path fill="#b98d6a" d="m303 80 18-3 21 123h-19Z"/>${at(317,76,'<rect x="-78" y="-35" width="156" height="70" rx="4" fill="#f8d8a2"/><path stroke="#947150" stroke-width="4" d="M-49-6h90m-78 14h86"/>',1,-9)}`,
   answer: `${sky(dusk)}<circle cx="397" cy="63" r="25" fill="#ffefb7"/>${trees}${at(8,11,bed,1.12)}${at(214,76,cosmos('#ffbab4'),1.7,-15)}`,
 };
@@ -279,6 +324,21 @@ const headphones = `
   <path d="M-100 84q157 104 146-22C36-26 193-5 180-45M61 26C110 28 158 173 220 68" stroke="#e5c5c4" stroke-width="4" fill="none"/>
   <path fill="#fff6df" d="M167-73a16 15 0 1 1 17 25v25h-9v-25q-16-6-8-25Zm34 119a16 15 0 1 1 17 25v25h-9V71q-16-6-8-25Z"/>`;
 
+const tune = color => `
+  <g fill="${color}">
+    <path d="M-20 18v-36l40-11v35h-5v-23l-30 8v27Z"/>
+    <ellipse cx="-24" cy="18" rx="9" ry="7"/><ellipse cx="11" cy="7" rx="9" ry="7"/>
+  </g>`;
+const chair = color => `
+  <path stroke="#384562" stroke-width="7" d="M-39 4V84M39 4V84"/>
+  <rect x="-55" y="-36" width="110" height="72" rx="15" fill="${color}"/>
+  <path stroke="#345773" stroke-width="5" opacity=".4" stroke-linecap="round" d="M-25-19H25"/>`;
+const beforePickup = `
+  <circle r="73" fill="#344768"/><circle r="65" fill="#fff4cd"/>
+  ${row(12,i=>`<path d="M0-59v9" stroke="#4d5774" stroke-width="4" transform="rotate(${i*30})"/>`)}
+  <path stroke="#384469" stroke-width="8" stroke-linecap="round" fill="none" d="M-40-23 0 0l19 28"/>
+  <circle r="7" fill="#de705e"/>`;
+
 export const bike = {
   opening: `${street}${at(250,141,bicycle)}${at(524,78,umbrella,.93,9)}${rain}`,
   choice: `${street}${florist}${at(279,83,umbrella,1.02,7)}${rain}`,
@@ -302,10 +362,32 @@ export const bike = {
       ${at(185,145,cup,1.16)}<path fill="#e39986" d="M588 0h52v200h-87q54-88 35-200Z"/>`,
     `${bedRoom}${at(325,117,rabbit,1.18,5)}<path fill="#8c86ae" d="M0 152q138-36 280 6t360-41v83H0Z"/>`,
   ],
-  later: `${sky(dusk)}<circle cx="444" cy="63" r="31" fill="#ffedb2"/>${at(0,12,classroom,.86)}${trees}
-    <path fill="#c68672" d="M0 131h640v69H0Z"/><path fill="#eec091" d="M344 131h104l107 69H117Z"/>
-    <path fill="#263656" d="M0 157h640v5H0ZM0 113h640v7H0Z"/>
-    <path stroke="#263656" stroke-width="80" stroke-dasharray="6 69" d="M36 157h620"/>`,
+  later: [
+    `${sky(dusk)}<circle cx="468" cy="49" r="27" fill="#ffedb2"/>${at(0,9,classroom,.98)}
+      <path fill="#ffdf90" d="M203 26h15v25h-15Zm22 0h15v25h-15Zm22 0h15v25h-15Z"/>
+      ${trees}<path fill="#bc7a6d" d="M0 127h640v73H0Z"/><path fill="#f7c582" d="M380 127h91l-36 73H179Z"/>
+      <path stroke="#283555" stroke-width="6" d="M0 118h640M0 151h640"/>
+      <path stroke="#283555" stroke-width="55" stroke-dasharray="5 46" d="M0 145h640"/>
+      ${at(319,38,tune('#fff9c6'),.64,9)}${at(377,60,tune('#fff9c6'),.85,-16)}
+      ${at(500,148,bicycle,.88)}`,
+    `${sill(gold,57)}${at(309,126,papers,1.26,-7)}${at(442,55,pencil,.88,18)}
+      ${at(97,143,score,.79,-15)}
+      <g transform="translate(524 132) rotate(15)"><rect width="63" height="32" rx="6" fill="#fef0cd"/>
+      <path fill="#426184" d="M17 0h39v32H17Z"/><path fill="#73a8ae" d="M17 3h39v6H17Z"/></g>`,
+    `${litRoom}${at(310,61,chair('#568689'),.89)}
+      <path fill="#905f59" d="M131 85h357l81 98H65Z"/><path fill="#f6c488" d="M132 85h355l72 89H74Z"/>
+      ${at(310,108,papers,.39,9)}${at(372,87,pencil,.39,8)}${at(419,106,cup,.56)}
+      ${at(169,172,chair('#668ca0'),1.42)}${at(456,172,chair('#c27b77'),1.42)}`,
+    `${sill(dusk,118)}${piano}${at(443,74,stand,.86,5)}
+      ${at(400,68,tune('#394561'),.6)}${at(453,73,tune('#394561'),.52,8)}
+      ${at(144,89,beforePickup,.96)}`,
+    `${sky(dusk)}<circle cx="381" cy="66" r="34" fill="#ffdfa4"/>${trees}
+      <path fill="#987280" d="M0 129h640v71H0Z"/><path fill="#eca373" d="M334 129h95l106 71H101Z"/>
+      ${florist}${at(264,144,bicycle,.92)}
+      ${at(242,37,tune('#fff9d7'),.76,-11)}${at(326,51,tune('#fff9d7'),.55,8)}
+      ${at(425,103,tune('#ffdf66'),.79,7)}${at(491,93,tune('#ffdf66'),.57,-14)}
+      <path fill="none" stroke="#fff9d7" opacity=".78" stroke-width="3" d="M194 55q34 31 82 2m128 77q33 12 64-12"/>`,
+  ],
   game: `${street}${florist}${at(346,73,umbrella,1.47,-9)}${rain}`,
   answer: `${sill(gold)}${piano}${at(179,96,stand,.79,-4)}${at(450,93,stand,.79,4)}`,
 };

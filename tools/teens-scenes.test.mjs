@@ -17,15 +17,15 @@ function checkDrawing(svg) {
 test('Teens concert has its own shared closing illustration', () => checkDrawing(encore));
 
 for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
-  test('Teens ' + story.id + ' illustrates both branches and every ending including the unlock', () => {
+  test('Teens ' + story.id + ' illustrates every ending and its own week later including the unlock', () => {
     const puzzle = investigations[story.id];
     const art = episodeArt(story, puzzle);
     const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
     const drawings = [art.opening, art.decision(), ...story.choices.map(art.decision),
-      art.game, ...endings.map(art.outcome), ...endings.map(art.perspective), art.later, art.answer];
+      art.game, ...endings.map(art.outcome), ...endings.map(art.perspective), ...endings.map(art.later), art.answer];
     drawings.forEach(checkDrawing);
     assert.equal(new Set(drawings).size, drawings.length);
     // A collapsed <details> still contributes its IDs to the document.
-    for (const ending of endings) checkDrawing(art.perspective(ending) + art.later);
+    for (const ending of endings) checkDrawing(art.perspective(ending) + art.later(ending));
   });
 }

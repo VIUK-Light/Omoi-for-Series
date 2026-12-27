@@ -16,11 +16,12 @@ const glint = `<circle fill="#91deff" opacity=".18" r="24"/>
 const skyline = `<path fill="#32405d" d="M0 138h26v-19h11v4h27v28h18v-17h34v-5h16v14h67v-35h44v16h82v24h55v-28h29v-16h22v19h22v18h34v-29h55v13h34v-33h10v-4h15v7h14v16h30v100H0Z"/>
   <path stroke="#ffcc8b" stroke-width="4" stroke-dasharray="7 6 4 4 6 17" d="M8 157h123m78-36h28m258 2h42m48-15h22m-18 12h29M486 135h147"/>
   <path fill="#212846" d="M0 147h55v16h105v30h130v-12h178v-23h39v-24h29v10h57v10h47v54H0Z"/>`;
-const phone = `
+const handset = `
   <rect x="-45" y="-81" width="99" height="180" rx="16" fill="#171b37" opacity=".28"/>
   <rect x="-49" y="-90" width="98" height="180" rx="15" fill="#182440" stroke="#96b1cc" stroke-width="3"/>
   <rect x="-42" y="-83" width="84" height="162" rx="10" fill="#92e5de"/>
-  <path stroke="#243651" stroke-width="6" stroke-linecap="round" d="M-9-78H9"/>
+  <path stroke="#243651" stroke-width="6" stroke-linecap="round" d="M-9-78H9"/>`;
+const phone = `${handset}
   <path stroke="#388eb3" stroke-width="19" stroke-linecap="round" d="M-7-43H24M-3-17H24"/>
   <path stroke="#effffe" stroke-width="19" stroke-linecap="round" d="M-24 13h17"/>
   <path stroke="#4782ab" stroke-width="3" stroke-linecap="round" d="M-25 13h.1m9 0h.1m9 0h.1"/>`;
@@ -68,15 +69,16 @@ const lobby = `
   <path fill="#383461" d="m0 144 640-24v80H0Z"/>
   <path fill="#7482ac" d="m0 150 640-24v74H0Z"/>
   <path fill="#ced0ce" d="m154 145 50-2 124 57H213Zm213-8 116-5 157 44v24h-99Z" opacity=".38"/>`;
-const ticket = `
-  <path fill="#fef2c1" d="M-106-45H98v37a9 9 0 0 0 0 18v35h-204V8a9 9 0 0 0 0-18Z"/>
+const printTicket = torn => `
+  <path fill="#fef2c1" d="M-106-45${torn ? 'H55l-4 9 5 9-6 9 6 9-5 9 6 9-6 9 4 9-5 9 5 9' : 'H98v37a9 9 0 0 0 0 18v35'}H-106V8a9 9 0 0 0 0-18Z"/>
   <rect x="-96" y="-35" height="70" width="137" rx="4" fill="#414d93"/>
   <path fill="#98b6dc" d="M-91 27a42 42 0 0 1 84 0Z"/>
   <path d="M-91 27q42-61 84 0M-73 27q10-80 49 0M-91 27H29" fill="none" stroke="#fefaeb" stroke-width="2"/>
   ${pose(-8,-8,0,.64,glint)}
-  <path d="M55-43v85" stroke="#906c6e" stroke-dasharray="5 4" stroke-width="2"/>
+  ${torn ? '' : `<path d="M55-43v85" stroke="#906c6e" stroke-dasharray="5 4" stroke-width="2"/>
   <circle cx="75" cy="-20" r="10" fill="#eaa762"/>
-  <path stroke="#495582" stroke-width="13" stroke-dasharray="2 2 5 4" d="M75-4v39"/>`;
+  <path stroke="#495582" stroke-width="13" stroke-dasharray="2 2 5 4" d="M75-4v39"/>`}`;
+const ticket = printTicket(false);
 const bench = `<path fill="#253158" d="M-145-15h290v18h-290Zm20 15h13v51h-13Zm230 0h13v51h-13Z"/>
   <path fill="#d39572" d="M-145-15h290l-15-15h-260Z"/><path fill="#5676a1" d="M-145-53h285v11h-285Zm0-19h285v11h-285Z"/>
   <path stroke="#33345a" stroke-width="6" d="M-113-76v57M113-76v57"/>`;
@@ -93,6 +95,39 @@ const call = `
 const pair = `${pose(272,86,-8,1.08,seat)}${pose(403,86,6,1.08,seat)}`;
 const starTicket = `<path fill="#ffd06e" d="M0-45 14-16 45-14 21 10 28 42 0 27-28 42-21 10-45-14-14-16Z" stroke="#fff8e0" stroke-width="6"/>
   <path fill="#fff4c9" d="M-31-10-12-11-1-31-6-5Z"/>`;
+// One week later, in normal choice order and then the unlocked ending.
+const unanswered = `${handset}
+  ${[55,41,59].map((width,i) => `<g transform="translate(31 ${-58+i*32})">
+    <rect x="-${width}" width="${width}" height="23" rx="7" fill="#326eac"/>
+    <path d="M-9 21 3 25 0 14Z" fill="#326eac"/>
+    <path d="M-8 8h-${width-16}m0 7h${width-27}" stroke="#a6e4e8" stroke-linecap="round" stroke-width="3"/>
+  </g>`).join('')}
+  <rect x="-35" y="53" width="70" height="17" rx="8" fill="#effffe"/>
+  <path d="M-25 57v9" stroke="#5677ab" stroke-width="2"/>`;
+const removedKey = `${handset}
+  <circle cy="-14" r="34" fill="#4f72a9"/>
+  <g transform="translate(0 -14) rotate(-38)" stroke="#ffebac" fill="none" stroke-width="7">
+    <circle cx="-13" r="10"/><path d="M-4 0h29m-7 0v10m-11-10v8"/>
+  </g>
+  <circle cx="22" cy="10" r="12" fill="#e55a58" stroke="#fff1df" stroke-width="2"/>
+  <path d="M15 10h14" stroke="#fff" stroke-width="4"/>
+  <rect x="-31" y="40" width="62" height="14" rx="7" fill="none" stroke="#5786a9" stroke-width="3"/>`;
+const bedroom = `${sky('#181e47','#6264a6')}
+  <path fill="#384275" d="M0 56h640v5H0Z"/>
+  <path fill="#1a2147" d="M0 83q9-14 25-10l95 16v115H0Zm640 9h-40v108h40Z"/>
+  <path fill="#858ac3" d="M0 130q81-6 205 17 175-25 435-7v60H0Z"/>
+  <path fill="#ccc7e4" d="M13 130Q2 81 61 97l109 25q17 6 17 24Z"/>
+  <path fill="#4e5b94" d="M0 159q103-21 235-4t405-7v52H0Z"/>
+  <path d="M34 163q75-17 150-5m20 5q50 10 60 33M447 160q44 1 57 40" fill="none" stroke="#7485b3" stroke-width="6"/>
+  <path fill="#fff9be" opacity=".19" d="M314 101 202 21l76-9 40 89Zm45 5L425 3l58 10-121 94Z"/>
+  ${pose(239,32,0,1.18,glint)}${pose(450,21,0,.74,glint)}
+  <ellipse cx="352" cy="178" rx="116" ry="14" fill="#323968"/>
+  <path fill="#c18b6e" d="M257 100l63-20h100l-31 22Z"/>
+  <path fill="#dca077" d="M257 100h132v79H257Z"/>
+  <path fill="#86576a" d="M389 100l31-20v76l-31 23Z"/>
+  <path fill="#ffe4a8" d="M308 100l49-20h16l-42 20v23l-6-4-6 4-6-4-5 5Z"/>
+  <path fill="#ffe5aa" d="M298 94l3-4 6 1-1-4 5-2-7-1-2-4-3 4-6 1 5 3Zm64 0 5-2 3 2-1-4 3-2-4-1-1-4-2 4-4 1 3 2Z"/>
+  <path d="M266 178h112" stroke="#ffecb8" stroke-width="4" stroke-linecap="round"/>`;
 export const login = {
   opening: `${dome(368,53)}
     <path d="M242 0h155l-79 115Z" fill="#a2e9ff" opacity=".12"/>
@@ -138,7 +173,18 @@ export const login = {
       <path fill="#172149" d="M0 135h640v65H0Z"/>${pose(-160,-32,0,1.4,pair)}
       <path fill="#90bee0" d="M144 147h153l8 30H131Zm180 0h147l16 30H316Z"/>`,
   ],
-  later: `${table('#6f82ac','#353661')}${pose(229,101,-11,1.37,starTicket)}${pose(395,101,12,1.37,starTicket)}`,
+  later: [
+    `${sky('#141c45','#665d92')}${stars}${skyline}
+      <path fill="#262d57" d="M0 169h640v31H0ZM155 0h20v170h-20ZM540 0h25v170h-25Z"/>
+      ${pose(353,104,-7,1.14,unanswered)}`,
+    `${table('#9089be','#484273')}${pose(197,95,-9,1.23,ticket)}${pose(486,107,7,1.23,printTicket(true))}`,
+    `${sky('#55699b','#faa483')}${skyline}
+      <path fill="#363357" d="M0 0h63v33h66v33h66v33h66v33h66v33h66v35H0ZM572 0h68v200h-68Z"/>
+      <path d="M63-31 552 210M146 2v64m128 0v66m128-3v71" stroke="#222947" fill="none" stroke-width="9"/>
+      ${pose(359,100,13,.98,removedKey)}`,
+    bedroom,
+    `${table('#6f82ac','#353661')}${pose(229,101,-11,1.37,starTicket)}${pose(395,101,12,1.37,starTicket)}`,
+  ],
   game: `${sky('#142354','#368eab')}${stars}
     <g stroke="#d3edff" stroke-width="2" fill="none"><path d="M28 64 166 119 300 60 453 108 568 28"/><path stroke-dasharray="5 8" d="M300 60 222 170M300 60 397 186"/></g>
     ${pose(166,119,0,.82,glint)}${pose(300,60,0,1.64,glint)}${pose(453,108,0,.86,glint)}`,
@@ -182,11 +228,12 @@ const pad = `
   <path d="M-38 23q-10-48 13-75 17-23 46-16 25 8 17 75l-5 38q-39 28-65-1Z" fill="#29324c"/>
   <circle cy="-10" r="25" fill="#d34b42"/><circle cy="-10" r="17" fill="#f98962"/>
   <path d="M-25 35H25" stroke="#ece1ba" stroke-width="7"/>`;
-const pencil = `
-  <path fill="#283953" d="M-7-94H7V62L0 90-7 62Z"/>
+const coloredPencil = (wood, highlight) => `
+  <path fill="${wood}" d="M-7-94H7V62L0 90-7 62Z"/>
   <path d="M0 62v18" stroke="#ffd6a3" stroke-width="6"/>
   <path d="M-7-64h14M-7-82h14" stroke="#c5eef0" stroke-width="4"/>
-  <path d="M-4-55V55" stroke="#7ba1ae" stroke-width="2"/>`;
+  <path d="M-4-55V55" stroke="${highlight}" stroke-width="2"/>`;
+const pencil = coloredPencil('#283953','#7ba1ae');
 const form = `
   <path d="M-67-80H80v181H-67Z" fill="#4f3040" opacity=".3"/>
   <path d="M-75-89H72V92H-75Z" fill="#fff4da"/>
@@ -216,6 +263,42 @@ const road = (top, bottom) => `
   <path stroke="#fff0b9" stroke-width="6" stroke-linecap="round" d="M124 26h24m351 26h23"/>
   <path fill="#fff9aa" opacity=".2" d="M125 29h24l96 171H54Zm369 24h30l46 147H403Z"/>`;
 const kitchen = table('#76484f','#d18158');
+const packingList = `
+  <path fill="#142738" opacity=".4" d="M-73-72H81V92H-73Z"/>
+  <path fill="#fff5cc" d="M-79-81H74V57L52 82H-79Z"/>
+  <path fill="#deaa86" d="M52 82V57H74Z"/>
+  ${repeat(4,i=>`<g transform="translate(-61 ${i*24-62})">
+    <rect width="12" height="12" fill="none" stroke="#456781" stroke-width="2"/>
+    <path d="M2 3l4 6L17-4" stroke="#488b87" stroke-width="3" fill="none"/>
+    <path d="M22 6h${[91,64,83,68][i]}" stroke="#748b9b" stroke-width="5" stroke-dasharray="18 3 26 5 9 2"/>
+  </g>`)}
+  <path d="M-62 44q5-11 10-3l4 5 5-9 7 7 11-4 5 4 12-6 6 6 10-6 5 4 18-6m12-12-3 13m-1 6v1M-64 57l99-5" fill="none" stroke="#d54a42" stroke-linecap="round" stroke-width="4"/>`;
+const sneaker = `
+  <path fill="#343a50" d="M-70 22v-39l24-11Q-15-7 3-33L32-6Q89 2 76 29H-60Z"/>
+  <path fill="#cb5348" d="M-65 16v-30l18-9Q-16 0 2-28L30-1Q70 4 71 17Z"/>
+  <path d="M-38-6-6 14 18-7M2-18l-10 9M11-10l-10 9m19-1-9 9" fill="none" stroke="#ffcc93" stroke-width="5"/>
+  <path fill="#ffedc2" d="M-70 11q86 10 147 1v12q-76 9-147-2Z"/>`;
+const timer = `
+  <path d="M-14-66v-23h28v23M40-57l10-14 14 11-11 17Z" fill="#262c43"/>
+  <path d="M-23-85h46" stroke="#db4b42" stroke-width="12" stroke-linecap="round"/>
+  <circle r="71" fill="#172e40"/><circle r="62" fill="#fce9ba"/>
+  <circle r="52" stroke="#537381" stroke-width="9" stroke-dasharray="4 23.23" fill="none"/>
+  <path d="M0-52a52 52 0 0 1 16 2.5" fill="none" stroke="#e54e3b" stroke-width="11"/>
+  <path d="M-4 14 15-45" stroke="#cf4737" stroke-width="5" stroke-linecap="round"/>
+  <circle r="8" fill="#213344"/>
+  <path d="M-13 27h29" stroke="#e27856" stroke-width="6" stroke-dasharray="6 5"/>`;
+const calendar = `
+  <path fill="#583341" opacity=".45" d="M-184-78h384V94h-384Z"/>
+  <path fill="#fff3cd" d="M-192-85h384V82h-384Z"/>
+  <path d="M-192-85h384v28h-384Z" fill="#386579"/>
+  <path d="M-177-76h355" stroke="#192c44" stroke-width="15" stroke-dasharray="6 26"/>
+  <path d="M0-57V82" stroke="#dac1a1" stroke-width="6"/>
+  ${repeat(2,i=>`<g transform="translate(${i*188-171} -35)">
+    <path d="M0 0h64" stroke="#6a7c87" stroke-width="9"/>
+    <path d="M0 24h157M0 47h157M0 70h157M0 93h157" stroke="#a4a8a4" stroke-width="15" stroke-dasharray="16 7"/>
+    <path d="M0 24v69" stroke="#dda486" stroke-width="16" stroke-dasharray="15 8"/>
+    <ellipse cx="${i ? 77 : 146}" cy="${i ? 47 : 70}" rx="18" ry="15" fill="none" stroke="#ef4a3e" stroke-width="5"/>
+  </g>`)}`;
 export const account = {
   opening: `${gym}${ring}
     <path fill="#fce592" opacity=".32" d="M390 0h67l-29 172H197Z"/>
@@ -256,8 +339,23 @@ export const account = {
     `${table('#ad8a67','#f7c982')}${pose(227,83,11,.88,form)}
       ${pose(393,96,0,.99,call)}${pose(548,100,-12,.85,pencil)}`,
   ],
-  later: `${gym}<path fill="#40565c" d="m0 142 640-21v79H0Z"/>
-    ${pose(267,97,0,1.05,bag)}${pose(453,145,63,.77,glove)}`,
+  later: [
+    `${gym}<path fill="#40565c" d="m0 142 640-21v79H0Z"/>
+      ${pose(198,98,0,1.02,bag)}${pose(451,98,9,1,packingList)}`,
+    `${road('#82a7bc','#ffdea4')}
+      <g transform="translate(333 0) skewX(-10)"><path fill="#88b2b2" d="M0 0h400v200H0Z"/><path stroke="#52818a" stroke-width="12" d="M0 38h400M195 0v195"/>${ring}
+        <path d="M0 0v200" stroke="#ffebc0" stroke-width="6"/></g>
+      ${pose(178,123,0,.84,bag)}${pose(474,139,60,.88,glove)}${pose(520,101,41,.83,glove)}`,
+    `${sky('#6c86a8','#ffdd8d')}<circle fill="#ffedb7" cx="418" cy="94" r="40"/>${skyline}
+      <path fill="#384a62" d="M0 0h94v146h452V0h94v200H0Z"/>
+      <path fill="#dfa680" d="M0 133h640v67H0Z"/><path fill="#fecc87" d="M208 133h267l103 67H103Z"/>
+      <ellipse cx="268" cy="174" rx="122" ry="14" fill="#b67067"/>
+      ${pose(238,122,-5,.98,sneaker)}${pose(292,149,3,1.1,sneaker)}`,
+    `${gym}${ropes}${pose(143,103,-24,1.2,pad)}${pose(304,110,19,1.16,pad)}
+      ${pose(506,116,-8,1.03,timer)}`,
+    `${kitchen}${pose(304,103,-3,.97,calendar)}${pose(68,103,75,.74,mug)}
+      ${pose(541,105,22,.95,coloredPencil('#da4638','#fb9867'))}`,
+  ],
   game: `${gym}${ropes}${pose(197,108,21,1.22,glove)}
     ${pose(451,108,-21,1.22,'<g transform="scale(-1 1)">'+glove+'</g>')}`,
   answer: `${sky('#f1b58f','#ffe3aa')}${skyline}
