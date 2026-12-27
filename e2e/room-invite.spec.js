@@ -110,7 +110,7 @@ for (const series of ['couples', 'us', 'online']) {
     } else {
       await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
       await host.locator('[data-action="sync-start"]').click();
-      await expect(guest.getByRole('dialog', { name: '遊び方' })).toContainText('ひとつだけ選ぼう');
+      await expect(guest.getByRole('dialog', { name: '遊び方' })).toContainText('まずは宣言しよう');
     }
   });
 }

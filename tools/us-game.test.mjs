@@ -10,7 +10,7 @@ const fixed = () => .99;
 const begin = (count = 4, audience = 'family', deck = cards, rounds = 1) => createGame({ names: Array.from({ length: count }, (_, i) => `人${i + 1}`), audience, rounds }, deck, fixed);
 function reveal(state, deck = cards) {
   const handoff = advanceGame(state, { type: 'ANSWER', choice: '2' }, deck);
-  return advanceGame(advanceGame(handoff, { type: 'RECEIVE' }, deck), { type: 'REVEAL', prediction: '1' }, deck);
+  return advanceGame(advanceGame(handoff, { type: 'RECEIVE' }, deck), { type: 'REVEAL', prediction: 1 }, deck);
 }
 function complete(state, selected = [], deck = cards) {
   let next = reveal(state, deck);
@@ -48,7 +48,7 @@ test('the committed answer survives reload and can only be reselected before rev
   assert.equal(state.answer, null);
   state = advanceGame(state, { type: 'ANSWER', choice: '2' }, cards);
   state = advanceGame(state, { type: 'RECEIVE' }, cards);
-  state = advanceGame(state, { type: 'REVEAL', prediction: '1' }, cards);
+  state = advanceGame(state, { type: 'REVEAL', prediction: 1 }, cards);
   assert.equal(state.answer, '2');
   assert.equal(advanceGame(state, { type: 'RESELECT' }, cards), state);
   assert.equal(advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), state);
@@ -56,12 +56,12 @@ test('the committed answer survives reload and can only be reselected before rev
 
 test('points and conversation are unavailable before reveal, and repeated next never doubles points', () => {
   const initial = begin();
-  for (const type of ['REVEAL', 'ADVANCE', 'TOGGLE_ALL_CORRECT', 'TOGGLE_CONDITION']) assert.equal(advanceGame(initial, { type }, cards), initial);
+  for (const type of ['REVEAL', 'ADVANCE', 'TOGGLE_ALL_CORRECT', 'TOGGLE_CONDITION']) assert.equal(advanceGame(initial, { type, prediction: 1 }, cards), initial);
   assert.equal(advanceGame(initial, { type: 'ANSWER', choice: '9' }, cards), initial);
   const guess = advanceGame(initial, { type: 'ANSWER', choice: '1' }, cards);
   assert.equal(advanceGame(guess, { type: 'ADVANCE' }, cards), guess);
   assert.equal(advanceGame(guess, { type: 'TOGGLE_CORRECT', playerId: 'p2' }, cards), guess);
-  let state = advanceGame(advanceGame(guess, { type: 'RECEIVE' }, cards), { type: 'REVEAL', prediction: '1' }, cards);
+  let state = advanceGame(advanceGame(guess, { type: 'RECEIVE' }, cards), { type: 'REVEAL', prediction: 1 }, cards);
   assert.equal(advanceGame(state, { type: 'REVEAL' }, cards), state);
   state = advanceGame(state, { type: 'TOGGLE_CORRECT', playerId: 'p2' }, cards);
   state = advanceGame(state, { type: 'ADVANCE' }, cards, fixed);
@@ -152,7 +152,7 @@ test('six people finish in 30 steps with all-correct or 24 with nobody scoring',
   for (const correct of [false, true]) {
     let state = begin(6), actions = 0;
     while (state.screen !== 'results') {
-      for (const action of [{ type: 'ANSWER', choice: '1' }, { type: 'RECEIVE' }, { type: 'REVEAL', prediction: '1' }, ...(correct ? [{ type: 'TOGGLE_ALL_CORRECT' }] : []), { type: 'ADVANCE' }]) {
+      for (const action of [{ type: 'ANSWER', choice: '1' }, { type: 'RECEIVE' }, { type: 'REVEAL', prediction: 1 }, ...(correct ? [{ type: 'TOGGLE_ALL_CORRECT' }] : []), { type: 'ADVANCE' }]) {
         state = advanceGame(state, action, cards, fixed); actions++;
       }
     }
@@ -226,7 +226,22 @@ test('version 3 games migrate with one round without losing a committed answer o
   for (const game of [begin(2), reveal(begin(2)), complete(complete(begin(2), ['p2']), ['p1'])]) {
     const legacy = structuredClone(game);
     legacy.version = 3; delete legacy.rounds; delete legacy.initialRounds;
+    if (legacy.prediction !== null) legacy.prediction = '1';
     assert.deepEqual(restoreGame(JSON.stringify(legacy), cards), game);
+  }
+});
+
+test('version 4 games keep their points when each guesser starts to count', () => {
+  const at = (count, prediction) => {
+    let state = complete(begin(count, 'family', cards, 3));
+    state = advanceGame(advanceGame(state, { type: 'ANSWER', choice: '1' }, cards), { type: 'RECEIVE' }, cards);
+    return prediction === undefined ? state : advanceGame(state, { type: 'REVEAL', prediction }, cards);
+  };
+  for (const count of [2, 4, 6]) for (const [old, prediction] of [[null], ['1', count - 1], ['2', 0]]) {
+    const state = at(count, prediction);
+    state.teamPoints = count - 1;
+    const legacy = { ...structuredClone(state), version: 4, teamPoints: 1, prediction: old };
+    assert.deepEqual(restoreGame(JSON.stringify(legacy), cards), state);
   }
 });
 

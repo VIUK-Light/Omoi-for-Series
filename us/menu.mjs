@@ -1,15 +1,15 @@
 export const games = {
   solo: {
     genre: '心理戦', title: 'ひとりじめ',
-    summary: '自分だけなら得点。\nかぶると0点！',
+    summary: 'うその宣言もOK。\nかぶると0点！',
   },
   split: {
     genre: '協力戦', title: 'ぴったり半分',
-    summary: '相談はなし！\nお題の人数に分かれよう。',
+    summary: 'ハートがなくなるまで\n人数ぴったりに挑戦！',
   },
   predict: {
     genre: '理解度', title: 'なんて答える？',
-    summary: 'あの人の答えを\n2択で当てよう。',
+    summary: '質問はひとつだけ。\n答えを見抜こう。',
   },
   odd: {
     genre: '推理戦・3人から', title: 'まぎれもの',

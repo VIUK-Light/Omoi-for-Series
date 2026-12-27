@@ -92,14 +92,15 @@ test('the main player commits on screen and the guess screen reveals no selected
   await expect(page.locator('[data-choice] .us-option-text')).toHaveText(labels);
   await page.locator('[data-choice="1"]').click();
   await page.locator('[data-action="receive"]').click();
-  await expect(page.locator('.us-perspective')).toHaveText('主役にあてはまる？');
+  await expect(page.locator('.us-perspective')).toHaveText(['質問タイム', '主役にあてはまる？']);
+  await expect(page.locator('.us-ask-examples li')).toHaveCount(3);
   expect((await snapshot(page)).screen).toBe('guess');
   await expect(page.locator('[data-choice], .us-revealed')).toHaveCount(0);
   await expect(page.locator('#question-card [aria-pressed="true"], #question-card [aria-selected="true"]')).toHaveCount(0);
   // The shared controls show both possible predictions with no clue to the private answer.
   await expect(page.locator('[data-prediction]')).toHaveText(['そうと予想', 'ちがうと予想']);
   await expect(page.locator('.question-card-front .us-option')).toHaveCount(0);
-  await expect(page.locator('#question-card .us-reason').first()).toContainText('予想してみよう');
+  await expect(page.locator('#question-card .us-reason').first()).toContainText('ひとつだけ質問しよう');
   await page.reload();
   await expect(page.locator('[data-prediction="1"]')).toBeVisible();
   await expect(page.locator('.us-notice')).toHaveCount(0);
@@ -112,15 +113,20 @@ test('the main player commits on screen and the guess screen reveals no selected
 });
 
 test('six people complete one turn each in 24 clicks', async ({ page }) => {
-  await start(page, 6); let clicks = 0;
+  await start(page, 6);
+  const counts = page.locator('[data-prediction]'); let clicks = 0;
   const click = async locator => { await locator.click(); clicks++; };
   for (let turn = 0; turn < 6; turn++) {
     await click(page.locator('[data-choice="1"]'));
     await click(page.locator('[data-action="receive"]'));
-    await click(page.locator('[data-prediction="1"]'));
+    await expect(counts).toHaveText(['0人', '1人', '2人', '3人', '4人', '5人']);
+    await click(counts.nth(turn));
+    await expect(page.locator('.us-goal')).toContainText(turn ? `＋${turn}点` : '0点');
     await click(page.locator('[data-action="advance"]'));
   }
   expect(clicks).toBe(24);
+  await expect(page.locator('.us-result')).toContainText('15 / 30 点');
+  await expect(page.locator('.us-result')).toContainText('負け');
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
   await page.getByText('問いを振り返る', { exact: true }).click();
   await expect(page.locator('.us-discoveries li')).toHaveCount(6);
@@ -130,7 +136,7 @@ test('six people complete one turn each in 24 clicks', async ({ page }) => {
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="sync-start"]').click();
-  await expect(page.locator('[data-action="sync-ready"]')).toBeVisible();
+  await expect(page.locator('[data-action="sync-declare"]')).toHaveCount(4);
 });
 
 test('the optional condition flips the same card and adds neither a second guess nor points', async ({ page }) => {
@@ -510,9 +516,9 @@ test('each setup choice reveals only the next question and never starts the game
   await page.locator('[data-rounds="3"]').click();
   await expect(startButton).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全12問');
-  await expect(page.locator('.us-goal')).toHaveText('全12問中、7点で勝ち！');
+  await expect(page.locator('.us-goal')).toHaveText('全12問・36点満点。19点で勝ち！');
   await page.locator('[data-people="2"]').click();
-  await expect(page.locator('.us-goal')).toHaveText('全6問中、4点で勝ち！');
+  await expect(page.locator('.us-goal')).toHaveText('全6問・6点満点。4点で勝ち！');
   expect(await snapshot(page)).toBeNull();
   await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
@@ -571,11 +577,12 @@ test('version 3 can resume without resetting progress', async ({ page }) => {
   await page.locator('[data-prediction="1"]').click();
   await page.evaluate(key => {
     const game = JSON.parse(sessionStorage.getItem(key));
-    game.version = 3; delete game.rounds; delete game.initialRounds;
+    game.version = 3; game.prediction = '1'; delete game.rounds; delete game.initialRounds;
     sessionStorage.setItem(key, JSON.stringify(game));
   }, STORAGE);
   await page.reload();
-  await expect(page.locator('[data-prediction="1"], [data-action="advance"]')).toBeVisible();
+  await expect(page.locator('[data-action="advance"]')).toBeVisible();
+  await expect(page.locator('.us-prediction')).toContainText('「そう」');
   expect((await snapshot(page)).rounds).toBe(1);
 });
 
@@ -799,7 +806,7 @@ test('coming back to Us leaves the previous answer hidden until explicit resume'
   expect(await snapshot(page)).toEqual(saved);
 });
 
-test('group predictions earn one point each, survive reload, and reset on replay', async ({ page }) => {
+test('each correct prediction earns a point, and points survive reload, and reset on replay', async ({ page }) => {
   await start(page, 2);
   await reveal(page, '1');
   await expect(page.locator('.us-goal')).toContainText('的中');
@@ -818,7 +825,7 @@ test('group predictions earn one point each, survive reload, and reset on replay
   await complete(page, '1');
   await page.locator('[data-choice="2"]').click();
   await page.locator('[data-action="receive"]').click();
-  await page.locator('[data-prediction="2"]').click();
+  await page.locator('[data-prediction="0"]').click();
   await page.locator('[data-action="advance"]').click();
   await expect(page.locator('.us-result')).toContainText('満点');
 });

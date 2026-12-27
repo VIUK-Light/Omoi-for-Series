@@ -38,9 +38,9 @@
 <div class="reading-top party-top">
   <h1>友達や家族と遊べる質問型ゲーム - Omoi for Us</h1>
   <ul class="reading-index party-index" aria-label="4つのゲーム">
-    <li data-game="solo"><a href="#solo"><img src="/us/art/solo.svg?v=2" alt="" width="200" height="160"><span><small>対戦・心理戦</small><strong>ひとりじめ</strong><span>人とかぶらない答えを選ぶ</span></span></a></li>
-    <li data-game="split"><a href="#split"><img src="/us/art/split.svg?v=2" alt="" width="200" height="160"><span><small>全員で協力</small><strong>ぴったり半分</strong><span>相談せずに、目標の人数に分かれる</span></span></a></li>
-    <li data-game="predict"><a href="#predict"><img src="/us/art/predict.svg?v=2" alt="" width="200" height="160"><span><small>協力・お互いを知る</small><strong>なんて答える？</strong><span>主役の答えを、みんなで予想する</span></span></a></li>
+    <li data-game="solo"><a href="#solo"><img src="/us/art/solo.svg?v=2" alt="" width="200" height="160"><span><small>対戦・心理戦</small><strong>ひとりじめ</strong><span>宣言で惑わせ、かぶらない答えを選ぶ</span></span></a></li>
+    <li data-game="split"><a href="#split"><img src="/us/art/split.svg?v=2" alt="" width="200" height="160"><span><small>全員で協力</small><strong>ぴったり半分</strong><span>ハートがなくなるまで、目標の人数に挑む</span></span></a></li>
+    <li data-game="predict"><a href="#predict"><img src="/us/art/predict.svg?v=2" alt="" width="200" height="160"><span><small>協力・お互いを知る</small><strong>なんて答える？</strong><span>ひとつだけ質問して、答えを見抜く</span></span></a></li>
     <li data-game="odd"><a href="#odd"><img src="/us/art/odd.svg?v=2" alt="" width="200" height="160"><span><small>推理戦・3人から</small><strong>まぎれもの</strong><span>ひとりだけ違う質問に答えた人を探す</span></span></a></li>
   </ul>
 </div>
@@ -50,11 +50,11 @@
   <h2 id="solo-title">ひとりじめ</h2>
   <p class="rule">高い点を狙うほど、誰かと<span>かぶりやすい。</span></p>
   <ol class="reading-steps party-steps">
-    <li><span>3点・2点・1点の答えから、ひとつを選ぶ</span></li>
-    <li><span>全員が選んだら、一斉に公開する</span></li>
-    <li><span>自分だけの答えなら得点。同じ答えの人は全員0点</span></li>
+    <li><span>どの答えにするか、せーので宣言する。うそでもいい</span></li>
+    <li><span>みんなの宣言を見て、本当に選ぶものをこっそり決める</span></li>
+    <li><span>自分だけの答えなら得点。宣言どおりなら、さらに1点</span></li>
   </ol>
-  <p class="reading-aside party-example">例えば3人で3点、3点、1点を選ぶと、得点は0、0、1。5回の合計点が一番高い人の勝ちです。</p>
+  <p class="reading-aside party-example">同じ答えの人は全員0点。例えば3人で3点、3点、1点を選ぶと、宣言の1点を除いた得点は0、0、1です。5〜6人なら、4点からの4つの答えになります。5回の合計点が一番高い人の勝ちです。</p>
   <ul class="reading-prompts party-prompts">
     <li data-id="breakfast"><span class="q">朝ごはんは？</span><span class="opts">海鮮丼（3点）／バタートースト（2点）／おにぎり（1点）</span></li>
     <li data-id="holiday"><span class="q">休日の予定は？</span><span class="opts">温泉旅行（3点）／映画館（2点）／昼寝（1点）</span></li>
@@ -69,9 +69,9 @@
   <ol class="reading-steps party-steps">
     <li><span>ひとりは「本音役」。目標を見ずに、好きな方を答える</span></li>
     <li><span>ほかの人は目標を見て、本音役の答えを読みながら選ぶ</span></li>
-    <li><span>人数が目標どおりなら成功。5回のうち3回成功で全員の勝ち</span></li>
+    <li><span>目標どおりなら成功。外すとハートが減り、なくなると終わり</span></li>
   </ol>
-  <p class="reading-aside party-example">初対面の人がいるときは、答えを開いた後で誰がどちらを選ぶと思ったか話すと、次の作戦が生まれます。</p>
+  <p class="reading-aside party-example">最長10回。最後までハートが残れば完走です。答えを開いた後で誰がどちらを選ぶと思ったか話すと、次の作戦が生まれます。</p>
   <ul class="reading-prompts party-prompts">
     <li data-id="breakfast"><span class="q">朝ごはんは？</span><span class="opts">ごはん／パン</span></li>
     <li data-id="holiday"><span class="q">休日の予定は？</span><span class="opts">出かける／家で過ごす</span></li>
@@ -85,10 +85,10 @@
   <p class="rule">主役が「そう」「ちがう」のどちらで答えるか当てよう。</p>
   <ol class="reading-steps party-steps">
     <li><span>主役だけが、自分に当てはまるかを選ぶ</span></li>
-    <li><span>ほかの人は、主役ならどう答えるかを予想する</span></li>
-    <li><span>当たれば1点。どんな場面を思い浮かべたか話す</span></li>
+    <li><span>ほかの人がひとつだけ質問する。主役はうそをつかず、はぐらかして答える</span></li>
+    <li><span>主役の答えを予想する。当たった人ひとりにつき、みんなに1点</span></li>
   </ol>
-  <p class="reading-aside party-example">自分ならどうするかではなく、「あの人ならどうするか」を考えます。</p>
+  <p class="reading-aside party-example">「そう？」と直接聞くのはなし。「最近いつあった？」「友だちなら、あなたを何て言う？」のように聞きます。</p>
   <ul class="reading-prompts party-prompts">
     <li data-id="us-everyone-001"><span class="q">朝食のビュッフェでは、気になる料理を全部、少しずつ取りたい</span></li>
     <li data-id="us-everyone-012"><span class="q">公園で何もせず過ごした午後も、いい休日だったと思える</span></li>
@@ -143,9 +143,9 @@
     <div><dt>離れているならそれぞれの端末</dt><dd>ひとりが部屋を作り、招待リンクかルームコードを送ります。通話はつないだまま入れます。</dd></div>
   </dl>
   <div class="party-screens">
-    <figure class="reading-screen"><picture><source srcset="screens/solo-pick-dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/solo-pick-light.webp" width="600" height="855" loading="lazy" alt="ひとりじめの画面。「眠れない夜は？」に、映画を観る3点、本を読む2点、音楽を聴く1点の答えが並ぶ。"></picture><figcaption><strong>ひとりじめ</strong>点数の違う答えからひとつ選ぶ</figcaption></figure>
-    <figure class="reading-screen"><picture><source srcset="screens/split-hit-dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/split-hit-light.webp" width="600" height="855" loading="lazy" alt="ぴったり半分の結果画面。目標と同じ2人ずつに分かれて成功している。"></picture><figcaption><strong>ぴったり半分</strong>目標の人数に分かれた画面</figcaption></figure>
-    <figure class="reading-screen"><picture><source srcset="screens/predict-result-dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/predict-result-light.webp" width="600" height="855" loading="lazy" alt="なんて答える？の結果画面。主役の答えも予想も「そう」で、1点が入った。"></picture><figcaption><strong>なんて答える？</strong>予想が当たった画面</figcaption></figure>
+    <figure class="reading-screen"><picture><source srcset="screens/solo-pick-dark.webp?v=2" media="(prefers-color-scheme: dark)"><img src="screens/solo-pick-light.webp?v=2" width="600" height="855" loading="lazy" alt="ひとりじめの画面。「眠れない夜は？」の3つの答えに、点数と、誰が何を宣言したかが並ぶ。"></picture><figcaption><strong>ひとりじめ</strong>宣言を見て、本当に選ぶものを決める</figcaption></figure>
+    <figure class="reading-screen"><picture><source srcset="screens/split-hit-dark.webp?v=2" media="(prefers-color-scheme: dark)"><img src="screens/split-hit-light.webp?v=2" width="600" height="855" loading="lazy" alt="ぴったり半分の結果画面。目標と同じ2人ずつに分かれて成功し、ハートが3つ残っている。"></picture><figcaption><strong>ぴったり半分</strong>目標の人数に分かれた画面</figcaption></figure>
+    <figure class="reading-screen"><picture><source srcset="screens/predict-result-dark.webp?v=2" media="(prefers-color-scheme: dark)"><img src="screens/predict-result-light.webp?v=2" width="600" height="855" loading="lazy" alt="なんて答える？の結果画面。主役の答えは「そう」で、「そう」と予想した2人が的中し、2点が入った。"></picture><figcaption><strong>なんて答える？</strong>予想が当たった画面</figcaption></figure>
     <figure class="reading-screen"><picture><source srcset="screens/odd-talk-dark.webp" media="(prefers-color-scheme: dark)"><img src="screens/odd-talk-light.webp" width="600" height="855" loading="lazy" alt="まぎれものの話し合いの画面。みんなの質問の下に、4人が選んだ答えが並ぶ。"></picture><figcaption><strong>まぎれもの</strong>理由を聞いて、ひとりを探す</figcaption></figure>
   </div>
   <div class="party-live">

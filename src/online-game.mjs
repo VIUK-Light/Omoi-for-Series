@@ -98,6 +98,7 @@ function newGame(room, { audience, rounds }, cards, random) {
     questionId: null,
     answer: null,
     mainReason: null,
+    ask: null,
     guesses: {},
     completedTurns: [],
     endedEarly: false,
@@ -141,6 +142,17 @@ function mainOf(room) {
   return room.players.find(player => player.id === id) ?? room.players[0];
 }
 
+// One question for the main player, asked by a different guesser each round.
+function newAsk(room) {
+  const { players, game } = room;
+  const main = mainOf(room);
+  const from = players.findIndex(p => p.id === main.id);
+  const guessers = [...players.slice(from + 1), ...players.slice(0, from)];
+  const round = schedule(room)[game.turnIndex]?.round ?? 1;
+  const { id, name } = guessers[(round - 1) % guessers.length];
+  return { askerId: id, askerName: name, question: null, reply: null };
+}
+
 function clearTurn(room, result, turnIndex) {
   // A recording may have been replaced or never sent as a guess. The room
   // registers every upload, including those drafts, until deletion succeeds.
@@ -159,7 +171,7 @@ function completeTurn(room, result) {
 
 function nextTurn(room, cards, random) {
   const game = room.game;
-  game.questionId = game.answer = game.mainReason = null;
+  game.questionId = game.answer = game.mainReason = game.ask = null;
   game.correctIds = [];
   if (game.completedTurns.length >= schedule(room).length) {
     game.screen = 'results';
@@ -206,6 +218,7 @@ function recoverRoom(room, playerId, msg, cards, random, result) {
   const game = room.game;
   const revision = gameNumberOf(room) + 1;
   const hostChanged = room.hostId !== playerId;
+  let asking = false;
   if (game && !canContinue(game.mode === 'sync' ? game : {}, remaining.length)) {
     clearTurn(room, result, game.turnIndex);
     room.game = null;
@@ -239,12 +252,14 @@ function recoverRoom(room, playerId, msg, cards, random, result) {
       } else {
         const guesses = room.guesses[game.turnIndex];
         if (guesses) for (const p of absent) delete guesses[p.id];
+        asking = game.screen === 'ask' && game.ask.question === null && absent.some(p => p.id === game.ask.askerId);
         result.voiceKeys = room.voiceKeys.filter(key => absent.some(p => key.startsWith(`voice/${room.code}/${p.id}/`)));
       }
     }
   }
   room.lastSeat ??= room.players.length;
   room.players = remaining;
+  if (asking) game.ask = newAsk(room);
   room.hostId = playerId;
   room.gameNumber = revision;
   result.changed = true;
@@ -298,7 +313,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     return result;
   }
   // A pass can redraw even the same card on the same player's turn.
-  if (['pick', 'answer', 'guess', 'guess-pass', 'pass', 'reveal', 'advance'].includes(type)
+  if (['pick', 'answer', 'ask', 'ask-skip', 'reply', 'guess', 'guess-pass', 'pass', 'reveal', 'advance'].includes(type)
       && (msg.step !== (game.step ?? 0) || msg.gameNumber !== gameNumberOf(room))) {
     return { ...result, error: '問いが変わったため、前の操作は反映されませんでした。今の問いで入力し直してください。' };
   }
@@ -322,6 +337,32 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       if (!reason || reason.length > MAX_REASON) return result;
       game.answer = msg.choice;
       game.mainReason = reason;
+      game.ask = newAsk(room);
+      game.screen = 'ask';
+      result.changed = true;
+      return result;
+    }
+    case 'ask':
+    case 'reply': {
+      const { ask } = game;
+      const mine = type === 'ask' ? playerId === ask?.askerId && ask.question === null
+        : isMain && ask?.question != null;
+      const text = typeof msg.text === 'string' ? msg.text.trim() : '';
+      if (game.screen !== 'ask' || !mine || !text || text.length > MAX_REASON) return result;
+      if (type === 'ask') {
+        ask.question = text;
+        result.announce = '主役に質問が届きました。';
+      } else {
+        ask.reply = text;
+        game.screen = 'guess';
+        result.announce = '主役が質問に答えました。予想を選んでください。';
+      }
+      result.changed = true;
+      return result;
+    }
+    // Groups on a call can talk instead. Whoever's turn it is to type decides.
+    case 'ask-skip': {
+      if (game.screen !== 'ask' || playerId !== (game.ask.question === null ? game.ask.askerId : main.id)) return result;
       game.screen = 'guess';
       result.changed = true;
       return result;
@@ -361,7 +402,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     }
     case 'pass': {
       // パスは主役の権限。他の人が予想や回答の途中でターンを潰せないようにする。
-      if (!isMain || !['pick', 'answer', 'guess'].includes(game.screen)) return result;
+      if (!isMain || !['pick', 'answer', 'ask', 'guess'].includes(game.screen)) return result;
       clearTurn(room, result, game.turnIndex);
       game.step = (game.step ?? 0) + 1;
       game.candidates = drawCandidates(room, cards, random);
@@ -369,6 +410,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       game.questionId = null;
       game.answer = null;
       game.mainReason = null;
+      game.ask = null;
       result.changed = true;
       result.announce = '同じ主役で、新しい候補を引きました。';
       return result;
@@ -381,6 +423,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
       game.endedEarly = true;
       game.answer = null;
       game.mainReason = null;
+      game.ask = null;
       result.changed = true;
       return result;
     }
@@ -444,7 +487,7 @@ export function viewFor(room, playerId, cards) {
     ...view,
     ...turnView(room),
     questionId: game.screen === 'pick' ? null : game.questionId,
-    card: card && ['answer', 'guess', 'score'].includes(game.screen)
+    card: card && ['answer', 'ask', 'guess', 'score'].includes(game.screen)
       ? { id: card.id, prompt: card.prompt, options: card.options.map(option => ({ id: option.id, text: option.text })) }
       : null,
     candidates: game.screen === 'pick' && isMain
@@ -453,6 +496,7 @@ export function viewFor(room, playerId, cards) {
         return { id, prompt: candidate?.prompt || id };
       })
       : null,
+    ask: ['ask', 'guess', 'score'].includes(game.screen) ? game.ask ?? null : null,
     answer: game.screen === 'score' ? game.answer : null,
     mainReason: game.screen === 'score' ? game.mainReason ?? '' : null,
     correctIds: game.screen === 'score' ? [...(game.correctIds ?? [])] : [],
@@ -462,7 +506,7 @@ export function viewFor(room, playerId, cards) {
     guesses: game.screen === 'score'
       ? guesserIds.map(id => ({ playerId: id, choice: turn[id]?.choice ?? null, reason: turn[id]?.reason ?? '', voiceKey: turn[id]?.voiceKey ?? null }))
       : guesserIds.map(id => ({ playerId: id, guessed: Boolean(turn[id]) })),
-    ownAnswer: isMain && ['answer', 'guess'].includes(game.screen) && game.answer
+    ownAnswer: isMain && ['answer', 'ask', 'guess'].includes(game.screen) && game.answer
       ? { choice: game.answer, reason: game.mainReason }
       : null,
     ownGuess: turn[playerId] ? { choice: turn[playerId].choice, reason: turn[playerId].reason, voiceKey: turn[playerId].voiceKey ?? null } : null,

@@ -1,4 +1,4 @@
-import { advance, deal, finish, isSyncGame, minPlayers, submit, vote } from '../shared/us-sync-round.mjs';
+import { advance, deal, declare, finish, isSyncGame, minPlayers, submit, vote } from '../shared/us-sync-round.mjs';
 
 function enoughPlayers(room, result) {
   const min = minPlayers(room.category);
@@ -21,7 +21,10 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
     return result;
   }
   if (msg?.turnIndex !== game.turnIndex || msg.match !== game.match) return result;
-  if (msg.type === 'sync-submit') {
+  if (msg.type === 'sync-declare') {
+    result.changed = declare(game, playerId, msg.choice);
+    if (result.changed && game.screen === 'sync-choose') result.announce = '全員の宣言がそろいました。こっそりひとつ選んでください。';
+  } else if (msg.type === 'sync-submit') {
     result.changed = submit(game, playerId, msg.choice);
     if (result.changed && game.screen !== 'sync-choose') result.announce = 'みんなの選択を公開しました。';
   } else if (msg.type === 'sync-vote') {

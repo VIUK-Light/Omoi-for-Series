@@ -53,7 +53,8 @@ async function syncRoom(browser, baseURL, count, category) {
     await expect(action(page, 'start')).toHaveCount(0);
   }
   await action(host, 'sync-start').click();
-  await expect(action(players[1], 'sync-submit')).toHaveCount({ solo: 3, split: 2, odd: 4 }[category]);
+  await expect(option(players[1], 0)).toBeVisible();
+  await expect(players[1].locator('[data-sync-choice]')).toHaveCount({ solo: 3, split: 2, odd: 4 }[category]);
   await Promise.all([readGuide(host), skipGuide(...players.slice(1))]);
   for (const page of players) {
     await expect(page.locator('.us-play img')).toHaveAttribute('src', new RegExp(`/art/${category}[.]svg`));
@@ -63,6 +64,19 @@ async function syncRoom(browser, baseURL, count, category) {
 
 test('solo keeps a submitted choice private through reload and scores a collision once', async ({ browser, baseURL }) => {
   const [host, guest, third] = await syncRoom(browser, baseURL, 3, 'solo');
+  // Declarations open together. Until then only the count is public.
+  await expect(action(guest, 'sync-submit')).toHaveCount(0);
+  await option(guest, 0).focus();
+  await option(host, 0).click();
+  await expect(host.locator('#sync-instruction')).toContainText('1 / 3 人が宣言済み');
+  await expect(option(guest, 0)).toBeFocused();
+  await guest.keyboard.press('Enter');
+  await guest.reload();
+  await expect(guest.locator('#sync-instruction')).toContainText('2 / 3 人が宣言済み');
+  await expect(third.locator('.us-option small')).toHaveCount(0);
+  await option(third, 1).click();
+  await expect(guest.locator('.us-option small')).toHaveText(['宣言　そら・あなた', '宣言　やま']);
+  await expect(host.locator('.us-option small')).toHaveText(['宣言　あなた・うみ', '宣言　やま']);
   const order = await action(guest, 'sync-submit').allTextContents();
   await action(third, 'show-intro').click();
   await action(third, 'intro-next').click();
@@ -82,12 +96,13 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await skipGuide(third);
   await option(third, 1).click();
   for (const page of [host, guest, third]) {
-    await expect(page.locator('.us-tally strong')).toHaveText(['かぶり 0点計0点', 'かぶり 0点計0点', '＋2点計2点']);
+    await expect(page.locator('.us-tally strong')).toHaveText(['かぶり 0点計0点', 'かぶり 0点計0点', '＋3点計3点']);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   }
   await expect(action(guest, 'sync-next')).toHaveCount(0);
   await action(host, 'sync-next').click();
   await expect(third.locator('.us-progress')).toContainText('2 / 5');
+  await expect(action(guest, 'sync-declare')).toHaveCount(3);
   await option(guest, 2).click();
   await host.getByRole('button', { name: 'ゲームメニュー' }).click();
   await action(host, 'finish').click();
@@ -99,21 +114,22 @@ test('solo keeps a submitted choice private through reload and scores a collisio
   await expect(third.locator('.us-progress')).toContainText('合計0点');
 });
 
-test('split shows exactly one player no target and awards a team win after five reveals', async ({ browser, baseURL }) => {
+test('split shows exactly one player no target and keeps going for ten rounds', async ({ browser, baseURL }) => {
   const [host, guest] = await syncRoom(browser, baseURL, 2, 'split');
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 10; i++) {
     for (const page of [host, guest]) await expect(action(page, 'sync-submit')).toHaveCount(2);
     expect(await host.locator('.us-goal').count() + await guest.locator('.us-goal').count()).toBe(1);
     await option(host, 0).click();
     await option(guest, 1).click();
     await expect(guest.locator('h1')).toContainText('ぴったり！');
+    await expect(guest.locator('.us-hearts')).toContainText(`成功${i + 1}回`);
     await action(host, 'sync-next').click();
   }
-  await expect(guest.locator('.us-result')).toContainText('満点');
+  await expect(guest.locator('.us-result')).toContainText('全部ぴったりで完走！');
   await expect(action(guest, 'sync-again')).toHaveCount(0);
   await action(host, 'sync-again').click();
   await skipGuide(host, guest);
-  await expect(guest.locator('.us-progress')).toContainText('0点');
+  await expect(guest.locator('.us-progress')).toContainText('成功0回・ハート3つ');
 });
 
 test('an early finish keeps the same sockets and seats for the next game', async ({ browser, baseURL }) => {

@@ -258,7 +258,7 @@ try {
   const everyone = JSON.parse(readFileSync(resolve(root, "shared/questions/us-everyone.json"), "utf8"));
   for (const issue of validateEveryoneDataset(everyone, manifest, us)) fail(`us: ${issue}`);
   for (const issue of validateUsGames(manifest)) fail(`us: ${issue}`);
-  console.log(`us: ${us.questions.length + everyone.questions.length}問（だれとでも${everyone.questions.length}問）・カード12枚・会議3テーマ / ${manifest.series.us?.status || "状態不明"} / Family・Friendsの原文は保存`);
+  console.log(`us: ${us.questions.length + everyone.questions.length}問（だれとでも${everyone.questions.length}問）・カード24枚・会議3テーマ / ${manifest.series.us?.status || "状態不明"} / Family・Friendsの原文は保存`);
 } catch (error) { fail(`us: 改稿データを検証できません: ${error.message}`); }
 
 for (const issue of validateTeensStories(stories, manifest)) fail(`teens: ${issue}`);

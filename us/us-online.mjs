@@ -1,19 +1,19 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=odd-1';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=bluff-1';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
-import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=odd-1';
-import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=odd-1';
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=odd-1';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=odd-1';
+import { majority, teamResult } from './score.mjs?v=bluff-1';
+import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=bluff-1';
+import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=bluff-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=bluff-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=bluff-1';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
-import { choiceOptions, gameCardMarkup } from './card-view.mjs?v=odd-1';
+import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=bluff-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-4';
@@ -63,6 +63,7 @@ export function createUsOnlineController({
   let lastTurnIndex = null;
   let lastCardId = null;
   let conditionOpen = false;
+  let askDraft = { key: '', text: '' };
 
   function cardById(id) {
     return getCards().find(card => card.id === id);
@@ -93,7 +94,7 @@ export function createUsOnlineController({
     const host = view.you.host ? '' : 'あなたがホストを引き継ぎます。';
     let detail = '外した人は待機画面で再び参加できます。';
     if (ends && view.screen !== 'lobby') detail = '今のゲームを終了し、同じコードで参加者を募集できます。';
-    else if (view.screen === 'sync-choose') detail = '今のお題は全員で選び直します。これまでの得点は残ります。';
+    else if (['sync-declare', 'sync-choose'].includes(view.screen)) detail = '今のお題は全員で選び直します。これまでの得点は残ります。';
     else if (view.screen === 'sync-vote') detail = '今のお題は得点なしで終わります。これまでの得点は残ります。';
     else if (['score', 'sync-reveal'].includes(view.screen)) detail = '公開した結果を残して次へ進みます。';
     else if (view.main && absent.some(p => p.id === view.main.id) && view.screen !== 'results') detail = '今の問いは公開せず、次の人に進みます。';
@@ -307,6 +308,38 @@ export function createUsOnlineController({
       <div class="us-actions">${passButton(v)}</div>`, true);
   }
 
+  // What was asked stays in view while the others decide, and after the reveal.
+  function askedMarkup({ ask }) {
+    if (!ask?.question) return '';
+    return `<dl class="us-questions online-asked"><div><dt>${escape(ask.askerName)}さんの質問</dt><dd>${escape(ask.question)}</dd></div>
+      <div><dt>主役の返事</dt><dd>${ask.reply ? escape(ask.reply) : '声で答えました'}</dd></div></dl>`;
+  }
+
+  function askScreen(v) {
+    const card = cardById(v.card.id);
+    const { askerId, askerName, question } = v.ask;
+    const isMain = v.main.id === v.you.id;
+    const asking = question === null;
+    const mine = asking ? askerId === v.you.id : isMain;
+    const instruction = mine
+      ? asking ? `${escape(v.main.name)}さんに、ひとつだけ質問しよう` : 'うそはつかず、はぐらかして答えよう'
+      : asking ? `${escape(askerName)}さんが質問を考えています` : `${escape(v.main.name)}さんが返事を考えています`;
+    const field = asking
+      ? { label: '主役への質問', hint: '主役に聞いてみたいこと', send: '質問を送る', skip: '声で聞いた・質問しない' }
+      : { label: 'あなたの返事', hint: 'それは、ときと場合によるかな', send: '返事を送る', skip: '声で答えた' };
+    const body = mine
+      ? `${asking ? `<p class="us-reason">「そう？ ちがう？」と直接聞くのはなし。</p>
+          <ul class="us-ask-ideas" aria-label="質問の例">${ASK_IDEAS.map(text => `<li><button type="button" data-ask-idea="${text}">${text}</button></li>`).join('')}</ul>`
+        : `<p class="us-perspective">${escape(askerName)}さんの質問</p><p class="us-condition-copy">${escape(question)}</p>`}
+        <div class="online-reason"><label class="online-reason-label" for="online-reason">${field.label}</label><textarea id="online-reason" maxlength="100" placeholder="${field.hint}">${escape(askDraft.text)}</textarea></div>`
+      : asking ? '<p class="us-reason">通話中なら、声で聞いてもOK。<br>質問のあとに予想します。</p>'
+        : `<p class="us-perspective">${escape(askerName)}さんの質問</p><p class="us-condition-copy">${escape(question)}</p>`;
+    const actions = mine ? `${primary(field.send, asking ? 'send-ask' : 'send-reply', askDraft.text.trim() ? '' : 'disabled')}
+        <button class="us-text-button" data-action="ask-skip" type="button">${field.skip}</button>` : '';
+    shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: '質問タイム', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${body}`, backContent: '' })}
+      <div class="us-actions">${actions}${passButton(v)}</div>`, true);
+  }
+
   function guessScreen(v) {
     const card = cardById(v.card.id);
     const isMain = v.main.id === v.you.id;
@@ -315,19 +348,19 @@ export function createUsOnlineController({
       : `<span>${escape(v.main.name)}さんの答えと理由を予想しよう</span>`;
     if (isMain) {
       const waiting = v.guesses.map(guess => `<li><span>${escape(nameOf(v, guess.playerId))}</span><span class="online-mark${guess.guessed ? ' is-guessed' : ''}">${guess.guessed ? '予想ずみ' : '予想まち'}</span></li>`).join('');
-      shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1><p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: '' })}
+      shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${askedMarkup(v)}<p class="us-reason">答えとあなたの理由は、公開まで表示されません。</p>`, backContent: '' })}
         <h2 class="online-guess-title">予想の進み</h2><ul class="online-waiting" aria-live="polite">${waiting}</ul>
         <div class="us-actions">${primary('答えを公開', 'reveal', v.guesses.every(g => g.guessed) ? '' : 'disabled')}<p class="us-helper">全員が予想を送るかパスすると公開できます。</p>${passButton(v)}</div>`, true);
       return;
     }
     if (v.ownGuess) {
       const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>
-        <p class="us-reason">${v.ownGuess.choice ? '予想を確定しました。' : 'この問はパスしました。'}<br>主役が答えを公開するまで待とう。</p>`;
+        ${askedMarkup(v)}<p class="us-reason">${v.ownGuess.choice ? '予想を確定しました。' : 'この問はパスしました。'}<br>主役が答えを公開するまで待とう。</p>`;
       shell(`${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', frontLabel: '予想を確定', frontContent: front, backContent: '' })}
         <p class="us-helper" role="status">送信済み　${v.guesses.filter(g => g.guessed).length} / ${v.guesses.length} 人</p>`, true);
       return;
     }
-    const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${choiceOptions(card, 'guess', guessDraft.choice)}
+    const front = `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${askedMarkup(v)}${choiceOptions(card, 'guess', guessDraft.choice)}
       <div class="online-reason"><label class="online-reason-label" for="online-reason">そう予想した理由</label><textarea id="online-reason" maxlength="100" placeholder="主役のどんなところからそう思った？">${escape(guessDraft.reason)}</textarea></div>${recorderMarkup(v)}`;
     shell(`<p class="us-instruction">${instruction}</p>${liveFrameMarkup({ id: card.id, target: 'Us', className: 'us-question', revealed: false, frontLabel: 'みんなで予想する', backLabel: 'おまけの会話', frontContent: front, backContent: '' })}
       <div class="us-actions">${primary('予想を送る', 'send-guess', guessDraft.choice && !recorder && !guessDraft.uploading ? '' : 'disabled')}<p class="us-helper">一度送ると変更できません。</p>
@@ -358,7 +391,7 @@ export function createUsOnlineController({
     }).join('');
     shell(`${gameCardMarkup(card, { screen: 'score', answer: v.answer, conditionOpen }, { name: v.main.name })}
       <button type="button" class="us-text-button" data-action="toggle-condition" aria-pressed="${conditionOpen}">${conditionLabel()}</button>
-      <div class="online-main-reason"><p class="online-reason-label">主役の理由</p><p class="online-main-reason-text">${escape(v.mainReason || '')}</p></div>
+      <div class="online-main-reason"><p class="online-reason-label">主役の理由</p><p class="online-main-reason-text">${escape(v.mainReason || '')}</p>${askedMarkup(v)}</div>
       <h2 class="online-guess-title">みんなの予想</h2><ul class="online-guess-list">${guesses}</ul>
       <div class="us-actions">${v.you.id === v.main.id ? primary(next, 'advance') : '<p class="us-helper">主役が次へ進めます。</p>'}</div>`, true);
   }
@@ -393,6 +426,7 @@ export function createUsOnlineController({
     if (view.mode === 'sync') return shell(roundMarkup(view, { primary, escape }), view.screen !== 'sync-results');
     if (view.screen === 'pick') return pickScreen(view);
     if (view.screen === 'answer') return answerScreen(view);
+    if (view.screen === 'ask') return askScreen(view);
     if (view.screen === 'guess') return guessScreen(view);
     if (view.screen === 'score') return scoreScreen(view);
     return resultsScreen(view);
@@ -417,9 +451,9 @@ export function createUsOnlineController({
     const preserve = sameScreen && (next.mode === 'sync' || next.screen === 'lobby');
     // Replacing the textarea while another player submits interrupts Japanese
     // composition. Other players' markers don't change this form.
-    const editing = sameScreen && !next.ownGuess && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
+    const editing = sameScreen && !next.ownGuess && next.ask?.question === view?.ask?.question && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
     const starting = (newMatch || ['lobby', 'results', 'sync-results'].includes(view?.screen))
-      && ['pick', 'sync-choose'].includes(next.screen) && next.turnIndex === 0;
+      && ['pick', 'sync-declare', 'sync-choose'].includes(next.screen) && next.turnIndex === 0;
     const gameChanged = next.category !== view?.category;
     if (newMatch || gameChanged || ['results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
     if (next.screen === 'lobby' && !sameScreen) {
@@ -463,6 +497,8 @@ export function createUsOnlineController({
   }
 
   function adoptDraft(newMatch) {
+    const askKey = view.screen === 'ask' ? [view.turnIndex, view.step, view.ask.question !== null].join() : '';
+    if (newMatch || askKey !== askDraft.key) askDraft = { key: askKey, text: '' };
     if ((newMatch || view.screen !== 'answer') && mainDraft.turn !== -1) mainDraft = { turn: -1, choice: null, reason: '' };
     if ((newMatch || view.screen !== 'guess') && guessDraft.turn !== -1) {
       stopRecording(true);
@@ -685,6 +721,10 @@ export function createUsOnlineController({
         if (button) button.disabled = !(mainDraft.choice && mainDraft.reason.trim());
       } else if (view?.screen === 'guess') {
         guessDraft.reason = event.target.value;
+      } else if (view?.screen === 'ask') {
+        askDraft.text = event.target.value;
+        const button = app.querySelector('[data-action="send-ask"], [data-action="send-reply"]');
+        if (button) button.disabled = !askDraft.text.trim();
       }
     }
     if ((event.target.id === 'online-name' || event.target.id === 'online-code')
@@ -734,6 +774,7 @@ export function createUsOnlineController({
     if (button.dataset.pick) { send({ type: 'pick', questionId: button.dataset.pick }); return; }
     if (button.dataset.answerChoice) { mainDraft.choice = button.dataset.answerChoice; render(); app.querySelector(`[data-answer-choice="${mainDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
     if (button.dataset.guessChoice) { guessDraft.choice = button.dataset.guessChoice; render(); app.querySelector(`[data-guess-choice="${guessDraft.choice}"]`)?.focus({ preventScroll: true }); return; }
+    if (button.dataset.askIdea) { askDraft.text = button.dataset.askIdea; render(); app.querySelector('#online-reason')?.focus({ preventScroll: true }); return; }
     switch (button.dataset.action) {
       case 'confirm-recovery':
         if (view?.canRecover) send({ type: 'recover-room', absent: view.players.filter(p => !p.online).map(p => p.id) });
@@ -788,6 +829,7 @@ export function createUsOnlineController({
       case 'retry-check': render(); break;
       case 'sync-start': send({ type: 'sync-start' }); break;
       case 'sync-again':
+      case 'sync-declare':
       case 'sync-submit':
       case 'sync-next':
         send({ type: button.dataset.action, turnIndex: view.turnIndex, match: view.match,
@@ -803,6 +845,11 @@ export function createUsOnlineController({
         if (!mainDraft.choice || !mainDraft.reason.trim()) break;
         send({ type: 'answer', choice: mainDraft.choice, reason: mainDraft.reason });
         break;
+      case 'send-ask':
+      case 'send-reply':
+        if (askDraft.text.trim()) send({ type: button.dataset.action.slice(5), text: askDraft.text });
+        break;
+      case 'ask-skip': send({ type: 'ask-skip' }); break;
       case 'reveal': send({ type: 'reveal' }); break;
       case 'toggle-condition': {
         // A local, optional flip. Keep audio and other players' views intact.
