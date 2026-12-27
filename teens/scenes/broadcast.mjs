@@ -97,6 +97,43 @@ const horn = `
   <ellipse cx="70" cy="-2" rx="10" ry="21" fill="#223550"/>
   <path stroke="#f9bb55" stroke-width="6" stroke-linecap="round" d="M110-29l24-12M113 1h31m-34 26 24 13"/>`;
 
+// A week later, the old screenshot, the link and the corrected post
+// are three different things. Keep their shapes distinct on small screens.
+const screenshot = phone('#e8805f', `
+  <rect x="-49" y="-61" width="98" height="134" rx="5" fill="#364463"/>
+  <rect x="-42" y="-54" width="84" height="120" rx="3" fill="#f7ead0"/>
+  ${at(poster,0,-20,.29)}
+  <path stroke="#db7956" stroke-linecap="round" stroke-width="5" d="M-32 17H26M-32 29H6"/>
+  <path stroke="#71899b" stroke-width="4" d="M-32 48H17"/>`);
+const corrected = phone('#418377', `
+  ${at(poster,0,-31,.4)}
+  <path stroke="#468279" stroke-width="5" d="M-48 18h38m13 0h38M-48 32h73"/>
+  <circle cy="70" r="20" fill="#488d7f"/>
+  <path stroke="#f8f8d6" fill="none" stroke-width="5" d="M-11 69l8 9 15-18"/>`);
+const linked = phone('#597a96', `
+  <rect x="-48" y="-54" width="96" height="66" rx="8" fill="#b7dddb"/>
+  <g transform="translate(0 -21) rotate(-34)" stroke-width="6" stroke="#395a7e" fill="none">
+    <rect x="-35" y="-10" width="30" height="20" rx="10"/>
+    <rect x="5" y="-10" width="30" height="20" rx="10"/>
+    <path d="M-16 0h32"/>
+  </g>
+  <path stroke="#5c839a" stroke-width="5" d="M-46 32h84m-84 14h62"/>`);
+const pin = `
+  <circle cy="4" r="7" fill="#243654" opacity=".5"/><circle r="7" fill="#ef7252"/>
+  <circle cx="-2" cy="-2" r="2" fill="#ffefba"/>`;
+const classroom = `
+  <path fill="#f3cf9f" d="M0 0h640v200H0Z"/>
+  <path fill="#37676b" stroke="#915f48" stroke-width="11" d="M-3-10h646v190H-3Z"/>
+  <path fill="#549184" d="M115 0h235L175 175H0V115Zm264 0h155L359 175H204Z"/>
+  <path fill="#244756" opacity=".4" d="M0 185h640v7H0Z"/>
+  <path stroke="#fffad9" stroke-width="7" stroke-linecap="round" d="M94 169h21m-50 0h19"/>
+  <path fill="#d57d50" d="M496 158h76v14h-76Z"/><path fill="#334762" d="M496 170h76v6h-76Z"/>`;
+const catCard = `
+  <rect x="-116" y="-64" width="254" height="166" fill="#2d374f" opacity=".3" rx="8"/>
+  <rect x="-125" y="-81" width="250" height="164" fill="#fff1ca" rx="8"/>
+  <rect x="-114" y="-69" width="228" height="141" rx="7" fill="#98d5bc"/>
+  <path fill="#fff5c4" d="m-77-32 6 14 14 5-14 5-6 13-5-13-13-5 13-5Zm149 25 5 11 12 4-12 4-5 12-4-12-13-4 13-4Z"/>
+  ${at(cat,0,5,1.03)}`;
 export const post = {
   opening: booth + at(mic,122,100) + at(poster,348,110,.94,-7) + at(mixer,603,129,.88,8),
   choice: desk() + at(poster,89,69,.91,-12) + at(sketch,339,101,.8,7) + at(pencil('#f7804a'),516,110,1,30),
@@ -119,7 +156,17 @@ export const post = {
     school + bunting + at(horn,182,100,1.22),
     school + bunting + '<path fill="#415f69" d="M0 161h212v39H0Zm490 0h150v39H490Z"/>' + at(poster,477,124,.69,-4) + at(horn,66,78,.65),
   ],
-  later: desk() + at(letter,63,95,.83,-15) + at(poster,327,99,1.13,4) + at(pencil('#de7354'),561,95,.96,17),
+  later: [
+    desk('#666080','#a0a1bd') + at(corrected,140,140,.81,-18) + at(screenshot,383,103,.97,9)
+      + '<path stroke="#ffed94" stroke-width="8" stroke-linecap="round" d="M482 65l27-14m-24 43 38 3m-44 27 26 16"/>',
+    desk('#9d7560','#efc18a') + at(letter,446,112,1.08,7) + at(linked,192,109,.88,-10)
+      + at(pencil('#3f7277'),546,98,.96,28) + at(pencil('#e15e50'),587,103,.89,36),
+    classroom + at(letter,46,70,.68,-4) + at(pin,54,29) + at(poster,310,90,.92)
+      + at(pin,204,23) + at(pin,416,23) + at(letter,592,83,.69,5) + at(pin,590,38),
+    desk('#517574','#a4bfa4') + at(corrected,221,114,.82,-8) + at(incoming,402,102,.82,9)
+      + at(pencil('#e65d48'),556,118,.93,18),
+    booth + at(mic,122,104,.98) + at(catCard,332,104,.96,-8) + at(mixer,623,133,.99,8),
+  ],
   game: booth + at(mixer,310,106,1.05) + at(mic,119,89,.9) + at(letter,554,148,.73,9),
   answer: school + at(poster,327,98,1.06) + at(pencil('#dc5944'),95,99,.82,-8),
 };

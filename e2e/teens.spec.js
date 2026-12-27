@@ -61,7 +61,16 @@ async function readEnding(page, story, ending) {
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
-  await expect(later.locator('svg.scene-art')).toBeVisible();
+  const picture = later.locator('svg.scene-art');
+  await expect(picture).toBeVisible();
+  const { episodeArt } = await import('../teens/scenes/episodes.mjs');
+  const { investigations } = await import('../teens/investigations.mjs');
+  const expected = episodeArt(story, investigations[story.id]).later(ending);
+  expect(await picture.evaluate((svg, markup) => {
+    const template = document.createElement('template');
+    template.innerHTML = markup;
+    return svg.isEqualNode(template.content.firstElementChild);
+  }, expected)).toBe(true);
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');

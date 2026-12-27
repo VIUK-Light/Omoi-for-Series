@@ -4,7 +4,7 @@ import { games } from './games/index.mjs?v=5';
 import { stories } from './stories.mjs?v=18';
 import { investigations } from './investigations.mjs?v=23';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=1';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=2';
 import { illustration } from './scenes/index.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
@@ -355,7 +355,7 @@ function createReader(story, page, concert) {
       <div class="prose">${paragraphs(other.text)}</div>
       <details class="later">
         <summary>一週間後を読む<small>主人公の視点</small></summary>
-        ${art.later}
+        ${art.later(ending)}
         <div class="prose">${paragraphs(ending.later)}</div>
       </details>
       ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
