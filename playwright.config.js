@@ -12,6 +12,7 @@ module.exports = defineConfig({
     ? [['github'], ['html', { open: 'never' }]]
     : 'list',
   use: {
+    launchOptions: { executablePath: process.env.CHROMIUM_PATH },
     baseURL: 'http://127.0.0.1:4174',
     // Gameplay tests start after onboarding. First-visit tests use empty storage.
     storageState: {

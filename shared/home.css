@@ -135,7 +135,8 @@ body:has(#welcome[open]) .hub-art { visibility: hidden; }
   color: var(--ink);
 }
 .hub-links a::after { --symbol: url("icons/arrow-right.svg"); aspect-ratio: 1; color: var(--link); }
-footer { display: flex; justify-content: center; gap: 24px; padding-bottom: clamp(8px, 2.4svh, 28px); }
+footer .print-link { font-weight: 700; color: var(--ink); }
+footer { display: flex; justify-content: center; gap: clamp(12px, 4vw, 24px); padding-bottom: clamp(8px, 2.4svh, 28px); }
 footer a { font: 400 12px/1.5 "Omoi Us UI", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif; }
 @media (max-width: 359px) {
   .hub-links a { padding-inline: 15px; gap: 10px; grid-template-columns: 24px 1fr 16px; }
