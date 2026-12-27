@@ -307,6 +307,47 @@ const jellyfish = `
   <path fill="#c5ffff" d="M-28-20q6-19 27-20-13 8-16 21Z"/>
   <circle cx="16" cy="-21" r="5" fill="#fff9fa"/>`;
 
+// Recurring objects in the reflections stand for what the friends are weighing.
+const coin = `
+  <circle cy="3" r="14" fill="#ac5a43"/>
+  <circle r="14" fill="#ffc05a" stroke="#ffe49a" stroke-width="2"/>
+  <circle r="8" fill="none" stroke="#de863d" stroke-width="2"/>
+  <path d="M-6-8l-3 4" stroke="#fff4ca" stroke-linecap="round" stroke-width="4"/>`;
+const purse = (color, shade) => `
+  <ellipse cy="54" rx="71" ry="12" fill="#372444" opacity=".33"/>
+  <path fill="${shade}" d="M-46-31Q-96 54-40 57h81q55-4 5-88Z"/>
+  <path fill="${color}" d="M-46-31Q-88 39-40 43h65q42-11 6-74Z"/>
+  <path fill="none" stroke="#ffde97" stroke-linecap="round" stroke-width="7" d="M-57-9l11-22h92l11 22M-11-31l23-18m0 18-23-18"/>
+  <g fill="#ffeb9e"><circle cx="-12" cy="-49" r="8"/><circle cx="12" cy="-49" r="8"/></g>
+  <path fill="#ffe8ac" d="M-6 2C-24-17-41 7-6 25 24 7 10-15-6 2Z"/>`;
+const travelPurse = purse('#69aeb4','#327287');
+const soloPurse = purse('#ce7191','#924273');
+const notes = `
+  <path d="M-17 3v-32l40-9V-5" stroke="#81508e" stroke-width="7" fill="none"/>
+  <path d="M-18-22l41-9" stroke="#81508e" stroke-width="5"/>
+  <g fill="#81508e"><ellipse cx="-25" cy="6" rx="12" ry="10"/><ellipse cx="15" cy="-2" rx="12" ry="10"/></g>`;
+const reservations = `${phone}
+  <path d="M-39-52h78V68h-78Z" fill="#ffedcc"/>
+  ${repeat(10, i=>place(i%2*33-17,Math.floor(i/2)*22-39,`
+    <rect x="-12" y="-9" width="24" height="18" rx="5" fill="${i<9?'#639a97':'#fae3c2'}" stroke="${i<9?'#639a97':'#c77878'}" stroke-width="2"/>
+    ${i<9?'<path fill="none" stroke="#fff8c9" stroke-width="3" d="M-6-1l5 5 8-9"/>':''}`))}`;
+const callHome = `${phone}
+  <path d="M-39-52h78V68h-78Z" fill="#43436f"/>
+  <circle cy="2" r="28" fill="#7ecfc3" opacity=".18"/>
+  <circle cy="2" r="22" fill="#7ecfc3"/>
+  <path fill="#fff4d1" d="M-13-8l5-4 8 8-5 4q1 4 8 7l4-5 8 6-5 7Q-6 14-13-8Z"/>
+  <path stroke="#ffa496" stroke-width="6" stroke-linecap="round" d="M-9 47H9"/>`;
+const locked = `
+  <rect x="-26" y="-49" width="54" height="74" rx="26" fill="none" stroke="#393654" stroke-width="13"/>
+  <rect x="-46" y="-14" width="92" height="70" rx="13" fill="#cc7748"/>
+  <rect x="-46" y="-16" width="92" height="62" rx="12" fill="#ffc869"/>
+  <circle cy="9" r="11" fill="#463956"/>
+  <path fill="#463956" d="M0 6l8 28H-8Z"/>`;
+const unsent = `
+  <path fill="#ffeabe" d="M-66-62q-17 0-17 17v72q0 17 17 17h77l29 24-2-24h28q17 0 17-17v-72q0-17-17-17Z"/>
+  <circle cy="-8" r="38" fill="#9b5888"/>
+  <path fill="#ffeabe" d="M-10-29 22-8-10 13Z"/>`;
+
 export const job = {
   opening: classroom('day', place(192,153,book,.7,-4) + place(395,147,phone,.86,69)),
   choice: classroom('gold', place(226,145,ticket,1.06,8) + place(421,115,phone,1.04,13)),
@@ -336,7 +377,16 @@ export const job = {
     counter(place(180,122,cheki,.99,-17) + place(359,95,runningOrder,1,5)),
   ],
   game: counter(place(132,99,ticket,1.06,-13) + place(320,90,ticket,1.06,1) + place(505,108,ticket,1.06,11)),
-  answer: stage('violet', place(343,79,mic,.76), 'right'),
+  answer: [
+    stage('rose', place(277,85,mic,.72) + place(117,122,baton,1.11,-12)
+      + place(500,119,travelPurse,1.15,8) + place(413,164,coin,1.06)),
+    counter(place(139,108,soloPurse,1.08,-10) + place(497,108,travelPurse,1.08,10)
+      + place(319,79,ticket,1.1) + place(279,154,coin) + place(359,154,coin),true),
+    counter(place(248,103,notebook,1.21,-7) + place(315,110,notes,1.04,-7)
+      + place(485,113,travelPurse,1.13,9) + place(407,135,coin) + place(381,156,coin)),
+    classroom('dusk', place(321,99,reservations,1.06,8)),
+    stage('violet', repeat(4,i=>place(169+i*99,76,mic,.71))),
+  ],
 };
 
 export const fan = {
@@ -370,7 +420,15 @@ export const fan = {
       + place(325,105,phone,1.01,-7),
   ],
   game: counter(place(201,130,ticket,1.12,-9) + place(349,96,book,.96,5) + place(455,113,cheki,1.08,17),true),
-  answer: aquarium + place(553,145,baton,.88,-17),
+  answer: [
+    counter(place(154,113,pass,1,-13) + place(481,95,cheki,1.12,11)
+      + place(354,101,earphones,1.15),true),
+    counter(place(208,114,card,1.09,-11) + place(434,91,unsent,1.04,6)),
+    stage('violet', place(204,117,baton,1,17) + place(418,99,card,1.23,-7)
+      + place(504,116,locked,1.17,9)),
+    gates + place(306,99,callHome,1.05,-11) + place(432,124,baton,.94,19),
+    aquarium + place(275,142,baton,1.2,21) + place(366,142,baton,1.2,-21),
+  ],
 };
 
 export const together = stage('violet', place(225,64,mic,.9) + place(378,140,baton,1.26,-12) + place(487,193,baton,.82,26));

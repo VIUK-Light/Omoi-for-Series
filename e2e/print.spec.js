@@ -71,6 +71,31 @@ test('folding letters default to the filtered edition and keep distinct files', 
   await expect(page.locator('#paper')).not.toContainText('性的な話題を除く');
 });
 
+test('mobile preview comes before the save and print buttons, desktop keeps the preview on the right', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/print/');
+  await expect(page.locator('#download')).toBeVisible();
+  await page.locator('#next').click();
+  await page.evaluate(() => document.fonts.ready);
+  const box = selector => page.locator(selector).boundingBox();
+  const range = await box('#range');
+  const proof = await box('#proof');
+  const summary = await box('.summary');
+  expect(proof.y).toBeGreaterThanOrEqual(range.y + range.height);
+  expect(summary.y).toBeGreaterThanOrEqual(proof.y + proof.height);
+  for (const selector of ['#download', '#print']) {
+    expect((await box(selector)).y).toBeGreaterThanOrEqual(summary.y + summary.height);
+  }
+  await page.locator('#zoom').press('Tab');
+  await expect(page.locator('#download')).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('#print')).toBeFocused();
+  await page.setViewportSize({ width: 800, height: 844 });
+  const print = await box('#print');
+  expect((await box('#proof')).x).toBeGreaterThan(print.x + print.width);
+  await expect(page.locator('#download')).toHaveAttribute('href', /-p2\.pdf$/);
+});
+
 test('mobile dark mode keeps a white print preview and Adults separate from Self-Care', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.emulateMedia({ colorScheme: 'dark' });

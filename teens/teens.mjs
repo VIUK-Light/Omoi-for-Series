@@ -4,7 +4,7 @@ import { games } from './games/index.mjs?v=5';
 import { stories } from './stories.mjs?v=18';
 import { investigations } from './investigations.mjs?v=23';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=2';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=3';
 import { illustration } from './scenes/index.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
@@ -386,7 +386,7 @@ function createReader(story, page, concert) {
       <p>${story.repair}</p>`;
     const continuation = concert?.finish(ending);
     page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `
-      ${art?.answer ?? ''}
+      ${art?.answer(ending) ?? ''}
       ${content}
       ${storyBackground(story.background)}
       ${continuation ? next('continue', continuation.label) : ''}
