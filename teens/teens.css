@@ -161,7 +161,7 @@ blockquote {
 .background a { display: block; padding-block: 7px; color: var(--accent); text-underline-offset: 3px; }
 .chapter .options { margin-top: 24px; }
 .options button small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
-.investigate, .options [data-choice="2"] { background: var(--bubble); border-color: transparent; }
+.investigate, .options .extra-choice { background: var(--bubble); border-color: transparent; }
 .investigate {
   padding: 14px 16px;
   display: grid;
@@ -171,18 +171,21 @@ blockquote {
   line-height: 1.65;
   margin-top: 20px;
 }
-.investigate strong, .options [data-choice="2"] small { color: var(--accent); font-weight: 700; }
+.investigate strong, .options .extra-choice small { color: var(--accent); font-weight: 700; }
 .investigate strong { display: flex; align-items: center; gap: 6px; }
 .investigate strong::after { background: currentColor; }
-.chapter .phone { padding-block: 18px; }
-.phone h1 { font-size: clamp(19px, 5vw, 24px); margin-bottom: 8px; }
-.phone .lead { font-size: 14px; line-height: 1.65; }
-.phone .instruction { font-size: 13px; color: var(--muted); margin-top: 14px; }
-.phone .hint:not(:empty) { margin-block: 12px; font-size: 14px; color: var(--accent); }
-.chapter .phone > .primary-button { margin-top: 0; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
 
-/* Sunday's conversation, the post and Maho's notes. */
+.chapter .dm .options { gap: 10px; counter-reset: reply; }
+.dm .options button { counter-increment: reply; padding: 13px; gap: 10px; }
+.dm .options button span { word-break: keep-all; overflow-wrap: anywhere; }
+.dm .options button::before {
+  content: counter(reply);
+  color: var(--accent);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dm .outgoing + .prose { margin-top: 1em; }
 .dm .outgoing {
   background: var(--bubble);
   border-radius: 15px 15px 3px;
@@ -204,52 +207,7 @@ blockquote {
   margin-block: 14px;
 }
 .post small { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; }
-.dm .instruction { line-height: 1.65; margin-top: 6px; }
-.dm h2 { margin-top: 16px; }
-.dm h2 + .options { margin-top: 10px; }
-.drafts, .names { display: grid; gap: 8px; margin-block: 14px 18px; }
-.drafts button, .names button {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  min-height: 48px;
-  padding: 10px 13px;
-  font-size: 15px;
-  line-height: 1.6;
-}
-.drafts button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  text-align: left;
-}
-.drafts small { color: var(--accent); font-size: 12px; flex: none; }
-.drafts [aria-pressed="true"], .names [aria-pressed="true"] {
-  background: var(--bubble);
-  border-color: var(--accent);
-}
-@media (hover:hover) {
-  :is(.drafts, .names) button:enabled:hover { border-color: var(--accent); }
-}
-.excerpt p { font-size: 15px; line-height: 1.7; margin-bottom: 18px; }
-.names { grid-template-columns: repeat(3, 1fr); }
-.names button { font-weight: 700; }
-.names button:disabled { color: var(--muted); cursor: default; }
-.memo {
-  border-radius: 14px;
-  background: var(--tile);
-  margin-top: 16px;
-  padding: 14px;
-  font-size: clamp(14px, 3.9vw, 16px);
-}
-.memo strong { color: var(--accent); }
-.memo p + p { border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; }
-.memo span { display: inline-block; min-width: 2.5em; text-align: center; border-bottom: 1px solid var(--accent); }
-@media (max-width: 360px) {
-  .drafts button { font-size: 14px; padding-inline: 10px; }
-  .memo { padding-inline: 10px; }
-}
+.dm .post p + p { margin-top: .5em; }
 /* Every episode owns its board. Only the surrounding navigation is shared. */
 .chapter .game { padding-block: 18px 8px; }
 .game h1 { font-size: clamp(20px, 5.5vw, 26px); margin: 4px 0 12px; }
@@ -266,14 +224,6 @@ blockquote {
 .game-actions { display: flex; justify-content: space-between; gap: 8px; margin-top: 4px; }
 .answer .rewind { white-space: normal; }
 .rewind[hidden] { display: none; }
-.summary { text-align: center; border-radius: 14px; background: var(--tile); padding: 10px 4px 12px; margin: 16px 0; }
-.summary p { font-size: 13px; font-weight: 700; margin-bottom: 6px; }
-.totals { display: flex; margin: 0; }
-.totals div { flex: 1; }
-.totals div + div { border-left: 1px solid var(--line); }
-.totals dt { font-size: 12px; color: var(--muted); }
-.totals dd { margin: 0; font-size: 20px; font-weight: 700; }
-.totals div + div dd { color: var(--accent); }
 #support { max-width: 480px; }
 #support .howto-content { font-size: 15px; }
 #support dl { margin-block: 18px; }
@@ -303,7 +253,7 @@ blockquote {
   @keyframes turn-page { from { opacity: 0; transform: translateY(6px); } }
   .chapter section, .shelf { animation: turn-page 230ms ease-out; }
   @keyframes arrive { from { opacity: 0; transform: translateY(-10px); } }
-  .notice, [data-choice="2"] { animation: arrive 350ms 140ms ease-out backwards; }
+  .notice, .extra-choice { animation: arrive 350ms 140ms ease-out backwards; }
   :is(.covers, .options) button { transition: background 160ms, border-color 160ms; }
 }
 

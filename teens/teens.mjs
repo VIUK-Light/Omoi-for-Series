@@ -1,9 +1,9 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=3';
-import { stories } from './stories.mjs?v=12';
-import { investigations } from './investigations.mjs?v=14';
-import { findPair, missingPair } from './discovery.mjs?v=3';
+import { stories } from './stories.mjs?v=13';
+import { investigations } from './investigations.mjs?v=15';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -38,7 +38,7 @@ function paragraphs(text, notice) {
 const next = (name, label) => `<button class="primary-button" data-action="${name}">${label}</button>`;
 
 const playTypes = {
-  dm: '投稿と比べる', job: '演者とファンで遊ぶ', post: '放送卓を操作する', record: '時間を巻き戻す',
+  dm: '真帆のあとに陸の視点へ', job: '演者とファンで遊ぶ', post: '放送卓を操作する', record: '時間を巻き戻す',
   login: '星を灯す', account: '兄弟の立場を入れ替える', album: 'しおりを動かす', bike: '会話を地図でたどる',
 };
 
@@ -57,7 +57,7 @@ function menu(previous) {
   render(`
     <section class="shelf">
       <h1 tabindex="-1">あの日、何を見落とした？</h1>
-      <p class="intro">全8話。物語ごとのゲームで、もう一つの結末へ。</p>
+      <p class="intro">全8話。言葉を選んで、相手の視点も読んでみよう。</p>
       <details id="topics">
         <summary>性に関する話を含みます。各話の内容を確認</summary>
         <dl>${stories.map(story => `<dt>${story.title}</dt><dd>${story.topic}</dd>`).join('')}</dl>
@@ -191,7 +191,7 @@ function createReader(story, page, concert) {
 
   function choiceButtons(branch) {
     return `<div class="options">${choicesFor(branch).map((choice, i) => `
-      <button data-choice="${i}"><span>
+      <button data-choice="${i}"${choice === puzzle.ending ? ' class="extra-choice"' : ''}><span>
         ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending
           ? '<small>新しい選択肢</small>' : ''}
         ${choice.label}
@@ -211,13 +211,7 @@ function createReader(story, page, concert) {
   }
 
   function decide(branch) {
-    if (branch && puzzle.morning) {
-      page(openingTitle, branch.time, `
-        <div class="prose">${paragraphs(branch.text)}</div>
-        ${next('night', 'ひとりで家に帰る')}`, () => decide());
-      action('night').onclick = () => breakupNight(branch);
-      return;
-    }
+    if (story.id === 'dm') return conversation();
     const scene = branch ?? story;
     page(openingTitle, scene.time, `
       <div class="prose">${paragraphs(scene.text)}</div>
@@ -230,207 +224,50 @@ function createReader(story, page, concert) {
     bindChoices(branch);
   }
 
-  let reply;
-  let current;
-  let doubt;
-  const compared = new Set();
-  const pairs = [];
+  // The first episode has two conversations, with no puzzle or alternate ending.
+  function conversation(index = 0, first, second) {
+    const scene = mahoScenes(story, puzzle, first, second)[index];
+    const back = index ? () => conversation(index - 1, first, second) : opening;
+    const again = () => conversation(index, first, second);
+    const done = scene.key === 'end';
+    const controls = scene.choices
+      ? '<div class="options">' + scene.choices.map((choice, i) =>
+        `<button data-choice="${i}"><span>${choice.label.replace(/([。？、]|……)/g, '$1<wbr>')}</span></button>`).join('') + '</div>'
+      : done
+        ? `<p class="end-mark">BAD END</p>${next('riku', '陸の視点で読む')}
+          <button class="text-button rewind" data-action="answer">こたえを見る</button>`
+        : next('next', scene.action ?? '続きを読む');
+    page(scene.title, scene.time, `
+      ${scene.reply ? `<p class="outgoing">${scene.reply}</p>` : ''}
+      ${scene.post ? `<p>${scene.intro}</p>
+        <blockquote class="post"><small>${scene.post.source}</small>${paragraphs(scene.post.text)}</blockquote>` : ''}
+      <div class="prose">${paragraphs(scene.text)}</div>
+      ${controls}`, back, done ? 'dm epilogue' : 'dm');
 
-  function breakupNight(branch) {
-    const { night } = puzzle;
-    page('渡せなかったカード', night.time, `
-      <div class="prose">${paragraphs(night.text)}</div>
-      ${next('month', '一か月後')}`, () => decide(branch));
-    action('month').onclick = () => anniversary(branch);
-  }
-
-  function anniversary(branch) {
-    const { morning } = puzzle;
-    page(story.title, morning.time, `
-      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: 'カレンダー' })}</div>
-      <div class="options">${morning.replies.map((option, i) =>
-        `<button data-reply="${i}">${option.label}</button>`).join('')}</div>`, () => breakupNight(branch));
-    for (const button of main.querySelectorAll('[data-reply]')) {
-      button.onclick = () => {
-        reply = morning.replies[button.dataset.reply];
-        talk(branch);
-      };
-    }
-  }
-
-  function talk(branch) {
-    const { morning } = puzzle;
-    page('陸とのトーク', '一か月後　午前6時55分', `
-      <div class="prose">
-        <p class="outgoing">${reply.label}</p>
-        ${paragraphs(reply.response)}
-        ${paragraphs(morning.concern)}
-        ${paragraphs(morning.thought)}
-      </div>
-      ${next('respond', morning.answer + 'と返す')}`, () => anniversary(branch), 'dm');
-    action('respond').onclick = () => readPost(branch);
-  }
-
-  function readPost(branch) {
-    const { morning } = puzzle;
-    page('陸とのトーク', '一か月後　午前6時57分', `
-      <div class="prose">
-        <p class="outgoing">${morning.answer}</p>
-        ${paragraphs(morning.followUp)}
-      </div>
-      <blockquote class="post"><small>陸から届いた投稿</small>${puzzle.caseText}</blockquote>
-      <p>警察？　この子、何されたんだろう。</p>
-      ${next('investigate', '投稿の続きを開く')}`, () => talk(branch), 'dm');
-    action('investigate').onclick = () => messages(branch);
-  }
-
-  function messages(branch) {
-    page(puzzle.question, '一か月後　午前6時57分　／　陸への下書き', `
-      <p class="lead">${puzzle.lead}</p>
-      <p class="instruction" id="compare-help">陸に言いたいことを選んで、投稿と比べよう。</p>
-      <div class="drafts" role="group" aria-labelledby="compare-help">
-        ${puzzle.differences.map(item => `
-          <button data-difference="${item.id}">${item.label}<small></small></button>`).join('')}
-      </div>
-      <div class="excerpt" role="status"></div>
-      ${next('connect', '投稿の最後の一行を読む')}`, () => readPost(branch), 'phone dm');
-    const excerpt = main.querySelector('.excerpt');
-    const connect = action('connect');
-    const buttons = main.querySelectorAll('[data-difference]');
-
-    function update() {
-      for (const button of buttons) {
-        const id = button.dataset.difference;
-        button.setAttribute('aria-pressed', current?.id === id);
-        button.querySelector('small').textContent = compared.has(id) ? '同じだった' : '比べる';
+    if (scene.choices) {
+      for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
+        const choice = scene.choices[i];
+        button.onclick = () => scene.key === 'first'
+          ? conversation(index + 1, choice)
+          : conversation(index + 1, first, choice);
       }
-      if (current) {
-        excerpt.innerHTML = `
-          <blockquote class="post"><small>投稿の続き</small>${current.quote}</blockquote>
-          <p>${current.thought}</p>`;
-      }
-      connect.disabled = compared.size < 2;
-      connect.textContent = connect.disabled
-        ? (compared.size ? 'あと一つ、比べてみよう' : '二つ比べると、先に進めます')
-        : '投稿の最後の一行を読む';
-    }
-    for (const [i, button] of buttons.entries()) {
-      button.onclick = () => {
-        current = puzzle.differences[i];
-        compared.add(current.id);
-        update();
-        excerpt.scrollIntoView({ block: 'nearest' });
-      };
-    }
-    update();
-    connect.onclick = () => sentences(branch);
-  }
-
-  function sentences(branch) {
-    page('一つだけ、違うところがあった。', '一か月後　午前7時00分　／　真帆のメモ', `
-      <blockquote class="post"><small>投稿の最後の一行</small>${puzzle.lastLine}</blockquote>
-      <p class="lead">やっと、陸に言い返せる。最後の一文を、私たちの名前で書き直してみた。</p>
-      <h2>裏アカでのやりとり</h2>
-      <p class="instruction" id="pair-help">送った人、受け取った人の順に名前を押して、当てはまる文をすべて作ろう。ミオは真帆の裏アカの名前です。</p>
-      <div class="memo" aria-live="polite"></div>
-      <div class="names" role="group" aria-labelledby="pair-help">
-        ${['ミオ', '陸', 'アオ'].map(name => `<button data-person="${name}">${name}</button>`).join('')}
-      </div>
-      <p class="hint" role="status"></p>
-      ${next('reveal', 'これで全部。陸に返事をする')}
-      <button data-action="assist" class="text-button rewind" hidden>一緒に確かめて、先に進む</button>`,
-    () => messages(branch), 'phone dm');
-
-    const memo = main.querySelector('.memo');
-    const hint = main.querySelector('.hint');
-    const buttons = main.querySelectorAll('[data-person]');
-    const assist = action('assist');
-    let from;
-    function update() {
-      const done = !missingPair(puzzle.sends, pairs);
-      memo.innerHTML = pairs.map(({ sender, recipient }) =>
-        `<p data-pair="${sender}-${recipient}"><strong>${sender}</strong>が<strong>${recipient}</strong>に自分の写真を送った。</p>`).join('') +
-        (pairs.length && !from ? '' : `<p><span>${from ?? '誰'}</span>が<span>誰</span>に自分の写真を送った。</p>`);
-      for (const button of buttons) {
-        button.setAttribute('aria-pressed', button.dataset.person === from);
-        button.disabled = done;
-      }
-      if (done) assist.hidden = true;
-      action('reveal').textContent = done ? '陸に「私たちはお互いに送った」と返す' : 'これで全部。陸に返事をする';
-    }
-    update();
-    for (const button of buttons) {
-      button.onclick = () => {
-        hint.textContent = '';
-        const name = button.dataset.person;
-        if (!from) {
-          from = name;
-        } else {
-          const result = findPair(puzzle.sends, pairs, from, name);
-          if (result.match) pairs.push(result.match);
-          else hint.textContent = result.hint;
-          from = undefined;
-        }
-        update();
-        if (button.disabled) action('reveal').focus();
-        if (hint.textContent) hint.scrollIntoView({ block: 'nearest' });
-      };
-    }
-    action('reveal').onclick = () => {
-      const feedback = missingPair(puzzle.sends, pairs);
-      if (feedback) {
-        hint.textContent = feedback;
-        assist.hidden = false;
-        hint.scrollIntoView({ block: 'nearest' });
-        return;
-      }
-      unlocked = true;
-      call(branch);
-    };
-    assist.onclick = () => call(branch);
-  }
-
-  function call(branch) {
-    const drafts = puzzle.differences.filter(item => compared.has(item.id));
-    page('陸からの電話', '一か月後　午前7時03分', `
-      <div class="prose">
-        <p class="outgoing">「でも、その子と違って、私たちはお互いに送りたくて送ったんだよ」</p>
-        <p>そう返したら、すぐに電話が鳴った。</p>
-        ${paragraphs(puzzle.call)}
-      </div>
-      <h2>それでも、陸に言いたかった。</h2>
-      <div class="options">${drafts.map(item =>
-        `<button data-doubt="${item.id}">「でも、${item.label}」</button>`).join('')}</div>`,
-    () => sentences(branch), 'dm');
-    for (const [i, button] of main.querySelectorAll('[data-doubt]').entries()) {
-      button.onclick = () => {
-        doubt = drafts[i];
-        recap(branch);
-      };
+    } else if (done) {
+      action('riku').onclick = () => readRiku(rikuScenes(puzzle, first, second), 0, again);
+      action('answer').onclick = () => answer(null, puzzle, again);
+    } else {
+      action('next').onclick = () => conversation(index + 1, first, second);
     }
   }
 
-  function messageTotals() {
-    const counts = ['ミオ', 'アオ'].map(sender =>
-      `<div><dt>${sender}の送信</dt><dd>${puzzle.sends.filter(item => item.sender === sender).length}件</dd></div>`);
-    return `<div class="summary">
-      <p>裸の写真の送信記録</p>
-      <dl class="totals">
-        <div><dt>第三者へ転送</dt><dd>0件</dd></div>${counts.join('')}
-      </dl>
-    </div>`;
-  }
-
-  function recap(branch) {
-    page('私が送った、一枚目。', '一か月後　午前7時06分', `
-      <div class="prose">
-        <p class="outgoing">「でも、${doubt.label}」</p>
-        ${paragraphs(doubt.response)}
-        ${paragraphs(puzzle.discovery)}
-      </div>
-      ${messageTotals()}
-      ${choiceButtons(branch)}`, () => call(branch), 'dm recap');
-    bindChoices(branch);
+  function readRiku(scenes, index, returnToEnd) {
+    const scene = scenes[index];
+    const last = index === scenes.length - 1;
+    page(scene.title, `陸の視点　／　${scene.time}`, `
+      <div class="prose">${paragraphs(scene.text)}</div>
+      ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
+      index ? () => readRiku(scenes, index - 1, returnToEnd) : returnToEnd, 'perspective');
+    if (last) action('answer').onclick = () => answer(null, puzzle, () => readRiku(scenes, index, returnToEnd));
+    else action('next').onclick = () => readRiku(scenes, index + 1, returnToEnd);
   }
 
   // Only this visit owns the game state. Leaving the board for the story
@@ -497,7 +334,7 @@ function createReader(story, page, concert) {
     page(story.title, ending.time, `
       <div class="prose">${paragraphs(ending.text)}</div>
       ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
-      () => puzzle.morning ? recap(branch) : decide(branch));
+      () => decide(branch));
     action('perspective').onclick = () => perspective(branch, ending);
   }
 
@@ -509,23 +346,12 @@ function createReader(story, page, concert) {
         <summary>一週間後を読む<small>主人公の視点</small></summary>
         <div class="prose">${paragraphs(ending.later)}</div>
       </details>
-      ${puzzle.epilogue ? next('epilogue', '真帆のその後を読む')
-        : next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
+      ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
       () => outcome(branch, ending), 'perspective');
-    if (puzzle.epilogue) action('epilogue').onclick = () => epilogue(branch, ending);
-    else action('answer').onclick = () => answer(branch, ending);
-  }
-
-  function epilogue(branch, ending) {
-    const { title, time, text } = puzzle.epilogue;
-    page(title, time, `
-      <div class="prose">${paragraphs(text)}</div>
-      <p class="end-mark">BAD END</p>
-      ${next('answer', 'こたえを見る')}`, () => perspective(branch, ending), 'epilogue');
     action('answer').onclick = () => answer(branch, ending);
   }
 
-  function answer(branch, ending) {
+  function answer(branch, ending, back = () => perspective(branch, ending)) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
@@ -553,16 +379,13 @@ function createReader(story, page, concert) {
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
         <button class="${continuation ? 'secondary' : 'primary'}-button" data-action="retry">最初の選択に戻る</button>
       </div>
-      ${!unlocked ? `<button class="text-button rewind" data-action="search">${puzzle.morning ? '真帆のメモに戻る' : game.action}</button>` : ''}`,
-      () => puzzle.epilogue ? epilogue(branch, ending) : perspective(branch, ending), 'answer');
+      ${game && !unlocked ? `<button class="text-button rewind" data-action="search">${game.action}</button>` : ''}`,
+      back, 'answer');
     if (continuation) action('continue').onclick = continuation.open;
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;
-    if (!unlocked) {
-      action('search').onclick = () => {
-        if (puzzle.morning) sentences(branch);
-        else investigate(puzzle.atFirstChoice ? undefined : branch);
-      };
+    if (game && !unlocked) {
+      action('search').onclick = () => investigate(puzzle.atFirstChoice ? undefined : branch);
     }
   }
 
