@@ -49,11 +49,11 @@ test("Couples selects modes independently from preserved levels without mutating
 
 test("Couples filters entire Deep consultations and keeps unreviewed letters out of a filtered draw", () => {
   const deep = filterQuestions(couples, { intensity: "deep" });
-  const excluded = ["013", "014", "019", "029", "136", "137", "138", "141", "142", "145", "148", "150", "155"]
+  const excluded = ["013", "014", "019", "029", "136", "137", "138", "141", "142", "145", "148", "150"]
     .map(id => "editorial-couples-episode-" + id);
   const unreviewed = { ...deep[0], id: "unreviewed" };
   assert.deepEqual(couplesPool(couples, "deep", false), deep);
-  assert.equal(couplesPool(couples, "deep", true).length, 20);
+  assert.equal(couplesPool(couples, "deep", true).length, 21);
   assert.deepEqual(couplesPool([...couples, unreviewed], "deep", true), deep.filter(q => !excluded.includes(q.id)));
   assert.deepEqual(couplesPool(couples, "lite", true), filterQuestions(couples, { intensity: "lite" }));
 });
