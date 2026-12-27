@@ -40,7 +40,11 @@
   .top { padding-top: var(--header-top, 28px); }
   .top a, footer a { min-height: 44px; display: inline-flex; align-items: center; gap: .23em; font-size: 14px; color: var(--muted); }
   .studio { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(36px, 6vw, 78px); margin-block: clamp(30px, 6vh, 64px) 0; align-items: start; }
-  .options, #proof { min-width: 0; }
+  .options, #proof, #output { min-width: 0; }
+  @media (min-width: 800px) {
+    .studio { grid-template-rows: auto 1fr auto; }
+    #proof { grid-column: 2; grid-row: 1 / span 2; }
+  }
   h1 { margin: 0; font-size: clamp(30px, 3vw, 39px); letter-spacing: -.045em; line-height: 1.3; }
   .lead { margin: 9px 0 0; color: var(--muted); line-height: 1.7; text-wrap: pretty; }
   fieldset { margin: 24px 0 0; padding: 0; border: none; min-width: 0; }
@@ -111,13 +115,15 @@
   }
   @media (max-width: 959px) {
     .top, .studio, footer { width: min(100% - 64px, 860px); }
-    .studio { margin-top: 26px; gap: 26px; }
+    .studio { margin-top: 26px; column-gap: 26px; }
+    .help { margin-top: 68px; }
     .series { gap: 6px; }
   }
   @media (max-width: 799px) {
     .top, .studio, footer { width: min(100% - 40px, 510px); }
     .top { padding-top: 14px; }
-    .studio { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+    .studio { grid-template-columns: minmax(0, 1fr); margin-top: 20px; row-gap: 26px; }
+    .summary { margin-top: 0; }
     .lead { font-size: 14px; }
     fieldset { margin-top: 19px; }
     .series small { font-size: 11px; }

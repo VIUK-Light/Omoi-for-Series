@@ -35,6 +35,10 @@ function chooseSeries() {
   loadDeck();
 }
 
+function showControls(visible) {
+  for (const section of [$('#controls'), $('#proof'), $('#output')]) section.hidden = !visible;
+}
+
 async function loadDeck() {
   const token = ++request;
   const id = selected('series'), mode = selected('mode');
@@ -42,7 +46,7 @@ async function loadDeck() {
   $('.filter').hidden = !long;
   const deck = decks.find(d => d.series === id && d.mode === mode && !!d.exclude === (long && $('#exclude').checked));
   current = null;
-  $('#proof').hidden = $('#controls').hidden = true;
+  showControls(false);
   $('#state').hidden = false;
   $('#state').textContent = 'カードを準備しています。';
   paper.replaceChildren();
@@ -72,7 +76,7 @@ async function loadDeck() {
     }
     current = { deck, cards, edition, built: edition === prior };
     $('#state').hidden = true;
-    $('#proof').hidden = $('#controls').hidden = false;
+    showControls(true);
     $('#download').hidden = !current.built;
     $('#native').hidden = current.built;
     $('#print span').textContent = current.built ? '印刷する' : '印刷・PDF保存';
@@ -89,7 +93,7 @@ async function loadDeck() {
     setRange();
   } catch (error) {
     if (token !== request) return;
-    $('#controls').hidden = $('#proof').hidden = true;
+    showControls(false);
     $('#state').hidden = false;
     $('#state').textContent = 'カードを準備できませんでした。ページを再読み込みしてください。';
     console.error(error);
