@@ -449,11 +449,12 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await advance();
       await expectBeforeReveal(page, first.breakup ? puzzle.account.apart : puzzle.account.together);
       await advance();
-      await expectBeforeReveal(page, ...puzzle.escalation.text.split('\n'));
+      const ending = first.breakup ? puzzle.escalation.apart : puzzle.escalation.together;
+      await expectBeforeReveal(page, ...puzzle.escalation.text.split('\n'), ...ending.split('\n'));
       await advance();
       const last = first.breakup ? first : puzzle.second.choices[secondIndex];
       if (!first.breakup) {
-        await expectBeforeReveal(page, first.reminder, puzzle.second.question);
+        await expectBeforeReveal(page, ...puzzle.second.text.split('\n'), first.reminder, puzzle.second.question);
         await expect(main.locator('[data-choice]')).toHaveCount(4);
         await choice(page, secondIndex).click();
         await expectScreen(page, last.label, '別れよう');
@@ -482,9 +483,9 @@ for (const firstIndex of [0, 1, 2, 3]) {
       if (first.breakup) {
         await expectScreen(page, puzzle.riku.apart.title);
       } else {
-        await expectScreen(page, puzzle.riku.search.title);
+        await expectScreen(page, puzzle.riku.search.title, ...puzzle.riku.search.text.split('\n'));
         await advance();
-        await expectScreen(page, puzzle.riku.proof.title);
+        await expectScreen(page, puzzle.riku.proof.title, ...puzzle.riku.proof.text.split('\n'));
         await advance();
         await expectScreen(page, last.label, ...last.perspective.split('\n'));
       }
@@ -518,7 +519,7 @@ test('Teens dm: keyboard navigation keeps the two perspectives private and reset
   await expectScreen(page, '犯罪');
   await press('back');
   await choice(page, 1).press('Enter');
-  await expectBeforeReveal(page, '昨日、向こうから連絡が来たよ');
+  await expectBeforeReveal(page, ...puzzle.second.choices[1].text.split('\n'));
   for (let i = 0; i < 5; i++) await press('next');
   await expectScreen(page, 'BAD END', puzzle.second.choices[1].label);
   await press('riku');
