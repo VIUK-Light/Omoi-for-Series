@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test');
+const { filterQuestions } = require('../shared/question-engine.mjs');
 
 test.use({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
 
@@ -8,7 +9,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.99999; });
 });
 
-async function start(page, series, intensity) {
+async function start(page, series, intensity, style = 'deep-dive') {
   await page.goto('/' + series + '/');
   if (series === 'couples') await page.locator(`[data-game="${intensity}"]`).click();
   if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
@@ -16,9 +17,57 @@ async function start(page, series, intensity) {
   await expect(page.locator('header .wordmark')).toBeVisible();
   await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
   if (series !== 'couples') await page.locator(`[data-intensity="${intensity}"]`).click();
-  if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
+  if (series !== 'couples' || intensity !== 'deep') await page.locator(`[data-style="${style}"]`).click();
   await page.locator('[data-action="start"]').click();
+  if (series === 'adults' && intensity === 'deep') await page.locator('[data-action="confirm-deep"]').click();
   await expect(page.locator('#main-question')).toBeVisible();
+}
+
+for (const [series, intensity, style] of [
+  ['couples', 'lite', 'normal'],
+  ['couples', 'deep', 'deep-dive'],
+  ['adults', 'lite', 'normal'],
+  ['adults', 'deep', 'deep-dive'],
+  ['self-care', 'lite', 'normal'],
+  ['self-care', 'deep', 'deep-dive'],
+]) {
+  test(`${series} ${intensity}: one offline round ends after every eligible card, including on replay`, async ({ page }) => {
+    const data = require(`../shared/questions/${series}.json`);
+    const ids = filterQuestions(data.questions ?? data, { intensity }).map(q => q.id).sort();
+    const action = name => page.locator(`[data-action="${name}"]`);
+    await start(page, series, intensity, style);
+    for (let round = 0; round < 2; round++) {
+      // Exercise the real buttons without waiting for a frame between every card.
+      const seen = await page.evaluate(count => {
+        const drawn = [];
+        for (let i = 0; i < count; i++) {
+          drawn.push(document.querySelector('#question-card').dataset.questionId);
+          if (i === count - 1) break;
+          document.querySelector('[data-action="next"]').click();
+          document.querySelector('.action-confirm .primary-button')?.click();
+        }
+        return drawn;
+      }, ids.length);
+      expect(seen.sort()).toEqual(ids);
+      if (round === 0) await page.reload();
+      if (style === 'deep-dive') {
+        await action('next').click();
+        await page.getByRole('dialog').getByRole('button', { name: '戻る' }).click();
+        await action('reveal').click();
+        while (await action('advance-discussion').count()) await action('advance-discussion').click();
+        await action('revisit').click();
+        await action('reveal').click();
+      }
+      await expect(action('next')).toHaveText('終了する');
+      await action('next').click();
+      await expect(page.locator('#question-card')).toHaveCount(0);
+      await expect(page.locator('.finish-content')).toContainText(`カードを${ids.length}枚表示しました。`);
+      if (round === 0) {
+        await action('again').click();
+        if (series === 'adults' && intensity === 'deep') await action('confirm-deep').click();
+      }
+    }
+  });
 }
 
 for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['self-care', 'Self-Care']]) {

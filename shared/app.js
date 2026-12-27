@@ -152,6 +152,7 @@ const selectedPool = () => couples
   ? couplesPool(questions, selectedIntensity)
   : filterQuestions(questions, { intensity: selectedIntensity });
 const isEpisodeSession = () => couples && selectedIntensity === "deep";
+const isLastQuestion = () => questionsAsked >= selectedPool().length;
 const activeConversationStyle = () => conversationStyleForSelection(audience, selectedIntensity, selectedStyle);
 
 // Store identifiers, not the card text. On reload only the current, approved
@@ -233,7 +234,8 @@ function startSession() {
   questionsAsked = 1;
   sessionActive = true;
   sessionFinished = false;
-  usedByPool.set(historyKey, selection.usedIds);
+  // Previous play only influences the first draw. A replay gets a full deck.
+  usedByPool.set(historyKey, new Set([currentQuestion.id]));
   revealed = false;
   discussionIndex = 0;
   cardNeedsEntrance = true;
@@ -492,16 +494,18 @@ function currentCardText() {
 
 function questionActionsMarkup() {
   const episode = isEpisodeSession();
+  const last = isLastQuestion();
   const more = episode && revealed && discussionIndex + 1 < discussionPromptsForQuestion(currentQuestion, audience).length;
   const action = activeConversationStyle() === "deep-dive" && !revealed ? "reveal" : more ? "advance-discussion" : "next";
   const label = action === "reveal" ? (series.solo ? "もう少し考える" : "さらに話す")
-    : episode ? (more ? "次の問いへ" : "次の相談へ") : "次へ";
+    : more ? "次の問いへ" : last ? "終了する" : episode ? "次の相談へ" : "次へ";
+  const skipLabel = last ? "飛ばして終了" : episode ? "次の相談へ" : "この問いを飛ばす";
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"/></svg>';
   const primary = `<button class="primary-button" data-action="${action}" aria-controls="question-card" type="button"><span data-action-label>${label}</span> ${arrow}</button>`;
   if (!episode) {
     if (!revealed && action !== "reveal") return primary;
     const altAction = revealed ? "revisit" : "next";
-    const altLabel = revealed ? "元の質問に戻る" : "この問いを飛ばす";
+    const altLabel = revealed ? "元の質問に戻る" : skipLabel;
     return `${primary}<div class="episode-links"><button class="text-button" data-action="${altAction}"${revealed ? "" : ' data-skip aria-haspopup="dialog"'} aria-controls="question-card" type="button">${altLabel}</button></div>`;
   }
 
@@ -510,7 +514,7 @@ function questionActionsMarkup() {
   const revisit = revealed
     ? '<button class="text-button" data-action="revisit" aria-controls="question-card" type="button">相談を読み返す</button>' : "";
   const skip = action !== "next"
-    ? '<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">次の相談へ</button>' : "";
+    ? `<button class="text-button" data-action="next" data-skip aria-haspopup="dialog" aria-controls="question-card" type="button">${skipLabel}</button>` : "";
   return `<div class="discussion-actions" role="group" aria-label="問いの移動">${previous}${primary}</div>
     <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
@@ -596,6 +600,7 @@ function setQuestionSide(showFollowUp) {
 }
 
 function nextCard() {
+  if (isLastQuestion()) return finishSession();
   if (drawNextQuestion()) {
     render();
     focusQuestion();
@@ -974,6 +979,7 @@ app.addEventListener("click", (event) => {
       if (!button.hasAttribute("data-skip")) return nextCard();
       return confirmAction({
         title: isEpisodeSession() ? "この相談を飛ばしますか？" : "この質問を飛ばしますか？",
+        description: isLastQuestion() ? "最後のカードです。飛ばすと終了します。" : "",
         confirmLabel: "飛ばす",
         onConfirm: nextCard,
       });
