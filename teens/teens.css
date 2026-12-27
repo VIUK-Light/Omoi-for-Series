@@ -76,7 +76,7 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
 .covers img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; }
 .covers button > span { display: block; padding: 11px 12px 14px; }
 .covers strong, .covers small, .play-type { display: block; }
-.play-type { color: var(--accent); font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
+.play-type { color: var(--accent); font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; letter-spacing: -.02em; line-height: 1.4; }
 .covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; margin-top: 1px; }
 .covers small { margin-top: 3px; font-size: clamp(12px, 3.3vw, 13px); line-height: 1.6; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .note { font-size: 13px; }
