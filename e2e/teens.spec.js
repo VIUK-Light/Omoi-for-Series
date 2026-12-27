@@ -56,16 +56,22 @@ async function readEnding(page, story, ending) {
   await expect(action(page, 'answer')).toHaveCount(0);
   await action(page, 'perspective').click();
   await expectScene(page, story, ending.perspective);
-  await expect(page.locator('[data-shift]')).toHaveCount(ending.replay?.length ?? 0);
+  await expect(page.locator('[data-shift]')).toHaveCount(0);
   const later = page.locator('main details.later');
   await expect(later).toHaveJSProperty('open', false);
-  await expect(action(page, 'answer')).toBeEnabled();
+  await expect(action(page, story.id === 'dm' ? 'epilogue' : 'answer')).toBeEnabled();
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
+  if (story.id === 'dm') {
+    await expect(action(page, 'answer')).toHaveCount(0);
+    await action(page, 'epilogue').click();
+    await expectScreen(page, '六十年後', '別れたきり', '一生後悔した', 'BAD END');
+    await expect(page.locator('main .law')).toHaveCount(0);
+  }
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
   if (story.reflection) {
@@ -443,8 +449,12 @@ async function expectSaturday(page, story, scene) {
 async function openMessages(page, story, puzzle, first, response = first) {
   await choice(page, first).click();
   await expectSaturday(page, story, { ...story.choices[first], choices: [] });
+  await expectBeforeReveal(page, '半年記念日', '別れよう');
   await action(page, 'night').click();
-  const { morning } = puzzle;
+  const { night, morning } = puzzle;
+  await expectBeforeReveal(page, night.time, ...night.text.split('\n'), 'AV', '陸にさえバレなければ');
+  await action(page, 'month').click();
+  await expectBeforeReveal(page, '一か月後', '七か月記念日', 'カレンダー');
   await expectBeforeReveal(page, morning.time, ...morning.text.split('\n'));
   await expect(page.locator('[data-reply]')).toHaveCount(2);
   for (const [index, option] of morning.replies.entries()) {
@@ -464,7 +474,7 @@ async function openMessages(page, story, puzzle, first, response = first) {
 }
 
 async function expectCall(page, puzzle) {
-  await expectScreen(page, '陸からの電話', ...puzzle.call.split('\n'), '犯罪', '真帆もだよ');
+  await expectScreen(page, '陸からの電話', ...puzzle.call.split('\n'), '犯罪', '真帆もだよ', 'もう付き合えない');
   await expect(page.locator('main')).not.toContainText(/児童ポルノ|提供/);
   await expect(page.locator('.totals, [data-choice]')).toHaveCount(0);
 }
@@ -637,7 +647,7 @@ test('Teens dm: both directions matter, notifications and duplicate pairs do not
   await expectDmChoices(page, puzzle, story.choices[0].choices);
 });
 
-test('Teens dm: keyboard users can compare four timelines without leaving a trace', async ({ page }) => {
+test('Teens dm: keyboard users reach the epilogue without rewinding or leaving a trace', async ({ page }) => {
   await page.goto('/teens/');
   const { story, puzzle } = await startDm(page);
   const { ending } = puzzle;
@@ -659,27 +669,16 @@ test('Teens dm: keyboard users can compare four timelines without leaving a trac
   await page.locator('[data-doubt="money"]').press('Enter');
   await choice(page, 2).press('Enter');
   await action(page, 'perspective').press('Enter');
-  const totals = [
-    ['0件', '2件', '1件'],
-    ['0件', '2件', '0件'],
-    ['0件', '1件', '0件'],
-    ['0件', '0件', '0件'],
-  ];
-  await expect(page.locator('[data-shift]')).toHaveCount(totals.length);
-  for (const [i, moment] of ending.replay.entries()) {
-    const shift = page.locator(`[data-shift="${i}"]`);
-    await expect(shift).toContainText(moment.label);
-    await shift.press('Enter');
-    await expectScreen(page, moment.who, moment.time, ...moment.text.split('\n'));
-    await expect(page.locator('.totals dd')).toHaveText(totals[i]);
-    await action(page, 'answer').press('Enter');
-    await expectScreen(page, moment.advice);
-    await action(page, 'back').press('Enter');
-    await expectScreen(page, moment.time);
-    await action(page, 'rewind').press('Enter');
-    await expect(shift).toContainText('選択済み');
-    await expect(shift.locator('.replay-result')).toContainText(`ミオ ${totals[i][1]} ／ アオ ${totals[i][2]}`);
-    expect(await snapshot()).toEqual(before);
-  }
+  await expect(page.locator('[data-shift]')).toHaveCount(0);
+  await action(page, 'epilogue').press('Enter');
+  const { epilogue } = puzzle;
+  await expectScreen(page, epilogue.title, epilogue.time, ...epilogue.text.split('\n'), 'BAD END');
+  await action(page, 'answer').press('Enter');
+  await expectScreen(page, ending.advice, story.answer);
+  await action(page, 'back').press('Enter');
+  await expectScreen(page, 'BAD END');
+  await action(page, 'back').press('Enter');
+  await expectScreen(page, ending.perspective.who, ending.perspective.time);
+  expect(await snapshot()).toEqual(before);
   expect(sent).toEqual([]);
 });

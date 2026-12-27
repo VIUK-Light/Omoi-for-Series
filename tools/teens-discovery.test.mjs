@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { investigations } from '../teens/investigations.mjs';
-import { findPair, missingPair, pastSends } from '../teens/discovery.mjs';
+import { findPair, missingPair } from '../teens/discovery.mjs';
 
-const { sends, ending } = investigations.dm;
+const { sends } = investigations.dm;
 
 test('Only the two directions of the private exchange can fill in the sentence', () => {
   const names = ['ミオ', '陸', 'アオ'];
@@ -32,8 +32,9 @@ test('Both directions are needed in either order, regardless of the number of se
   assert.ok(missingPair(sends, [sends[0], sends[1]]));
 });
 
-test('The four alternate outcomes retain only earlier sends', () => {
-  assert.deepEqual(ending.replay.map(moment => pastSends(sends, moment.before).map(card => card.id)), [
-    ['first', 'second', 'ao'], ['first', 'second'], ['first'], [],
-  ]);
+test('Every DM choice leads to the same epilogue without alternative timelines', () => {
+  const { ending, epilogue } = investigations.dm;
+  assert.equal(ending.replay, undefined);
+  assert.match(epilogue.text, /別れたきり/);
+  assert.match(epilogue.text, /一生後悔した/);
 });

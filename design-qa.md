@@ -37,15 +37,15 @@
 
 ## Omoi for Teens（v3.1）
 
-一覧では各話の遊び方とあらすじを表示し、題材は「各話の内容を確認」から開けます。第1話は最初の選択でどちらを選んでも、真帆と陸は仲直りして海で半年の記念日を過ごします。翌朝、陸がアオのスマホに写真が残っているか尋ねます。[真帆が返事をする](docs/screenshots/teens-v31-talk.png)と、陸が昨夜見つけた投稿が届きます。
+一覧では各話の遊び方とあらすじを表示し、題材は「各話の内容を確認」から開けます。第1話では、どちらの返事を選んでも[駅で陸に別れを告げられます](docs/screenshots/teens-v31-breakup.png)。一か月後、真帆は陸に連絡します。[二人の会話](docs/screenshots/teens-v31-talk.png)で真帆が返事をすると、陸が見つけた投稿が届きます。
 
 | 物語一覧 | 第1話の冒頭 | 半年記念日の夜 |
 |---|---|---|
-| ![8つの物語](docs/screenshots/teens-v31.png) | ![半年と、一日](docs/screenshots/teens-v31-start.png) | ![陸へのおやすみの返事](docs/screenshots/teens-v31-night.png) |
+| ![8つの物語](docs/screenshots/teens-v31.png) | ![半年記念日の朝](docs/screenshots/teens-v31-start.png) | ![渡せなかったカード](docs/screenshots/teens-v31-night.png) |
 
-| 仲直りした翌朝 | 陸から届いた投稿 | 真帆の下書き |
+| 一か月後の朝 | 陸から届いた投稿 | 真帆の下書き |
 |---|---|---|
-| ![記念写真の話だと思って返せる](docs/screenshots/teens-v31-morning.png) | ![陸が見つけた高校生の投稿](docs/screenshots/teens-v31-post.png) | ![違いだと思うところを選ぶ](docs/screenshots/teens-v31-game0.png) |
+| ![七か月記念日の通知](docs/screenshots/teens-v31-morning.png) | ![陸が見つけた高校生の投稿](docs/screenshots/teens-v31-post.png) | ![違いだと思うところを選ぶ](docs/screenshots/teens-v31-game0.png) |
 
 | 誰かに回された？ | 自分から送った？ | 最後の一行 |
 |---|---|---|
@@ -57,11 +57,11 @@
 
 | 送信記録と新しい選択肢 | アオの視点 | こたえ |
 |---|---|---|
-| ![第三者への転送がなくても二人が送った記録は残る](docs/screenshots/teens-v31-choice.png) | ![戻る場面を選ぶ](docs/screenshots/teens-v31-after.png) | ![自分からでも送らない](docs/screenshots/teens-v31-answer.png) |
+| ![第三者への転送がなくても二人が送った記録は残る](docs/screenshots/teens-v31-choice.png) | ![戻る場面を選ぶ](docs/screenshots/teens-v31-after.png) | ![最初の送信と相談先](docs/screenshots/teens-v31-answer.png) |
 
 | 第1話の一週間後 | 第2話のチケット | 第3話の放送卓 |
 |---|---|---|
-| ![真帆と母の帰り道](docs/screenshots/teens-v31-later.png) | ![チケットを裏返してユウの言葉を確かめる](docs/screenshots/teens-v31-job-game.png) | ![放送する言葉を選んで校門から聞く](docs/screenshots/teens-v31-post-review.png) |
+| ![記念日の予定を消す真帆](docs/screenshots/teens-v31-later.png) | ![チケットを裏返してユウの言葉を確かめる](docs/screenshots/teens-v31-job-game.png) | ![放送する言葉を選んで校門から聞く](docs/screenshots/teens-v31-post-review.png) |
 
 | 第2話の視点選択 | 演者のレン | ファンのミナ |
 |---|---|---|
@@ -83,11 +83,11 @@
 | ![雨の帰り道](docs/screenshots/teens-v31-bike-open.png) | ![横断歩道で聞いた声と雨の境目](docs/screenshots/teens-v31-bike-review.png) | ![すずが二人で歌いたかった理由](docs/screenshots/teens-v31-bike-later.png) |
 
 - 画像は Chromium の 390 × 844 CSS px で、スクロール先まで含めています。[PCでの一覧](docs/screenshots/teens-v31-pc.png)と[ダークモードでの一覧](docs/screenshots/teens-v31-dark-menu.png)も確認できます。
-- 320 × 568、360 × 740、390 × 844、568 × 320、1280 × 800 で、ライト・ダークの両方を確認しました。各話の4つの結末と追加の結末、第1話で時間を戻した4つの場面で横にはみ出しません。
-- 第1話では陸のメッセージへの返事が2つあり、その後の会話が変わります。投稿と比べる下書きは4つあります。異なる2つを調べると最後の一行が読めます。選んだ下書きだけが、あとで電話の場面の選択肢になります。
-- メモでは送った人、受け取った人の順に名前を押します。通知を見た陸を選んだとき、同じ文を作ったとき、片方しか書けていないときは、それぞれヒントが変わります。両方向の文を作ると新しい返事が開きます。途中で「これで全部」を押して「一緒に確かめて、先に進む」を選んでも、通常の4つの結末を読めます。
+- 320 × 568、360 × 740、390 × 844、568 × 320、1280 × 800 で、ライト・ダークの両方を確認しました。各話の4つの通常ルートと追加ルートで横にはみ出しません。
+- 第1話では真帆から陸に送るメッセージが2つあり、その後の会話が変わります。投稿と比べる下書きは4つあります。異なる2つを調べると最後の一行が読めます。選んだ下書きだけが、あとで電話の場面の選択肢になります。
+- メモでは送った人、受け取った人の順に名前を押します。通知を見た陸を選んだとき、同じ文を作ったとき、片方しか書けていないときは、それぞれヒントが変わります。両方向の文を作るとアオとのトークを読み返す選択肢が開きます。途中で「これで全部」を押して「一緒に確かめて、先に進む」を選んでも、通常の4つの結末を読めます。
 - どの進み方でも、陸の電話まで犯罪の可能性を明かしません。電話で真帆が聞き返したあとに、初めて法律の名前と「提供」の意味が出ます。「使い方」の統計も最初は閉じています。
-- 新しい返事を選んだ先で、[土曜の通知](docs/screenshots/teens-v31-time0.png)、[アオの送信前](docs/screenshots/teens-v31-time1.png)、[ミオの二枚目の前](docs/screenshots/teens-v31-time2.png)、[最初の送信前](docs/screenshots/teens-v31-time3.png)に戻れます。試した場面の[送信記録を並べて比較](docs/screenshots/teens-v31-compare.png)できます。
+- 第1話では5つの分岐すべてに[六十年後の場面](docs/screenshots/teens-v31-end.png)があり、過去を変える選択肢はありません。[ダークモードの結末](docs/screenshots/teens-v31-end-dark.png)も確認できます。「こたえを見る」で法律や相談先を確認できます。
 - 第2話では、レンはチケットを裏返して友達の言葉を確かめ、ミナは四つの記録から二つの日付を選びます。追加の選択肢はレンが最初の返事をしたあと、ミナが立て替えの申し出に答える前に開きます。
 - 第2話の最後の場面では、レンの選択がミナから見たステージに、ミナの選択がレンから見た終演後に反映されます。320 × 568 と 390 × 844 のライト・ダークで、5 × 5 の全25組を両方の順番で確認しました。片方だけ選び直しても、もう片方の結末は残ります。
 - 第3話では差出人・朗読・私の一言を切り替えると、校門での反応が変わります。第4話では巻き戻す場所を変え、レシートに並んだ三つの数字を確かめられます。
