@@ -1,6 +1,6 @@
 // 特集ページのお試し。お題・採点・画面は本編のものを使い、相手の選択だけをこのページで自動にする。
-import { deal, submit, syncView } from '../../shared/us-sync-round.mjs?v=approved-1';
-import { roundMarkup } from '../play-together.mjs?v=live-auth-1';
+import { deal, submit, syncView } from '../../shared/us-sync-round.mjs?v=odd-1';
+import { roundMarkup } from '../play-together.mjs?v=odd-1';
 
 const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const you = { id: 'you', host: true };

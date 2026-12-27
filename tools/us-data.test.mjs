@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildUsDataset, readEdits } from './build-us-dataset.mjs';
-import { validateUsDataset, validateUsGames } from './verify-us-dataset.mjs';
+import { validateOddGame, validateUsDataset, validateUsGames } from './verify-us-dataset.mjs';
 import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
 import { playableCards } from '../us/deck.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -120,5 +121,20 @@ test('the prize and split sets are complete and cannot be released while pending
     const cards = structuredClone(SYNC_CARDS);
     mutate(cards[1]);
     assert.ok(validateUsGames(manifest, cards).length);
+  }
+});
+
+test('まぎれもの releases only the approved set of twenty complete question pairs', () => {
+  assert.deepEqual(validateOddGame(manifest), []);
+  for (const mutate of [
+    card => { card.reviewStatus = 'pending'; },
+    card => { card.options[1] = card.options[0]; },
+    card => { card.options.pop(); },
+    card => { card.questions[1] = card.questions[0]; },
+    card => { card.questions[0] += '変更'; },
+  ]) {
+    const cards = structuredClone(ODD_CARDS);
+    mutate(cards[1]);
+    assert.ok(validateOddGame(manifest, cards).length);
   }
 });

@@ -9,7 +9,7 @@
 | シリーズ | 人数 | できること | 公開版の遊び方 |
 | --- | --- | --- | --- |
 | [Couples](https://omoi-for.viuk-light.org/couples/) | 2人 | 恋人とお互いのことを話す、相手の本音を当てる | 1台・Omoi Live |
-| [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と3つのゲームで遊ぶ | 1台・Omoi Live |
+| [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と4つのゲームで遊ぶ | 1台・Omoi Live |
 | [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
 | [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 10代の身近な迷いや犯罪につながる行動を、8つの物語で考える | 1台 |
@@ -30,13 +30,14 @@ Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意�
 
 ## Us
 
-1台を順番に回す「この端末」と、ひとりずつ自分の端末で答える「Omoi Live」のどちらでも、3つのゲームを遊べます。
+1台を順番に回す「この端末」と、ひとりずつ自分の端末で答える「Omoi Live」のどちらでも、4つのゲームを遊べます。
 
 | ゲーム | 遊び方 | 勝ち方 |
 | --- | --- | --- |
 | ひとりじめ | 3点・2点・1点の候補からひとつ選びます。同じものを選んだ人は全員0点です。 | 5回の合計点が最も高い人の勝ち |
 | ぴったり半分 | ひとりは本音で選び、ほかの人は相談せずに目標の人数に分かれるように選びます。 | 5回中3回成功で全員の勝ち |
 | なんて答える？ | 主役が「そう」「ちがう」のどちらで答えたかを予想します。 | 満点の半分を超えたら全員の勝ち |
+| まぎれもの（3〜6人） | 全員が同じ4つから答えを選びますが、ひとりだけ質問が違います。答えた理由を聞いて、それが誰かを当てます。 | 5回の合計点が最も高い人の勝ち |
 
 「なんて答える？」は、[だれとでも](https://omoi-for.viuk-light.org/us/?deck=everyone) 64問、[家族](https://omoi-for.viuk-light.org/us/?deck=family) 166問、[友人](https://omoi-for.viuk-light.org/us/?deck=friends) 150問の計380問です。[v3.0.0](https://github.com/VIUK-Light/Omoi-for-Series/tree/v3.0.0) で Family と Friends を Us に統合し、それぞれの問いを「家族」「友人」向けに書き直しました。
 
@@ -156,7 +157,7 @@ npm run test:e2e
 [Playwright](playwright.config.js) は静的サーバーとテスト用 Worker を自動で起動します。開発用 Worker が動いている場合は先に停止してください。テストでは外部の Turnstile 認証を使いません。
 
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
-- Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[ほかの2ゲームで共用する12枚](shared/us-sync-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
+- Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[「ひとりじめ」「ぴったり半分」で共用する12枚](shared/us-sync-cards.mjs)、[「まぎれもの」の20枚](shared/us-odd-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
 - Teens の[物語とこたえ](teens/stories.mjs)、[第1話の続きと第2〜8話の追加の結末](teens/investigations.mjs)、[第2〜8話のゲーム](teens/games/)は質問カードとは別に管理します。第2話のファン側と第5〜8話の本文・結末は[話ごとのファイル](teens/episodes/)から読み込みます。`npm run verify:data` で各話の選択肢、ゲームの構成、結末を検証します。
 - リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
