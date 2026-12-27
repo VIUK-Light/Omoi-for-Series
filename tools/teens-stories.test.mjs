@@ -206,22 +206,55 @@ test('Teens checks the first notification and each alternate timeline', () => {
   }
 });
 
-test('Eight illustrated stories each have five distinct follow-ups one week later', () => {
+test('The eight illustrated stories have five distinct follow-ups per playable role', () => {
   assert.equal(stories.length, 8);
   const followUps = new Set();
   for (const story of stories) {
     const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
     assert.match(readFileSync(cover, 'utf8'), /<svg .*viewBox="0 0 320 180"/);
-    const endings = [...story.choices.flatMap(branch => branch.choices), investigations[story.id].ending];
-    for (const ending of endings) followUps.add(ending.later);
+    for (const role of [story, story.fan].filter(Boolean)) {
+      const endings = [...role.choices.flatMap(branch => branch.choices), investigations[role.id].ending];
+      assert.equal(endings.length, 5);
+      for (const ending of endings) followUps.add(ending.later);
+    }
   }
-  assert.equal(followUps.size, 40);
+  assert.equal(followUps.size, 45);
   const edited = structuredClone(stories);
   delete edited[4].choices[0].choices[1].later;
   edited[7].choices[1].choices[0].later = investigations.bike.ending.later;
   const errors = validateTeensStories(edited, manifest).join('\n');
   assert.match(errors, /login.*later/);
   assert.match(errors, /bike.*later.*重複/);
+});
+
+test('The concert needs two complete routes and a distinct reverse view for every ending', () => {
+  const edited = structuredClone(stories);
+  const cases = structuredClone(investigations);
+  const { fan } = edited[1];
+  delete fan.opening.action;
+  delete fan.choices[1].choices[1].otherView;
+  fan.choices[0].choices[1].otherView = cases.job.ending.otherView;
+  delete cases.fan.ending.otherView;
+  delete cases.fan.atFirstChoice;
+  delete edited[1].choices[0].choices[0].otherView;
+  const errors = validateTeensStories(edited, manifest, cases).join('\n');
+  for (const field of ['fan.opening.action', 'fan.choices[1].choices[1].otherView', 'otherView が別の結末と重複',
+    'investigations.fan.ending.otherView', 'fan.atFirstChoice', 'job.choices[0].choices[0].otherView']) {
+    assert.ok(errors.includes(field), errors);
+  }
+  delete edited[1].fan;
+  assert.match(validateTeensStories(edited, manifest).join('\n'), /ファン側のID/);
+});
+
+test('Mina distinguishes being asked her name from hearing it before her first three photos', () => {
+  const game = games.fan;
+  const state = game.create();
+  for (const move of ['ticket', 'name', 'diary', 'three']) game.move(state, move);
+  assert.match(game.check(state), /名前を聞かれた日/);
+  for (const move of ['chat', 'name']) game.move(state, move);
+  assert.equal(game.check(state), '');
+  game.move(state, 'three');
+  assert.ok(game.check(state));
 });
 
 test('Teens requires a unique game for each episode after the opening conversation', () => {
