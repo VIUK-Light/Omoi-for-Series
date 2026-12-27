@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { stories } from '../teens/stories.mjs';
 import { investigations } from '../teens/investigations.mjs';
 import { mahoScenes, rikuScenes } from '../teens/discovery.mjs';
+import { illustration } from '../teens/scenes/index.mjs';
 
 const [story] = stories;
 const { dm } = investigations;
@@ -54,4 +55,38 @@ test('Changing the first answer discards any later confession', () => {
   const old = dm.second.choices[3];
   assert.deepEqual(mahoScenes(story, dm, first, old), mahoScenes(story, dm, first));
   assert.deepEqual(rikuScenes(dm, first, old), rikuScenes(dm, first));
+});
+
+test('The station meeting stays outside the gates and only follows the three continuing routes', () => {
+  const { second, riku, post } = dm;
+  assert.match(second.time, /改札前/);
+  assert.match(riku.station.time, /改札前/);
+  assert.match(post.warned, /改札/);
+  const spoken = text => text.split('\n').filter(line => line.startsWith('「') && line.endsWith('」'));
+  assert.deepEqual(spoken(riku.station.text), spoken(second.text).slice(0, 5));
+  for (const first of story.choices) {
+    for (const choice of first.breakup ? [undefined] : second.choices) {
+      const maho = mahoScenes(story, dm, first, choice);
+      const rikuPath = rikuScenes(dm, first, choice);
+      const all = [...maho, ...rikuPath].map(s => [s.title, s.time, s.text].join('\n')).join('\n');
+      assert.doesNotMatch(all, /ホーム|改札を通った/);
+      assert.equal(all.includes('改札の手前'), !first.breakup);
+    }
+  }
+});
+
+test('All reading scenes have inline decorative art with no external requests', () => {
+  const frames = new Set(['opening']);
+  for (const first of story.choices) {
+    for (const second of first.breakup ? [undefined] : dm.second.choices) {
+      for (const scene of [...mahoScenes(story, dm, first, second), ...rikuScenes(dm, first, second)]) {
+        frames.add(scene.art ?? scene.key);
+      }
+    }
+  }
+  for (const key of frames) {
+    const art = illustration(key);
+    assert.match(art, /<svg .*aria-hidden="true".*<path/s, key);
+    assert.doesNotMatch(art, /undefined|<image|href="(?!#)|url\((?!#)/, key);
+  }
 });
