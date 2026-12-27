@@ -45,10 +45,10 @@ async function complete(page, choice = '2') {
   await page.locator('[data-action="advance"]').click();
 }
 
-test('the hub has one Us entry and keeps the other three series', async ({ page }) => {
+test('the hub lists all five series and opens Us from its single entry', async ({ page }) => {
   await page.goto('/');
   await finishHomeGuide(page);
-  await expect(page.locator('.hub-links > a')).toHaveCount(4);
+  await expect(page.locator('.hub-links > a strong')).toHaveText(['Couples', 'Us', 'Adults', 'Self-Care', 'Teens']);
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.getByRole('group', { name: '端末を選ぶ' })).toBeVisible();
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
@@ -297,7 +297,15 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await start(page, 3); await complete(page);
   const id = (await snapshot(page)).questionId;
   await page.locator('[data-choice="1"]').click();
+  const beforePass = await snapshot(page);
+  const pass = page.getByRole('dialog', { name: 'この問いをパスしますか？' });
   await page.locator('[data-action="pass"]').click();
+  await expect(pass.getByRole('button', { name: '戻る' })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(pass).toBeHidden();
+  expect(await snapshot(page)).toEqual(beforePass);
+  await page.locator('[data-action="pass"]').click();
+  await pass.getByRole('button', { name: 'パスする' }).click();
   expect((await snapshot(page)).questionId).not.toBe(id);
   expect((await snapshot(page)).turnIndex).toBe(1);
   expect((await snapshot(page)).answer).toBeNull();
@@ -443,7 +451,9 @@ test('Couples, Adults and Self-Care retain their existing card flows', async ({ 
     await page.locator('[data-action="start"]').click(); if (series === 'adults') await page.locator('[data-action="confirm-deep"]').click();
     await expect(page.locator('#question-card')).toBeVisible(); await page.locator('[data-action="reveal"]').click();
     await expect(page.locator('.question-card-back')).toHaveAttribute('aria-hidden', 'false');
-    await page.locator('[data-action="finish"]').click(); await expect(page.getByRole('heading', { name: 'おつかれさま' })).toBeVisible();
+    await page.locator('[data-action="finish"]').click();
+    await page.getByRole('dialog').getByRole('button', { name: '終了する' }).click();
+    await expect(page.getByRole('heading', { name: 'おつかれさま' })).toBeVisible();
   }
 });
 

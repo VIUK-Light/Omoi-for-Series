@@ -1,18 +1,19 @@
-import { showChoiceGuide } from './choice-guide.mjs';
+import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
+import { showChoiceGuide } from './choice-guide.mjs?v=2';
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
 // 公開 → (Deepなら)深い問いを1問ずつ → 次の問いへ。意見と予想は公開まで隠れる。
 // Lite・Deepの問いは端末側で取得し、ふたりクイズのお題と選択肢はルームから受け取る。
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
-import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=terms-1';
+import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=terms-2';
 import { requestSeat, RoomRequestError } from './room-request.mjs';
-import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-4';
+import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-5';
 import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
-import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-1';
+import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-4';
-import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-1';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-7';
+import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-2';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { liveApiBase } from './live-api.mjs?v=series-4';
@@ -27,6 +28,7 @@ const apiBase = liveApiBase();
 
 let app = null;
 let socket = null;
+let guestGuide;
 let session = null; // { apiBase, roomId, playerId, seatToken, name, intensity, quizGuideShown? }
 let view = null;
 let questions = []; // 選択対象のプール(app.jsが選択UIで絞り込んだもの)
@@ -202,6 +204,12 @@ function waitingScreen(v) {
       ${partnerConnectionNote(v)}${notices()}${quizSettings(v)}${filter}${start}${change}
     `, { ...options, heading: heading + mode + code });
   }
+  // The guest learns which game was selected only after joining the room.
+  if (!host && !v.quizSelected && !v.settings?.confirmed && session.guidedGame !== selected) {
+    session.guidedGame = selected;
+    saveSession(session);
+    guestGuide = showChoiceGuide(selected, { live: true });
+  }
   if (v.quizSelected && !document.querySelector('.choice-guide[open]')) showQuizGuide({ automatic: true });
 }
 
@@ -255,7 +263,7 @@ function writingScreen(v) {
     <div class="online-reason"><label for="couples-thought" class="online-reason-label">あなたの意見</label><textarea id="couples-thought" maxlength="200" placeholder="この問いについて、あなたはどう思っている？">${escape(draft.thought)}</textarea></div>
     <div class="selection-actions"><button class="primary-button${v.ownEntry ? ' is-sent' : ''}" data-action="online-submit-entry" type="button">${v.ownEntry ? '意見を送り直す' : '意見を送る'}</button></div>
     <p class="selection-note couples-writing-status" role="status">${writingStatusMarkup(v)}</p>
-    <button type="button" class="text-button" data-action="online-skip-consultation">この問いを飛ばす</button>`);
+    <button type="button" class="text-button" data-action="online-skip-consultation" aria-haspopup="dialog">この問いを飛ばす</button>`);
   syncSubmitState();
 }
 
@@ -295,7 +303,7 @@ function predictingScreen(v) {
     <div class="online-partner-status">${partnerConnectionNote(v)}</div>${fields}
     <div class="selection-actions"><button class="primary-button${v.ownPrediction ? ' is-sent' : ''}" data-action="online-submit-prediction" type="button">${v.ownPrediction ? '予想を送り直す' : '予想を送る'}</button></div>
     <p class="selection-note couples-prediction-status" role="status">${predictionStatusMarkup(v)}</p>
-    <button type="button" class="text-button" data-action="online-skip-consultation">この問いを飛ばす</button>`);
+    <button type="button" class="text-button" data-action="online-skip-consultation" aria-haspopup="dialog">この問いを飛ばす</button>`);
   syncSubmitState();
 }
 
@@ -397,6 +405,10 @@ function refreshPartnerStatus(next) {
 
 function renderView(next, announce) {
   if (ending && next.screen !== 'ended') return send({ type: 'end' });
+  if (next.screen !== 'waiting' || next.quizSelected || next.settings?.intensity !== session.guidedGame) {
+    guestGuide?.close();
+    guestGuide = null;
+  }
   if (next.settings) {
     intensity = next.settings.intensity;
     Object.assign(session, { exclude: next.settings.exclude, intensity });
@@ -406,6 +418,8 @@ function renderView(next, announce) {
     && next.round === view.round && next.screen === view.screen
     && next.questionId === view.questionId
     && (next.deepIndex ?? null) === (view.deepIndex ?? null);
+  // A pending skip belongs to the screen and round where it was requested.
+  if (!sameTurn || !next.canSkip) closeActionConfirm();
   // A partner submitting must not replace an input during IME composition.
   const keepQuiz = sameTurn && next.screen.startsWith('quiz-') && next.turn === view.turn
     && next.match === view.match && next.ready === view.ready && next.submitted === view.submitted
@@ -468,7 +482,10 @@ function send(msg) {
 }
 
 function drawQuestion(type = 'set-question') {
-  const pool = couplesPool(questions, intensity, view.settings?.exclude ?? session.exclude);
+  const exclude = view.settings?.exclude ?? session.exclude;
+  let pool = couplesPool(questions, intensity, exclude);
+  // Letters are appended. Older Workers know only the first 32 (20 filtered).
+  if (intensity === 'deep') pool = pool.slice(0, view.consultationCount ?? (exclude ? 20 : 32));
   const seen = new Set(usedIds);
   // On rejoin or a skip the current card may not be in the browser's history.
   if (view?.questionId) seen.add(view.questionId);
@@ -694,8 +711,13 @@ function bindInputs() {
         if (view?.screen === 'deep-revealed' && view.you.host) send({ type: 'next-deep' });
         return;
       case 'online-skip-consultation':
-        if (view?.canSkip) send({ type: 'skip-consultation' });
-        return;
+        if (!view?.canSkip) return;
+        return confirmAction({
+          title: view.deep ? 'この相談を飛ばしますか？' : 'この質問を飛ばしますか？',
+          description: 'ふたりとも次に進みます。今の回答は振り返りに残りません。',
+          confirmLabel: '飛ばす',
+          onConfirm: () => send({ type: 'skip-consultation' }),
+        });
       case 'online-next':
         if (view?.you.host) drawQuestion('next');
         return;
@@ -817,6 +839,9 @@ export async function resumeCouplesOnline(options) {
 }
 
 export function stopCouplesOnline() {
+  guestGuide?.close();
+  guestGuide = null;
+  closeActionConfirm();
   closeQuizGuide();
   quiz.reset();
   const roomId = session?.roomId ?? '';

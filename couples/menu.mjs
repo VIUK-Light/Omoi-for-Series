@@ -1,5 +1,5 @@
 import { seriesReturn } from "../shared/series-menu.mjs?v=terms-1";
-import { topicFilterButton } from "./topic-filter.mjs";
+import { topicFilterButton } from "./topic-filter.mjs?v=series-5";
 
 const games = {
   lite: { title: "ふたりの話", art: "cups" },

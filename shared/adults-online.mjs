@@ -1,3 +1,4 @@
+import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
 import { requestSeat } from './room-request.mjs';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
@@ -33,7 +34,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       </header>
       <p class="selection-note adults-notice" role="status"></p>
       <main class="content-column"><p class="page-intro">部屋に接続しています…</p></main>
-      <button hidden type="button" class="text-button" data-action="online-reset-local">この端末で終了する</button>
+      <button hidden type="button" class="text-button" data-action="online-reset-local" aria-haspopup="dialog">この端末で終了する</button>
       <dialog class="adults-dialog adults-end" aria-labelledby="end-title">
         <h2 id="end-title">ここで終わりますか？</h2>
         <p class="page-intro">ふたりの部屋を閉じて、今の答えを消します。</p>
@@ -64,7 +65,9 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       ${settings}<p class="online-code" aria-label="ルームコード">${escape(seat.roomId)}</p>
       <p class="selection-note" role="status">相手の参加を待っています…</p>`;
     return `<h1 class="page-title" tabindex="-1">${escape(v.partner.name)}さんと<wbr>話しますか？</h1>
-      ${settings}${advance(v, 'online-ready', '話す')}`;
+      ${settings}
+      <p class="selection-note">ふたりが答えると、同時に公開されます。答えにくい質問は、ふたりの同意でパスできます。</p>
+      ${advance(v, 'online-ready', '話す')}`;
   }
 
   function advance(v, action, label) {
@@ -241,6 +244,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
   }
 
   function disconnect() {
+    closeActionConfirm();
     socket?.close();
     socket = null;
     seat = null;
@@ -268,6 +272,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       onStatus(status) {
         if (seat !== current) return;
         lost = status.lost;
+        if (!lost) closeActionConfirm();
         find('.adults-notice').textContent = lost ? '再接続しています…' : '';
         find('[data-action="online-reset-local"]').hidden = !lost || Boolean(view && !ending);
         if (view?.screen === 'writing') syncWriting();
@@ -325,7 +330,15 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
   app.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!options || !button || button.disabled) return;
-    if (button.dataset.action === 'online-reset-local') return leave();
+    if (button.dataset.action === 'online-reset-local') {
+      return confirmAction({
+        title: 'この端末で終了しますか？',
+        description: '再接続をやめて、最初の画面に戻ります。',
+        confirmLabel: '終了する',
+        cancelLabel: '再接続を待つ',
+        onConfirm: () => leave(),
+      });
+    }
     if (!view) return;
     const send = (type, fields = {}) => socket?.send({ type, step: view.step, ...fields });
     switch (button.dataset.action) {

@@ -62,11 +62,11 @@ Omoi for Series は既存の「Omoi」とは別のプロダクトです。既存
 
 ## Couplesの既存データ
 
-正本Loves701問を保護したまま、Couples向けのデッキは現在**148問**です。Lite116組は日常から寂しさ・将来の迷いまで二人自身のことを話す質問、Deep32組はユーザー提供の相談です。出典は正本文面を維持したLoves由来42問、編集質問105問、提供原文1問です。
+正本Loves701問を保護したまま、Couples向けのデッキは現在**149問**です。Lite116組は日常から寂しさ・将来の迷いまで二人自身のことを話す質問、Deep33組はユーザー提供の相談です。出典は正本文面を維持したLoves由来42問、編集質問106問、提供原文1問です。
 
 2026-10-16の整理（477→222問）は[`tools/curation-couples.json`](../tools/curation-couples.json)、2026-10-17のDeep10組追加は`tools/couples-deep-additions.mjs`に記録しています。その後、2026-10-25のユーザー指示でDeep全132組をエピソード形式へ置換しました。今回の変更前後・旧新ID・生成元は[`tools/curation-couples-deep-episodes.json`](../tools/curation-couples-deep-episodes.json)に記録し、Lite100組の本文と深掘りの維持をハッシュで検証します。Couples Deepの出来事に続く追加質問は、`discussionReviewStatus`で個別に公開承認しています。
 
-Loves由来カードは`source: "loves"`、編集質問は`source: "editorial"`です。除外と編集のID単位の契約は[`tools/couples-release-policy.mjs`](../tools/couples-release-policy.mjs)で管理します。過去の編集を再現した後、`tools/couples-deep-selection.mjs`で提供された10件と追加2件だけをDeepに残し、`tools/couples-lite-restorations.mjs`で旧Deepの直接質問16組をLiteへ移します。最後に`appendReviewedConsultations`で確認済みの相談20件をDeepに追加します。テンプレートから生成されるsupplementalカードは正本701問に含めていません。
+Loves由来カードは`source: "loves"`、編集質問は`source: "editorial"`です。除外と編集のID単位の契約は[`tools/couples-release-policy.mjs`](../tools/couples-release-policy.mjs)で管理します。過去の編集を再現した後、`tools/couples-deep-selection.mjs`で提供された10件と追加2件だけをDeepに残し、`tools/couples-lite-restorations.mjs`で旧Deepの直接質問16組をLiteへ移します。最後に`appendReviewedConsultations`で確認済みの相談21件をDeepに追加します。テンプレートから生成されるsupplementalカードは正本701問に含めていません。
 
 ### 正本と再現性
 
@@ -84,7 +84,7 @@ node tools/verify-couples-dataset.mjs /path/to/Loveds_publish/Loveds/web/src/dat
 node tools/verify-series-datasets.mjs
 ```
 
-`--canonical`を指定すると、正本701問を抽出して確認し、公開用JSONは変更しません。通常の`--release`では、上記のキュレーション方針と追加質問を適用した148問を出力します。検証では正本のハッシュと701問の抽出内容を確認したうえで、公開デッキの順序・編集内容・件数・出典・`intensity`を照合します。公開デッキのLevel別件数は51・49・25・23、モード別はLite116・Deep32です。
+`--canonical`を指定すると、正本701問を抽出して確認し、公開用JSONは変更しません。通常の`--release`では、上記のキュレーション方針と追加質問を適用した149問を出力します。検証では正本のハッシュと701問の抽出内容を確認したうえで、公開デッキの順序・編集内容・件数・出典・`intensity`を照合します。公開デッキのLevel別件数は51・49・25・24、モード別はLite116・Deep33です。
 
 ## 質問の選択
 
@@ -224,10 +224,14 @@ Liteへの移動16組は`tools/curation-couples-lite-restorations.json`に記録
 
 追加質問は、最初をユーザー指定の「あなたはどう考える？」に統一しています。仕事とお金・配信者DMの2件は、会話で提示した具体的な追加質問に更新しました。配信者DMには、彼氏が嫉妬した経験とDMを見られる恥ずかしさを本文に加え、完全に理解してもらえても隠すかを問う3問目を追加しています。ほかのカードの2・3問目は維持しています。共通の問いは`sharedDiscussionOpening`で明示し、Couples Deepの先頭に限って同じ文章を許可します。個別の問いやLite、他シリーズの重複検出は維持します。
 
-## 恋の相談室に20件を追加（2026-12-20）
+## 恋の相談室の追加履歴
 
-既存の12件とLite116組を維持し、確認済みの20件（`editorial-couples-episode-135`〜`154`）を追加しました。確認用の番号、本文、Liveの問い、共通の問いに続く各2問、性的な話題の有無を[`tools/curation-couples-reviewed.json`](../tools/curation-couples-reviewed.json)に記録しています。
+2026-12-20に既存の12件とLite116組を維持し、確認済みの20件（`editorial-couples-episode-135`〜`154`）を追加しました。確認用の番号、本文、Liveの問い、共通の問いに続く各2問、性的な話題の有無を[`tools/curation-couples-reviewed.json`](../tools/curation-couples-reviewed.json)に記録しています。
 
-「性的な話題を含む質問を排除」をオンにすると、既存の4件と追加分の8件を除いた20件が出題されます。新しい相談を加えるときは、本文に加えてLiveと追加の問いも確認し、除外対象に該当しないIDだけを`couples/topic-filter.mjs`に登録します。Liveではホストの設定を使います。確認用の14番（末尾148）はどちらの参加者も「この相談を飛ばす」で次へ進めます。飛ばした相談と回答は振り返りに残りません。
+2026-12-27に「彼女のことが信用できなくなりました」（確認用21番、末尾155）を追加しました。本文と最初の2問では彼女の反応を伏せ、3問目の追加質問で初めて伝えます。1台で遊ぶ場合は共通の問いを含めて4問です。
 
-`node tools/card-preview.mjs`で確認画面を起動し、`/preview/?mode=couples-deep&card=editorial-couples-episode-135`からDeep32件を選べます。「裏を見る」で1問目、「次の追加質問」で残りの問いを確認できます。
+Liveのホストは、Workerが対応する件数までをデッキの先頭から出題します。件数を返さない旧Workerでは従来の32件（除外時は20件）を使います。新しい相談は末尾に追加してください。
+
+「性的な話題を含む質問を排除」をオンにすると、既存の4件と追加分の8件を除いた21件が出題されます。末尾155は恋人への信頼と嫉妬が主題のため、オンでも出題します。新しい相談を加えるときは、本文に加えてLiveと追加の問いも確認し、除外対象に該当しないIDだけを`couples/pool.mjs`に登録します。Liveではホストの設定を使います。確認用の14番（末尾148）はどちらの参加者も「この相談を飛ばす」で次へ進めます。飛ばした相談と回答は振り返りに残りません。
+
+`node tools/card-preview.mjs`で確認画面を起動し、`/preview/?mode=couples-deep&card=editorial-couples-episode-135`からDeep33件を選べます。「裏を見る」で1問目、「次の追加質問」で残りの問いを確認できます。

@@ -4,7 +4,8 @@ import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=series-4';
+import { createUsOnlineController } from './us-online.mjs?v=series-5';
+import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
@@ -243,14 +244,14 @@ function questionScreen() {
       <p class="us-instruction">答えを隠しました。主役以外の人が受け取ったら、予想を始めてください。</p>
       <div class="us-actions us-handoff-actions">${primary('予想をはじめる', 'receive')}
         <button class="us-text-button" data-action="reselect" type="button">渡す前に答え直す</button>
-        <button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
+        <button class="us-text-button" data-action="pass" aria-haspopup="dialog" type="button">この問いをパス</button></div>`, true);
     return;
   }
   const instruction = choosing
     ? `${escape(mainPlayer(game).name)}さんだけが画面を見て答えてね`
     : `${escape(mainPlayer(game).name)}さんの答えをみんなで予想しよう`;
   shell(`<p class="us-instruction">${instruction}</p>${gameCardMarkup(card, game, mainPlayer(game))}
-    <div class="us-actions"><button class="us-text-button" data-action="pass" type="button">この問いをパス</button></div>`, true);
+    <div class="us-actions"><button class="us-text-button" data-action="pass" aria-haspopup="dialog" type="button">この問いをパス</button></div>`, true);
 }
 function revealScreen() {
   const next = game.turnIndex + 1 === totalTurns(game) ? '結果を見る' : (game.turnIndex + 1) % game.players.length === 0 ? '次の周へ' : '次の人へ';
@@ -322,6 +323,7 @@ function returnToGames() {
 }
 window.addEventListener('pagehide', () => {
   closeGuide();
+  closeActionConfirm();
   // Do not restore a private vote from the back/forward cache.
   if (together) {
     together = null;
@@ -452,7 +454,14 @@ document.addEventListener('click', event => {
     case 'toggle-condition': act({ type: 'TOGGLE_CONDITION' }); break;
     case 'advance': act({ type: 'ADVANCE' }); break;
     case 'continue': act({ type: 'CONTINUE' }); break;
-    case 'pass': act({ type: 'PASS' }); break;
+    case 'pass':
+      confirmAction({
+        title: 'この問いをパスしますか？',
+        description: '今の答えは残りません。同じ主役で新しい問いを引きます。',
+        confirmLabel: 'パスする',
+        onConfirm: () => act({ type: 'PASS' }),
+      });
+      break;
     case 'finish':
       if (together || (game && game.screen !== 'results')) {
         if (together) dialog.querySelector('p').textContent = '選択と得点を消して、ゲーム一覧に戻ります。';

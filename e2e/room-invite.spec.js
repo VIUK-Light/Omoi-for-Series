@@ -99,8 +99,19 @@ for (const series of ['couples', 'us', 'online']) {
     await expect(guest.locator('.online-code')).toHaveText(code);
     await expect(host.getByText('そら', { exact: true })).toBeVisible();
     expect(requests).toEqual([['/api/room/create', 'widget-create-room'], ['/api/room/join', 'widget-join-room']]);
-    if (series === 'couples') await expect(button).toHaveCount(0);
-    else await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
+    if (series === 'couples') {
+      await expect(button).toHaveCount(0);
+      const guide = guest.getByRole('dialog', { name: '恋の相談室' });
+      await expect(guide).toContainText('相手の答えを予想');
+      await guide.getByRole('button', { name: '次へ' }).click();
+      await guest.reload();
+      await expect(guest.getByRole('button', { name: 'この設定で遊ぶ' })).toBeVisible();
+      await expect(guide).toHaveCount(0);
+    } else {
+      await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
+      await host.locator('[data-action="sync-start"]').click();
+      await expect(guest.getByRole('dialog', { name: '遊び方' })).toContainText('ひとつだけ選ぼう');
+    }
   });
 }
 
