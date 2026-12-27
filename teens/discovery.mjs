@@ -44,8 +44,8 @@ export function rikuScenes(dm, first, second) {
     scenes.push(riku.apart);
   } else {
     scenes.push(riku.search, riku.proof, {
-      title: '聞くのは、これで最後', time: '半年記念日　駅のホーム',
-      text: [first.reminder, dm.second.question, second.label, second.perspective].join('\n'),
+      ...riku.station,
+      text: [riku.station.text, first.reminder, dm.second.question, second.label, second.perspective].join('\n'),
     });
   }
   scenes.push(riku.last);
