@@ -125,9 +125,14 @@ blockquote {
 }
 .notice small { margin-left: auto; color: var(--muted); font-weight: 400; }
 .rewind { display: block; margin: 10px auto 0; text-decoration: underline; text-underline-offset: 4px; }
-.chapter .perspective .options { margin-top: 10px; }
-.chapter .perspective [data-shift] small { color: var(--accent); font-variant-numeric: tabular-nums; }
-.chapter .perspective [data-shift] .replay-result { color: var(--muted); margin: 4px 0 0; }
+.epilogue .end-mark {
+  margin-top: 2.5em;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: .24em;
+  font-weight: 700;
+  color: var(--muted);
+}
 .chapter .opening { padding-block: 18px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }

@@ -130,6 +130,7 @@ test('Teens DM saves the legal reveal until after the comparisons', () => {
   story.choices[1].text += '児童ポルノ';
   const cases = structuredClone(investigations);
   const { dm } = cases;
+  dm.night.text += '犯罪';
   dm.morning.text += '提供';
   dm.morning.followUp += '犯罪';
   dm.morning.replies[0].label += '犯罪';
@@ -140,7 +141,7 @@ test('Teens DM saves the legal reveal until after the comparisons', () => {
   for (const field of ['opening.text', 'text', 'choices[0].label', 'choices[1].text']) {
     assert.ok(errors.some(issue => issue.startsWith(`dm.${field} `)), errors);
   }
-  for (const field of ['morning.text', 'morning.followUp', 'morning.replies[0].label', 'morning.replies[1].response',
+  for (const field of ['night.text', 'morning.text', 'morning.followUp', 'morning.replies[0].label', 'morning.replies[1].response',
     'question', 'lead', 'caseText', 'lastLine', 'differences[0].label', 'differences[0].quote', 'differences[0].thought']) {
     assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
   }
@@ -180,30 +181,26 @@ test('Teens DM validates the morning, both directions of the exchange and reject
   }
 });
 
-test('Teens DM rejects missing replies, differences, sends and replay points', () => {
+test('Teens DM rejects missing replies, differences, sends and epilogue', () => {
   const edited = structuredClone(investigations);
   edited.dm.morning.replies.pop();
   edited.dm.differences.pop();
   edited.dm.sends.pop();
-  edited.dm.ending.replay.pop();
+  delete edited.dm.epilogue;
   const errors = validateTeensStories(stories, manifest, edited);
-  for (const field of ['morning.replies', 'differences', 'sends', 'ending.replay']) {
+  for (const field of ['morning.replies', 'differences', 'sends', 'epilogue.text']) {
     assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
   }
 });
 
-test('Teens checks the first notification and each alternate timeline', () => {
+test('Teens checks the first notification and rejects alternate timelines', () => {
   const edited = structuredClone(stories);
   const puzzles = structuredClone(investigations);
   edited[0].opening.notification.paragraph = 100;
   delete edited[0].opening.action;
-  delete puzzles.dm.ending.replay[0].advice;
-  puzzles.dm.ending.replay[1].exchanged = true;
-  puzzles.dm.ending.replay[2].before = 'first';
-  delete puzzles.dm.ending.replay[3].before;
+  puzzles.dm.ending.replay = [];
   const errors = validateTeensStories(edited, manifest, puzzles).join('\n');
-  for (const key of ['notification.paragraph', 'opening.action', 'replay[0].advice', 'replay[1].exchanged',
-    'replay[2].before', 'replay[3].before']) {
+  for (const key of ['notification.paragraph', 'opening.action', 'ending.replay']) {
     assert.ok(errors.includes(key), errors);
   }
 });

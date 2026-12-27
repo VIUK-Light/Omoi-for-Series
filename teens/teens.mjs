@@ -1,9 +1,9 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=3';
-import { stories } from './stories.mjs?v=11';
-import { investigations } from './investigations.mjs?v=13';
-import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
+import { stories } from './stories.mjs?v=12';
+import { investigations } from './investigations.mjs?v=14';
+import { findPair, missingPair } from './discovery.mjs?v=3';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -166,13 +166,14 @@ function play(episode) {
 function createReader(story, page, concert) {
   const puzzle = investigations[story.id];
   const game = games[story.id];
+  const openingTitle = story.opening.title ?? story.title;
   let state = game?.create();
   let unlocked = false;
   const seen = new Set();
 
   function opening() {
     const scene = story.opening;
-    page(story.title, scene.time, `
+    page(openingTitle, scene.time, `
       ${cover(concert?.episode ?? story)}
       <div class="prose">${paragraphs(scene.text, scene.notification)}</div>
       ${next('read', scene.action)}`, concert?.choose, 'opening');
@@ -192,7 +193,7 @@ function createReader(story, page, concert) {
     return `<div class="options">${choicesFor(branch).map((choice, i) => `
       <button data-choice="${i}"><span>
         ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending
-          ? `<small>新しい選択肢${choice.replay ? '　この先で時間を戻せます' : ''}</small>` : ''}
+          ? '<small>新しい選択肢</small>' : ''}
         ${choice.label}
       </span></button>`).join('')}</div>`;
   }
@@ -211,14 +212,14 @@ function createReader(story, page, concert) {
 
   function decide(branch) {
     if (branch && puzzle.morning) {
-      page(story.title, branch.time, `
+      page(openingTitle, branch.time, `
         <div class="prose">${paragraphs(branch.text)}</div>
-        ${next('night', '陸に「おやすみ、また明日」と返す')}`, () => decide());
-      action('night').onclick = () => nextMorning(branch);
+        ${next('night', 'ひとりで家に帰る')}`, () => decide());
+      action('night').onclick = () => breakupNight(branch);
       return;
     }
     const scene = branch ?? story;
-    page(story.title, scene.time, `
+    page(openingTitle, scene.time, `
       <div class="prose">${paragraphs(scene.text)}</div>
       ${gameAvailable(branch) && !unlocked ? `
         <button class="investigate" data-action="investigate">
@@ -235,12 +236,20 @@ function createReader(story, page, concert) {
   const compared = new Set();
   const pairs = [];
 
-  function nextMorning(branch) {
+  function breakupNight(branch) {
+    const { night } = puzzle;
+    page('渡せなかったカード', night.time, `
+      <div class="prose">${paragraphs(night.text)}</div>
+      ${next('month', '一か月後')}`, () => decide(branch));
+    action('month').onclick = () => anniversary(branch);
+  }
+
+  function anniversary(branch) {
     const { morning } = puzzle;
-    page('陸からのメッセージ', morning.time, `
-      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: '陸' })}</div>
+    page(story.title, morning.time, `
+      <div class="prose">${paragraphs(morning.text, { paragraph: 1, sender: 'カレンダー' })}</div>
       <div class="options">${morning.replies.map((option, i) =>
-        `<button data-reply="${i}">${option.label}</button>`).join('')}</div>`, () => decide(branch));
+        `<button data-reply="${i}">${option.label}</button>`).join('')}</div>`, () => breakupNight(branch));
     for (const button of main.querySelectorAll('[data-reply]')) {
       button.onclick = () => {
         reply = morning.replies[button.dataset.reply];
@@ -251,20 +260,20 @@ function createReader(story, page, concert) {
 
   function talk(branch) {
     const { morning } = puzzle;
-    page('陸とのトーク', '日曜　午前7時59分', `
+    page('陸とのトーク', '一か月後　午前6時55分', `
       <div class="prose">
         <p class="outgoing">${reply.label}</p>
         ${paragraphs(reply.response)}
         ${paragraphs(morning.concern)}
         ${paragraphs(morning.thought)}
       </div>
-      ${next('respond', morning.answer + 'と返す')}`, () => nextMorning(branch), 'dm');
+      ${next('respond', morning.answer + 'と返す')}`, () => anniversary(branch), 'dm');
     action('respond').onclick = () => readPost(branch);
   }
 
   function readPost(branch) {
     const { morning } = puzzle;
-    page('陸とのトーク', '日曜　午前8時00分', `
+    page('陸とのトーク', '一か月後　午前6時57分', `
       <div class="prose">
         <p class="outgoing">${morning.answer}</p>
         ${paragraphs(morning.followUp)}
@@ -276,7 +285,7 @@ function createReader(story, page, concert) {
   }
 
   function messages(branch) {
-    page(puzzle.question, '日曜　午前8時00分　／　陸への下書き', `
+    page(puzzle.question, '一か月後　午前6時57分　／　陸への下書き', `
       <p class="lead">${puzzle.lead}</p>
       <p class="instruction" id="compare-help">陸に言いたいことを選んで、投稿と比べよう。</p>
       <div class="drafts" role="group" aria-labelledby="compare-help">
@@ -318,7 +327,7 @@ function createReader(story, page, concert) {
   }
 
   function sentences(branch) {
-    page('一つだけ、違うところがあった。', '日曜　午前8時03分　／　真帆のメモ', `
+    page('一つだけ、違うところがあった。', '一か月後　午前7時00分　／　真帆のメモ', `
       <blockquote class="post"><small>投稿の最後の一行</small>${puzzle.lastLine}</blockquote>
       <p class="lead">やっと、陸に言い返せる。最後の一文を、私たちの名前で書き直してみた。</p>
       <h2>裏アカでのやりとり</h2>
@@ -383,7 +392,7 @@ function createReader(story, page, concert) {
 
   function call(branch) {
     const drafts = puzzle.differences.filter(item => compared.has(item.id));
-    page('陸からの電話', '日曜　午前8時05分', `
+    page('陸からの電話', '一か月後　午前7時03分', `
       <div class="prose">
         <p class="outgoing">「でも、その子と違って、私たちはお互いに送りたくて送ったんだよ」</p>
         <p>そう返したら、すぐに電話が鳴った。</p>
@@ -401,16 +410,9 @@ function createReader(story, page, concert) {
     }
   }
 
-  function senderCounts(before) {
-    const sent = pastSends(puzzle.sends, before);
-    return ['ミオ', 'アオ'].map(sender => ({
-      sender, count: sent.filter(item => item.sender === sender).length,
-    }));
-  }
-
-  function messageTotals(before = 'notice') {
-    const counts = senderCounts(before).map(({ sender, count }) =>
-      `<div><dt>${sender}の送信</dt><dd>${count}件</dd></div>`);
+  function messageTotals() {
+    const counts = ['ミオ', 'アオ'].map(sender =>
+      `<div><dt>${sender}の送信</dt><dd>${puzzle.sends.filter(item => item.sender === sender).length}件</dd></div>`);
     return `<div class="summary">
       <p>裸の写真の送信記録</p>
       <dl class="totals">
@@ -420,7 +422,7 @@ function createReader(story, page, concert) {
   }
 
   function recap(branch) {
-    page('私が送った、一枚目。', '日曜　午前8時10分', `
+    page('私が送った、一枚目。', '一か月後　午前7時06分', `
       <div class="prose">
         <p class="outgoing">「でも、${doubt.label}」</p>
         ${paragraphs(doubt.response)}
@@ -507,37 +509,23 @@ function createReader(story, page, concert) {
         <summary>一週間後を読む<small>主人公の視点</small></summary>
         <div class="prose">${paragraphs(ending.later)}</div>
       </details>
-      ${ending.replay ? `
-        <h2>あの日、どこまで戻れたら？</h2>
-        <div class="options">
-          ${ending.replay.map((moment, i) => `
-            <button data-shift="${i}">
-              <span><small>${moment.time}${seen.has(moment) ? '　選択済み' : ''}</small>${moment.label}
-                ${seen.has(moment) && puzzle.morning ? `<small class="replay-result">送信　${senderCounts(moment.before)
-                  .map(({ sender, count }) => `${sender} ${count}件`).join(' ／ ')}</small>` : ''}
-              </span>
-            </button>`).join('')}
-        </div>` : ''}
-      ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => outcome(branch, ending), 'perspective');
-    for (const [i, button] of main.querySelectorAll('[data-shift]').entries()) {
-      button.onclick = () => shiftTime(branch, ending, ending.replay[i]);
-    }
+      ${puzzle.epilogue ? next('epilogue', '真帆のその後を読む')
+        : next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
+      () => outcome(branch, ending), 'perspective');
+    if (puzzle.epilogue) action('epilogue').onclick = () => epilogue(branch, ending);
+    else action('answer').onclick = () => answer(branch, ending);
+  }
+
+  function epilogue(branch, ending) {
+    const { title, time, text } = puzzle.epilogue;
+    page(title, time, `
+      <div class="prose">${paragraphs(text)}</div>
+      <p class="end-mark">BAD END</p>
+      ${next('answer', 'こたえを見る')}`, () => perspective(branch, ending), 'epilogue');
     action('answer').onclick = () => answer(branch, ending);
   }
 
-  function shiftTime(branch, ending, moment) {
-    seen.add(moment);
-    page(`${moment.who}の視点`, moment.time, `
-      <div class="prose">${paragraphs(moment.text)}</div>
-      ${puzzle.morning ? messageTotals(moment.before) : ''}
-      ${next('answer', 'こたえを見る')}
-      <button class="text-button rewind" data-action="rewind">別の場面まで戻ってみる</button>`,
-      () => perspective(branch, ending), 'perspective');
-    action('answer').onclick = () => answer(branch, ending, moment);
-    action('rewind').onclick = () => perspective(branch, ending);
-  }
-
-  function answer(branch, ending, moment) {
+  function answer(branch, ending) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
@@ -548,7 +536,7 @@ function createReader(story, page, concert) {
       <blockquote>${reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       <p>${reflection.nextStep}</p>` : `
-      <p>${moment?.advice ?? ending.advice}</p>
+      <p>${ending.advice}</p>
       <h2>${story.crime}</h2>
       <p>${story.reason}</p>
       <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
@@ -566,7 +554,7 @@ function createReader(story, page, concert) {
         <button class="${continuation ? 'secondary' : 'primary'}-button" data-action="retry">最初の選択に戻る</button>
       </div>
       ${!unlocked ? `<button class="text-button rewind" data-action="search">${puzzle.morning ? '真帆のメモに戻る' : game.action}</button>` : ''}`,
-      () => moment ? shiftTime(branch, ending, moment) : perspective(branch, ending), 'answer');
+      () => puzzle.epilogue ? epilogue(branch, ending) : perspective(branch, ending), 'answer');
     if (continuation) action('continue').onclick = continuation.open;
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;

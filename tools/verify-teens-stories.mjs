@@ -12,7 +12,6 @@ const DM_SENDS = [
   ['second', 'ミオ', 'アオ'],
   ['ao', 'アオ', 'ミオ'],
 ];
-const DM_REPLAY_ORDER = ['notice', 'ao', 'second', 'first'];
 
 export function validateTeensStories(stories, manifest, cases = investigations, activities = games) {
   const issues = [];
@@ -84,7 +83,9 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
   }
 
   function checkDmScenes(puzzle, path) {
-    const { morning, differences, discovery } = puzzle;
+    const { night, morning, differences, discovery } = puzzle;
+    requireText(night, path + '.night', ['time', 'text']);
+    checkBeforeReveal(night, path + '.night', ['time', 'text']);
     const morningFields = ['time', 'text', 'concern', 'thought', 'answer', 'followUp'];
     requireText(morning, `${path}.morning`, morningFields);
     checkBeforeReveal(morning, `${path}.morning`, morningFields);
@@ -160,20 +161,9 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       issues.push(`${path}.atFirstChoice はファンの視点でだけ有効にしてください。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);
-    const replay = puzzle.ending?.replay;
-    if (id === 'dm' || replay !== undefined) {
-      const count = id === 'dm' ? DM_REPLAY_ORDER.length : 2;
-      if (!Array.isArray(replay) || replay.length !== count) {
-        issues.push(`${path}.ending.replay に時刻を変えた場面が${count}つ必要です。`);
-      } else {
-        for (const [index, moment] of replay.entries()) {
-          const field = `${path}.ending.replay[${index}]`;
-          requireText(moment, field, ['label', 'who', 'time', 'text', 'advice']);
-          if (id !== 'dm') continue;
-          if (moment?.before !== DM_REPLAY_ORDER[index]) issues.push(`${field}.before は ${DM_REPLAY_ORDER[index]} です。`);
-          if (moment && Object.hasOwn(moment, 'exchanged')) issues.push(`${field}.exchanged はDMでは使用しません。`);
-        }
-      }
+    if (id === 'dm') {
+      requireText(puzzle.epilogue, path + '.epilogue', ['title', 'time', 'text']);
+      if (puzzle.ending?.replay !== undefined) issues.push(path + '.ending.replay は使用しません。');
     }
   }
 
@@ -221,7 +211,8 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     }
     requireText(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
     if (id === 'dm') {
-      checkBeforeReveal(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
+      requireText(story?.opening, id + '.opening', ['title']);
+      checkBeforeReveal(story?.opening, `${id}.opening`, ['title', 'time', 'text', 'action']);
       checkBeforeReveal(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
     }
     const notice = story?.opening?.notification;
