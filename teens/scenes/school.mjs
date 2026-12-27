@@ -152,6 +152,39 @@ const planted = `
   <path stroke="#633d43" stroke-width="3" stroke-dasharray="6 8" d="M-65 3H60M-51 20H61"/>
   <path fill="#f3d6a9" d="M16-31H54v18H37v31h-4v-31H16Z"/>`;
 
+// The two prints are memories to keep, independent of what goes into the yearbook.
+const peg = `
+  <rect x="-7" y="-20" width="14" height="40" rx="3" fill="#a5694c"/>
+  <rect x="-7" y="-22" width="11" height="39" rx="3" fill="#f4c276"/>
+  <circle cy="-3" r="3" fill="#5b4555"/>`;
+const framePhoto = (image, width) => `
+  <rect x="${-width/2-11}" y="-54" width="${width+22}" height="116" rx="3" fill="#75424c"/>
+  <rect x="${-width/2-11}" y="-61" width="${width+22}" height="116" rx="3" fill="#bd7653"/>
+  <rect x="${-width/2-4}" y="-51" width="${width+8}" height="99" fill="#fff2c8"/>
+  ${image}`;
+const individual = `
+  <rect x="-33" y="-42" width="66" height="84" fill="#94c7ce"/>
+  <path fill="#538894" d="M-30 42V28q3-14 30-15 27 1 30 15v14Z"/>
+  <path fill="#b3e0d4" d="M-15 12 0 21l-9 10Zm30 0L0 21l9 10Z"/>
+  <circle cy="-5" r="18" fill="#ffc68c"/>
+  <path fill="#29354c" d="M-18 0q-5-29 18-29 23 0 18 29l-12-14-6 8-5-8-11 8Z"/>`;
+const sprout = color => `
+  <ellipse cy="54" rx="68" ry="10" fill="#5a3c48" opacity=".36"/>
+  <path fill="${color}" d="M-46-11h92l-13 67h-66Z"/>
+  <path fill="#482f49" opacity=".18" d="M-46-11h92L36 41 8-1h-50Z"/>
+  <rect x="-52" y="-20" width="104" height="23" rx="5" fill="${color}"/>
+  <ellipse cy="-19" rx="49" ry="9" fill="#66494c"/>
+  <path fill="#689751" d="M-1-16q5-42-2-52l-4 4q5 24 2 48Z"/>
+  <path fill="#92ba5b" d="M-1-52q-34 8-43-29 41-1 43 29Z"/>
+  <path fill="#527c57" d="M-2-42q15-36 45-27-6 30-45 27Z"/>
+  <path stroke="#ffefa5" stroke-width="2" fill="none" d="M-4-55l-27-17m33 26 28-16"/>`;
+const wateringCan = `
+  <path fill="none" stroke="#345b6b" stroke-width="16" d="M58 43q75-14 38-67-24-18-40-2M-40-3v-65q0-27 35-27H5q35 0 35 27v65"/>
+  <path fill="#65abaa" d="M-59 56-151-43l10-9 93 68V-39H67v102H-59Z"/>
+  <path fill="#408187" d="M22-39h45V63H-59v-9h81Z"/>
+  <path fill="#f3bd65" d="m-160-35 28-24-28-7-8 8Z"/>
+  <path d="M-49-31H65M-31-10v44" stroke="#9dd3c6" stroke-width="6" stroke-linecap="round"/>`;
+
 export const album = {
   opening: `${sky(gold)}${classroom}${trees}${bed}`,
   choice: `${wood}${at(310,110,albumBook,1,-6)}${at(248,99,print(field),.77,-4)}${at(545,21,pencil,1,22)}`,
@@ -198,7 +231,25 @@ export const album = {
       ${at(560,124,cosmos('#ef7980'),1.3,8)}`,
   ],
   game: `${sky(gold)}${trees}${bed}<path fill="#b98d6a" d="m303 80 18-3 21 123h-19Z"/>${at(317,76,'<rect x="-78" y="-35" width="156" height="70" rx="4" fill="#f8d8a2"/><path stroke="#947150" stroke-width="4" d="M-49-6h90m-78 14h86"/>',1,-9)}`,
-  answer: `${sky(dusk)}<circle cx="397" cy="63" r="25" fill="#ffefb7"/>${trees}${at(8,11,bed,1.12)}${at(214,76,cosmos('#ffbab4'),1.7,-15)}`,
+  answer: [
+    `${sky(dusk)}<circle cx="552" cy="67" r="34" fill="#ffeba6"/>${trees}
+      <path fill="none" stroke="#524257" stroke-width="4" d="M-7 7Q309 65 650 11"/>
+      ${at(192,105,print(portraits(5,142)),1.12,4)}${at(198,35,peg,1,5)}
+      ${at(432,106,print(portraits(2,142)),1.15,-5)}${at(426,35,peg,1,-7)}`,
+    `${sky(gold)}${at(0,15,classroom)}${trees}
+      <path fill="#95ae66" d="M0 136h640v64H0Z"/><path fill="#f1c485" d="M50 136h180l108 64H18Z"/>
+      <path fill="#395d65" d="M452 155q-37-19-36-57-29-5-20-36 8-28 43-19 42-40 69-8 61 2 45 52-9 18-49 16l-24 52Z"/>
+      <path fill="#547d5a" d="M396 71q0-33 42-28 29-41 70-8 45 0 47 36l-28-14-32 10-22-12-27 15-32-10Z"/>
+      <path stroke="#624b51" stroke-width="12" d="M469 149V72m0 41 32-27"/>
+      <path stroke="#fff6cf" stroke-width="6" fill="none" d="M389 19h-37v36m0 89v36h37m162 0h37v-36m0-89V19h-37"/>
+      ${at(171,193,cosmos(),1.11)}${at(245,174,cosmos('#ffb8ad'),1.32)}`,
+    `${sill(gold,126)}${at(207,92,framePhoto(portraits(5,142),142),1.21)}${at(398,111,framePhoto(individual,66),1.26)}
+      ${at(503,156,cosmos('#f2938e'),1.17)}`,
+    `${sill(gold,140)}${at(207,103,sprout('#e27e57'),1.2)}${at(410,119,sprout('#5096a1'),1.05)}`,
+    `${sky(dusk)}<circle cx="140" cy="54" r="25" fill="#ffefb7"/>${trees}${bed}
+      <path fill="#8b544e" d="M0 172h640v28H0Z"/><path fill="#dfa673" d="M0 170h640v9H0Z"/>
+      ${at(383,109,wateringCan,1.02)}${at(184,150,cosmos('#ffbab4'),1.7,-15)}`,
+  ],
 };
 
 // The yellow umbrella anchors Suzu's side of the street.
@@ -333,11 +384,27 @@ const chair = color => `
   <path stroke="#384562" stroke-width="7" d="M-39 4V84M39 4V84"/>
   <rect x="-55" y="-36" width="110" height="72" rx="15" fill="${color}"/>
   <path stroke="#345773" stroke-width="5" opacity=".4" stroke-linecap="round" d="M-25-19H25"/>`;
-const beforePickup = `
+const clock = hands => `
   <circle r="73" fill="#344768"/><circle r="65" fill="#fff4cd"/>
   ${row(12,i=>`<path d="M0-59v9" stroke="#4d5774" stroke-width="4" transform="rotate(${i*30})"/>`)}
-  <path stroke="#384469" stroke-width="8" stroke-linecap="round" fill="none" d="M-40-23 0 0l19 28"/>
+  <path stroke="#384469" stroke-width="8" stroke-linecap="round" fill="none" d="${hands}"/>
   <circle r="7" fill="#de705e"/>`;
+
+const envelope = `
+  <rect x="-91" y="-55" width="199" height="126" fill="#533349" opacity=".29" rx="5"/>
+  <rect x="-99" y="-62" width="198" height="124" fill="#86c7cd" rx="5"/>
+  <path stroke="#4d839a" stroke-width="3" fill="none" d="m-97 61 85-72h24l85 72"/>
+  <path fill="#ade0d9" stroke="#609ba6" stroke-width="3" d="M-98-61H98L8 12q-8 6-16 0Z"/>
+  <circle cy="10" r="15" fill="#d86060"/><circle cy="10" r="11" stroke="#f29b7c" fill="none" stroke-width="2"/>`;
+const cookingPot = `
+  <ellipse cy="51" rx="108" ry="12" fill="#582f45" opacity=".38"/>
+  <path d="M-60 3h-43l-7-9M60 3h43l7-9M-20-41h40" stroke="#773947" fill="none" stroke-width="12" stroke-linecap="round"/>
+  <path fill="#c85b4c" d="M-81-18H81v46q0 24-29 24H-52q-29 0-29-24Z"/>
+  <path fill="#f27e55" d="M-81-18H23v70h-75q-29 0-29-24Z"/>
+  <path stroke="#ffd191" stroke-width="7" stroke-linecap="round" d="M-65 1v21"/>
+  <path fill="#ffdfab" d="M-92-19q13-17 92-17t92 17Z"/>
+  <path d="M-89-17H89" stroke="#904558" stroke-width="6" stroke-linecap="round"/>
+  <path stroke="#fff8cf" stroke-linecap="round" fill="none" stroke-width="6" opacity=".83" d="M-32-58q-16-15-2-29t0-29m46 64q-13-13-3-27t3-26m39 54q-10-13-1-21"/>`;
 
 export const bike = {
   opening: `${street}${at(250,141,bicycle)}${at(524,78,umbrella,.93,9)}${rain}`,
@@ -380,7 +447,7 @@ export const bike = {
       ${at(169,172,chair('#668ca0'),1.42)}${at(456,172,chair('#c27b77'),1.42)}`,
     `${sill(dusk,118)}${piano}${at(443,74,stand,.86,5)}
       ${at(400,68,tune('#394561'),.6)}${at(453,73,tune('#394561'),.52,8)}
-      ${at(144,89,beforePickup,.96)}`,
+      ${at(144,89,clock('M-40-23 0 0l19 28'),.96)}`,
     `${sky(dusk)}<circle cx="381" cy="66" r="34" fill="#ffdfa4"/>${trees}
       <path fill="#987280" d="M0 129h640v71H0Z"/><path fill="#eca373" d="M334 129h95l106 71H101Z"/>
       ${florist}${at(264,144,bicycle,.92)}
@@ -389,5 +456,24 @@ export const bike = {
       <path fill="none" stroke="#fff9d7" opacity=".78" stroke-width="3" d="M194 55q34 31 82 2m128 77q33 12 64-12"/>`,
   ],
   game: `${street}${florist}${at(346,73,umbrella,1.47,-9)}${rain}`,
-  answer: `${sill(gold)}${piano}${at(179,96,stand,.79,-4)}${at(450,93,stand,.79,4)}`,
+  answer: [
+    `${sill(gold,144)}
+      <path fill="#ffecb9" opacity=".44" d="M202 0h154L257 200H48Z"/>
+      ${at(123,92,stand,.76)}${at(339,125,chair('#c47b69'),1.47)}${at(531,92,stand,.76)}
+      ${at(96,85,tune('#37445d'),.52)}${at(521,89,tune('#37445d'),.51,-8)}`,
+    `${bedRoom}<path fill="#42314d" d="M277 151H640v49H277Z"/><path fill="#945c5b" d="M306 130h334v47H264Z"/>
+      ${at(162,148,score,.91,-12)}${at(143,139,tune('#37445d'),.71,-11)}
+      ${at(521,97,clock('M0 49V0l-10-33'),.97)}`,
+    `${wood}${at(222,103,papers,1.07,-6)}
+      <path stroke="#485979" stroke-width="5" d="M166 74l103-11m-102 30 61-7m-59 24 114-12"/>
+      ${at(421,106,envelope,1.06,11)}${at(112,32,pencil,.92,13)}`,
+    `${room}${at(478,88,calendar,.84)}
+      <path stroke="#478c8d" stroke-width="7" stroke-linecap="round" d="M401 91h98m-98 18h98m-98 18h98"/>
+      ${at(224,119,cookingPot,.98)}`,
+    `${bedRoom}${at(130,115,rabbit,.93,-9)}
+      ${at(207,43,tune('#ffe581'),.68,-13)}${at(254,72,tune('#fff7d1'),.48,6)}
+      <path fill="#695266" d="M347 0h293v200H347Z"/><path fill="#d48d69" d="M359 0h281v200H359Z"/>
+      <path fill="#ffd285" d="M394 0h130l116 144H359Z"/><path fill="#955852" d="M359 153h281v47H359Z"/>
+      ${at(495,114,cookingPot,.94)}`,
+  ],
 };
