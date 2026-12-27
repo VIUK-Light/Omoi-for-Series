@@ -50,7 +50,7 @@ export const game = {
   title: '僕が残したいものは？',
   submit: '選んだ二行を読み返す',
   resultTitle: '二人で種をまいた花壇',
-  result: '花壇の写真の下に、僕と岳の名前を並べてほしい。そう書いてみて、初めて気づいた。\n「一緒に写りたい？」と聞かれて迷っていたけど、一緒に何かをしたことは残したい。',
+  result: '花壇の写真の下に、僕と岳の名前を並べてほしい。そう書いてみて、初めて気づいた。\n「どうしたい？」と聞かれて迷っていたけど、一緒に何かをしたことは残したい。',
   create: () => ({ open: false, desk: false, start: 0 }),
   render(state) {
     return `${register(state)}
