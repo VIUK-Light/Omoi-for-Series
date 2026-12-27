@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => { Math.random = () => 0.99999; });
 });
 
-async function start(page, series, intensity) {
+async function start(page, series, intensity, style = 'deep-dive') {
   await page.goto('/' + series + '/');
   if (series === 'couples') await page.locator(`[data-game="${intensity}"]`).click();
   if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
@@ -16,10 +16,99 @@ async function start(page, series, intensity) {
   await expect(page.locator('header .wordmark')).toBeVisible();
   await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
   if (series !== 'couples') await page.locator(`[data-intensity="${intensity}"]`).click();
-  if (intensity === 'lite') await page.locator('[data-style="deep-dive"]').click();
+  if (series !== 'couples' || intensity !== 'deep') await page.locator(`[data-style="${style}"]`).click();
   await page.locator('[data-action="start"]').click();
+  if (series === 'adults' && intensity === 'deep') await page.locator('[data-action="confirm-deep"]').click();
   await expect(page.locator('#main-question')).toBeVisible();
 }
+
+for (const [series, intensity, style] of [
+  ['couples', 'lite', 'normal'],
+  ['couples', 'deep', 'deep-dive'],
+  ['adults', 'lite', 'normal'],
+  ['adults', 'deep', 'deep-dive'],
+  ['self-care', 'lite', 'normal'],
+  ['self-care', 'deep', 'deep-dive'],
+]) {
+  test(`${series} ${intensity}: one offline round ends after every eligible card, including on replay`, async ({ page }) => {
+    const { filterQuestions } = await import('../shared/question-engine.mjs');
+    const data = require(`../shared/questions/${series}.json`);
+    const ids = filterQuestions(data.questions ?? data, { intensity }).map(q => q.id).sort();
+    const action = name => page.locator(`[data-action="${name}"]`);
+    await start(page, series, intensity, style);
+    for (let round = 0; round < 2; round++) {
+      // Exercise the real buttons without waiting for a frame between every card.
+      const seen = await page.evaluate(count => {
+        const drawn = [];
+        for (let i = 0; i < count; i++) {
+          drawn.push(document.querySelector('#question-card').dataset.questionId);
+          if (i === count - 1) break;
+          document.querySelector('[data-action="next"]').click();
+          document.querySelector('.action-confirm .primary-button')?.click();
+        }
+        return drawn;
+      }, ids.length);
+      expect(seen.sort()).toEqual(ids);
+      if (round === 0) await page.reload();
+      if (style === 'deep-dive') {
+        await action('next').click();
+        await page.getByRole('dialog').getByRole('button', { name: '戻る' }).click();
+        await action('reveal').click();
+        while (await action('advance-discussion').count()) await action('advance-discussion').click();
+        await action('revisit').click();
+        await action('reveal').click();
+      }
+      await expect(action('next')).toHaveText('終了する');
+      await action('next').click();
+      await expect(page.locator('#question-card')).toHaveCount(0);
+      await expect(page.locator('.finish-content')).toContainText(`カードを${ids.length}枚表示しました。`);
+      if (round === 0) {
+        await action('again').click();
+        if (series === 'adults' && intensity === 'deep') await action('confirm-deep').click();
+      }
+    }
+  });
+}
+
+test('an older endless session resumes within its current round', async ({ page }) => {
+  const { filterQuestions } = await import('../shared/question-engine.mjs');
+  const pool = filterQuestions(require('../shared/questions/couples.json'), { intensity: 'lite' });
+  await start(page, 'couples', 'lite', 'normal');
+  await page.evaluate(ids => {
+    const key = 'omoi-for-couples:screen:v1';
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    // The old draw kept the previous round's last card at the front of the history.
+    saved.questionsAsked = ids.length + 2;
+    saved.usedIds = [ids.at(-1), ids[0], ids[1]];
+    saved.questionId = ids[1];
+    sessionStorage.setItem(key, JSON.stringify(saved));
+  }, pool.map(q => q.id));
+  await page.reload();
+  await expect(page.locator('.progress')).toHaveText('質問 2');
+  await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', pool[1].id);
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', pool[2].id);
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('omoi-for-couples:screen:v1')));
+  expect(saved.usedIds).toEqual(pool.slice(0, 3).map(q => q.id));
+
+  // One card before the second round ends, the old draw retained only the current ID.
+  await page.evaluate(count => {
+    const key = 'omoi-for-couples:screen:v1';
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    saved.questionsAsked = count * 2 - 1;
+    saved.usedIds = [saved.questionId];
+    sessionStorage.setItem(key, JSON.stringify(saved));
+  }, pool.length);
+  await page.reload();
+  await expect(page.locator('.progress')).toHaveText(`質問 ${pool.length - 1}`);
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('#question-card')).not.toHaveAttribute('data-question-id', saved.questionId);
+  await expect(page.locator('.progress')).toHaveText(`質問 ${pool.length}`);
+  await page.reload();
+  await expect(page.locator('[data-action="next"]')).toHaveText('終了する');
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('.finish-content')).toContainText(`カードを${pool.length}枚表示しました。`);
+});
 
 for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['self-care', 'Self-Care']]) {
   test(series + ': the header keeps the full name and both card faces use the short name', async ({ page }) => {
@@ -57,24 +146,47 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
   });
 }
 
-test('Couples Deep grows with the consultation and shrinks again on the discussion side', async ({ page }) => {
-  await start(page, 'couples', 'deep');
-  await page.locator('[data-action="next"]').click();
-  await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
-  const scenario = page.locator('.episode-scenario');
-  const original = await scenario.textContent();
-  const card = page.locator('#question-card');
-  const height = (await card.boundingBox()).height;
-  expect(height).toBeGreaterThan(page.viewportSize().height);
-  await page.locator('[data-action="reveal"]').click();
-  await page.locator('[data-action="advance-discussion"]').click();
-  await expect(page.locator('#follow-up-question .question-line').first()).toBeVisible();
-  await expect(page.locator('[data-action="revisit"]')).toBeInViewport({ ratio: 1 });
-  expect((await card.boundingBox()).height).toBeLessThan(height);
-  await page.locator('[data-action="revisit"]').click();
-  await expect(scenario).toHaveText(original);
-  expect((await card.boundingBox()).height).toBe(height);
-});
+for (const viewport of [{ width: 320, height: 568 }, { width: 1464, height: 762 }]) {
+  test(`Couples Deep restores the consultation size after navigating prompts at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page, 'couples', 'deep');
+    const action = name => page.locator(`[data-action="${name}"]`);
+    await action('next').click();
+    await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
+    const scenario = page.locator('.episode-scenario');
+    const original = await scenario.textContent();
+    const card = page.locator('#question-card');
+    const { width, height } = await card.boundingBox();
+    expect(width).toBe(Math.min(400, (await page.locator('.session-content').boundingBox()).width));
+    if (viewport.width === 320) expect(height).toBeGreaterThan(viewport.height);
+    const margins = await scenario.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const line = range.getClientRects()[0];
+      const face = el.closest('.question-card-face').getBoundingClientRect();
+      return { left: line.left - face.left, right: face.right - line.right };
+    });
+    expect(Math.abs(margins.left - margins.right)).toBeLessThan(1);
+
+    await action('reveal').click();
+    await action('advance-discussion').click();
+    await expect(page.locator('#follow-up-question .question-line').first()).toBeVisible();
+    await expect(action('revisit')).toBeInViewport({ ratio: 1 });
+    const prompt = await card.boundingBox();
+    expect(prompt.width).toBeLessThan(width);
+    expect(prompt.height).toBeLessThan(height);
+
+    for (let i = 0; i < 3; i++) {
+      await action('previous-discussion').click();
+      await action('advance-discussion').click();
+      await action('revisit').click();
+      await expect(scenario).toHaveText(original);
+      expect(await card.boundingBox()).toMatchObject({ width, height });
+      await action('reveal').click();
+      expect(await card.boundingBox()).toMatchObject({ width: prompt.width, height: prompt.height });
+    }
+  });
+}
 
 test('Couples separates moving through prompts from changing consultations', async ({ page }) => {
   await start(page, 'couples', 'deep');

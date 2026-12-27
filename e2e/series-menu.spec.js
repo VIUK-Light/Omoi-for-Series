@@ -148,16 +148,25 @@ test('Couples Deep remembers the filter and draws only the 21 eligible letters o
   const seen = [];
   const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154','155'];
   for (let i = 0; i < eligible.length; i++) {
-    if (i === 3) await page.reload();
+    const last = i === eligible.length - 1;
+    if (i === 3 || last) await page.reload();
     const card = page.locator('#question-card');
     const id = await card.getAttribute('data-question-id');
     seen.push(id);
-    await page.locator('[data-action="next"]').click();
-    await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
-    await expect(card).not.toHaveAttribute('data-question-id', id);
+    const next = page.locator('[data-action="next"]');
+    if (last) await expect(next).toHaveText('飛ばして終了');
+    await next.click();
+    const dialog = page.getByRole('dialog');
+    if (last) await expect(dialog).toContainText('最後のカード');
+    await dialog.getByRole('button', { name: '飛ばす' }).click();
+    if (!last) await expect(card).not.toHaveAttribute('data-question-id', id);
   }
-  expect(seen.sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
-  expect(seen).toContain(await page.locator('#question-card').getAttribute('data-question-id'));
+  expect([...seen].sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
+  await expect(page.locator('#question-card')).toHaveCount(0);
+  await expect(page.locator('.finish-content')).toContainText('カードを21枚表示しました。');
+  await page.getByRole('button', { name: 'もう一度' }).click();
+  await expect(page.locator('.progress')).toHaveText('相談 1');
+  await expect(page.locator('#question-card')).not.toHaveAttribute('data-question-id', seen.at(-1));
 });
 
 test('Couples invitation back clears the URL and never restores a name on the device chooser', async ({ page }) => {
