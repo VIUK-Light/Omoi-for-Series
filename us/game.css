@@ -442,7 +442,7 @@ button.us-option:hover, button.us-option:focus-visible { border-color: var(--us-
 .us-play .us-tally li { display: grid; grid-template-columns: 1fr 1fr; }
 .us-play .us-tally li:has(strong) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 5em; }
 .us-play .us-tally li > span:last-child { text-align: right; }
-.us-play .us-tally li:has(small > span) { grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr) 5em; }
+.us-play .us-tally:has(small > span) li { grid-template-columns: minmax(0, .7fr) minmax(0, 1.5fr) 5em; }
 .us-tally small > span { display: inline-block; }
 .us-play .us-round-label { color: var(--us-action); font-size: 13px; font-weight: 700; margin: 0; }
 .us-play .us-suspects { gap: 8px; margin-top: 14px; }
