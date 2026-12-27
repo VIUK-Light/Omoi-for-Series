@@ -61,7 +61,15 @@
 
 | 第1話の一週間後 | 第2話のチケット | 第3話の放送卓 |
 |---|---|---|
-| ![真帆と母の帰り道](docs/screenshots/teens-v31-later.png) | ![裏返したチケットに重ねるユウの本音](docs/screenshots/teens-v31-job-game.png) | ![放送する言葉を選んで校門から聞く](docs/screenshots/teens-v31-post-review.png) |
+| ![真帆と母の帰り道](docs/screenshots/teens-v31-later.png) | ![チケットを裏返してユウの言葉を確かめる](docs/screenshots/teens-v31-job-game.png) | ![放送する言葉を選んで校門から聞く](docs/screenshots/teens-v31-post-review.png) |
+
+| 第2話の視点選択 | 演者のレン | ファンのミナ |
+|---|---|---|
+| ![同じライブのどちら側から遊ぶかを選ぶ](docs/screenshots/teens-v31-roles.png) | ![友達の予約でソロが決まる](docs/screenshots/teens-v31-job-open.png) | ![今日はチェキを買わずに帰ると決めた日](docs/screenshots/teens-v31-fan-open.png) |
+
+| もう一人の視点に進む | ミナの記録をたどる | ふたりが見ていた景色 |
+|---|---|---|
+| ![レンの振り返りとミナへの切り替え](docs/screenshots/teens-v31-job-reflect.png) | ![初めて名前を呼ばれた日を探す](docs/screenshots/teens-v31-fan-game.png) | ![二人の選択で変わる最後の場面](docs/screenshots/teens-v31-together.png) |
 
 | 第4話で行動を巻き戻す | 僕とハルが知る本数をそろえる | 二人で決めた本数と照らし合わせる |
 |---|---|---|
@@ -69,10 +77,10 @@
 
 | 物語 | ゲームの場面 | もう一人の視点と一週間後 |
 |---|---|---|
-| ![二つ星の片方](docs/screenshots/teens-v31-login-open.png) | ![願いの星を灯す](docs/screenshots/teens-v31-login-review.png) | ![紬と妹、机の上の二つ星](docs/screenshots/teens-v31-login-later.png) |
-| ![赤コーナー](docs/screenshots/teens-v31-account-open.png) | ![グローブを使う人と見ている人が呼ぶ名前](docs/screenshots/teens-v31-account-review.png) | ![兄の視点と次の練習](docs/screenshots/teens-v31-account-later.png) |
-| ![花のあるページ](docs/screenshots/teens-v31-album-open.png) | ![名簿としおりで見せる範囲を決める](docs/screenshots/teens-v31-album-review.png) | ![あの本を借りた理由](docs/screenshots/teens-v31-album-later.png) |
-| ![雨の切れ目](docs/screenshots/teens-v31-bike-open.png) | ![横断歩道で聞いた声と雨の境目](docs/screenshots/teens-v31-bike-review.png) | ![黄色い傘と舞台の映像](docs/screenshots/teens-v31-bike-later.png) |
+| ![二つ星の片方](docs/screenshots/teens-v31-login-open.png) | ![願いの星を灯す](docs/screenshots/teens-v31-login-review.png) | ![紬と妹の会話と星のシール](docs/screenshots/teens-v31-login-later.png) |
+| ![赤コーナー](docs/screenshots/teens-v31-account-open.png) | ![大会に出られる機会を兄弟の立場で考える](docs/screenshots/teens-v31-account-review.png) | ![母の視点と試合の予定](docs/screenshots/teens-v31-account-later.png) |
+| ![花のあるページ](docs/screenshots/teens-v31-album-open.png) | ![名簿としおりで見せる範囲を決める](docs/screenshots/teens-v31-album-review.png) | ![花壇の記録に残った二人の名前](docs/screenshots/teens-v31-album-later.png) |
+| ![雨の帰り道](docs/screenshots/teens-v31-bike-open.png) | ![横断歩道で聞いた声と雨の境目](docs/screenshots/teens-v31-bike-review.png) | ![すずが二人で歌いたかった理由](docs/screenshots/teens-v31-bike-later.png) |
 
 - 画像は Chromium の 390 × 844 CSS px で、スクロール先まで含めています。[PCでの一覧](docs/screenshots/teens-v31-pc.png)と[ダークモードでの一覧](docs/screenshots/teens-v31-dark-menu.png)も確認できます。
 - 320 × 568、360 × 740、390 × 844、568 × 320、1280 × 800 で、ライト・ダークの両方を確認しました。各話の4つの結末と追加の結末、第1話で時間を戻した4つの場面で横にはみ出しません。
@@ -80,10 +88,12 @@
 - メモでは送った人、受け取った人の順に名前を押します。通知を見た陸を選んだとき、同じ文を作ったとき、片方しか書けていないときは、それぞれヒントが変わります。両方向の文を作ると新しい返事が開きます。途中で「これで全部」を押して「一緒に確かめて、先に進む」を選んでも、通常の4つの結末を読めます。
 - どの進み方でも、陸の電話まで犯罪の可能性を明かしません。電話で真帆が聞き返したあとに、初めて法律の名前と「提供」の意味が出ます。「使い方」の統計も最初は閉じています。
 - 新しい返事を選んだ先で、[土曜の通知](docs/screenshots/teens-v31-time0.png)、[アオの送信前](docs/screenshots/teens-v31-time1.png)、[ミオの二枚目の前](docs/screenshots/teens-v31-time2.png)、[最初の送信前](docs/screenshots/teens-v31-time3.png)に戻れます。試した場面の[送信記録を並べて比較](docs/screenshots/teens-v31-compare.png)できます。
-- 第2話では選んだせりふによってチケットの裏の言葉が変わります。第3話では差出人・朗読・私の一言を切り替えると、校門での反応が変わります。第4話では巻き戻す場所を変え、レシートに並んだ三つの数字を確かめられます。
-- 第5話は引用した時刻と星の点灯、第6話は動画を見る人と銀行の違い、第7話は名簿の人数としおりに入る二行、第8話は返事の位置と自分に聞こえた範囲に応じて、先に進めるか、どんなヒントが出るかが変わります。
+- 第2話では、レンはチケットを裏返して友達の言葉を確かめ、ミナは四つの記録から二つの日付を選びます。追加の選択肢はレンが最初の返事をしたあと、ミナが立て替えの申し出に答える前に開きます。
+- 第2話の最後の場面では、レンの選択がミナから見たステージに、ミナの選択がレンから見た終演後に反映されます。320 × 568 と 390 × 844 のライト・ダークで、5 × 5 の全25組を両方の順番で確認しました。片方だけ選び直しても、もう片方の結末は残ります。
+- 第3話では差出人・朗読・私の一言を切り替えると、校門での反応が変わります。第4話では巻き戻す場所を変え、レシートに並んだ三つの数字を確かめられます。
+- 第5話は引用した時刻と星の点灯、第6話は三つの年の大会と兄弟の交代、第7話は名簿の人数としおりに入る二行、第8話は妹の位置と自分に聞こえた範囲に応じて、先に進めるか、どんなヒントが出るかが変わります。
 - 第2〜8話のゲームは、見落とした点をその場で確かめて選び直せます。「物語に戻る」で中断してから再開した場合は途中の状態が残ります。「初めから試す」でそのゲームをリセットできます。
-- 8話それぞれの通常の4つの結末と、ゲームを通して見つける追加の結末で、もう一人の視点と「一週間後を読む」を確認しました。40通りの後日談はすべて異なります。
+- 全8話で、第2話の両方の視点を含む9人分の通常の結末と追加の結末を確認しました。各結末からもう一人の視点と「一週間後を読む」に進めます。45通りの後日談はすべて異なります。
 - 「相談先」と「使い方」を閉じたあとも元の場面に戻れます。選択やゲームの操作ではURL、ブラウザの履歴、Web Storage、Cookie に記録を残しません。再読み込みで物語一覧に戻ります。
 
 ## シリーズ一覧と Us の確認記録

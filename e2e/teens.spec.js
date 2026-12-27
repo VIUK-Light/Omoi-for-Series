@@ -10,9 +10,20 @@ const difference = (page, id) => page.locator(`[data-difference="${id}"]`);
 const person = (page, id) => page.locator(`[data-person="${id}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
 
+const roleButton = (page, role) => page.locator(`[data-role="${role}"]`);
+const findRoute = (stories, id) => id === 'fan'
+  ? stories.find(story => story.id === 'job').fan : stories.find(story => story.id === id);
+
+function openingPath(page, id) {
+  if (id === 'job' || id === 'fan') {
+    return [storyButton(page, 'job'), roleButton(page, id === 'fan' ? 'fan' : 'performer')];
+  }
+  return [storyButton(page, id)];
+}
+
 function readingPath(page, id) {
   return [
-    storyButton(page, id), action(page, 'read'), choice(page, 0), choice(page, 1),
+    ...openingPath(page, id), action(page, 'read'), choice(page, 0), choice(page, 1),
     action(page, 'perspective'), action(page, 'answer'),
   ];
 }
@@ -29,8 +40,9 @@ async function expectScene(page, story, scene) {
   await expectScreen(page, scene.time);
   await expect(main.locator('p')).toContainText(scene.text.split('\n'), { useInnerText: true });
   if (scene.who) await expect(main).toContainText(scene.who, { useInnerText: true });
-  await expect(main).not.toContainText(story.answer);
-  await expect(main).not.toContainText(story.crime);
+  await expect(main).not.toContainText(story.reflection?.question ?? story.answer);
+  if (story.crime) await expect(main).not.toContainText(story.crime);
+  await expect(main.locator('details.background')).toHaveCount(0);
   const choices = scene.choices ?? [];
   await expect(main.locator('[data-choice]')).toHaveCount(choices.length);
   for (const [index, option] of choices.entries()) {
@@ -53,11 +65,33 @@ async function readEnding(page, story, ending) {
   await expect(later).toHaveJSProperty('open', true);
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
+  const main = page.locator('main');
+  await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
-  await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
-  const law = page.locator('main').getByRole('link', { name: story.law });
-  await expect(law).toHaveAttribute('href', story.lawUrl);
-  await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+  if (story.reflection) {
+    const { question, context, example, nextStep } = story.reflection;
+    await expectScreen(page, ending.advice, question, context, example, nextStep);
+    await expect(main.locator('.law')).toHaveCount(0);
+    await expect(main).not.toContainText('こたえ');
+  } else {
+    await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
+    const law = main.getByRole('link', { name: story.law });
+    await expect(law).toHaveAttribute('href', story.lawUrl);
+    await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+  }
+  const background = main.locator('details.background');
+  if (story.id === 'dm') {
+    await expect(background).toHaveCount(0);
+    return;
+  }
+  await expect(background).toHaveJSProperty('open', false);
+  await background.locator('summary').click();
+  await expect(background).toContainText(story.background.note, { useInnerText: true });
+  for (const source of story.background.sources) {
+    const link = background.getByRole('link', { name: source.name });
+    await expect(link).toHaveAttribute('href', source.url);
+    await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
+  }
 }
 
 test('Teens: readers can check the topics separately from the spoiler-free covers', async ({ page }) => {
@@ -83,11 +117,12 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
 
 // Try a plausible mistake, then reach the extra ending without leaving the scene.
 const routes = {
-  job: [['sora', 'friend', 'yuu', 'push'], ['undo', 'stop']],
+  job: [['sora', 'friend', 'yuu', 'guess'], ['undo', 'fact']],
+  fan: [['ticket', 'name', 'diary', 'three'], ['chat', 'name']],
   post: [['monitor'], ['next', 'host', 'aside', 'monitor']],
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
   login: [['focus', 'quote'], ['seat', 'sns']],
-  account: [['swap', 'viewers'], ['card', 'swap']],
+  account: [['swap', 'last', 'swap'], ['next', 'swap']],
   album: [['unfold', 'down', 'down'], ['desk']],
   bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
 };
@@ -123,12 +158,12 @@ async function solveGame(page, id, game) {
   await unlock.click();
 }
 
-for (const id of storyIds.filter(id => id !== 'dm')) {
+for (const id of Object.keys(routes)) {
   test(`Teens ${id}: each ending and perspective precede the advice, retry returns to the first choice`, async ({ page }) => {
     const { stories } = await import('../teens/stories.mjs');
-    const story = stories.find(item => item.id === id);
+    const story = findRoute(stories, id);
     await page.goto('/teens/');
-    await storyButton(page, id).click();
+    for (const control of openingPath(page, id)) await control.click();
     await expectScene(page, story, story.opening);
     await action(page, 'read').click();
     await expectScene(page, story, story);
@@ -138,7 +173,7 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
         await test.step(`choices ${first + 1} → ${second + 1}`, async () => {
           await choice(page, first).click();
           await expectScene(page, story, branch);
-          await expect(action(page, 'investigate')).toBeVisible();
+          await expect(action(page, 'investigate')).toHaveCount(id === 'fan' ? 0 : 1);
           await choice(page, second).click();
           await readEnding(page, story, ending);
           await action(page, 'retry').click();
@@ -152,15 +187,15 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
     const { stories } = await import('../teens/stories.mjs');
     const { investigations } = await import('../teens/investigations.mjs');
     const { games } = await import('../teens/games/index.mjs');
-    const story = stories.find(item => item.id === id);
+    const story = findRoute(stories, id);
     const puzzle = investigations[id];
-    const branch = story.choices[1];
+    const branch = puzzle.atFirstChoice ? story : story.choices[1];
     const unlocked = { ...branch, choices: [...branch.choices, puzzle.ending] };
 
     async function startBranch() {
-      await storyButton(page, id).click();
+      for (const control of openingPath(page, id)) await control.click();
       await action(page, 'read').click();
-      await choice(page, 1).click();
+      if (!puzzle.atFirstChoice) await choice(page, 1).click();
       await expectScene(page, story, branch);
     }
 
@@ -177,6 +212,78 @@ for (const id of storyIds.filter(id => id !== 'dm')) {
     await readEnding(page, story, puzzle.ending);
     await action(page, 'menu').click();
     await startBranch();
+  });
+}
+
+for (const first of ['job', 'fan']) {
+  test(`Teens concert: play ${first} first, cross paths, then change just one ending`, async ({ page }) => {
+    const { stories } = await import('../teens/stories.mjs');
+    const { investigations } = await import('../teens/investigations.mjs');
+    const { games } = await import('../teens/games/index.mjs');
+    const second = first === 'job' ? 'fan' : 'job';
+    const firstStory = findRoute(stories, first);
+    const secondStory = findRoute(stories, second);
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/teens/');
+    await storyButton(page, 'job').click();
+    await expectScreen(page, '演者のレンで遊ぶ', 'ファンのミナで遊ぶ');
+    await expect(action(page, 'together')).toHaveCount(0);
+    await roleButton(page, 'fan').press('Enter');
+    await action(page, 'back').press('Enter');
+    await expect(page.locator('main h1')).toBeFocused();
+    await roleButton(page, first === 'job' ? 'performer' : 'fan').press('Enter');
+    await expectScene(page, firstStory, firstStory.opening);
+    for (const control of readingPath(page, first).slice(2)) await control.press('Enter');
+
+    // Finding the game from a normal ending must return to the right decision.
+    await action(page, 'search').click();
+    await solveGame(page, first, games[first]);
+    await expect(choice(page, 2)).toBeFocused();
+    await choice(page, 2).click();
+    await readEnding(page, firstStory, investigations[first].ending);
+    const advance = action(page, 'continue');
+    await expect(advance).toHaveText(second === 'fan' ? 'ファンのミナで遊ぶ' : '演者のレンで遊ぶ');
+    await advance.click();
+    await expectScene(page, secondStory, secondStory.opening);
+    await action(page, 'read').click();
+    await expectScene(page, secondStory, secondStory);
+    await choice(page, 0).click();
+    await expectScene(page, secondStory, secondStory.choices[0]);
+    await choice(page, 0).click();
+    const initial = secondStory.choices[0].choices[0];
+    await readEnding(page, secondStory, initial);
+    await expect(advance).toHaveText('ふたりが見ていた景色を読む');
+    await advance.press('Enter');
+
+    const firstView = page.locator(`[data-view="${first === 'job' ? 'fan' : 'performer'}"]`);
+    const secondView = page.locator(`[data-view="${first === 'job' ? 'performer' : 'fan'}"]`);
+    await expect(firstView).toContainText(investigations[first].ending.otherView);
+    await expect(secondView).toContainText(initial.otherView);
+    await action(page, 'choose').click();
+    await expect(page.locator('[data-role] small')).toContainText(['読了', '読了']);
+    await roleButton(page, first === 'job' ? 'performer' : 'fan').click();
+    await action(page, 'read').click();
+    if (first === 'job') await choice(page, 1).click();
+    await expect(choice(page, 2)).toContainText('選択済み');
+    await action(page, 'roles').click();
+    await roleButton(page, second === 'job' ? 'performer' : 'fan').click();
+    await action(page, 'read').click();
+    await choice(page, 1).click();
+    await choice(page, 1).click();
+    await action(page, 'perspective').click();
+    await action(page, 'answer').click();
+    await advance.click();
+    await expect(firstView).toContainText(investigations[first].ending.otherView);
+    await expect(secondView).toContainText(secondStory.choices[1].choices[1].otherView);
+    await expect(secondView).not.toContainText(initial.otherView);
+    await action(page, 'back').click();
+    await action(page, 'together').click();
+    await expect(secondView).toContainText(secondStory.choices[1].choices[1].otherView);
+    await action(page, 'menu').click();
+    await expect(storyButton(page, 'job')).toBeFocused();
+    await storyButton(page, 'job').click();
+    await expect(page.locator('main')).not.toContainText('読了');
+    await expect(action(page, 'together')).toHaveCount(0);
   });
 }
 
@@ -235,7 +342,7 @@ test('Teens: support is available before reading and both dialogs preserve the c
   await expectSaturday(page, story, saturday);
 });
 
-test('Teens: all six screens allow an immediate exit', async ({ page }) => {
+test('Teens: all screens including the role picker allow an immediate exit', async ({ page }) => {
   await page.goto('/teens/');
   const controls = readingPath(page, 'job');
   for (let count = 1; count <= controls.length; count++) {
@@ -267,6 +374,12 @@ test('Teens: choices stay off the network and out of storage, history and the UR
     expect(await state()).toEqual(before);
   }
   await expect(action(page, 'retry')).toBeVisible();
+  for (const control of [action(page, 'menu'), ...readingPath(page, 'fan'), action(page, 'continue'),
+    ...readingPath(page, 'job').slice(2), action(page, 'continue')]) {
+    await control.click();
+    expect(await state()).toEqual(before);
+  }
+  await expect(page.locator('[data-view]')).toHaveCount(2);
   expect(sent).toEqual([]);
   await page.reload();
   await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
