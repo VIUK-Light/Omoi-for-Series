@@ -90,6 +90,24 @@ test('an older endless session resumes within its current round', async ({ page 
   await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', pool[2].id);
   const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('omoi-for-couples:screen:v1')));
   expect(saved.usedIds).toEqual(pool.slice(0, 3).map(q => q.id));
+
+  // One card before the second round ends, the old draw retained only the current ID.
+  await page.evaluate(count => {
+    const key = 'omoi-for-couples:screen:v1';
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    saved.questionsAsked = count * 2 - 1;
+    saved.usedIds = [saved.questionId];
+    sessionStorage.setItem(key, JSON.stringify(saved));
+  }, pool.length);
+  await page.reload();
+  await expect(page.locator('.progress')).toHaveText(`質問 ${pool.length - 1}`);
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('#question-card')).not.toHaveAttribute('data-question-id', saved.questionId);
+  await expect(page.locator('.progress')).toHaveText(`質問 ${pool.length}`);
+  await page.reload();
+  await expect(page.locator('[data-action="next"]')).toHaveText('終了する');
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('.finish-content')).toContainText(`カードを${pool.length}枚表示しました。`);
 });
 
 for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['self-care', 'Self-Care']]) {
