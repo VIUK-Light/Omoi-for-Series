@@ -7,7 +7,7 @@ const letters = [
 const channels = [
   { key: 'host', title: '差出人', line: slot => `${slot.from}から、声の手紙です。` },
   { key: 'letter', title: '朗読', line: slot => slot.text },
-  { key: 'aside', title: '私の一言', line: () => 'あと、ポスターのことで一つ。リツが消した名前は、ナオです。' },
+  { key: 'aside', title: '私の一言', line: () => 'リツがナオの名前を消したそうです。' },
 ];
 
 function listener({ slot, host, letter, aside }) {
@@ -16,7 +16,7 @@ function listener({ slot, host, letter, aside }) {
   if (!letter) return '「手紙、何て書いてあった？」';
   if (slot === 0) return '「写真いいな。母さん呼んでこよう」';
   if (slot === 2) return '「ポスターの前？　何時に？」';
-  if (!host) return '「猫はナオだって。相棒って、誰？」';
+  if (!host) return '「ナオが猫を描いたんだ。もう一人は誰？」';
   return '「あ、リツとナオの二人だ。あの猫、手、振ってる！」';
 }
 
@@ -27,17 +27,17 @@ function switchButton(channel, active) {
 }
 
 export const game = {
-  lead: '文化祭で読む「声の手紙」。今の私がマイクの前に立ったら、何て言うだろう。',
+  lead: '明日の放送で読む手紙が届いている。誰が何を書いたんだろう。',
   action: '放送室でリハーサルする',
   title: '校門まで、どう聞こえる？',
   submit: 'リハーサルを終える',
-  resultTitle: '「ナオ」は、ゆっくり、はっきり。',
-  result: 'リツの字だ。「ナオ」の二文字だけ、ぎゅっと筆圧が強い。紙の裏まで届いてる。\nナオの名前を消したって、私が学校中に言おうとした子が、ナオの名前を学校中に聞かせたがってた。\n公式の投稿には、今もリツの名前しかない。どうして一人分なのか、まだ誰にも確かめてない。',
+  resultTitle: 'リツが届けたかった名前',
+  result: '先週、リツが書いた手紙だ。「猫を描いたのは、相棒のナオです」\nナオの名前を学校中に伝えたかったんだ。公式の投稿に名前がなかった理由は、この手紙だけでは分からない。\n私は二人に、明日の放送でこの手紙を読んでもいいか聞いてみることにした。',
   create: () => ({ slot: 0, host: false, letter: true, aside: true, monitored: false }),
   render(state) {
     const slot = letters[state.slot];
     const mix = channels.filter(channel => state[channel.key]).map(channel => channel.line(slot));
-    return `<p class="brief">ポスターを描いた二人の名前を届けたい。時刻で手紙を切り替え、スイッチで読む部分を決めよう。</p>
+    return `<p class="brief">矢印で猫の手紙を探そう。二人の名前が伝わるように、差出人と手紙の本文だけを読んで、校門での聞こえ方を試そう。</p>
       <div class="console">
         <div class="tuner">
           <button data-move="prev" aria-label="前の手紙">‹</button>
