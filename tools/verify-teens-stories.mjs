@@ -85,8 +85,9 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
 
   function checkDmScenes(puzzle, path) {
     const { morning, differences, discovery } = puzzle;
-    requireText(morning, `${path}.morning`, ['time', 'text']);
-    checkBeforeReveal(morning, `${path}.morning`, ['time', 'text']);
+    const morningFields = ['time', 'text', 'concern', 'thought', 'answer', 'followUp'];
+    requireText(morning, `${path}.morning`, morningFields);
+    checkBeforeReveal(morning, `${path}.morning`, morningFields);
     if (!Array.isArray(morning?.replies) || morning.replies.length !== 2) {
       issues.push(`${path}.morning.replies に返事が2つ必要です。`);
     } else {

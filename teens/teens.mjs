@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=3';
-import { stories } from './stories.mjs?v=10';
-import { investigations } from './investigations.mjs?v=12';
+import { stories } from './stories.mjs?v=11';
+import { investigations } from './investigations.mjs?v=13';
 import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
@@ -244,21 +244,34 @@ function createReader(story, page, concert) {
     for (const button of main.querySelectorAll('[data-reply]')) {
       button.onclick = () => {
         reply = morning.replies[button.dataset.reply];
-        readPost(branch);
+        talk(branch);
       };
     }
   }
 
-  function readPost(branch) {
+  function talk(branch) {
+    const { morning } = puzzle;
     page('陸とのトーク', '日曜　午前7時59分', `
       <div class="prose">
         <p class="outgoing">${reply.label}</p>
         ${paragraphs(reply.response)}
-        <p class="voice">「もし出回ったらどうしたらいいか調べてたら、これ見つけた。読んでみて」</p>
+        ${paragraphs(morning.concern)}
+        ${paragraphs(morning.thought)}
+      </div>
+      ${next('respond', morning.answer + 'と返す')}`, () => nextMorning(branch), 'dm');
+    action('respond').onclick = () => readPost(branch);
+  }
+
+  function readPost(branch) {
+    const { morning } = puzzle;
+    page('陸とのトーク', '日曜　午前8時00分', `
+      <div class="prose">
+        <p class="outgoing">${morning.answer}</p>
+        ${paragraphs(morning.followUp)}
       </div>
       <blockquote class="post"><small>陸から届いた投稿</small>${puzzle.caseText}</blockquote>
       <p>警察？　この子、何されたんだろう。</p>
-      ${next('investigate', '投稿の続きを開く')}`, () => nextMorning(branch), 'dm');
+      ${next('investigate', '投稿の続きを開く')}`, () => talk(branch), 'dm');
     action('investigate').onclick = () => messages(branch);
   }
 

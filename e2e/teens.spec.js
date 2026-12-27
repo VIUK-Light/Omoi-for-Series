@@ -451,7 +451,11 @@ async function openMessages(page, story, puzzle, first, response = first) {
     await expect(reply(page, index)).toContainText(option.label);
   }
   await reply(page, response).click();
-  await expectBeforeReveal(page, ...morning.replies[response].response.split('\n'), ...puzzle.caseText.split('\n'));
+  await expectBeforeReveal(page, ...morning.replies[response].response.split('\n'), morning.concern, ...morning.thought.split('\n'));
+  await expect(page.locator('main .post')).toHaveCount(0);
+  await expect(action(page, 'respond')).toHaveText(morning.answer + 'と返す');
+  await action(page, 'respond').click();
+  await expectBeforeReveal(page, morning.answer, ...morning.followUp.split('\n'), ...puzzle.caseText.split('\n'));
   await action(page, 'investigate').click();
   await expectBeforeReveal(page, puzzle.question, puzzle.lead);
   await expect(page.locator('[data-choice]')).toHaveCount(0);
