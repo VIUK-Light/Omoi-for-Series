@@ -2,7 +2,7 @@ import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=3';
 import { stories } from './stories.mjs?v=15';
-import { investigations } from './investigations.mjs?v=17';
+import { investigations } from './investigations.mjs?v=18';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
