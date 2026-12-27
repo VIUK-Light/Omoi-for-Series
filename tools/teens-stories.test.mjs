@@ -105,6 +105,7 @@ test('Teens DM needs a case, two distinct replies and four differences in any or
   assert.deepEqual(validateTeensStories(stories, manifest, edited), []);
   morning.replies[1].label = ` ${morning.replies[0].label} `;
   delete morning.replies[0].response;
+  delete morning.answer;
   delete edited.dm.caseText;
   edited.dm.lastLine = ' ';
   differences[0].id = 'unknown';
@@ -114,7 +115,7 @@ test('Teens DM needs a case, two distinct replies and four differences in any or
   delete differences[3].thought;
   delete differences[3].response;
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['morning.replies[1].label', 'morning.replies[0].response', 'caseText', 'lastLine',
+  for (const field of ['morning.replies[1].label', 'morning.replies[0].response', 'morning.answer', 'caseText', 'lastLine',
     'differences[0].id', 'differences[2].id', 'differences[1].label', 'differences[2].quote', 'differences[3].thought', 'differences[3].response']) {
     assert.ok(errors.includes(`investigations.dm.${field}`), errors);
   }
@@ -130,6 +131,7 @@ test('Teens DM saves the legal reveal until after the comparisons', () => {
   const cases = structuredClone(investigations);
   const { dm } = cases;
   dm.morning.text += '提供';
+  dm.morning.followUp += '犯罪';
   dm.morning.replies[0].label += '犯罪';
   dm.morning.replies[1].response += '法律';
   for (const key of ['question', 'lead', 'caseText', 'lastLine']) dm[key] += '犯罪';
@@ -138,7 +140,7 @@ test('Teens DM saves the legal reveal until after the comparisons', () => {
   for (const field of ['opening.text', 'text', 'choices[0].label', 'choices[1].text']) {
     assert.ok(errors.some(issue => issue.startsWith(`dm.${field} `)), errors);
   }
-  for (const field of ['morning.text', 'morning.replies[0].label', 'morning.replies[1].response',
+  for (const field of ['morning.text', 'morning.followUp', 'morning.replies[0].label', 'morning.replies[1].response',
     'question', 'lead', 'caseText', 'lastLine', 'differences[0].label', 'differences[0].quote', 'differences[0].thought']) {
     assert.ok(errors.some(issue => issue.startsWith(`investigations.dm.${field} `)), errors);
   }
