@@ -1,19 +1,19 @@
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
 import { createGame, advanceGame, currentCard, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=us-games-4';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
-import { gameCardMarkup } from './card-view.mjs?v=us-fit-2';
+import { gameCardMarkup } from './card-view.mjs?v=odd-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=series-5';
+import { createUsOnlineController } from './us-online.mjs?v=odd-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=odd-1';
 import { tabState } from '../shared/tab-state.mjs';
-import { isSyncGame } from '../shared/us-sync-round.mjs?v=approved-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=us-menu-2';
+import { isSyncGame } from '../shared/us-sync-round.mjs?v=odd-1';
+import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=odd-1';
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { createTogetherCards } from './play-together.mjs?v=live-auth-1';
+import { confirmVote, createTogetherCards } from './play-together.mjs?v=odd-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -345,6 +345,10 @@ document.addEventListener('click', event => {
   if (event.detail > 1 && (together || game)) return;
   if (button.dataset.action === 'show-intro') {
     openGuide(together?.category ?? 'predict');
+    return;
+  }
+  if (together && button.dataset.action === 'sync-accuse') {
+    confirmVote(button, together.players, () => { if (together?.handle(button)) render(true); });
     return;
   }
   if (together && button.dataset.action?.startsWith('sync-')) {

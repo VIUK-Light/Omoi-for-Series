@@ -11,6 +11,10 @@ export const games = {
     genre: '理解度', title: 'なんて答える？',
     summary: 'あの人の答えを\n2択で当てよう。',
   },
+  odd: {
+    genre: '推理戦・3人から', title: 'まぎれもの',
+    summary: 'ひとりだけ違う質問。\n誰なのか見つけよう。',
+  },
 };
 
 // SVG fragments change the expression without duplicating the drawing.

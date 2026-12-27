@@ -21,6 +21,7 @@ const approvedSha256 = {
   adapted: '5b58bc8a191f68b8649fdbdf264207167c06571a8fdce1c75ca229025d737b15',
   everyone: '4b5d8774090faa2fbe2e5611fbdfd85e9b4e42db2cfa788bfd348fcaa0bd7cc6',
   sync: '6479970941b1ef6221e1d6eaeab300fc0208f4f7cabf4088d0ab7a1ad5f1ffc2',
+  odd: 'ac73eaad01afd7301b7c828ddba58b24c153f0bd4e426e9b5f3764a8cd389751', // approved 2026-12-27
   couplesLite: 'cf26acdc4b3c364b0f9e812a9dc825d99336dbe5ff7f7aab6655a1e491a52881',
 };
 

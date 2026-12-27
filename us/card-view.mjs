@@ -1,4 +1,4 @@
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=odd-1';
 import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=card-ui-1';
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));

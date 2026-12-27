@@ -34,7 +34,7 @@ async function syncRoom(browser, baseURL, count, category) {
   await readGuide(host);
   const join = async (name, path) => {
     const page = await player(browser, `${baseURL}/${path}/?room=${room}`);
-    await expect(page.locator('.us-group-art img')).toHaveCount(3);
+    await expect(page.locator('.us-group-art img')).toHaveCount(4);
     await page.getByPlaceholder('あなたの名前').fill(name);
     await action(page, 'join-room').click();
     await expect(page.locator('.online-code')).toHaveText(room);
@@ -49,11 +49,11 @@ async function syncRoom(browser, baseURL, count, category) {
   await expect(host.locator('.online-players li')).toHaveCount(count);
   await expect(action(players[1], 'sync-start')).toHaveCount(0);
   for (const page of players) {
-    await expect(page.locator('h1')).toHaveText(category === 'solo' ? 'ひとりじめ' : 'ぴったり半分');
+    await expect(page.locator('h1')).toHaveText({ solo: 'ひとりじめ', split: 'ぴったり半分', odd: 'まぎれもの' }[category]);
     await expect(action(page, 'start')).toHaveCount(0);
   }
   await action(host, 'sync-start').click();
-  await expect(action(players[1], 'sync-submit')).toHaveCount(category === 'solo' ? 3 : 2);
+  await expect(action(players[1], 'sync-submit')).toHaveCount({ solo: 3, split: 2, odd: 4 }[category]);
   await Promise.all([readGuide(host), skipGuide(...players.slice(1))]);
   for (const page of players) {
     await expect(page.locator('.us-play img')).toHaveAttribute('src', new RegExp(`/art/${category}[.]svg`));
@@ -145,4 +145,59 @@ test('an early finish keeps the same sockets and seats for the next game', async
   await expect(guest.locator('.us-progress')).toContainText('そらの番');
   expect(await Promise.all(pages.map(session))).toEqual(seats);
   expect(connections).toEqual([]);
+});
+
+test('odd tells only its owner after everyone answers, survives a reload mid-vote and scores the vote', async ({ browser, baseURL }) => {
+  const pages = await syncRoom(browser, baseURL, 3, 'odd');
+  const [host, guest, third] = pages;
+  const prompts = await Promise.all(pages.map(page => page.locator('h1').textContent()));
+  const odd = prompts.findIndex(text => prompts.filter(other => other === text).length === 1);
+  const others = [0, 1, 2].filter(i => i !== odd);
+  for (const [i, page] of pages.entries()) {
+    await expect(page.locator('.us-play')).not.toContainText('まぎれもの');
+    await option(page, i).click();
+  }
+  for (const [i, page] of pages.entries()) {
+    await expect(page.locator('h1')).toHaveText(prompts[others[0]]);
+    await expect(page.locator('main')).toContainText(i === odd ? 'あなたがまぎれもの！' : 'みんなと同じ質問');
+    if (i !== odd) await expect(page.locator('main')).not.toContainText(prompts[odd]);
+    await expect(action(page, 'sync-vote')).toHaveCount(2);
+    await expect(page.locator(`[data-sync-target="p${i + 1}"]`)).toHaveCount(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  const vote = async (i, target) => {
+    await pages[i].locator(`[data-sync-target="p${target + 1}"]`).click();
+    await pages[i].locator('.action-confirm .primary-button').click();
+  };
+  await vote(others[0], odd);
+  await expect(pages[others[0]].locator('#sync-instruction')).toContainText('1 / 3');
+  await pages[others[0]].reload();
+  await expect(pages[others[0]].locator('#sync-instruction')).toContainText('1 / 3');
+  await expect(action(pages[others[0]], 'sync-vote')).toHaveCount(0);
+  await expect(pages[others[1]].locator('main')).not.toContainText(/投票済み|\d票/);
+  await vote(odd, others[0]);
+  await vote(others[1], odd);
+  for (const page of pages) {
+    await expect(page.locator('h1')).toHaveText('見つけた！');
+    await expect(page.locator('.us-questions dd')).toHaveText([prompts[others[0]], prompts[odd]]);
+    await expect(page.locator('.us-tally strong')).toHaveText([0, 1, 2].map(i => i === odd ? '0点計0点' : '＋1点計1点'));
+  }
+  await expect(action(guest, 'sync-next')).toHaveCount(0);
+  await action(host, 'sync-next').click();
+  await expect(third.locator('.us-progress')).toContainText('2 / 5');
+  await expect(action(third, 'sync-submit')).toHaveCount(4);
+});
+
+test('odd waits for a third person and returns to the lobby when only two remain', async ({ browser, baseURL }) => {
+  const [host, , third] = await syncRoom(browser, baseURL, 3, 'odd');
+  await third.close();
+  await host.locator('[data-action="recover-room"]').click();
+  await expect(host.locator('.online-recovery')).toContainText('待機画面に戻る');
+  await action(host, 'confirm-recovery').click();
+  await expect(host.locator('.online-players li')).toHaveCount(2);
+  await game(host, 'odd').click();
+  await expect(action(host, 'sync-start')).toHaveText('3人そろったらはじめられます');
+  await expect(action(host, 'sync-start')).toBeDisabled();
+  await game(host, 'split').click();
+  await expect(action(host, 'sync-start')).toBeEnabled();
 });

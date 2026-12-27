@@ -1,9 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=4';
-import { stories } from './stories.mjs?v=16';
-import { investigations } from './investigations.mjs?v=21';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=6';
+import { stories } from './stories.mjs?v=17';
+import { investigations } from './investigations.mjs?v=22';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
+import { illustration } from './scenes/index.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -174,7 +175,7 @@ function createReader(story, page, concert) {
   function opening() {
     const scene = story.opening;
     page(openingTitle, scene.time, `
-      ${cover(concert?.episode ?? story)}
+      ${story.id === 'dm' ? illustration('opening') : cover(concert?.episode ?? story)}
       <div class="prose">${paragraphs(scene.text, scene.notification)}</div>
       ${next('read', scene.action)}`, concert?.choose, 'opening');
     action('read').onclick = () => decide();
@@ -238,6 +239,7 @@ function createReader(story, page, concert) {
           <button class="text-button rewind" data-action="answer">こたえを見る</button>`
         : next('next', scene.action ?? '続きを読む');
     page(scene.title, scene.time, `
+      ${illustration(scene.art ?? scene.key)}
       ${scene.reply ? `<p class="outgoing">${scene.reply}</p>` : ''}
       ${scene.post ? `<p>${scene.intro}</p>
         <blockquote class="post"><small>${scene.post.source}</small>${paragraphs(scene.post.text)}</blockquote>` : ''}
@@ -263,6 +265,7 @@ function createReader(story, page, concert) {
     const scene = scenes[index];
     const last = index === scenes.length - 1;
     page(scene.title, `陸の視点　／　${scene.time}`, `
+      ${illustration(scene.art)}
       <div class="prose">${paragraphs(scene.text)}</div>
       ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
       index ? () => readRiku(scenes, index - 1, returnToEnd) : returnToEnd, 'perspective');
