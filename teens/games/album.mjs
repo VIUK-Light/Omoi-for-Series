@@ -1,12 +1,10 @@
-// The register counts everyone in the group, including the narrator.
-// Only the two lines inside the bookmark would be shown.
 const conversation = [
-  ['岳', '昨日のこと、まだ誰にも言ってない'],
-  ['僕', 'うん。今日貸した小説、ゆっくりでいいよ'],
-  ['僕', '青い押し花、落とすなよ'],
-  ['岳', '読んだ。泣けなかった。お前、涙もろすぎ'],
-  ['岳', 'もう一晩だけ借りてていい？'],
-  ['僕', 'いいよ。明日、うちの母さんもお線香あげに行くって'],
+  ['僕', '母さんは、合成した写真もほしいみたい。'],
+  ['僕', 'うまく話せるか、まだ自信がない。'],
+  ['僕', '園芸委員のページに花壇の写真を載せたい。'],
+  ['僕', '育てた二人の名前を、写真の下に入れたい。'],
+  ['僕', '岳はどう思うかな。'],
+  ['僕', '卒業したら会えなくなるのかな。'],
 ];
 
 const members = (size, kind) => `<span class="dots ${kind}" aria-hidden="true">${'<i></i>'.repeat(size)}</span>`;
@@ -14,25 +12,25 @@ const members = (size, kind) => `<span class="dots ${kind}" aria-hidden="true">$
 function register({ open, desk }) {
   return `<div class="register">
     <div class="roll">
-      <strong>幹事からのお知らせ</strong>${members(5, 'hosts')}
+      <strong>卒業アルバムを受け取る人</strong>${members(5, 'hosts')}
       ${open ? `<span class="fold">${members(81, 'guests')}</span>
-        <p>幹事は5人。グループには、僕を入れて<strong>86人</strong>。</p>`
-        : `<small>去年の冬、幹事5人で作った。</small>
+        <p>委員は5人。受け取るのは学年全員、<strong>86人</strong>。</p>`
+        : `<small>アルバム委員の5人が編集している。</small>
           <button data-move="unfold">折りたたんだ名簿を広げる</button>`}
     </div>
-    ${open ? `<div class="audience" role="group" aria-label="どこで見せる？">
-      <button data-move="group" aria-pressed="${!desk}">グループ全体</button>
-      <button data-move="desk" aria-pressed="${desk}">受付で幹事一人に</button>
+    ${open ? `<div class="audience" role="group" aria-label="最初に希望を伝える相手は？">
+      <button data-move="group" aria-pressed="${!desk}">学年全員</button>
+      <button data-move="desk" aria-pressed="${desk}">担任の先生だけ</button>
     </div>` : ''}
   </div>`;
 }
 
 function frame({ start }) {
-  const lines = conversation.map(([who, text], i) =>
+  const lines = conversation.map(([who, text]) =>
     `<div class="excerpt-line"><b>${who}</b>${text}</div>`);
-  return `<p>岳は「本の話だけなら、見せていいよ」と言う。誰に、どこまで見せる？　青いしおりを動かして、岳があの本を読んだと分かるところを残そう。</p>
+  return `<p>まずは担任の先生だけに希望を相談したい。しおりを動かして、載せたい写真と名前が分かる二行を選ぼう。</p>
     <div class="book-leaf">
-      <small>去年の春　／　本を貸した日の会話</small>
+      <small>アルバムについて書いた僕のメモ</small>
       ${lines.slice(0, start).join('')}
       <div class="bookmark" role="group" aria-label="相手に見せる範囲">
         ${lines.slice(start, start + 2).join('')}
@@ -47,16 +45,16 @@ function frame({ start }) {
 }
 
 export const game = {
-  lead: '岳の疑いを晴らしたい。幹事だけに見せるつもりだけど、あそこに今、誰がいる？',
-  action: '同窓会の名簿を広げる',
-  title: 'あの五人に、見せるつもりで。',
-  submit: '相手の側から見てみる',
-  resultTitle: '澪の名前は、一度も出てこない。',
-  result: '「青い押し花、落とすなよ」\n「読んだ。泣けなかった。お前、涙もろすぎ」\nたったこれだけで、幹事は岳に「あの本、借りてたんだね」って聞ける。\n去年、写真を撮るときに澪が言った。\n「見るのは私と君、二人だけね」\n僕も入れて八十六人。その中に、澪の名前もあった。あのまま送ってたら、澪は自分の写真を、同級生と一緒に受け取ってた。',
+  lead: '集合写真のほかにも、アルバムに残したいものがあった。',
+  action: '先生に伝える二行を選ぶ',
+  title: '僕が残したいものは？',
+  submit: '選んだ二行を読み返す',
+  resultTitle: '二人で種をまいた花壇',
+  result: '花壇の写真の下に、僕と岳の名前を並べてほしい。そう書いてみて、初めて気づいた。\n「一緒に写りたい？」と聞かれて迷っていたけど、一緒に何かをしたことは残したい。',
   create: () => ({ open: false, desk: false, start: 0 }),
   render(state) {
     return `${register(state)}
-      ${state.open ? frame(state) : '<p>「見るのは私と君、二人だけね」<br>去年の春、澪とそう約束して撮った。あのグループに送ったら、何人が見られるんだろう。</p>'}`;
+      ${state.open ? frame(state) : '<p>卒業アルバムを開くのは誰だろう。名簿で確認してから、先生に伝える言葉を選ぼう。</p>'}`;
   },
   move(state, key) {
     if (key === 'unfold') state.open = true;
@@ -65,14 +63,14 @@ export const game = {
     if (key === 'down' && state.start < conversation.length - 2) state.start++;
   },
   check({ open, desk, start }) {
-    if (!open) return '五人は、グループを作ったときの人数だ。名簿には、まだ折り目がある。';
-    if (!desk) return '受付の幹事が一人、顔を上げた。岳と僕の会話まで、学年全員に見せる必要がある？';
+    if (!open) return '「折りたたんだ名簿を広げる」を押そう。';
+    if (!desk) return 'メモを最初に見せたいのは担任の先生だけだ。名簿の下で相手を選ぼう。';
     return [
-      '「昨日のことって、何？」　一行目を見せたら、岳がまだ誰にも言ってないことを聞かれる。',
-      '「本は受け取ったの？」　これだと二行とも僕の言葉だ。岳が読んだと分かる一言を入れたい。',
+      'ここにはまだ、どんな写真を載せたいか書いていない。しおりを下へ動かそう。',
+      '花壇の写真は選べた。その下に何を入れたい？',
       '',
-      '「それが、ここに出てた本？」　あの本にだけ挟んである、青いものの話はどこだっけ。',
-      'お線香のことまで、幹事に話していいって言われてない。あの日、二人でどのページの話をした？',
+      '二人の名前を、何の写真に添えたい？　一つ上の行も見てみよう。',
+      'ここは岳について考えたこと。先生に伝えたい写真と名前の話はもう少し上にある。',
     ][start];
   },
 };

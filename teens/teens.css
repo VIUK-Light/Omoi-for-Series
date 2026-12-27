@@ -144,6 +144,16 @@ blockquote {
 .later summary small { margin-left: 12px; font-weight: 400; color: var(--muted); }
 .later .prose { padding-bottom: 18px; }
 .chapter .answer h1 { word-break: keep-all; overflow-wrap: anywhere; }
+.answer .background {
+  margin-top: 24px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  line-height: 1.75;
+}
+.background summary { padding-block: 12px; cursor: pointer; font-weight: 700; }
+.background p + p { margin-top: 8px; }
+.background ul { padding: 4px 0 12px 1.25em; }
+.background a { display: block; padding-block: 7px; color: var(--accent); text-underline-offset: 3px; }
 .chapter .options { margin-top: 24px; }
 .options button small { display: block; font-size: 12px; color: var(--muted); margin-bottom: 2px; }
 .investigate, .options [data-choice="2"] { background: var(--bubble); border-color: transparent; }

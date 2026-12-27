@@ -1,76 +1,62 @@
-// The ring is a thought experiment. Both objects stay with Shu in the story.
 const glove = `<path fill="#ff6450" d="M9 22Q7 3 25 3q15 0 16 14l-1 13-7 9H15Z"/>
   <path fill="#bf2630" d="M12 29q2-13 8-10t0 14q13 1 20-11l-1 10-6 9H15Z"/>
   <path fill="#ff745a" d="M16 33Q6 30 6 22q0-7 6-5l7 7z"/>
   <rect fill="#f33f34" x="13" y="36" width="23" height="10" rx="2"/>
   <path stroke="#fff3df" stroke-width="5" d="M16 41h17"/>`;
-const card = `<rect fill="#f3ca74" x="1" y="9" width="46" height="30" rx="4"/>
-  <path stroke="#744741" stroke-width="6" d="M1 19h46"/>
-  <path stroke="#fff6e7" stroke-width="4" d="M6 30h16"/>`;
+
+const rounds = {
+  last: {
+    label: '去年',
+    lines: ['俺はまだ試合に出られなかった。兄ちゃんの試合を、家で動画で見た。', '初めての遠征だった。来年は弟と来るんだって、会長に言った。'],
+  },
+  now: {
+    label: '今年',
+    lines: ['やっと予選で勝てた。遠征に出せるのは一人分の二万円。俺が行けば、兄ちゃんは行けない。', 'やっと二人とも勝てた。俺が二万円使えば、弟は行けない。'],
+  },
+  next: {
+    label: '来年',
+    lines: ['俺は中三。予選はまた一回戦からだ。今度も勝てるとは限らない。', '俺は高校の寮に入る。このジムの選手として出られる大会は、もうない。'],
+  },
+};
 
 export const game = {
-  action: '頭の中で、兄弟を入れ替える',
-  lead: '母さんは、紹介動画のどこで俺たちが入れ替わったって分かったんだろう。',
-  title: '赤コーナー、どっちの名前？',
-  submit: 'ここでタイムをかける',
-  resultTitle: '残高がゼロでも、残るもの。',
-  result: '動画を見た人が俺たちを間違えたら、二人で笑えた。今夜、兄ちゃんが俺だと思わせようとしてる相手は、銀行だ。\n「弟にはもう言った？」\n先輩の言葉を、もう一度読んだ。\n「おまえの金には一円も手ぇつけない」\nそっか。口座に一円もなくても、貸してほしいものがあったんだ。俺の名前だ。\n財布の中に、まだカードがある。',
-  create() {
-    return { scene: 'gloves', gloves: false, card: false, sawSwitch: false };
-  },
-  render(state) {
-    const bank = state.scene === 'card';
-    const viewers = state.scene === 'viewers';
-    const brother = bank ? state.card : state.gloves;
+  action: '二人の大会の記録を比べる',
+  lead: '兄ちゃんの言う「去年」と、俺が考える「来年」。二人の立場で見てみよう。',
+  title: '二人には、あと何回チャンスがある？',
+  submit: '二人の話を振り返る',
+  resultTitle: '「来年がある」の意味',
+  result: '俺には来年も大会がある。でも勝てる保証はない。兄ちゃんは去年出られた。でも今の会長と行けるのは、今年が最後だ。\n二人とも行きたいのに、いつの間にか、どっちが諦めるかばかり話していた。',
+  create: () => ({ round: 'now', brother: false, seen: { last: [false, false], now: [true, false], next: [false, false] } }),
+  render({ round, brother, seen }) {
     const name = brother ? '透' : '修';
-    const observation = {
-      gloves: brother
-        ? '「右からはめたでしょ。そこからは透」<br>母さん、練習なんか見に来たことないのに。'
-        : '「あんた、左からはめるでしょ。小さいころからずっと」<br>母さん、そんなとこまで見てたんだ。',
-      viewers: brother
-        ? '「修、最後の右、速くなったな！」<br>その右を打ったのは兄ちゃんだ。二人で腹抱えて笑った。'
-        : '「今日の主役は修か！」<br>ここまでは、みんな当たってる。',
-      card: '兄ちゃん「俺を修本人だと思わせる相手って、動画を見る人？　それとも銀行の人？」<br>先輩「後のほう。弟にはもう言った？」',
-    };
-
     return `
-      <p>グローブとカード。使う人を交代して、先輩が狙っている入れ替わりにタイムをかけよう。</p>
-      <div class="rounds" role="group" aria-label="場面を切り替える">
-        <button data-move="gloves" aria-pressed="${!bank && !viewers}">動画<br>母さん</button>
-        <button data-move="viewers" aria-pressed="${viewers}">動画<br>ジムの仲間</button>
-        <button data-move="card" aria-pressed="${bank}" ${state.sawSwitch ? '' : 'disabled'}>今夜<br>銀行</button>
+      <p>「去年」「今年」「来年」で、それぞれ兄弟を交代して、二人の話を聞こう。</p>
+      <div class="rounds" role="group" aria-label="大会を選ぶ">
+        ${Object.entries(rounds).map(([id, item]) => `
+          <button data-move="${id}" aria-pressed="${round === id}">${item.label}<br>${seen[id].filter(Boolean).length} / 2人</button>`).join('')}
       </div>
       <div class="ring" aria-live="polite">
-        <strong>${bank ? '俺のキャッシュカード' : '二人のグローブ'}</strong>
+        <strong>${rounds[round].label}の大会</strong>
         <div class="ring-names">
-          <div>使う人<b>${name}</b>${brother ? '兄ちゃん' : '俺'}</div>
-          <svg viewBox="0 0 48 48" aria-hidden="true">${bank ? card : glove}</svg>
-          <div>${bank ? '口座の名義' : viewers ? '仲間の声' : '母さんの声'}<b>${bank || viewers ? '修' : name}</b>${bank || viewers ? '俺のまま' : brother ? '右手から' : '左手から'}</div>
+          <div>話す人<b>${name}</b>${brother ? '兄' : '弟'}</div>
+          <svg viewBox="0 0 48 48" aria-hidden="true">${glove}</svg>
+          <div>聞く人<b>${brother ? '修' : '透'}</b>${brother ? '弟' : '兄'}</div>
         </div>
-        <button data-move="swap">${brother ? '俺' : '兄ちゃん'}に交代</button>
+        <button data-move="swap">${brother ? '弟の修' : '兄の透'}に交代</button>
       </div>
       <div class="corner-voice" aria-live="polite">
-        <strong>${bank ? '兄ちゃんが転送してくれた会話' : viewers ? '動画を見たジムの仲間' : '動画を見た母さん'}</strong>
-        <p>${observation[state.scene]}</p>
-      </div>
-      ${bank ? '' : `<p class="corner-note">${state.sawSwitch ? '今夜のカードでも、同じことをしたら？' : '二人が交代すると、カードの場面に進めます。'}</p>`}`;
+        <strong>${name}の気持ち</strong>
+        <p>${rounds[round].lines[Number(brother)]}</p>
+      </div>`;
   },
   move(state, key) {
-    if (key === 'swap') {
-      const object = state.scene === 'card' ? 'card' : 'gloves';
-      state[object] = !state[object];
-      state.sawSwitch = true;
-    } else if (key === 'gloves' || key === 'viewers' || (key === 'card' && state.sawSwitch)) {
-      state.scene = key;
-    }
+    if (key === 'swap') state.brother = !state.brother;
+    else if (Object.hasOwn(rounds, key)) state.round = key;
+    state.seen[state.round][Number(state.brother)] = true;
   },
-  check(state) {
-    if (!state.sawSwitch) return 'まだ両方とも俺の名前だ。兄ちゃんと交代してみよう。';
-    if (state.scene === 'viewers') return state.gloves
-      ? 'ここも名前が食い違ってる。でも動画はもう撮り終えた。今夜、先輩は誰に俺だと思わせたいんだろう。'
-      : 'ここはまだ、俺がグローブをはめてる場面だ。';
-    if (state.scene === 'gloves') return '母さんは二人を見分けた。今夜、兄ちゃんが借りたいものに切り替えてみよう。';
-    if (!state.card) return '俺が俺の口座を使ってる。先輩が今夜、仕事を頼んだのはどっちだっけ。';
-    return '';
+  check({ round, seen }) {
+    if (seen[round].includes(false)) return '「交代」を押して、もう一人の話も聞こう。';
+    const remaining = Object.keys(rounds).find(id => seen[id].includes(false));
+    return remaining ? `「${rounds[remaining].label}」に切り替えて、二人の話を聞こう。` : '';
   },
 };

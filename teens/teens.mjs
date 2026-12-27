@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=1';
-import { stories } from './stories.mjs?v=8';
-import { investigations } from './investigations.mjs?v=10';
+import { games } from './games/index.mjs?v=2';
+import { stories } from './stories.mjs?v=9';
+import { investigations } from './investigations.mjs?v=11';
 import { findPair, missingPair, pastSends } from './discovery.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
@@ -39,8 +39,19 @@ const next = (name, label) => `<button class="primary-button" data-action="${nam
 
 const playTypes = {
   dm: '投稿と比べる', job: 'チケットを裏返す', post: '放送卓を操作する', record: '時間を巻き戻す',
-  login: '星を灯す', account: '兄弟を入れ替える', album: 'しおりを動かす', bike: '地図に声を重ねる',
+  login: '星を灯す', account: '兄弟の立場を入れ替える', album: 'しおりを動かす', bike: '会話を地図でたどる',
 };
+
+function storyBackground(background) {
+  if (!background) return '';
+  return `<details class="background">
+    <summary>物語の背景と参考資料</summary>
+    <p>${background.note}</p>
+    <p>登場人物や会話、結末は架空のものです。</p>
+    <ul>${background.sources.map(({ name, url }) =>
+      `<li><a href="${url}" target="_blank" rel="noopener noreferrer">${name}</a></li>`).join('')}</ul>
+  </details>`;
+}
 
 function menu(previous) {
   render(`
@@ -424,7 +435,7 @@ function play(story) {
               </span>
             </button>`).join('')}
         </div>` : ''}
-      ${next('answer', 'こたえを見る')}`, () => outcome(branch, ending), 'perspective');
+      ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => outcome(branch, ending), 'perspective');
     for (const [i, button] of main.querySelectorAll('[data-shift]').entries()) {
       button.onclick = () => shiftTime(branch, ending, ending.replay[i]);
     }
@@ -444,7 +455,16 @@ function play(story) {
   }
 
   function answer(branch, ending, moment) {
-    page(story.answer.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」のこたえ`, `
+    const { reflection } = story;
+    const heading = reflection ? reflection.question : story.answer;
+    const content = reflection ? `
+      <p>${reflection.context}</p>
+      <h2>この結末で考えたいこと</h2>
+      <p>${ending.advice}</p>
+      <h2>気持ちを伝えるなら</h2>
+      <blockquote>${reflection.example}</blockquote>
+      <h2>もう少し考えてみる</h2>
+      <p>${reflection.nextStep}</p>` : `
       <p>${moment?.advice ?? ending.advice}</p>
       <h2>${story.crime}</h2>
       <p>${story.reason}</p>
@@ -452,7 +472,10 @@ function play(story) {
       <h2>こんなふうに伝える</h2>
       <blockquote>${story.reply}</blockquote>
       <h2>もう関わっていたら</h2>
-      <p>${story.repair}</p>
+      <p>${story.repair}</p>`;
+    page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `
+      ${content}
+      ${storyBackground(story.background)}
       <div class="ending-actions">
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
         ${next('retry', '最初の選択に戻る')}

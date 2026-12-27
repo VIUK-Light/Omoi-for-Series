@@ -29,8 +29,9 @@ async function expectScene(page, story, scene) {
   await expectScreen(page, scene.time);
   await expect(main.locator('p')).toContainText(scene.text.split('\n'), { useInnerText: true });
   if (scene.who) await expect(main).toContainText(scene.who, { useInnerText: true });
-  await expect(main).not.toContainText(story.answer);
-  await expect(main).not.toContainText(story.crime);
+  await expect(main).not.toContainText(story.reflection?.question ?? story.answer);
+  if (story.crime) await expect(main).not.toContainText(story.crime);
+  await expect(main.locator('details.background')).toHaveCount(0);
   const choices = scene.choices ?? [];
   await expect(main.locator('[data-choice]')).toHaveCount(choices.length);
   for (const [index, option] of choices.entries()) {
@@ -53,11 +54,33 @@ async function readEnding(page, story, ending) {
   await expect(later).toHaveJSProperty('open', true);
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
+  const main = page.locator('main');
+  await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
-  await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
-  const law = page.locator('main').getByRole('link', { name: story.law });
-  await expect(law).toHaveAttribute('href', story.lawUrl);
-  await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+  if (story.reflection) {
+    const { question, context, example, nextStep } = story.reflection;
+    await expectScreen(page, ending.advice, question, context, example, nextStep);
+    await expect(main.locator('.law')).toHaveCount(0);
+    await expect(main).not.toContainText('こたえ');
+  } else {
+    await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
+    const law = main.getByRole('link', { name: story.law });
+    await expect(law).toHaveAttribute('href', story.lawUrl);
+    await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
+  }
+  const background = main.locator('details.background');
+  if (story.id === 'dm') {
+    await expect(background).toHaveCount(0);
+    return;
+  }
+  await expect(background).toHaveJSProperty('open', false);
+  await background.locator('summary').click();
+  await expect(background).toContainText(story.background.note, { useInnerText: true });
+  for (const source of story.background.sources) {
+    const link = background.getByRole('link', { name: source.name });
+    await expect(link).toHaveAttribute('href', source.url);
+    await expect(link).toHaveAttribute('rel', /\bnoreferrer\b/);
+  }
 }
 
 test('Teens: readers can check the topics separately from the spoiler-free covers', async ({ page }) => {
@@ -83,11 +106,11 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
 
 // Try a plausible mistake, then reach the extra ending without leaving the scene.
 const routes = {
-  job: [['sora', 'friend', 'yuu', 'push'], ['undo', 'stop']],
+  job: [['sora', 'friend', 'yuu', 'guess'], ['undo', 'fact']],
   post: [['monitor'], ['next', 'host', 'aside', 'monitor']],
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
   login: [['focus', 'quote'], ['seat', 'sns']],
-  account: [['swap', 'viewers'], ['card', 'swap']],
+  account: [['swap', 'last', 'swap'], ['next', 'swap']],
   album: [['unfold', 'down', 'down'], ['desk']],
   bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
 };
