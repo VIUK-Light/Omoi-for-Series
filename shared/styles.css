@@ -214,8 +214,8 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 }
 .question-line { display: inline-block; max-width: 100%; }
 /* Stagger the stack without rotating a potentially page-long edge. */
-.card-stage:has(> .episode-card)::before { transform: translate(-3px, 6px); }
-.card-stage:has(> .episode-card)::after { transform: translate(3px, 10px); }
+.card-stage:has(.episode-scenario)::before { transform: translate(-3px, 6px); }
+.card-stage:has(.episode-scenario)::after { transform: translate(3px, 10px); }
 /* Size the stack from the card itself. Its flip state survives prompt text replacements. */
 .session-content .card-stage:has(> .episode-card) { width: fit-content; max-width: 100%; }
 .session-content .episode-card { width: 400px; max-width: 100%; }
