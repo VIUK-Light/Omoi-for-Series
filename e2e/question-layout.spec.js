@@ -57,24 +57,47 @@ for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['se
   });
 }
 
-test('Couples Deep grows with the consultation and shrinks again on the discussion side', async ({ page }) => {
-  await start(page, 'couples', 'deep');
-  await page.locator('[data-action="next"]').click();
-  await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
-  const scenario = page.locator('.episode-scenario');
-  const original = await scenario.textContent();
-  const card = page.locator('#question-card');
-  const height = (await card.boundingBox()).height;
-  expect(height).toBeGreaterThan(page.viewportSize().height);
-  await page.locator('[data-action="reveal"]').click();
-  await page.locator('[data-action="advance-discussion"]').click();
-  await expect(page.locator('#follow-up-question .question-line').first()).toBeVisible();
-  await expect(page.locator('[data-action="revisit"]')).toBeInViewport({ ratio: 1 });
-  expect((await card.boundingBox()).height).toBeLessThan(height);
-  await page.locator('[data-action="revisit"]').click();
-  await expect(scenario).toHaveText(original);
-  expect((await card.boundingBox()).height).toBe(height);
-});
+for (const viewport of [{ width: 320, height: 568 }, { width: 1464, height: 762 }]) {
+  test(`Couples Deep restores the consultation size after navigating prompts at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await start(page, 'couples', 'deep');
+    const action = name => page.locator(`[data-action="${name}"]`);
+    await action('next').click();
+    await page.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
+    const scenario = page.locator('.episode-scenario');
+    const original = await scenario.textContent();
+    const card = page.locator('#question-card');
+    const { width, height } = await card.boundingBox();
+    expect(width).toBe(Math.min(400, (await page.locator('.session-content').boundingBox()).width));
+    if (viewport.width === 320) expect(height).toBeGreaterThan(viewport.height);
+    const margins = await scenario.evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const line = range.getClientRects()[0];
+      const face = el.closest('.question-card-face').getBoundingClientRect();
+      return { left: line.left - face.left, right: face.right - line.right };
+    });
+    expect(Math.abs(margins.left - margins.right)).toBeLessThan(1);
+
+    await action('reveal').click();
+    await action('advance-discussion').click();
+    await expect(page.locator('#follow-up-question .question-line').first()).toBeVisible();
+    await expect(action('revisit')).toBeInViewport({ ratio: 1 });
+    const prompt = await card.boundingBox();
+    expect(prompt.width).toBeLessThan(width);
+    expect(prompt.height).toBeLessThan(height);
+
+    for (let i = 0; i < 3; i++) {
+      await action('previous-discussion').click();
+      await action('advance-discussion').click();
+      await action('revisit').click();
+      await expect(scenario).toHaveText(original);
+      expect(await card.boundingBox()).toMatchObject({ width, height });
+      await action('reveal').click();
+      expect(await card.boundingBox()).toMatchObject({ width: prompt.width, height: prompt.height });
+    }
+  });
+}
 
 test('Couples separates moving through prompts from changing consultations', async ({ page }) => {
   await start(page, 'couples', 'deep');
