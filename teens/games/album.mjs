@@ -9,30 +9,26 @@ const conversation = [
 
 const members = (size, kind) => `<span class="dots ${kind}" aria-hidden="true">${'<i></i>'.repeat(size)}</span>`;
 
-function register({ open, desk }) {
+function groupPhoto({ open }) {
   return `<div class="register">
     <div class="roll">
-      <strong>卒業アルバムを受け取る人</strong>${members(5, 'hosts')}
-      ${open ? `<span class="fold">${members(81, 'guests')}</span>
-        <p>委員は5人。受け取るのは学年全員、<strong>86人</strong>。</p>`
-        : `<small>アルバム委員の5人が編集している。</small>
-          <button data-move="unfold">折りたたんだ名簿を広げる</button>`}
+      <strong>コスモスの前の集合写真</strong>${members(28, 'guests')}
+      ${open ? `<span class="fold plate">コスモス<br>4月18日に種まき</span>
+        <p>花壇の端に、小さな札が立っている。これ、<strong>僕の字だ</strong>。</p>`
+        : `<small>クラスのみんなが笑っている。僕はいない。</small>
+          <button data-move="unfold">花壇の端をよく見る</button>`}
     </div>
-    ${open ? `<div class="audience" role="group" aria-label="最初に希望を伝える相手は？">
-      <button data-move="group" aria-pressed="${!desk}">学年全員</button>
-      <button data-move="desk" aria-pressed="${desk}">担任の先生だけ</button>
-    </div>` : ''}
   </div>`;
 }
 
 function frame({ start }) {
   const lines = conversation.map(([who, text]) =>
     `<div class="excerpt-line"><b>${who}</b>${text}</div>`);
-  return `<p>まずは担任の先生だけに希望を相談したい。しおりを動かして、載せたい写真と名前が分かる二行を選ぼう。</p>
+  return `<p>あの札を見て、先生に伝えたいことが見えてきた。しおりを動かして、載せたい写真と名前が分かる二行を選ぼう。</p>
     <div class="book-leaf">
       <small>アルバムについて書いた僕のメモ</small>
       ${lines.slice(0, start).join('')}
-      <div class="bookmark" role="group" aria-label="相手に見せる範囲">
+      <div class="bookmark" role="group" aria-label="先生に伝える範囲">
         ${lines.slice(start, start + 2).join('')}
       </div>
       ${lines.slice(start + 2).join('')}
@@ -41,30 +37,28 @@ function frame({ start }) {
       <button data-move="up" ${start === 0 ? 'disabled' : ''}>↑ 一行上へ</button>
       <button data-move="down" ${start === conversation.length - 2 ? 'disabled' : ''}>↓ 一行下へ</button>
     </div>
-    <p class="caption" aria-live="polite">見せる範囲　${start + 1}〜${start + 2}行目</p>`;
+    <p class="caption" aria-live="polite">伝える範囲　${start + 1}〜${start + 2}行目</p>`;
 }
 
 export const game = {
-  lead: '集合写真のほかにも、アルバムに残したいものがあった。',
-  action: '先生に伝える二行を選ぶ',
-  title: '僕が残したいものは？',
+  lead: '集合写真に、まだよく見ていないところがある。',
+  action: '写真をもう一度見る',
+  title: '僕が見落としていたものは？',
   submit: '選んだ二行を読み返す',
-  resultTitle: '二人で種をまいた花壇',
-  result: '花壇の写真の下に、僕と岳の名前を並べてほしい。そう書いてみて、初めて気づいた。\n「一緒に写りたい？」と聞かれて迷っていたけど、一緒に何かをしたことは残したい。',
-  create: () => ({ open: false, desk: false, start: 0 }),
+  resultTitle: '写真の端に、僕の字があった。',
+  result: '休んだ日の写真にも、岳と二人で種をまいた日のことが写っていた。\n自分が写るか写らないか、そればかり考えていた。僕が残したいのは、一緒に花壇を作ったことだ。\n花壇の写真の下に、僕と岳の名前を並べてほしい。先生にそう伝えたい。',
+  create: () => ({ open: false, start: 0 }),
   render(state) {
-    return `${register(state)}
-      ${state.open ? frame(state) : '<p>卒業アルバムを開くのは誰だろう。名簿で確認してから、先生に伝える言葉を選ぼう。</p>'}`;
+    return `${groupPhoto(state)}
+      ${state.open ? frame(state) : '<p>さっきはすぐに目をそらした写真を、もう一度見てみよう。</p>'}`;
   },
   move(state, key) {
     if (key === 'unfold') state.open = true;
-    if (key === 'desk' || key === 'group') state.desk = key === 'desk';
     if (key === 'up' && state.start > 0) state.start--;
     if (key === 'down' && state.start < conversation.length - 2) state.start++;
   },
-  check({ open, desk, start }) {
-    if (!open) return '「折りたたんだ名簿を広げる」を押そう。';
-    if (!desk) return 'メモを最初に見せたいのは担任の先生だけだ。名簿の下で相手を選ぼう。';
+  check({ open, start }) {
+    if (!open) return '僕がいない写真に、何か写っていないかな。「花壇の端をよく見る」を押そう。';
     return [
       'ここにはまだ、どんな写真を載せたいか書いていない。しおりを下へ動かそう。',
       '花壇の写真は選べた。その下に何を入れたい？',
