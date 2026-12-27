@@ -487,7 +487,7 @@ for (const firstIndex of [0, 1, 2, 3]) {
         await advance();
         await expectScreen(page, puzzle.riku.proof.title, ...puzzle.riku.proof.text.split('\n'));
         await advance();
-        await expectScreen(page, last.label, ...last.perspective.split('\n'));
+        await expectScreen(page, ...puzzle.riku.station.text.split('\n'), last.label, ...last.perspective.split('\n'));
       }
       await advance();
       await expectScreen(page, puzzle.riku.last.title, ...puzzle.riku.last.text.split('\n'));
