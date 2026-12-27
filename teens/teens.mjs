@@ -1,9 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=4';
-import { stories } from './stories.mjs?v=17';
-import { investigations } from './investigations.mjs?v=22';
+import { games } from './games/index.mjs?v=5';
+import { stories } from './stories.mjs?v=18';
+import { investigations } from './investigations.mjs?v=23';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=1';
 import { illustration } from './scenes/index.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
@@ -106,7 +107,7 @@ function play(episode) {
   }
 
   const roles = {
-    performer: { story: episode, name: '演者のレン', day: '金曜', line: 'あと一人来てくれたら、私が歌える。' },
+    performer: { story: episode, name: '演者のレン', day: '金曜', line: 'あと一人予約してくれたら、ソロで歌える。' },
     fan: { story: episode.fan, name: 'ファンのミナ', day: '土曜', line: 'チェキを買わずに帰っても、私の名前を覚えててくれるかな。' },
   };
   const { performer, fan } = roles;
@@ -145,6 +146,7 @@ function play(episode) {
 
   function together() {
     page('ふたりが見ていた景色', '土曜　一周年ライブ', `
+      ${encore}
       <div class="show-view" data-view="fan">
         <h2>ミナから見たレン</h2>
         <p>${performer.ending.otherView}</p>
@@ -167,6 +169,7 @@ function play(episode) {
 function createReader(story, page, concert) {
   const puzzle = investigations[story.id];
   const game = games[story.id];
+  const art = episodeArt(story, puzzle);
   const openingTitle = story.opening.title ?? story.title;
   let state = game?.create();
   let unlocked = false;
@@ -175,7 +178,7 @@ function createReader(story, page, concert) {
   function opening() {
     const scene = story.opening;
     page(openingTitle, scene.time, `
-      ${story.id === 'dm' ? illustration('opening') : cover(concert?.episode ?? story)}
+      ${art?.opening ?? illustration('opening')}
       <div class="prose">${paragraphs(scene.text, scene.notification)}</div>
       ${next('read', scene.action)}`, concert?.choose, 'opening');
     action('read').onclick = () => decide();
@@ -215,6 +218,7 @@ function createReader(story, page, concert) {
     if (story.id === 'dm') return conversation();
     const scene = branch ?? story;
     page(openingTitle, scene.time, `
+      ${art.decision(branch)}
       <div class="prose">${paragraphs(scene.text)}</div>
       ${gameAvailable(branch) && !unlocked ? `
         <button class="investigate" data-action="investigate">
@@ -277,6 +281,7 @@ function createReader(story, page, concert) {
   // keeps it, but returning to the shelf drops the whole play session.
   function investigate(branch) {
     page(game.title, story.title, `
+      ${art.game}
       <div class="board">${game.render(state)}</div>
       <p class="feedback" role="status"></p>
       ${next('check', game.submit)}
@@ -322,6 +327,7 @@ function createReader(story, page, concert) {
 
   function discovery(branch) {
     page(game.resultTitle, story.title, `
+      ${art.game}
       <div class="prose">${paragraphs(game.result)}</div>
       ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
     action('unlock').onclick = () => {
@@ -335,6 +341,7 @@ function createReader(story, page, concert) {
 
   function outcome(branch, ending) {
     page(story.title, ending.time, `
+      ${art.outcome(ending)}
       <div class="prose">${paragraphs(ending.text)}</div>
       ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
       () => decide(branch));
@@ -344,9 +351,11 @@ function createReader(story, page, concert) {
   function perspective(branch, ending) {
     const other = ending.perspective;
     page(`${other.who}の視点`, other.time, `
+      ${art.perspective(ending)}
       <div class="prose">${paragraphs(other.text)}</div>
       <details class="later">
         <summary>一週間後を読む<small>主人公の視点</small></summary>
+        ${art.later}
         <div class="prose">${paragraphs(ending.later)}</div>
       </details>
       ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
@@ -377,6 +386,7 @@ function createReader(story, page, concert) {
       <p>${story.repair}</p>`;
     const continuation = concert?.finish(ending);
     page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `
+      ${art?.answer ?? ''}
       ${content}
       ${storyBackground(story.background)}
       ${continuation ? next('continue', continuation.label) : ''}

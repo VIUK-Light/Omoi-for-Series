@@ -1,0 +1,31 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { stories } from '../teens/stories.mjs';
+import { investigations } from '../teens/investigations.mjs';
+import { episodeArt, encore } from '../teens/scenes/episodes.mjs';
+
+function checkDrawing(svg) {
+  assert.match(svg, /^<svg class="scene-art" viewBox="0 0 640 200" aria-hidden="true"/);
+  assert.doesNotMatch(svg, /undefined|NaN|<image|<script|https?:/i);
+  const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(new Set(ids).size, ids.length);
+  for (const [, ref] of svg.matchAll(/(?:url\(#|href="#)([^")]+)/g)) {
+    assert.ok(ids.includes(ref), 'Missing local SVG reference ' + ref);
+  }
+}
+
+test('Teens concert has its own shared closing illustration', () => checkDrawing(encore));
+
+for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
+  test('Teens ' + story.id + ' illustrates both branches and every ending including the unlock', () => {
+    const puzzle = investigations[story.id];
+    const art = episodeArt(story, puzzle);
+    const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
+    const drawings = [art.opening, art.decision(), ...story.choices.map(art.decision),
+      art.game, ...endings.map(art.outcome), ...endings.map(art.perspective), art.later, art.answer];
+    drawings.forEach(checkDrawing);
+    assert.equal(new Set(drawings).size, drawings.length);
+    // A collapsed <details> still contributes its IDs to the document.
+    for (const ending of endings) checkDrawing(art.perspective(ending) + art.later);
+  });
+}

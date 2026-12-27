@@ -1,0 +1,292 @@
+// The view from the stage and the view from the audience share a yellow light.
+const place = (x, y, item, scale = 1, angle = 0) =>
+  `<g transform="translate(${x} ${y}) rotate(${angle}) scale(${scale})">${item}</g>`;
+const repeat = (n, draw) => Array.from({ length: n }, (_, i) => draw(i)).join('');
+const wash = (a, b, c) => `
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="${a}"/><stop offset=".65" stop-color="${b}"/><stop offset="1" stop-color="${c}"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v200H0z"/>`;
+const shades = {
+  day: ['#76b5d0', '#fbe5b9', '#ffc983'],
+  gold: ['#a98bb0', '#ffb18a', '#fff4c3'],
+  dusk: ['#5a5188', '#d98398', '#ffd190'],
+  night: ['#22264a', '#564785', '#db82a3'],
+};
+
+function city(time, reverse = false) {
+  return `${wash(...shades[time])}
+    <g transform="${reverse ? 'translate(640) scale(-1 1)' : ''}">
+      <circle cx="468" cy="65" r="38" fill="#fee3b0" opacity=".2"/>
+      <circle cx="468" cy="65" r="21" fill="#fff3ca"/>
+      <path fill="#fff2d1" opacity=".68" d="m6 42 89-9 31 4 58-5 57 5-100 7Zm312 35 57-6 14 2 53-3 96 6-59 1-29 4Z"/>
+      <path fill="#7a719b" d="M0 97h63V82h42v20h38V86h75v19h70V78h23v-9h30v9h10v36h75V84h56v14h21V72h79v28h58v100H0Z"/>
+      <path fill="#484568" d="M0 121h45v-19h85v28h51v-29h83v20h68v-18h64v16h47v-14h94v24h17V93h86v107H0Z"/>
+      <path stroke="#ffd293" stroke-width="6" stroke-dasharray="8 5 7 22 9 6" d="M52 114h73m62 0h72m80 0h53m56 2h84m28-11h79M5 141h620"/>
+      <path fill="#393552" d="M110 7h6l5 145h-14zm-26 18h59v5H84zM402 45h6v99h-6zm-12 9h35v4h-35Z"/>
+      <path stroke="#393552" stroke-width="1.8" fill="none" d="M-7 42q76-2 101-15 120 78 310 28 132 27 260-27M-10 54q75-4 146-27 105 69 280 28 106 41 238-18"/>
+    </g>`;
+}
+
+const phone = `
+  <rect x="-39" y="-73" width="87" height="159" rx="13" fill="#262247" opacity=".37"/>
+  <rect x="-44" y="-80" width="88" height="160" rx="12" fill="#282645"/>
+  <rect x="-39" y="-75" width="78" height="148" rx="8" fill="#a4d9dc"/>
+  <path fill="#e0f3e4" d="M-39-52h78v120h-78Z"/>
+  <path stroke="#282645" stroke-width="6" stroke-linecap="round" d="M-8-71H8"/>
+  <g fill="#56a6a0"><rect x="-29" y="-41" width="44" height="20" rx="7"/><rect x="-29" y="17" width="34" height="18" rx="7"/></g>
+  <rect x="-15" y="-12" width="44" height="20" rx="7" fill="#b199d0"/>
+  <path d="M-29 53h58" stroke="#c2ced1" stroke-width="8" stroke-linecap="round"/>`;
+const book = `
+  <path fill="#2c354e" opacity=".27" d="M-105-55H118V72H-105Z"/>
+  <path fill="#357576" d="M-112-63H112V65H-112Z"/>
+  <path fill="#fff4d3" d="M-106-58Q-61-65 0-54q42-11 106-4V59Q43 53 0 62q-44-10-106-3Z"/>
+  <path fill="#f3cb9a" d="M0-54 11-55 0 62Z"/>
+  <path fill="none" stroke-width="2" stroke="#dfbda1" d="${repeat(6, i => `M-96 ${i*15-36}h83m26 0h80`)}"/>
+  <path fill="none" stroke="#646185" stroke-width="4" d="M-94-36h63M-94-21h24m6 0h37M-94-6h39m5 0h14m-58 15h48"/>
+  <path fill="#e06963" d="M69-59h14v33l-7-6-7 6Z"/>
+  <path stroke="#e5a473" stroke-width="10" d="m49-34 20 92"/>
+  <path stroke="#51537c" stroke-width="9" d="m46-36 20 92"/>
+  <path fill="#243452" d="m42-36 1-17 8 15Z"/>`;
+const ticket = `
+  <path fill="#402849" opacity=".28" d="M-72-34H86V48H-72Z"/>
+  <path fill="#fff2c3" d="M-78-39H78V-8a8 8 0 0 0 0 16v31H-78V8a8 8 0 0 0 0-16Z"/>
+  <path fill="#c66283" d="M-78-39H78V-21H-78Z"/>
+  <path d="M33-39v78" stroke="#734f72" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <path stroke="#66527e" stroke-width="5" d="M-59-6H14M-59 7h49M-59 20h34"/>
+  <path fill="#e69070" d="m55-8 4 9 9 1-7 6 2 10-8-5-9 5 2-10-7-6 10-1Z"/>`;
+const envelope = `
+  <path fill="#392a4d" opacity=".25" d="M-88-29H98V74H-88Z"/>
+  <path fill="#c17d69" d="M-94-32 0-90 94-32V66H-94Z"/>
+  ${repeat(3, i=>place(-9 + i*6,-24 + i*11,`
+    <rect x="-77" y="-38" width="154" height="77" fill="#c8cdda" stroke="#979bbc" stroke-width="3"/>
+    <ellipse cx="37" rx="21" ry="26" fill="#8c94b7"/>
+    <path stroke="#8489aa" stroke-width="7" d="M-66-26h52M-66 24h38"/>`,1, i*4-3))}
+  <path fill="#f1b577" d="M-94-32 0 0l94-32v98H-94Z"/>
+  <path fill="#ffda97" d="M-94 66 0 5l94 61Z"/>`;
+const cheki = `
+  <rect x="-40" y="-55" width="93" height="126" rx="3" fill="#3b315c" opacity=".34"/>
+  <rect x="-46" y="-62" width="92" height="124" rx="3" fill="#fff9e6"/>
+  <path fill="#755088" d="M-39-55H39V36H-39Z"/>
+  <path fill="#f2a3b3" d="M-28-55h12L28 36H-39V-4ZM18-55h12l9 52v39h-62Z" opacity=".72"/>
+  <path fill="#492e69" d="m-39 16 20-4 18 8 17-12 23 6v22h-78Z"/>
+  <path stroke="#ffeeb5" stroke-width="5" stroke-linecap="round" d="m-10 27-4-23m26 18 7-27"/>
+  <path fill="#e3747e" d="M19 45c-6-10-19 1 0 11 19-10 5-21 0-11Z"/>`;
+const card = `
+  <rect x="-90" y="-48" width="192" height="115" rx="10" fill="#392d55" opacity=".36"/>
+  <rect x="-96" y="-57" width="192" height="114" rx="10" fill="#fff0d2"/>
+  <path fill="#a64e77" d="M-96-48q0-9 10-9H86q10 0 10 9v15H-96Z"/>
+  ${repeat(10,i=>place(i%5*34-68,(i<5?-7:30),`
+    <circle r="13" fill="${i<7?'#e88283':'#ffe9c0'}" stroke="#e3998d" stroke-width="2"/>
+    ${i<7?'<path fill="#fff4b3" d="m0-10 3 7 7 1-6 5 2 7-6-4-6 4 2-7-6-5 7-1Z"/>':''}`))}`;
+const pass = `
+  <path fill="#2f355d" opacity=".37" d="M-84-43H97V55H-84Z"/>
+  <path fill="#74cfce" d="M-90-49H90V49H-90Z"/>
+  <path fill="#478bb1" d="M-90 9Q-29-29 25 4T90 2v47H-90Z"/>
+  <path fill="#275483" d="M-90 29Q-40 18 10 30t80-11v30H-90Z"/>
+  <path fill="#ffe2a7" d="M-68-4q29-29 63-1L14-23V9L-6 1q-34 24-62-5Z"/>
+  <circle fill="#294162" cx="-53" cy="-6" r="3"/>
+  <path d="M37-48v96" stroke="#cceada" stroke-width="3" stroke-dasharray="4 4"/>
+  <path fill="none" stroke="#e9ffe7" stroke-width="3" d="M-55-23a5 5 0 1 1 0-1m11-14a3 3 0 1 1 0-1"/>
+  <path d="M48-26h29m-29 12h19" stroke="#ecffe1" stroke-width="6"/>`;
+const baton = `
+  <path stroke="#f7ab6a" stroke-width="44" opacity=".25" stroke-linecap="round" d="M0-67V22"/>
+  <rect x="-13" y="-82" width="26" height="112" rx="10" fill="#ffce5d"/>
+  <rect x="-10" y="-79" width="20" height="105" rx="8" fill="#fff7b4"/>
+  <path fill="#594367" d="M-15 21h30v15h-4v48h-22V36h-4Z"/>
+  <path stroke="#ffdf8e" stroke-width="5" d="M-11 40H11"/>
+  <circle cy="54" r="4" fill="#eea581"/>`;
+const mic = `
+  <path d="M0 1v132" stroke="#20203c" stroke-width="7"/>
+  <g transform="rotate(65)">
+    <path fill="#2f254b" d="M-19-33h38L12 57h-24Z"/>
+    <circle cy="-36" r="26" fill="#614b7d"/>
+    <path fill="#c9afd4" d="M-25-32A26 26 0 0 1 13-59L-5-49Z"/>
+    <path stroke="#27203c" stroke-width="6" d="M-26-36H26M-8 57H8"/>
+    <path stroke="#f7bc7d" stroke-width="5" d="M-17-5H17"/>
+  </g>`;
+
+function classroom(time, props) {
+  return `${city(time)}
+    <path fill="#544d70" d="M0 0h99v143H0zm245 0h12v143h-12zm176 0h11v143h-11zm183 0h36v143h-36zM98 92h514v9H98Z"/>
+    <path fill="#335963" d="M0 0h72v102H0Z"/>
+    <path fill="#fceac1" d="M99 0h4v98h-4zM257 0h3v98h-3zm174 0h3v98h-3Z"/>
+    <path fill="#fff7cb" opacity=".27" d="M104 0h72l-34 91h-38zm187 0h40l-38 91h-33zm237 0h30l-41 91h-30Z"/>
+    <path fill="#514461" d="M0 100h640v100H0Z"/>
+    <path fill="#e19a73" d="m0 123 640-19v96H0Z"/>
+    <path fill="#ffc47f" d="m80 122 158-5-122 83H0v-27Zm177-6 151-5-90 89H141Zm181-6 170-5-45 95H357Z"/>
+    <path fill="#fede9d" d="M0 122 640 103v3L0 126Z"/>
+    ${props}`;
+}
+function counter(props, warm = false) {
+  return `${warm ? wash('#b96b81','#eba679','#fcd19a') : wash('#4b3f77','#926497','#d89aa5')}
+    <path fill="#fff0b9" opacity=".24" d="M0 0h178L73 200H0Zm241 0h45L208 200H121Zm155 0h205l-48 200H281Z"/>
+    <path stroke="#482a4a" opacity=".23" stroke-width="2" d="M50 200 160 0M297 200 360 0M557 200 583 0"/>
+    <path fill="#453358" opacity=".32" d="M0 170 640 125v75H0Z"/>
+    ${props}`;
+}
+function windowSeat(time, props) {
+  return `${city(time, true)}
+    <path d="M0 0H74V200H0ZM401 0h19v146h-19zm186 0h53v200h-53ZM0 111h640v89H0Z" fill="#2d2b50"/>
+    <path d="M0 119h640v9H0Z" fill="#a494af"/>
+    <path d="m74 0 59 0-37 110H74Zm197 0h69l-53 110h-68Zm203 0h18l-41 110h-24Z" fill="#ffefc7" opacity=".18"/>
+    <path d="M0 145q0-13 12-13h616q12 0 12 13v55H0Z" fill="#755b87"/>
+    <path d="M0 146h640M0 178h640" fill="none" stroke="#9c7898" stroke-width="4"/>
+    <path d="M0 147h640M0 180h640" fill="none" stroke="#35264f" stroke-width="3"/>
+    ${props}`;
+}
+function stage(shade, props, wing = '') {
+  return `${shade === 'rose' ? wash('#3d2f68','#dc82ac','#ffe499') : wash('#292c63','#7f6bc7','#f0b6df')}
+    <path fill="#231e44" d="M0 0h640v18H0zm0 0h37v200H0zm603 0h37v200h-37Z"/>
+    <g fill="#fff7c3" opacity=".25">
+      <path d="M82 15h19l130 158H67Zm241 0h15l68 158H211Zm200 0h19l11 158H369Z"/>
+      <path d="M192 15h20l149 158H207Zm235 0h19l-13 158H307Z"/>
+    </g>
+    <path stroke="#fff6d3" stroke-width="9" stroke-linecap="round" stroke-dasharray="18 41" d="M81 17H569"/>
+    <path stroke="#ffdfb1" stroke-width="5" d="m49 40 10 6m93 74-7 9m82-39 7-6m-35-35 6 7m185 39-7 10m51-51 5 8m100 48 9-6m-222 39-4 7m-32-96 6-8m184 78 9 3m-378-15 7 4"/>
+    <path fill="#302540" d="M0 155h640v45H0Z"/>
+    <path fill="#936395" d="M38 155h566l36 45H0Z"/>
+    <path fill="#ffc194" d="m187 156 139 2 54 42H73Zm283 0h47l74 44h-49Z" opacity=".6"/>
+    <g fill="#2e2648"><path d="m65 176 17-32h83l18 32zm385 0 17-32h83l18 32Z"/><path fill="#564061" d="M82 144h83l4 8H78Zm385 0h83l4 8h-91Z"/></g>
+    ${wing === 'right' ? '<path fill="#221d40" d="M640 0H421q84 120 62 200h157Z"/><path fill="#463063" d="M468 0h55l-6 119Zm77 0h53v200h-25Z"/>' : ''}
+    ${wing === 'left' ? '<path fill="#211f41" d="M0 0h164l-41 103 92 97H0Z"/><path fill="#532f61" d="M43 0h36l28 103Zm49 112 73 88h-53Z"/>' : ''}
+    ${props}`;
+}
+
+function lobby(props, reverse = false) {
+  return `${wash('#32214d','#894872','#f6a277')}
+    <g transform="${reverse ? 'translate(640) scale(-1 1)' : ''}">
+      <path fill="#332345" d="M0 0h162v143H0Zm264 0h268v151H264Z"/>
+      <path fill="#f7b793" d="M9 10h142v105H9Z"/>
+      <path fill="#986292" d="m9 14 142 19v82H9Z"/>
+      <path fill="#ffebaa" opacity=".65" d="M33 9h23l59 99H17ZM101 9h16l34 75v24H84Z"/>
+      <path fill="#9b5888" d="M288 42h194v84H288Z"/>
+      <path fill="#eda69b" d="M298 53h175v47H298Z"/>
+      <path fill="#623d6c" d="M275 0h232l-12 46H261Z"/>
+      <path stroke="#ffedbf" stroke-linecap="round" stroke-width="9" stroke-dasharray="2 22" d="M290 28H490"/>
+      <path fill="#402448" d="M211 92h344v57H211z"/>
+      <path fill="#c3788b" d="M207 90h354v7H207zm18 15h310v32H225Z"/>
+      <path fill="#91547a" d="M0 135h640v65H0Z"/>
+      <path fill="#eeaa95" d="M0 135h128l-28 65H0Zm182 0h21l-9 65h-48Zm91 0h181l80 65H263Z"/>
+      <path d="M0 179h640" stroke="#664d79" stroke-width="3"/>
+      <path stroke="#382444" stroke-width="7" d="M98 85v95m235-76v81m188-111v76"/>
+      <path stroke="#382444" stroke-width="13" stroke-linecap="round" d="M77 184h42m191 4h46m142-34h43"/>
+      <path d="M98 96q127 64 235 19 111 28 188-30" stroke="#59264b" stroke-width="9" fill="none"/>
+      <path fill="#ffca97" d="M88 85a10 10 0 1 0 20 0 10 10 0 1 0-20 0M323 104a10 10 0 1 0 20 0 10 10 0 1 0-20 0M511 74a10 10 0 1 0 20 0 10 10 0 1 0-20 0"/>
+    </g>
+    ${props}`;
+}
+
+const aquarium = `
+  ${wash('#172655','#176f95','#80e3d3')}
+  <path fill="#aeecdd" d="m56 0 37 0 214 200H158Zm65 0h30l205 200h-39Zm430 0h14L418 200h-52Zm35 0h54v17l-97 183h-94Z" opacity=".2"/>
+  ${repeat(9, i=>place(58 + i*65, 48+(i*35)%100, `
+    <path fill="#b1e5d4" d="M-30 0q16-20 48-4l12-9v26L18 4Q-14 20-30 0Z"/>
+    <circle cx="-18" cy="-2" r="2" fill="#29456a"/>`, .65 + (i%3)*.21, i%2 ? 5 : -10))}
+  <path fill="#162b50" d="M0 200v-48l58 11q10-51 41-70l-13 66 24-25-5 34 41 21h206l53-18 10-19 24 10 32-3-19-44q31 15 36 37l12-29 4 42 19 8 27-3 31-27-7-37q28 23 26 47l50-3v50Z"/>`;
+const earphones = `
+  <path d="M-120 65q64 18 101-22t-14-39Q-105 3-76-22t82 39q37 54 46 12T39-32" fill="none" stroke="#f7e1cc" stroke-width="5" stroke-linecap="round"/>
+  <path fill="#fff6d8" d="M-81-29q4-20 22-20l17 13q8 15-11 20l-13-5-12 10Zm96-20q5-14 22-7t9 23l-11 8-10-8-12-2Z"/>`;
+const concertHall = `
+  ${city('dusk')}
+  <path fill="#6c4064" d="M180 0h287v185H180Z"/>
+  <path fill="#332449" d="M202 67h240v108H202Z"/>
+  <path fill="#9f6895" d="M220 85h96v81h-96zm106 0h96v81h-96Z"/>
+  <path fill="#382348" d="M138 5h363v72H138Z"/>
+  <path fill="#f7bf94" d="M149 16h341v50H149Z"/>
+  <path d="M165 40h302" stroke="#ffefa1" stroke-linecap="round" stroke-width="17" stroke-dasharray="1 29"/>
+  <path fill="#4c345a" d="M0 171h640v29H0Z"/>
+  <path fill="#d19388" d="M178 166h291l53 34H111Z"/>
+  <path stroke="#534067" stroke-width="5" d="M156 179h343m-366 13h385"/>`;
+
+const hoodie = `
+  <path fill="#39344b" opacity=".35" d="m-54-36 43-15h33l42 15 19 74-31 13-4-25v50H-38V25l-4 26-31-13Z"/>
+  <path fill="#497b9c" d="m-56-44 38-14h36l38 14 17 75-24 8-8-37v66H-41V2l-8 37-24-8Z"/>
+  <path fill="#76afb9" d="M-34-45q1-34 34-34t34 34L0-24Z"/>
+  <path fill="#2b4865" d="M-24-48q21-27 48 0L0-27Z"/>
+  <path fill="#659fae" d="M-29 47l10-28h38l10 28Z"/>
+  <path d="M-9-33v31M9-33V3" stroke="#faf0ce" stroke-width="3"/>
+  <path d="M-41 59h82" stroke="#394b6f" stroke-width="8"/>`;
+const shop = `${phone}
+  <rect x="-39" y="-52" width="78" height="109" fill="#fff4d3"/>
+  ${place(0,-9,hoodie,.45)}
+  <circle cx="-17" cy="39" r="6" fill="#497b9c"/>
+  <circle cy="39" r="6" fill="#df8b93"/>
+  <circle cx="17" cy="39" r="6" fill="#659fae"/>`;
+const gates = `
+  ${city('night')}
+  <path fill="#282447" d="M0 0h640v29H0ZM55 0h22v137H55ZM563 0h22v137h-22Z"/>
+  <path d="M55 31h110m30 0h205m30 0h102" stroke="#ffebaf" stroke-width="5"/>
+  <path fill="#796787" d="M0 126h640v74H0Z"/>
+  <path fill="#f3b685" d="M290 126h60l30 74H260Z"/>
+  ${repeat(4, i=>place([12,159,415,562][i],81,`
+    <path fill="#241f44" d="M0 13Q0 0 12 0h54l17 10v88L0 112Z"/>
+    <path fill="#847e9f" d="M0 13Q0 0 12 0h54l17 10-54 23Z"/>
+    <path fill="#475076" d="M0 13l29 18v81L0 98Z"/>
+    <ellipse cx="35" cy="13" rx="17" ry="7" fill="#6bd4c3"/><ellipse cx="35" cy="13" rx="11" ry="4" fill="#433c66"/>
+    <path fill="#78f0d0" d="m47 53 11-13 11 9-6 2v9l-10 2v-10Z"/>`))}`;
+const sunsetRoad = `
+  ${city('gold')}
+  <path fill="#70627c" d="M0 117h640v83H0Z"/>
+  <path fill="#ffbf90" d="m278 117 120 0 208 83H16Z"/>
+  <path fill="#ffeed1" d="m312 117 16 0-72 83H151Zm45 0h8l95 83h-61Z"/>
+  <path fill="#423653" d="M0 0h89v137l-89 26Zm523 0h117v193l-117-58Z"/>
+  <path fill="none" stroke="#4b3751" stroke-width="6" d="M475 95l-22 27v19m-9-30 112 77m-76-56v26m49 3v39"/>
+  <path fill="none" stroke="#514260" stroke-width="4" d="M0 157l190-52v29m-35-20v35m-48-22v34m-67-14v40"/>
+  <path fill="#ffc090" d="M0 63h68v5H0ZM523 0h5v131h-5Z"/>`;
+
+export const job = {
+  opening: classroom('day', place(192,153,book,.7,-4) + place(395,147,phone,.86,69)),
+  choice: classroom('gold', place(226,145,ticket,1.06,8) + place(421,115,phone,1.04,13)),
+  branches: [
+    counter(place(203,110,envelope,1.14,-9) + place(463,89,phone,.98,6), true),
+    classroom('gold', place(340,120,book,1.18,-5)),
+  ],
+  outcomes: [
+    stage('rose', place(303,70,mic,.81) + place(501,181,baton,.94,21)),
+    counter(place(275,108,envelope,.94,4) + place(359,132,ticket,1,-4), true),
+    counter(place(315,106,book,1.42,7) + place(79,82,cheki,1,-13), true),
+    sunsetRoad,
+    classroom('dusk', place(165,121,phone,1,-17) + place(538,156,ticket,.84,15)),
+  ],
+  perspectives: [
+    windowSeat('night', place(244,118,ticket,.94,-12) + place(420,101,shop,1.13,8)),
+    classroom('dusk', place(338,134,phone,.84,72)),
+    counter(place(212,89,book,1,-13) + place(460,102,phone,.97,17)),
+    concertHall,
+    counter(place(252,113,book,1.15,-10) + place(476,124,phone,.95,16), true),
+  ],
+  later: classroom('day', place(480,152,book,.83,9)),
+  game: counter(place(132,99,ticket,1.06,-13) + place(320,90,ticket,1.06,1) + place(505,108,ticket,1.06,11)),
+  answer: stage('violet', place(343,79,mic,.76), 'right'),
+};
+
+export const fan = {
+  opening: stage('rose', place(193,139,cheki,1.28,-12) + place(420,101,baton,1.12,16), 'left'),
+  choice: lobby(place(436,135,card,.97,-11)),
+  branches: [
+    counter(place(254,92,envelope,.95,-8) + place(377,136,pass,1.07,13)),
+    lobby(place(184,107,phone,1.08,-13),true),
+  ],
+  outcomes: [
+    windowSeat('night', place(182,107,earphones,.87,-15) + repeat(3,i=>place(287+i*76,134-i*5,cheki,.92,14*i-16))),
+    counter(place(241,96,pass,1.06,-11) + place(434,115,card,.9,16), true),
+    lobby(place(382,118,phone,1.15,21)),
+    gates,
+    lobby(place(539,113,baton,.84,16), true),
+  ],
+  perspectives: [
+    windowSeat('night', place(151,152,pass,.84,12) + place(309,142,earphones,.98,-23)),
+    counter(place(279,116,card,1.1,11) + place(371,74,pass,.9,-15)),
+    counter(place(205,94,card,.8,-16) + place(432,115,cheki,1.12,20)),
+    city('night') + place(424,125,phone,1,-13),
+    windowSeat('dusk', place(389,144,pass,.95,-8)),
+  ],
+  later: counter(place(183,102,cheki,1.17,-9) + place(447,120,baton,.95,44)),
+  game: counter(place(201,130,ticket,1.12,-9) + place(349,96,book,.96,5) + place(455,113,cheki,1.08,17),true),
+  answer: aquarium + place(553,145,baton,.88,-17),
+};
+
+export const together = stage('violet', place(225,64,mic,.9) + place(378,140,baton,1.26,-12) + place(487,193,baton,.82,26));

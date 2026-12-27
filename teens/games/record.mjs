@@ -42,11 +42,11 @@ export const game = {
     const item = moments[index];
     const counts = stopped ? item.counts : [2, 1, 1];
     return `
-      <p class="receipt-guide">「前へ」で場面を戻し、僕の行動を止めてみよう。二人で決めた一本だけが残るのは、どの場面？</p>
+      <p class="receipt-guide">「前へ」で場面を戻し、僕の行動を止めてみよう。下の表は翌日の帰り道までに二人が知っていた本数。二人で決めた一本だけが残るのは、どの場面？</p>
       <div class="tabletop">
         <div class="receipt" aria-live="polite">
-          <div class="slip-head">記念日に撮った動画<span>${stopped ? 'もしも' : '実際'}</span></div>
-          ${['僕が知っていた', 'ハルが知っていた', '二人で撮ると決めた'].map((line, i) =>
+          <div class="slip-head">翌日の帰り道までに<span>${stopped ? 'もしも' : '実際'}</span></div>
+          ${['僕が知っていた', 'ハルが知っていた', '二人で決めて撮った'].map((line, i) =>
             `<div class="slip-line">${line}<strong>${counts[i]} 本</strong></div>`).join('')}
         </div>
       </div>
