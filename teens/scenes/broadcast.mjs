@@ -134,6 +134,34 @@ const catCard = `
   <rect x="-114" y="-69" width="228" height="141" rx="7" fill="#98d5bc"/>
   <path fill="#fff5c4" d="m-77-32 6 14 14 5-14 5-6 13-5-13-13-5 13-5Zm149 25 5 11 12 4-12 4-5 12-4-12-13-4 13-4Z"/>
   ${at(cat,0,5,1.03)}`;
+// The correction needs to reach the people who received the first post.
+const audience = (color, x, y) => at(`
+  <circle cy="5" r="28" fill="#263c56" opacity=".42"/>
+  <circle r="28" fill="#fff4d2"/>
+  <circle cy="-7" r="9" fill="${color}"/>
+  <path fill="${color}" d="M-16 14a16 13 0 0 1 32 0q-16 14-32 0Z"/>`, x, y);
+const reach = `
+  <path fill="none" stroke="#ffdfa0" stroke-width="4" stroke-dasharray="7 6"
+    d="M347 104Q396 31 471 42M349 104H546M348 104q54 66 133 54M283 104Q233 29 153 41M284 104H85M284 104q-60 63-125 54"/>
+  ${audience('#518c93',150,41)}${audience('#e58559',85,105)}${audience('#9083b2',159,158)}
+  ${audience('#e58559',471,42)}${audience('#9083b2',546,102)}${audience('#518c93',481,158)}`;
+const talk = `
+  <path fill="#253755" opacity=".28" d="M-91-40h185v77H-39l-32 22 3-22h-23Z"/>
+  <path fill="#fff5d6" d="M-79-45H72q16 0 16 16v42q0 16-16 16H-45L-76 51l4-22h-7q-16 0-16-16v-42q0-16 16-16Z"/>
+  <path stroke="#4a8484" stroke-width="8" stroke-linecap="round" d="M-69-20h118M-69 1H6"/>`;
+const lens = `
+  <path stroke="#243456" stroke-width="26" stroke-linecap="round" d="M43 37l71 57"/>
+  <path stroke="#f07f49" stroke-width="16" stroke-linecap="round" d="M63 53l51 41"/>
+  <circle r="61" fill="#f3f7d7" fill-opacity=".22" stroke="#253e57" stroke-width="11"/>
+  <path fill="none" stroke="#fff8cf" stroke-width="6" stroke-linecap="round" d="M-47-11a47 47 0 0 1 30-35"/>`;
+const application = `
+  <rect x="-110" y="-79" width="220" height="163" rx="6" fill="#293d59"/>
+  <rect x="-100" y="-69" width="200" height="143" fill="#fff1d6"/>
+  <rect x="-39" y="-85" width="78" height="25" rx="5" fill="#8da5ad"/>
+  <path stroke="#6e959a" stroke-width="3" fill="none" d="M-84-42H84V55H-84ZM-84 6H84M-31-42v97"/>
+  <path stroke="#394f67" stroke-linecap="round" stroke-width="6" stroke-dasharray="17 9 33 9" d="M-11-18H60M-11 30H53"/>
+  <path stroke="#d36c53" fill="none" stroke-width="6" d="M-72-18l11 10 16-22m-27 60 11 10 16-22"/>`;
+
 export const post = {
   opening: booth + at(mic,122,100) + at(poster,348,110,.94,-7) + at(mixer,603,129,.88,8),
   choice: desk() + at(poster,89,69,.91,-12) + at(sketch,339,101,.8,7) + at(pencil('#f7804a'),516,110,1,30),
@@ -168,5 +196,14 @@ export const post = {
     booth + at(mic,122,104,.98) + at(catCard,332,104,.96,-8) + at(mixer,623,133,.99,8),
   ],
   game: booth + at(mixer,310,106,1.05) + at(mic,119,89,.9) + at(letter,554,148,.73,9),
-  answer: school + at(poster,327,98,1.06) + at(pencil('#dc5944'),95,99,.82,-8),
+  answer: [
+    desk('#283851','#516889') + reach + at(corrected,316,99,.77),
+    school + at(talk,205,75,.98,-5) + at(cat,413,108,1.27,5) + at(pencil('#ed8754'),529,143,.72,36),
+    desk('#5c807c','#b5d6b5') + at(poster,102,112,.84,-9) + at(incoming,373,110,.85,4)
+      + at(lens,391,87,1.04) + at(pencil('#f7ac46'),569,94,.96,15),
+    booth + at(mixer,179,106,1.04) + at(mic,439,102,.99)
+      + '<path stroke="#ff825f" stroke-width="11" stroke-linecap="round" d="M387 153 495 34"/>',
+    desk('#985c58','#e9b280') + at(letter,165,103,1,-7) + at(cat,227,138,.53,-7)
+      + at(application,431,103,.98,6) + at(pencil('#446a89'),589,112,.99,12),
+  ],
 };

@@ -1,9 +1,9 @@
 // Static imports keep choices, including unlocks and both concert roles, off the network.
-import { job, fan, together } from './concert.mjs?v=2';
-import { post } from './broadcast.mjs?v=2';
-import { record } from './february.mjs?v=2';
-import { login, account } from './choices.mjs?v=2';
-import { album, bike } from './school.mjs?v=2';
+import { job, fan, together } from './concert.mjs?v=3';
+import { post } from './broadcast.mjs?v=3';
+import { record } from './february.mjs?v=3';
+import { login, account } from './choices.mjs?v=3';
+import { album, bike } from './school.mjs?v=3';
 
 const sets = { job, fan, post, record, login, account, album, bike };
 
@@ -29,6 +29,6 @@ export function episodeArt(story, puzzle) {
       const drawing = images.later[endings.indexOf(ending)];
       return frame(drawing.replace(/(id="|href="#|url\(#)/g, '$1later-'));
     },
-    answer: frame(images.answer),
+    answer: ending => frame(images.answer[endings.indexOf(ending)]),
   };
 }

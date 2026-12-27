@@ -137,6 +137,38 @@ const handout = paper + `
   <path stroke="#64647d" stroke-width="8" d="M-41-44h86"/>
   <path stroke="#86839a" stroke-width="5" stroke-dasharray="26 5 11 7" d="M-78-11H64M-78 12H79M-78 35H22"/>`;
 
+// Focus on the words, the choice of who to meet, and the limits of consent.
+const speech = (color, ink) => `
+  <path fill="${color}" d="M-62-40H62Q79-40 79-22v39q0 18-17 18H-27L-59 56l4-21h-7q-17 0-17-18v-39q0-18 17-18Z"/>
+  <path stroke="${ink}" stroke-width="7" stroke-linecap="round" d="M-52-14H46M-52 6H8"/>`;
+const entrance = `
+  <path fill="#413551" d="M-96-115H96v230H-96Z"/>
+  <path fill="#ffe8bb" fill-opacity=".25" d="M-84-101H-6v204H-84ZM6-101H84v204H6Z"/>
+  <path fill="#fff9db" opacity=".3" d="M-84-8l78-81v26L-84 18Zm90-9 78-80v58L6 41Z"/>
+  <path stroke="#f9ca9f" stroke-width="7" stroke-linecap="round" d="M-21-6v51M21-6v51"/>
+  <path fill="#48334b" d="M-84 84h168v24H-84Z"/>`;
+const silence = `
+  <circle r="69" fill="#262d4b"/>
+  <circle cy="33" r="12" fill="#ffd487"/>
+  <circle cy="-39" r="7" fill="#ffd487"/>
+  <path fill="#ffdf9d" d="M-42 28c0-10 13-12 13-33a29 29 0 0 1 58 0c0 21 13 23 13 33Z"/>
+  <path stroke="#252d4c" stroke-width="17" stroke-linecap="round" d="M-41-42 41 42"/>
+  <path stroke="#fa8773" stroke-width="9" stroke-linecap="round" d="M-41-42 41 42"/>`;
+const calendar = `
+  <rect x="-92" y="-64" width="184" height="140" rx="10" fill="#45324c" opacity=".45"/>
+  <rect x="-87" y="-70" width="184" height="140" rx="9" fill="#fff0d1"/>
+  <path fill="#c65753" d="M-87-43v-18q0-9 9-9H88q9 0 9 9v18Z"/>
+  <path stroke="#383755" stroke-width="9" stroke-linecap="round" d="M-51-78v17M60-78v17"/>
+  <path stroke="#ad9291" stroke-width="10" stroke-dasharray="12 10" d="M-67-21H78M-67 1H78M-67 23H78M-67 45H78"/>
+  <circle cx="71" cy="1" r="14" stroke="#db5042" fill="none" stroke-width="5"/>`;
+const messages = `
+  <path fill="none" stroke="#ecb080" stroke-width="4" stroke-dasharray="5 7" d="M-143-50V52"/>
+  <circle cx="-143" cy="-50" r="10" fill="#ffe4bb"/>
+  <circle cx="-143" cy="49" r="10" fill="#88d2b4"/>
+  <path fill="#ffe4bb" d="M-120-76H-7q16 0 16 16v20q0 16-16 16H-90l-22 12 2-12h-10Z"/>
+  <path fill="#88d2b4" d="M-103 10H87q18 0 18 18v27q0 17-18 17H-76l-20 12 3-12h-10q-15 0-15-17V28q0-18 15-18Z"/>
+  <path stroke="#3d4162" stroke-width="6" stroke-linecap="round" stroke-dasharray="32 11 20 10" d="M-99-50h78M-98 31H83M-98 51H39"/>`;
+
 export const record = {
   opening: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(phone(),306,168,.66,73),
   choice: table + at(tea,121,50,1.39) + at(phone(),357,95,1,19) + at(note,608,154,.91,-12),
@@ -170,5 +202,15 @@ export const record = {
       + at(handout,362,86,1.02,-2) + at(handout,130,116,1.02,-18) + at(pen,561,115,.96,21),
   ],
   game: table + at(note,317,99,1.13,4) + at(pen,209,119,1,-24) + at(phone(),560,70,1.26,-24),
-  answer: school + at(mug('#eb8566'),199,130,1.11) + at(books,377,161,1.1) + at(pen,383,113,.78,87),
+  answer: [
+    school + at(mug('#628f98'),95,130,1.12) + at(phone(),294,161,.79,79)
+      + at(speech('#ffe5bb','#a46662'),247,56,.9) + at(speech('#93d2be','#3d666b'),415,93,1.06),
+    town() + at(entrance,437,100)
+      + '<path fill="#783f57" d="M0 63h140q31 0 31 31v106H0Z"/><path fill="#d89372" d="M0 155h252l60 45H0Z"/>'
+      + at(tea,164,116,1.08),
+    street + at(phone(),317,110,1.25,-9) + at(silence,320,100,.84),
+    table + at(calendar,175,97,1.04,-8) + at(bun,424,126,.98,4) + at(pen,579,96,1.12,13),
+    table + '<path fill="#242441" opacity=".74" d="M0 0h640v200H0Z"/>'
+      + at(mug('#f19873'),78,129,.96) + at(messages,332,99) + at(mug('#6cb6b5'),537,120,1.21),
+  ],
 };
