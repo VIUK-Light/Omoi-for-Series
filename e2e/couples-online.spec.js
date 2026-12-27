@@ -71,7 +71,11 @@ async function joinLivePair(browser, { deep = false, beforeCreate } = {}) {
 
 async function startLivePair(browser, options) {
   const { host, partner, code } = await joinLivePair(browser, options);
-  if (options?.letter) await pickLetter(host, options.letter);
+  if (options?.exclude) {
+    await host.getByRole('button', { name: '性的な話題を含む質問を排除' }).click();
+    await expect(partner.getByText(/性的な話題を除外します/)).toBeVisible();
+  }
+  if (options?.letter) await pickLetter(host, options.letter, options.exclude);
   await expect(host.getByRole('button', { name: '問いを選ぶ' })).toBeDisabled();
   await partner.getByRole('button', { name: 'この設定で遊ぶ' }).click();
   await host.getByRole('button', { name: '問いを選ぶ' }).click();
@@ -250,8 +254,9 @@ test('two partners write, predict each other and get the round revealed together
   await expect(partner.getByText('ふたりのルーム')).toHaveCount(0);
 });
 
-async function pickLetter(host, id) {
-  const letters = require('../shared/questions/couples.json').filter(q => q.id.startsWith('editorial-couples-episode-'));
+async function pickLetter(host, id, exclude = false) {
+  const { couplesPool } = await import('../couples/pool.mjs');
+  const letters = couplesPool(require('../shared/questions/couples.json'), 'deep', exclude);
   const position = letters.findIndex(q => q.id === id) + 1;
   expect(position).toBeGreaterThan(0);
   // Move this letter to the front during the Fisher-Yates shuffle.
@@ -378,9 +383,9 @@ test('a consultation keeps predictions private through edits and rejoining, then
   await expect(partner.locator('#main-question')).not.toHaveText(prompt);
 });
 
-test('a deep question runs stance prediction and the written follow-ups', async ({ browser }) => {
+test('a deep question runs stance prediction and the written follow-ups with the filter on', async ({ browser }) => {
   const letter = 'editorial-couples-episode-155';
-  const { host, partner } = await startLivePair(browser, { deep: true, letter });
+  const { host, partner } = await startLivePair(browser, { deep: true, letter, exclude: true });
   for (const page of [host, partner]) {
     await expect(page.locator('#main-question')).toContainText('俺じゃ満足できないんだろうな');
     await expect(page.locator('#main-question br')).toHaveCount(4);
