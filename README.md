@@ -14,6 +14,10 @@
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
 | [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 10代の身近な迷いや犯罪につながる行動を、8つの物語で考える | 1台 |
 
+## カードを印刷する
+
+Couples・Adults・Self-Care は、シリーズ一覧か各シリーズの使い方から「カードを印刷」を開けます。PDFを保存し、自宅やコンビニでA4縦・片面に印刷してください。1ページに質問8枚と遊び方が入ります。「恋の相談室」は1ページに相談2件を収め、切り取って中央で山折りにします。前の版をお持ちの場合は「変更分」で追加・修正されたカードだけを印刷できます。
+
 ## Couples
 
 > 休日に出かけるか、家で休むか。二人の希望が違ったら、どう決めたい？
@@ -129,6 +133,10 @@ node e2e/static-server.mjs 4174
 
 [ローカルのシリーズ一覧](http://127.0.0.1:4174/)を開きます。静的サイトはビルド不要で、上のサーバーは Node.js の標準機能だけで動きます。JavaScript モジュールと質問データを読み込むため、HTTP 経由で開いてください。
 
+### カードのPDFを作る
+
+初回は `npm ci` と `npx playwright install chromium` を実行します。`npm run build:print` で公開データを検証し、[印刷ページ](http://127.0.0.1:4174/print/)から保存できるPDFを生成します。生成前でもブラウザの印刷機能が使えます。版の引き継ぎと本番の初回設定は[印刷カードの更新手順](docs/card-print-plan.md)を参照してください。
+
 ### Omoi Live を試す
 
 静的サーバーを起動したまま、別のターミナルで API 用の Worker を起動します。
@@ -165,7 +173,7 @@ npm run test:e2e
 
 ## 公開構成
 
-静的サイトは GitHub Pages が `main` のルートから配信します。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
+静的サイトは GitHub Pages が `main` から配信します。生成済みPDFも公開する場合は[GitHub Actions に切り替える手順](docs/card-print-plan.md#ブランチでの確認と公開)に従ってください。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
 
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
