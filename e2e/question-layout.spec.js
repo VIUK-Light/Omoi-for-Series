@@ -1,5 +1,4 @@
 const { test, expect } = require('@playwright/test');
-const { filterQuestions } = require('../shared/question-engine.mjs');
 
 test.use({ viewport: { width: 320, height: 568 }, reducedMotion: 'reduce' });
 
@@ -32,6 +31,7 @@ for (const [series, intensity, style] of [
   ['self-care', 'deep', 'deep-dive'],
 ]) {
   test(`${series} ${intensity}: one offline round ends after every eligible card, including on replay`, async ({ page }) => {
+    const { filterQuestions } = await import('../shared/question-engine.mjs');
     const data = require(`../shared/questions/${series}.json`);
     const ids = filterQuestions(data.questions ?? data, { intensity }).map(q => q.id).sort();
     const action = name => page.locator(`[data-action="${name}"]`);
@@ -69,6 +69,28 @@ for (const [series, intensity, style] of [
     }
   });
 }
+
+test('an older endless session resumes within its current round', async ({ page }) => {
+  const { filterQuestions } = await import('../shared/question-engine.mjs');
+  const pool = filterQuestions(require('../shared/questions/couples.json'), { intensity: 'lite' });
+  await start(page, 'couples', 'lite', 'normal');
+  await page.evaluate(ids => {
+    const key = 'omoi-for-couples:screen:v1';
+    const saved = JSON.parse(sessionStorage.getItem(key));
+    // The old draw kept the previous round's last card at the front of the history.
+    saved.questionsAsked = ids.length + 2;
+    saved.usedIds = [ids.at(-1), ids[0], ids[1]];
+    saved.questionId = ids[1];
+    sessionStorage.setItem(key, JSON.stringify(saved));
+  }, pool.map(q => q.id));
+  await page.reload();
+  await expect(page.locator('.progress')).toHaveText('質問 2');
+  await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', pool[1].id);
+  await page.locator('[data-action="next"]').click();
+  await expect(page.locator('#question-card')).toHaveAttribute('data-question-id', pool[2].id);
+  const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem('omoi-for-couples:screen:v1')));
+  expect(saved.usedIds).toEqual(pool.slice(0, 3).map(q => q.id));
+});
 
 for (const [series, name] of [['couples', 'Couples'], ['adults', 'Adults'], ['self-care', 'Self-Care']]) {
   test(series + ': the header keeps the full name and both card faces use the short name', async ({ page }) => {
