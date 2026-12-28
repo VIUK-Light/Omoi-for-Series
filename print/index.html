@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://omoi-for.viuk-light.org/print/">
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../shared/wordmark.css?v=8">
-  <link rel="stylesheet" href="print.css?v=3">
+  <link rel="stylesheet" href="print.css?v=4">
   <link rel="stylesheet" href="paper.css?v=5">
   <script>
     try {
@@ -42,6 +42,10 @@
             <label><input type="radio" name="range" value="all"><span>全ページ</span></label>
             <label hidden><input type="radio" name="range" value="changes"><span>変更分</span></label>
           </div>
+          <div class="pick-actions">
+            <button type="button" id="choose" aria-haspopup="dialog" aria-controls="picker" aria-pressed="false">カードを選ぶ</button>
+            <button type="button" id="random" aria-pressed="false">おまかせで8枚</button>
+          </div>
         </fieldset>
         <p id="update" class="note" hidden></p>
       </div>
@@ -67,7 +71,7 @@
         <div class="actions">
           <a id="download" download>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-            PDFを保存
+            <span>PDFを保存</span>
           </a>
           <button id="print" type="button">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
@@ -100,7 +104,26 @@
     <div class="zoom-title"><strong id="preview-title">印刷プレビュー</strong><button id="close" type="button" autofocus>閉じる</button></div>
     <div id="enlarged"></div>
   </dialog>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-top">
+      <div class="picker-title">
+        <h2 id="picker-title" tabindex="-1" autofocus>カードを選ぶ</h2>
+        <button type="button" id="cancel-pick">キャンセル</button>
+      </div>
+      <p id="picker-deck"></p>
+      <input type="search" id="search" aria-label="番号・本文で検索" placeholder="番号・本文で検索" autocomplete="off">
+      <div class="pick-tools">
+        <label><input type="checkbox" id="only-picked">選択中のみ</label>
+        <button type="button" id="clear-pick">すべて解除</button>
+      </div>
+    </div>
+    <div id="pick-list" role="group" aria-label="印刷するカード"></div>
+    <div class="pick-bottom">
+      <p id="picked-count" aria-live="polite" aria-atomic="true"></p>
+      <button type="button" id="apply-pick" disabled>仕上がりを見る</button>
+    </div>
+  </dialog>
   <div id="paper"></div>
-  <script type="module" src="print.mjs?v=6"></script>
+  <script type="module" src="print.mjs?v=7"></script>
 </body>
 </html>

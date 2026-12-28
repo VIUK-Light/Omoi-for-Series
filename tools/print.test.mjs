@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { series, decks, deckCards, readSeries, editionFor, sheetsFor, pdfName, validEdition } from '../print/decks.mjs';
 import { paperMarkup } from '../print/paper.mjs';
+import { drawSheet, selectedSheets } from '../print/picker.mjs';
 import { couplesPool } from '../couples/pool.mjs';
 
 const read = async key => JSON.parse(await readFile(new URL('../shared/' + key + '.json', import.meta.url)));
@@ -68,6 +69,41 @@ test('unpublished and unapproved content cannot enter a preview or PDF', async (
 });
 
 const card = id => ({ id, paragraphs: ['質問' + id], prompts: ['理由は？'] });
+
+test('manual printing keeps pick order, skips gaps and rejects missing cards', async () => {
+  for (const d of [lite, deck('couples-deep-filtered')]) {
+    const all = Array.from({ length: d.size + 2 }, (_, i) => card(String(i)));
+    const cards = all.slice(1);
+    const edition = await editionFor(cards, await editionFor(all));
+    const available = sheetsFor(d, cards, edition).flat().filter(Boolean);
+    const ids = available.map(c => c.id).reverse();
+    const sheets = selectedSheets(d, available, [ids[0], ...ids]);
+    assert.equal(sheets.length, 2);
+    assert.deepEqual(sheets.flat().filter(Boolean), [...available].reverse());
+    assert.deepEqual(sheets[1], [available[0], ...Array(d.size - 1).fill(null)]);
+    assert.deepEqual(selectedSheets(d, available, []), []);
+    assert.throws(() => selectedSheets(d, available, ['0']), /対象外/);
+  }
+});
+
+test('random printing fills one sheet from the permitted pool and draws unseen cards first', async () => {
+  for (const d of decks) {
+    const cards = deckCards(d, await readSeries(d.series, read));
+    const seen = new Set();
+    let history;
+    for (let i = 0; i < Math.ceil(cards.length / d.size) + 1; i++) {
+      const { questions, usedIds } = drawSheet(d, cards, history);
+      const ids = questions.map(q => q.id);
+      assert.equal(new Set(ids).size, Math.min(d.size, cards.length));
+      assert.ok(questions.every(q => cards.includes(q)));
+      assert.equal(ids.filter(id => !seen.has(id)).length, Math.min(d.size, cards.length - seen.size));
+      for (const id of ids) seen.add(id);
+      history = usedIds;
+    }
+    assert.equal(seen.size, cards.length);
+    assert.deepEqual(drawSheet(d, cards.slice(0, 1)).questions, cards.slice(0, 1));
+  }
+});
 
 test('print breaks keep quoted phrases together without changing the card or its edition', async () => {
   const cards = [{ id: 'quote', paragraphs: ['「本当？」\nって言われたら？'], prompts: ['「うん」\nって、答える？'] }];

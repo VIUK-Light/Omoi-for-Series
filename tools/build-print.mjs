@@ -1,6 +1,7 @@
 // Render the same A4 sheets used by the browser. No running site or Live service required.
 import { chromium } from '@playwright/test';
-import { readFile, writeFile, rename, mkdtemp, rm, access } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { readFile, writeFile, rename, mkdir, mkdtemp, rm, access } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decks, series, readSeries, deckCards, editionFor, sheetsFor, pdfName, validEdition } from '../print/decks.mjs';
@@ -113,6 +114,57 @@ async function checkLayout(page, cdp, key, count) {
   return lineLengths;
 }
 
+// Keep each card on its own PDF page. Cropping an existing A4 sheet would
+// leave other, unselected questions in the saved document's text layer.
+async function makePack(page, deck, edition, sheets, out) {
+  const blank = paperMarkup(deck, edition, [Array(deck.size).fill(null)]);
+  const expected = 1 + sheets.flat().filter(Boolean).length + (deck.size === 8 ? 1 : 0);
+  await page.evaluate(({ blank, version }) => {
+    const root = document.querySelector('#paper');
+    const cards = [...root.querySelectorAll('.paper-grid > :not(.paper-blank, .paper-guide)')];
+    const template = document.createElement('template');
+    template.innerHTML = blank;
+    const frame = template.content.querySelector('.paper-sheet');
+    const grid = frame.querySelector('.paper-grid');
+    const empty = grid.querySelector('.paper-card.paper-blank');
+    // Retain each slot's content width so moving it cannot change a line break.
+    const rightBorders = cards.map(card => getComputedStyle(card).borderRightWidth);
+    if (empty) cards.push(empty.cloneNode(true));
+    for (const slot of grid.querySelectorAll('.paper-blank')) slot.replaceChildren();
+    const counter = frame.querySelector('.paper-rim span');
+    counter.textContent = '第' + version + '版';
+    counter.style.marginRight = '16mm';
+    // Reuse the validated content at the first slot, leaving cuts, guide,
+    // header and footer on the frame only.
+    for (const [i, card] of cards.entries()) {
+      const sheet = frame.cloneNode(false);
+      sheet.style.background = 'transparent';
+      const slot = grid.cloneNode(false);
+      slot.style.gridRow = '2';
+      slot.style.outline = 'none';
+      card.style.borderColor = 'transparent';
+      card.style.borderRightWidth = rightBorders[i] ?? '0';
+      slot.append(card);
+      sheet.append(slot);
+      template.content.append(sheet);
+    }
+    const guide = frame.querySelector('img');
+    if (guide) guide.src = root.querySelector('img').src;
+    root.replaceChildren(template.content);
+  }, { blank, version: edition.version });
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all([...document.images].map(img => img.decode()));
+  });
+  const bytes = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: false });
+  if (bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length !== expected) {
+    throw new Error(`${deck.key}: 選択印刷用のカード数が一致しません。`);
+  }
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  await writeFile(join(out, 'cards', hash + '.pdf'), bytes);
+  return hash;
+}
+
 async function generate(browser, previous, out) {
   const page = await browser.newPage({ colorScheme: 'light' });
   await page.emulateMedia({ media: 'print' });
@@ -126,7 +178,14 @@ async function generate(browser, previous, out) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
-  const catalog = { schema: 1, decks: {}, lineLengths: {} };
+  await mkdir(join(out, 'cards'));
+  // Serve the browser library locally, only when a custom PDF is requested.
+  const lib = new URL(import.meta.resolve('pdf-lib/dist/pdf-lib.esm.min.js'));
+  const notices = await Promise.all([
+    'pdf-lib/LICENSE.md', '@pdf-lib/standard-fonts/LICENSE.md', '@pdf-lib/upng/LICENSE', 'pako/LICENSE',
+  ].map(path => readFile(new URL(import.meta.resolve(path)), 'utf8')));
+  await writeFile(join(out, 'pdf-lib.mjs'), '/*\n' + notices.join('\n') + '\n*/\n' + await readFile(lib, 'utf8'));
+  const catalog = { schema: 1, decks: {}, lineLengths: {}, packs: {} };
   for (const { id } of series) {
     const questions = await readSeries(id, read);
     for (const deck of decks.filter(d => d.series === id)) {
@@ -154,6 +213,7 @@ async function generate(browser, previous, out) {
         await pdf(changes ? 'changes' : 'all');
         if (!changes) {
           for (let i = 1; i <= sheets.length; i++) await pdf('p' + i, String(i));
+          catalog.packs[deck.key] = await makePack(page, deck, edition, sheets, out);
         }
         console.log(`${deck.key} v${edition.version}${changes ? ' 更新分' : ''}  ${sheets.flat().filter(Boolean).length}枚 / A4 ${sheets.length}ページ`);
       }

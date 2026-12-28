@@ -1,6 +1,24 @@
 const { test, expect } = require('@playwright/test');
 const { readFile } = require('node:fs/promises');
+const { PDFDocument } = require('pdf-lib');
 const { finishHomeGuide } = require('./home-guide');
+
+const cardNumbers = ':is(.paper-card:not(.paper-guide, .paper-blank), .letter-front) .paper-head span';
+
+async function saveSelection(page, name, sheets) {
+  const link = page.locator('#download');
+  await expect(link).toHaveAttribute('href', /^blob:/);
+  const downloading = page.waitForEvent('download');
+  await link.click();
+  const file = await downloading;
+  expect(file.suggestedFilename()).toMatch(name);
+  const pdf = await PDFDocument.load(await readFile(await file.path()));
+  expect(pdf.getPageCount()).toBe(sheets);
+  for (const sheet of pdf.getPages()) {
+    expect(sheet.getWidth()).toBeCloseTo(595, -1);
+    expect(sheet.getHeight()).toBeCloseTo(842, -1);
+  }
+}
 
 test('the hub and only the three supported guides lead to printable cards', async ({ page }) => {
   await page.goto('/');
@@ -222,4 +240,105 @@ test('withdrawing one approved question leaves a blank, preserves other numbers 
   await expect(page.locator('#thumbnail .paper-card:not(.paper-blank, .paper-guide) .paper-head span')).toHaveText(expected);
   await expect(page.getByRole('radio', { name: '変更分' })).toBeHidden();
   await expect(page.locator('#download')).toBeHidden();
+  await page.locator('#choose').click();
+  await expect(page.locator('#pick-list small')).not.toContainText([number]);
+  await page.locator('#cancel-pick').click();
+  await page.locator('#random').click();
+  await expect(page.locator('#native')).toBeVisible();
+  await expect(page.locator('#paper')).not.toContainText(number);
+});
+
+test('a mobile selection persists through searches, paginates in pick order and can be cancelled', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/print/');
+  await page.locator('#choose').click();
+  await expect(page.locator('#apply-pick')).toBeDisabled();
+  const rows = page.locator('.pick-item');
+  const numbers = await rows.locator('small').allTextContents();
+  const order = [9, 1, 2, 3, 4, 5, 6, 7, 0];
+  const picked = order.map(i => numbers[i]);
+  const search = page.locator('#search');
+  await search.fill(picked[0].toLowerCase().replace('-', ''));
+  await expect(page.locator('.pick-item:visible')).toHaveCount(1);
+  await page.locator('.pick-item:visible b').click();
+  await search.fill('該当しない検索キーワード');
+  await expect(page.locator('.no-cards')).toBeVisible();
+  await search.fill('');
+  for (const i of order.slice(1)) await rows.nth(i).locator('input').check();
+  await page.locator('#only-picked').check();
+  await expect(page.locator('.pick-item:visible small')).toHaveText(picked);
+  await expect(page.locator('#picked-count span')).toHaveText(['9枚を選択', 'A4 2枚']);
+  await page.locator('#apply-pick').click();
+  await expect(page.locator('#paper ' + cardNumbers)).toHaveText(picked);
+  await expect(page.locator('#thumbnail ' + cardNumbers)).toHaveText(picked.slice(0, 8));
+  await page.locator('#next').click();
+  await expect(page.locator('#thumbnail ' + cardNumbers)).toHaveText(picked.slice(8));
+  await expect(page.locator('#thumbnail .paper-blank')).toHaveCount(7);
+  await saveSelection(page, /^omoi-couples-lite-v\d+-selected\.pdf$/, 2);
+  const href = await page.locator('#download').getAttribute('href');
+  await page.locator('#choose').click();
+  await page.locator('#clear-pick').click();
+  await expect(page.locator('#apply-pick')).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('#download')).toHaveAttribute('href', href);
+  await expect(page.locator('#thumbnail ' + cardNumbers)).toHaveText(picked.slice(8));
+  await page.getByRole('radio', { name: 'このページ' }).check();
+  await expect(page.locator('#download')).toHaveAttribute('href', /-p1\.pdf$/);
+  await expect(page.locator('#paper .paper-sheet')).toHaveCount(1);
+});
+
+for (const series of ['couples', 'adults', 'self-care']) {
+  test(series + ' draws one editable sheet per type and respects the current filter', async ({ page, request }) => {
+    const { decks } = await (await request.get('/print/files/catalog.json')).json();
+    await page.goto('/print/?series=' + series);
+    const keys = [series + '-lite', series + '-deep'];
+    if (series === 'couples') keys.splice(1, 0, 'couples-deep-filtered');
+    for (const key of keys) {
+      const letters = key.startsWith('couples-deep');
+      const size = letters ? 2 : 8;
+      await page.locator('#modes input[value="' + (key.endsWith('lite') ? 'lite' : 'deep') + '"]').check();
+      if (letters) await page.locator('#exclude').setChecked(key.endsWith('filtered'));
+      await expect(page.locator('#download')).toHaveAttribute('href', new RegExp(key + '-v'));
+      const random = page.locator('#random');
+      await expect(random).toHaveText('おまかせで' + (letters ? '2件' : '8枚'));
+      await random.click();
+      const first = await page.locator('#thumbnail ' + cardNumbers).allTextContents();
+      expect(new Set(first).size).toBe(size);
+      await expect(page.locator('#paper ' + cardNumbers)).toHaveText(first);
+      await page.locator('#zoom').click();
+      await expect(page.locator('#enlarged ' + cardNumbers)).toHaveText(first);
+      await page.locator('#close').click();
+      await saveSelection(page, new RegExp(key + '-v[0-9]+-random.pdf$'), 1);
+      await random.click();
+      const second = await page.locator('#thumbnail ' + cardNumbers).allTextContents();
+      expect(new Set([...first, ...second]).size).toBe(2 * size);
+      await page.locator('#choose').click();
+      const options = page.locator('.pick-item input');
+      expect(await options.evaluateAll(inputs => inputs.map(i => i.value)))
+        .toEqual(decks[key].slots.filter(Boolean).map(c => c.id));
+      await expect(page.locator('.pick-item input:checked')).toHaveCount(size);
+      if (letters) {
+        await page.locator('.pick-item summary').first().click();
+        await expect(page.locator('.pick-item ol').first()).toBeVisible();
+      }
+      await page.locator('.pick-item', { hasText: second[0] }).locator('input').uncheck();
+      await page.locator('#apply-pick').click();
+      await expect(page.locator('#paper ' + cardNumbers)).toHaveText(second.slice(1));
+      await expect(page.locator('#paper .paper-blank')).toHaveCount(1);
+      await saveSelection(page, new RegExp(key + '-v[0-9]+-selected.pdf$'), 1);
+    }
+  });
+}
+
+test('a missing card pack leaves the draw printable and never offers the old PDF', async ({ page }) => {
+  await page.route('**/print/files/cards/*.pdf', route => route.fulfill({ status: 404 }));
+  await page.goto('/print/');
+  await expect(page.locator('#download')).toHaveAttribute('href', /-p1\.pdf$/);
+  await page.locator('#random').click();
+  await expect(page.locator('#native')).toBeVisible();
+  await expect(page.locator('#download')).not.toHaveAttribute('href', /./);
+  await expect(page.locator('#print')).toHaveText('印刷・PDF保存');
+  await expect(page.locator('#paper ' + cardNumbers)).toHaveCount(8);
+  await page.getByRole('radio', { name: '全ページ' }).check();
+  await expect(page.locator('#download')).toHaveAttribute('href', /-all\.pdf$/);
 });
