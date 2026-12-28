@@ -8,7 +8,7 @@
   <link rel="canonical" href="https://omoi-for.viuk-light.org/print/">
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="../shared/wordmark.css?v=7">
-  <link rel="stylesheet" href="print.css?v=2">
+  <link rel="stylesheet" href="print.css?v=3">
   <link rel="stylesheet" href="paper.css">
   <script>
     try {
@@ -46,35 +46,37 @@
         <p id="update" class="note" hidden></p>
       </div>
     </section>
-    <section id="proof" aria-label="印刷プレビュー" hidden>
-      <div class="toolbar">
-        <h2>仕上がり</h2>
-        <div class="pages">
-          <button id="prev" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
-          <select id="page" aria-label="表示ページ"></select>
-          <button id="next" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div class="print-panel">
+      <section id="proof" aria-label="印刷プレビュー" hidden>
+        <div class="toolbar">
+          <h2>仕上がり</h2>
+          <div class="pages">
+            <button id="prev" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <select id="page" aria-label="表示ページ"></select>
+            <button id="next" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
         </div>
-      </div>
-      <button type="button" id="zoom" aria-label="印刷するページを拡大" aria-haspopup="dialog">
-        <span id="thumbnail" aria-hidden="true"></span>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5M7 10h6m-3-3v6"/></svg>
-      </button>
-      <p class="caption"></p>
-    </section>
-    <div id="output" hidden>
-      <p class="summary" aria-live="polite" aria-atomic="true"></p>
-      <div class="actions">
-        <a id="download" download>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
-          PDFを保存
-        </a>
-        <button id="print" type="button">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
-          <span>印刷する</span>
+        <button type="button" id="zoom" aria-label="印刷するページを拡大" aria-haspopup="dialog">
+          <span id="thumbnail" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5M7 10h6m-3-3v6"/></svg>
         </button>
+        <p class="caption"></p>
+      </section>
+      <div id="output" hidden>
+        <p class="summary" aria-live="polite" aria-atomic="true"></p>
+        <div class="actions">
+          <a id="download" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            PDFを保存
+          </a>
+          <button id="print" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
+            <span>印刷する</span>
+          </button>
+        </div>
+        <p id="native" hidden>印刷画面で「PDFに保存」を選ぶと、ファイルに保存できます。</p>
+        <p class="license">個人で遊ぶための印刷用です。<a href="#license">利用範囲</a></p>
       </div>
-      <p id="native" hidden>印刷画面で「PDFに保存」を選ぶと、ファイルに保存できます。</p>
-      <p class="license">個人で遊ぶための印刷用です。<a href="#license">利用範囲</a></p>
     </div>
     <section class="help">
       <details>
