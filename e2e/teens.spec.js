@@ -57,7 +57,7 @@ async function expectPicture(picture, expected) {
   }, expected)).toBe(true);
 }
 
-async function readEnding(page, story, ending) {
+async function readEnding(page, story, ending, branch) {
   await expectScene(page, story, ending);
   await expect(page.locator('main')).not.toContainText(ending.advice);
   await expect(action(page, 'answer')).toHaveCount(0);
@@ -79,6 +79,10 @@ async function readEnding(page, story, ending) {
     await expect(later).toContainText('リンクは消してくれたよ');
     await expect(later).toContainText('また知らない人にフォローされた');
   }
+  if (story.id === 'record' && ending === story.choices[0].choices[0]) {
+    await expect(later).toContainText('その先の人の名前、聞いて');
+    await expect(later).toContainText('こっちからケイに聞くね');
+  }
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
   if (story.epilogue) {
@@ -87,6 +91,10 @@ async function readEnding(page, story, ending) {
     await expectScene(page, story, story.epilogue);
     await expectPicture(page.locator('main section > svg.scene-art'), art.epilogue);
     if (story.id === 'record') {
+      const visit = ending === story.choices[1].choices[1]
+        ? /^父と警察署に行ったのは、あの日から一週間後だった。/
+        : /^あのあと、ハルはお姉さんと警察に相談した。/;
+      await expect(main.locator('.prose > p').first()).toHaveText(visit);
       await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時');
       await expect(main).not.toContainText('逮捕');
       await expect(main.locator('.chat-messages p')).toHaveText([
@@ -111,8 +119,15 @@ async function readEnding(page, story, ending) {
   await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
-    const branch = story.choices.find(item => item.choices.includes(ending));
-    await expectScreen(page, ending.advice, question, context, branch?.reflectionExample ?? example, nextStep);
+    await expectScreen(page, ending.advice, question, branch?.reflectionContext ?? context, branch?.reflectionExample ?? example, nextStep);
+    if (story.id === 'account') {
+      if (branch === story.choices[0]) {
+        await expect(main).toContainText('今回はパス');
+      } else {
+        await expect(main).toContainText('行ってこいよ');
+        await expect(main).not.toContainText('今回はパス');
+      }
+    }
     if (story.id === 'fan') {
       const secondDM = branch?.text.includes('借りて給料日に返せばよくない？');
       await expect(main.locator('blockquote')).toHaveText(secondDM
@@ -228,7 +243,7 @@ for (const id of Object.keys(routes)) {
           await expectScene(page, story, branch);
           await expect(action(page, 'investigate')).toHaveCount(id === 'fan' ? 0 : 1);
           await choice(page, second).click();
-          await readEnding(page, story, ending);
+          await readEnding(page, story, ending, branch);
           await action(page, 'retry').click();
           await expectScene(page, story, story);
         });
@@ -262,13 +277,14 @@ for (const id of Object.keys(routes)) {
     await action(page, 'back').click();
     await expectScene(page, story, unlocked);
     await choice(page, 2).click();
-    await readEnding(page, story, puzzle.ending);
+    await readEnding(page, story, puzzle.ending, puzzle.atFirstChoice ? undefined : branch);
     await action(page, 'menu').click();
     await startBranch();
   });
 }
 
 for (const [id, firstReply, secondReply] of [
+  ['record', '店には入らないで。今日は帰って', 'ハルに直接連絡しないで'],
   ['account', 'やっぱ出る。ケガじゃないよ'],
   ['album', '今日、来なくて大丈夫だよ。ありがと'],
   ['bike', '名前、残しといて', '顧問の先生には、まだ言わないでほしい'],
@@ -290,11 +306,17 @@ for (const [id, firstReply, secondReply] of [
         await page.locator('details.later summary').click();
       }
       const scene = page.locator(id === 'account' ? 'details.later' : 'main .prose');
+      if (id === 'record') {
+        await expect(scene).toContainText('今日、ケイから、友達に転送したって聞いた');
+        await expect(scene.getByText('窓の外で、ケイが自転車の向きを変えた。')).toHaveCount(first === 0 ? 1 : 0);
+      }
       if (first === 0) {
         await expect(scene).toContainText(firstReply);
         if (secondReply) await expect(scene).not.toContainText(secondReply);
         if (id !== 'account') await action(page, 'perspective').click();
+        if (id === 'record') await action(page, 'epilogue').click();
         await action(page, 'answer').click();
+        if (id === 'account') await expect(page.locator('main')).toContainText('今回はパス');
         await action(page, 'retry').click();
       } else {
         await expect(scene).not.toContainText(firstReply);
@@ -350,7 +372,7 @@ for (const first of ['job', 'fan']) {
     await solveGame(page, first, games[first]);
     await expect(choice(page, 2)).toBeFocused();
     await choice(page, 2).click();
-    await readEnding(page, firstStory, investigations[first].ending);
+    await readEnding(page, firstStory, investigations[first].ending, first === 'job' ? firstStory.choices[0] : undefined);
     const advance = action(page, 'continue');
     await expect(advance).toHaveText(second === 'fan' ? 'ファンのミナで遊ぶ' : '演者のレンで遊ぶ');
     await advance.click();
@@ -361,7 +383,7 @@ for (const first of ['job', 'fan']) {
     await expectScene(page, secondStory, secondStory.choices[0]);
     await choice(page, 0).click();
     const initial = secondStory.choices[0].choices[0];
-    await readEnding(page, secondStory, initial);
+    await readEnding(page, secondStory, initial, secondStory.choices[0]);
     await expect(advance).toHaveText('ふたりが見ていた景色を読む');
     await advance.press('Enter');
 

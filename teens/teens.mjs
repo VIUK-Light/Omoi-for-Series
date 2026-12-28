@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=8';
-import { stories } from './stories.mjs?v=25';
-import { investigations } from './investigations.mjs?v=32';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=8';
+import { games } from './games/index.mjs?v=9';
+import { stories } from './stories.mjs?v=26';
+import { investigations } from './investigations.mjs?v=33';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=9';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -389,10 +389,11 @@ function createReader(story, page, concert) {
 
   function epilogue(branch, ending) {
     const scene = story.epilogue;
+    const intro = ending.epilogueIntro ?? scene.intro ?? '';
     page(scene.title, scene.time, `
       ${art.epilogue}
       <div class="prose">
-        ${paragraphs(scene.text)}
+        ${paragraphs(intro + scene.text)}
         ${scene.chat ? closingChat(scene.chat) : ''}
       </div>
       ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => perspective(branch, ending));
@@ -403,7 +404,7 @@ function createReader(story, page, concert) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
-      <p>${reflection.context}</p>
+      <p>${branch?.reflectionContext ?? reflection.context}</p>
       <h2>この結末で考えたいこと</h2>
       <p>${ending.advice}</p>
       <h2>気持ちを伝えるなら</h2>

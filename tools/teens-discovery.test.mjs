@@ -83,6 +83,11 @@ test('The station meeting stays outside the gates and only follows the three con
       const all = [...maho, ...rikuPath].map(s => [s.title, s.time, s.text].join('\n')).join('\n');
       assert.doesNotMatch(all, /ホーム|改札を通った/);
       assert.equal(all.includes('改札の手前'), !first.breakup);
+      if (choice) {
+        const breakup = maho.find(scene => scene.key === 'breakup');
+        assert.equal(breakup.time, choice === second.choices[1] ? '始発のころ　改札前' : second.time);
+        if (choice === second.choices[1]) assert.match(breakup.text, /五分たった。.*発車ベル/s);
+      }
     }
   }
 });

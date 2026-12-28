@@ -1,13 +1,14 @@
 const letters = [
   { time: '12:10', from: '写真部', text: '校門で家族写真、撮ります！' },
-  { time: '12:15', from: 'リツ', text: '猫を描いたのは、相棒のナオです。', note: '「ナオ」は、ゆっくり、はっきり。' },
+  { time: '12:15', from: 'リツ', text: '猫を描いたのは、相棒のナオです。', note: '「ナオ」は、ゆっくり、はっきり。',
+    aside: 'リツがナオの名前を消したそうです。' },
   { time: '12:20', from: 'ナオ', text: 'お母さん、ポスターの前で待っててね。' },
 ];
 
 const channels = [
   { key: 'host', title: '差出人', line: slot => `${slot.from}から、声の手紙です。` },
   { key: 'letter', title: '朗読', line: slot => slot.text },
-  { key: 'aside', title: '私の一言', line: () => 'リツがナオの名前を消したそうです。' },
+  { key: 'aside', title: '私の一言', line: slot => slot.aside },
 ];
 
 function listener({ slot, host, letter, aside }) {
@@ -20,9 +21,9 @@ function listener({ slot, host, letter, aside }) {
   return '「あ、リツとナオの二人だ。あの猫、手、振ってる！」';
 }
 
-function switchButton(channel, active) {
-  return `<button data-move="${channel.key}" aria-pressed="${active}">
-    ${channel.title}<span aria-hidden="true"></span><small>${active ? 'ON' : 'OFF'}</small>
+function switchButton(channel, active, disabled) {
+  return `<button data-move="${channel.key}" aria-pressed="${active}"${disabled ? ' disabled' : ''}>
+    ${channel.title}<span aria-hidden="true"></span><small>${disabled ? '対象外' : active ? 'ON' : 'OFF'}</small>
   </button>`;
 }
 
@@ -36,7 +37,9 @@ export const game = {
   create: () => ({ slot: 0, host: false, letter: true, aside: true, monitored: false }),
   render(state) {
     const slot = letters[state.slot];
-    const mix = channels.filter(channel => state[channel.key]).map(channel => channel.line(slot));
+    // Keep the reader's switch setting for Ritsu when previewing the other letters.
+    const playing = { ...state, aside: Boolean(slot.aside) && state.aside };
+    const mix = channels.filter(channel => playing[channel.key]).map(channel => channel.line(slot));
     return `<p class="brief">今は練習中。音は放送室の外には流れない。矢印で猫の手紙を探そう。二人の名前が伝わるように、差出人と手紙の本文だけを読んで、校門での聞こえ方を試そう。</p>
       <div class="console">
         <div class="tuner">
@@ -44,7 +47,8 @@ export const game = {
           <strong>${slot.time}　${slot.from}</strong>
           <button data-move="next" aria-label="次の手紙">›</button>
         </div>
-        <div class="faders">${channels.map(channel => switchButton(channel, state[channel.key])).join('')}</div>
+        <div class="faders">${channels.map(channel =>
+          switchButton(channel, playing[channel.key], channel.key === 'aside' && !slot.aside)).join('')}</div>
       </div>
       <div class="copy">
         <small>読み上げる原稿</small>
@@ -52,9 +56,10 @@ export const game = {
         ${slot.note ? `<small>余白のメモ　${slot.note}</small>` : ''}
       </div>
       <button data-move="monitor">校門でどう聞こえるか試す</button>
-      ${state.monitored ? `<div class="gate" data-reaction role="status"><small>もしも、校門で聞いたら</small><p>${listener(state)}</p></div>` : ''}`;
+      ${state.monitored ? `<div class="gate" data-reaction role="status"><small>もしも、校門で聞いたら</small><p>${listener(playing)}</p></div>` : ''}`;
   },
   move(state, key) {
+    if (key === 'aside' && !letters[state.slot].aside) return;
     state.monitored = key === 'monitor';
     if (key === 'next' || key === 'prev') {
       const step = key === 'next' ? 1 : -1;
@@ -65,8 +70,8 @@ export const game = {
   },
   check(state) {
     if (!state.monitored) return '今の原稿、放送室の外ではどう聞こえる？　校門での聞こえ方を試そう。';
-    if (state.aside) return 'ナオの名前が抜けてるのは見た。リツが消したところも見た？　私の一言までマイクに入ってる。';
     if (state.slot !== 1) return 'あと一通、猫の話があったはず。時刻の横の矢印で別の手紙を探してみよう。';
+    if (state.aside) return 'ナオの名前が抜けてるのは見た。リツが消したところも見た？　私の一言までマイクに入ってる。';
     if (!state.letter) return '手紙の中にしか出てこない名前がある。朗読のスイッチ、入ってる？';
     if (!state.host) return '「相棒」って書いたのは誰？　校門にいる子には、差出人の欄は見えない。';
     return '';

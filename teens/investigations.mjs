@@ -1,7 +1,7 @@
-import { investigation as record } from './episodes/record.mjs?v=5';
-import { investigation as fan } from './episodes/fan.mjs?v=5';
+import { investigation as record } from './episodes/record.mjs?v=6';
+import { investigation as fan } from './episodes/fan.mjs?v=6';
 import { investigation as login } from './episodes/login.mjs?v=6';
-import { investigation as account } from './episodes/account.mjs?v=6';
+import { investigation as account } from './episodes/account.mjs?v=7';
 import { investigation as album } from './episodes/album.mjs?v=6';
 import { investigation as bike } from './episodes/bike.mjs?v=6';
 
@@ -31,7 +31,8 @@ export const investigations = {
         },
         {
           label: '「ごめん、DMは送ったよ。でも、裸の写真は送ってない」',
-          text: '「……そっか」\nほっとして、陸の顔を見た。\n「真帆、今、俺が信じたかどうか見たでしょ」\n何も言えなかった。\n改札の向こうで、発車ベルが鳴った。\n「もういい。別れよう」',
+          time: '始発のころ　改札前',
+          text: '「……そっか」\nほっとして、陸の顔を見た。\n「真帆、今、俺が信じたかどうか見たでしょ」\n何も言えないまま、五分たった。\n改札の向こうで、発車ベルが鳴った。\n「もういい。別れよう」',
           perspective: 'もう送ってるって、俺の中では答えが出てた。それでも真帆の口から聞きたかった。\n「そっか」って言ったら、真帆がほっとした顔をした。あれがいちばんきつかった。',
           regret: '「送ってない」って、最後の最後まで嘘をついた。',
         },
