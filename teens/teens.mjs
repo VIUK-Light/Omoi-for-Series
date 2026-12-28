@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=8';
-import { stories } from './stories.mjs?v=24';
-import { investigations } from './investigations.mjs?v=31';
+import { stories } from './stories.mjs?v=25';
+import { investigations } from './investigations.mjs?v=32';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
 import { episodeArt, encore } from './scenes/episodes.mjs?v=8';
 import { illustration } from './scenes/index.mjs?v=4';
@@ -270,24 +270,27 @@ function createReader(story, page, concert) {
           : conversation(index + 1, first, choice);
       }
     } else if (done) {
-      action('riku').onclick = () => readRiku(rikuScenes(puzzle, first, second), 0, again, draw);
-      action('answer').onclick = () => answer(null, puzzle, again, draw('mahoAnswer'));
+      action('riku').onclick = () => readRiku(first, second, again, draw);
+      action('answer').onclick = () => answer(first, puzzle, again, draw('mahoAnswer'));
     } else {
       action('next').onclick = () => conversation(index + 1, first, second);
     }
   }
 
-  function readRiku(scenes, index, returnToEnd, draw) {
-    const scene = scenes[index];
-    const last = index === scenes.length - 1;
-    page(scene.title, scene.time, `
-      ${draw(scene.art)}
-      <div class="prose">${paragraphs(scene.text)}</div>
-      ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
-      index ? () => readRiku(scenes, index - 1, returnToEnd, draw) : returnToEnd, 'perspective');
-    if (last) action('answer').onclick = () => answer(null, puzzle,
-      () => readRiku(scenes, index, returnToEnd, draw), draw('rikuAnswer'));
-    else action('next').onclick = () => readRiku(scenes, index + 1, returnToEnd, draw);
+  function readRiku(first, second, returnToEnd, draw) {
+    const scenes = rikuScenes(puzzle, first, second);
+    function show(index) {
+      const scene = scenes[index];
+      const last = index === scenes.length - 1;
+      page(scene.title, scene.time, `
+        ${draw(scene.art)}
+        <div class="prose">${paragraphs(scene.text)}</div>
+        ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
+        index ? () => show(index - 1) : returnToEnd, 'perspective');
+      if (last) action('answer').onclick = () => answer(first, puzzle, () => show(index), draw('rikuAnswer'));
+      else action('next').onclick = () => show(index + 1);
+    }
+    show(0);
   }
 
   // Only this visit owns the game state. Leaving the board for the story
@@ -352,10 +355,16 @@ function createReader(story, page, concert) {
     };
   }
 
+  // Both first choices can lead to the same unlocked ending, with a different reply.
+  function endingParagraphs(branch, ending, field) {
+    const extra = ending === puzzle.ending && branch?.extraEnding?.[field];
+    return paragraphs(extra ? ending[field] + '\n' + extra : ending[field]);
+  }
+
   function outcome(branch, ending) {
     page(story.title, ending.time, `
       ${art.outcome(ending)}
-      <div class="prose">${paragraphs(ending.text)}</div>
+      <div class="prose">${endingParagraphs(branch, ending, 'text')}</div>
       ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
       () => decide(branch));
     action('perspective').onclick = () => perspective(branch, ending);
@@ -369,7 +378,7 @@ function createReader(story, page, concert) {
       <details class="later">
         <summary>一週間後を読む<small>主人公の視点</small></summary>
         ${art.later(ending)}
-        <div class="prose">${paragraphs(ending.later)}</div>
+        <div class="prose">${endingParagraphs(branch, ending, 'later')}</div>
       </details>
       ${story.epilogue ? next('epilogue', 'その後を読む') :
         next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
@@ -398,7 +407,7 @@ function createReader(story, page, concert) {
       <h2>この結末で考えたいこと</h2>
       <p>${ending.advice}</p>
       <h2>気持ちを伝えるなら</h2>
-      <blockquote>${reflection.example}</blockquote>
+      <blockquote>${branch?.reflectionExample ?? reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       <p>${reflection.nextStep}</p>` : `
       <p>${ending.advice}</p>
@@ -407,7 +416,7 @@ function createReader(story, page, concert) {
         <p>${story.reason}</p>
         <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
       </div>
-      <h2>こんなふうに伝える</h2>
+      <h2>${branch?.replyHeading ?? 'こんなふうに伝える'}</h2>
       <blockquote>${story.reply}</blockquote>
       <h2>もう関わっていたら</h2>
       <p>${story.repair}</p>`;
