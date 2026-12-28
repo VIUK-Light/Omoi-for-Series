@@ -27,12 +27,19 @@ function question(deck, card) {
   </div>`;
 }
 
+// The same two letters have different card numbers in the filtered edition.
+const compactLetterIds = new Set([
+  'editorial-couples-episode-134',
+  'editorial-couples-episode-155',
+]);
+
 function letter(deck, card) {
   if (!card) return '<div class="paper-letter paper-blank"></div>';
+  const compact = compactLetterIds.has(card.id) ? ' letter-copy-compact' : '';
   return `<div class="paper-letter">
     <div class="letter-front">
       ${head(deck, card.number)}
-      <div class="letter-copy">${card.paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}</div>
+      <div class="letter-copy${compact}">${card.paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}</div>
     </div>
     <div class="letter-back">
       ${head(deck, '恋の相談室')}

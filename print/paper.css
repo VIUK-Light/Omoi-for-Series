@@ -112,12 +112,14 @@
   grid-template-rows: 5mm 1fr 18mm;
   padding-inline: 6mm;
 }
-.letter-copy, .letter-prompts { align-self: center; }
+.letter-copy, .letter-prompts { align-self: center; text-rendering: geometricPrecision; }
+.letter-copy { font-size: 13pt; }
+.letter-copy-compact { font-size: 12pt; line-height: 1.3; }
 .letter-copy p + p { margin-top: 1.25mm; }
 .letter-prompts p {
   display: grid;
   grid-template-columns: 6mm auto;
-  font-size: 12pt;
+  font-size: 14pt;
   margin-block: 3mm;
 }
 .letter-prompts b { color: var(--tone); }

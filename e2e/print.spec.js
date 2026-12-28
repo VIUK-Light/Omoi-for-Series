@@ -71,6 +71,30 @@ test('folding letters default to the filtered edition and keep distinct files', 
   await expect(page.locator('#paper')).not.toContainText('性的な話題を除く');
 });
 
+test('only the two long letters use 12pt in both editions, with 14pt prompts', async ({ page, request }) => {
+  const { decks } = await (await request.get('/print/files/catalog.json')).json();
+  const longLetters = new Set(['editorial-couples-episode-134', 'editorial-couples-episode-155']);
+  await page.goto('/print/?series=couples');
+  await page.getByRole('radio', { name: '恋の相談室' }).check();
+  for (const key of ['couples-deep-filtered', 'couples-deep']) {
+    await page.locator('#exclude').setChecked(key.endsWith('-filtered'));
+    await expect(page.locator('#download')).toHaveAttribute('href', new RegExp(key + '-v'));
+    await page.getByRole('radio', { name: '全ページ' }).check();
+    await page.emulateMedia({ media: 'print' });
+    const sizes = await page.locator('#paper .paper-letter:not(.paper-blank)').evaluateAll(letters => {
+      const points = el => Math.round(parseFloat(getComputedStyle(el).fontSize) * 72 / 96);
+      return letters.map(letter => ({
+        body: points(letter.querySelector('.letter-copy p')),
+        prompts: [...letter.querySelectorAll('.letter-prompts p')].map(points),
+      }));
+    });
+    const entries = decks[key].slots.filter(Boolean);
+    expect(sizes.map(s => s.body)).toEqual(entries.map(e => longLetters.has(e.id) ? 12 : 13));
+    expect(sizes.every(s => s.prompts.length && s.prompts.every(pt => pt === 14))).toBeTruthy();
+    await page.emulateMedia({ media: 'screen' });
+  }
+});
+
 test('save and print follow the preview on mobile and stay directly under it on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/print/');
