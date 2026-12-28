@@ -1,5 +1,5 @@
 import { series, decks, readSeries, deckCards, editionFor, sheetsFor, pdfName, cardNumber, validEdition } from './decks.mjs';
-import { paperMarkup } from './paper.mjs';
+import { paperMarkup } from './paper.mjs?v=2';
 
 const $ = selector => document.querySelector(selector);
 const studio = $('.studio');
