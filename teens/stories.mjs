@@ -1,9 +1,9 @@
 import { story as record } from './episodes/record.mjs?v=5';
-import { story as fan } from './episodes/fan.mjs?v=4';
-import { story as login } from './episodes/login.mjs?v=5';
-import { story as account } from './episodes/account.mjs?v=5';
-import { story as album } from './episodes/album.mjs?v=5';
-import { story as bike } from './episodes/bike.mjs?v=5';
+import { story as fan } from './episodes/fan.mjs?v=5';
+import { story as login } from './episodes/login.mjs?v=6';
+import { story as account } from './episodes/account.mjs?v=6';
+import { story as album } from './episodes/album.mjs?v=6';
+import { story as bike } from './episodes/bike.mjs?v=6';
 
 export const stories = [
   {
@@ -46,6 +46,7 @@ export const stories = [
         time: '土曜の午後　ファミレス',
         text: '「うん。俺、真帆にスマホ見せろとか、言いたくないし」\nよかった。やっとわかってくれた。\n「だから、別れよう」\n陸は伝票を持って立った。二人分払って、私が靴ひもを結び直してる間に、店を出ていった。\n窓の向こうで信号が二回変わった。陸は戻ってこなかった。',
         breakup: true,
+        replyHeading: 'もし自分の写真を送ってしまったら',
         perspective: '自動ドアを出たところで、いつもみたいに真帆を待ってた。気づいて、歩き出した。\n「自由じゃないの？」って聞かれて、言えなくなった。\n俺が嫌だったら、やめてくれるかもって、ちょっと期待してたこと。',
         regret: '「何がいけないの？」って言ったとき、陸がどんな顔をしてたか、見てなかった。',
       },
@@ -198,7 +199,7 @@ export const stories = [
               time: '午後4時20分',
               text: '最初のコメントは、ちょっとうれしかった。その下にリツのリンクが貼られてから、私のところにも「リツと仲悪いの？」って何通も来た。',
             },
-            later: 'ナオに頼まれて、一緒に先生のところへ行った。リツのリンクを貼った人に、削除を頼むのを手伝ってほしいと話した。',
+            later: 'ナオに頼まれて、一緒に先生のところへ行った。リツのリンクを貼った人に、削除を頼むのを手伝ってほしいと話した。\n先生から「リンクは消してくれたよ」と聞いた。その日の夜、リツから「また知らない人にフォローされた。どこから来るんだろ」って来た。',
             advice: '事実を伝えたいときも、話が広がって困る人がいる。本人の希望を聞き、投稿を管理する人に訂正を頼むこともできる。',
           },
         ],

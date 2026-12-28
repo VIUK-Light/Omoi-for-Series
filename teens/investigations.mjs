@@ -1,9 +1,9 @@
 import { investigation as record } from './episodes/record.mjs?v=5';
-import { investigation as fan } from './episodes/fan.mjs?v=4';
-import { investigation as login } from './episodes/login.mjs?v=5';
-import { investigation as account } from './episodes/account.mjs?v=5';
-import { investigation as album } from './episodes/album.mjs?v=5';
-import { investigation as bike } from './episodes/bike.mjs?v=5';
+import { investigation as fan } from './episodes/fan.mjs?v=5';
+import { investigation as login } from './episodes/login.mjs?v=6';
+import { investigation as account } from './episodes/account.mjs?v=6';
+import { investigation as album } from './episodes/album.mjs?v=6';
+import { investigation as bike } from './episodes/bike.mjs?v=6';
 
 export const investigations = {
   dm: {

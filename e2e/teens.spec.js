@@ -75,6 +75,10 @@ async function readEnding(page, story, ending) {
   const art = episodeArt(story, investigations[story.id]);
   await expectPicture(later.locator('svg.scene-art'), art.later(ending));
   await expect(later).toContainText(ending.later, { useInnerText: true });
+  if (story.id === 'post' && ending === story.choices[0].choices[1]) {
+    await expect(later).toContainText('リンクは消してくれたよ');
+    await expect(later).toContainText('また知らない人にフォローされた');
+  }
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
   if (story.epilogue) {
@@ -107,11 +111,18 @@ async function readEnding(page, story, ending) {
   await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
-    await expectScreen(page, ending.advice, question, context, example, nextStep);
+    const branch = story.choices.find(item => item.choices.includes(ending));
+    await expectScreen(page, ending.advice, question, context, branch?.reflectionExample ?? example, nextStep);
+    if (story.id === 'fan') {
+      const secondDM = branch?.text.includes('借りて給料日に返せばよくない？');
+      await expect(main.locator('blockquote')).toHaveText(secondDM
+        ? /^友達に借りてでも買ってほしいって言われた/ : /^「ミナにしか頼めない」って、私の名前で来たんだよ/);
+    }
     await expect(main.locator('.law')).toHaveCount(0);
     await expect(main).not.toContainText('こたえ');
   } else {
     await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
+    if (story.id === 'login') await expect(main.locator('.law-note')).toContainText('録音を使っていいかという質問だった');
     const law = main.getByRole('link', { name: story.law });
     await expect(law).toHaveAttribute('href', story.lawUrl);
     await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
@@ -254,6 +265,42 @@ for (const id of Object.keys(routes)) {
     await readEnding(page, story, puzzle.ending);
     await action(page, 'menu').click();
     await startBranch();
+  });
+}
+
+for (const [id, firstReply, secondReply] of [
+  ['account', 'やっぱ出る。ケガじゃないよ'],
+  ['album', '今日、来なくて大丈夫だよ。ありがと'],
+  ['bike', '名前、残しといて', '顧問の先生には、まだ言わないでほしい'],
+]) {
+  test('Teens ' + id + ': replaying the unlocked ending follows the current first choice', async ({ page }) => {
+    const { games } = await import('../teens/games/index.mjs');
+    await page.goto('/teens/');
+    await storyButton(page, id).click();
+    await action(page, 'read').click();
+    for (const first of [0, 1]) {
+      await choice(page, first).click();
+      if (first === 0) {
+        await action(page, 'investigate').click();
+        await solveGame(page, id, games[id]);
+      }
+      await choice(page, 2).click();
+      if (id === 'account') {
+        await action(page, 'perspective').click();
+        await page.locator('details.later summary').click();
+      }
+      const scene = page.locator(id === 'account' ? 'details.later' : 'main .prose');
+      if (first === 0) {
+        await expect(scene).toContainText(firstReply);
+        if (secondReply) await expect(scene).not.toContainText(secondReply);
+        if (id !== 'account') await action(page, 'perspective').click();
+        await action(page, 'answer').click();
+        await action(page, 'retry').click();
+      } else {
+        await expect(scene).not.toContainText(firstReply);
+        if (secondReply) await expect(scene).toContainText(secondReply);
+      }
+    }
   });
 }
 
@@ -544,6 +591,10 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await expect(main).not.toContainText(/BAD END|保健室|メモの一行/);
       await expect(action(page, 'next')).toHaveCount(0);
       await checkPicture('end');
+      const replyHeading = first.breakup ? 'もし自分の写真を送ってしまったら' : 'こんなふうに伝える';
+      await action(page, 'answer').click();
+      await expect(main.getByRole('heading', { name: replyHeading })).toBeVisible();
+      await action(page, 'back').click();
       await action(page, 'riku').click();
       await expectScreen(page, puzzle.riku.opening.title);
       await expect(main.locator('.eyebrow')).toHaveText('あの金曜の夜');
@@ -567,6 +618,7 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await checkPicture('last');
       await action(page, 'answer').click();
       await expectScreen(page, story.answer, puzzle.advice, story.crime, story.repair);
+      await expect(main.getByRole('heading', { name: replyHeading })).toBeVisible();
       await checkPicture('rikuAnswer');
       await expect(main.locator('.law')).toHaveAttribute('href', story.lawUrl);
       await expect(action(page, 'search')).toHaveCount(0);
