@@ -113,7 +113,7 @@ node tools/verify-us-dataset.mjs
 npm run verify:data
 ```
 
-Usの全380問、心理戦・協力戦の24枚、「まぎれもの」の20枚は承認済みです。`developmentPreview` と `draftPreview` は無効です。端末とLiveのどちらでも承認済みのデータを使います。
+Usの全380問、心理戦・協力戦の24枚、「まぎれもの」の20枚、「おしゃべり時計」の24問は承認済みです。`developmentPreview` と `draftPreview` は無効です。端末とLiveのどちらでも承認済みのデータを使います。
 
 改稿表を編集したときは `node tools/build-us-dataset.mjs` で316問を再生成します。「だれとでも」は生成処理から独立しています。316問の内容が[承認記録](../tools/series-contracts.mjs)と一致した場合だけ、再生成後も承認済みの状態を維持します。変更があると316問をまとめて未承認・未公開に戻し、`npm run verify:data` が公開設定との不一致を報告します。改稿後の内容が承認されたら、該当する承認記録を更新して再生成してください。
 
