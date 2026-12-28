@@ -4,8 +4,8 @@ import { games } from './games/index.mjs?v=5';
 import { stories } from './stories.mjs?v=18';
 import { investigations } from './investigations.mjs?v=23';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=8';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=4';
-import { illustration } from './scenes/index.mjs?v=2';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=5';
+import { illustration } from './scenes/index.mjs?v=3';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
