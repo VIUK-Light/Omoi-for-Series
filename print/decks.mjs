@@ -1,4 +1,4 @@
-import { couplesPool } from '../couples/pool.mjs';
+import { couplesPool } from '../couples/pool.mjs?v=3';
 import { assertDisplayCopy, displayTextForQuestion } from '../shared/display-copy.mjs';
 import { assertQuestionDataset, canShowReviewedContent, mergeLegacyFollowUps } from '../shared/content-policy.mjs';
 import { filterQuestions, intensityForQuestion } from '../shared/question-engine.mjs';

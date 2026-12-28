@@ -23,7 +23,6 @@ const nonSexualEpisodes = new Set([
   "editorial-couples-episode-152",
   "editorial-couples-episode-153",
   "editorial-couples-episode-154",
-  "editorial-couples-episode-155",
 ]);
 
 export function couplesPool(questions, intensity, exclude = false) {

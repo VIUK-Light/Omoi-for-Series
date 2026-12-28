@@ -2,6 +2,7 @@
   "name": "omoi-for-series",
   "scripts": {
     "build:print": "npm run verify:data && node tools/build-print.mjs",
+    "check:release": "node tools/check-release.mjs",
     "test": "node --test tools/*.test.mjs",
     "verify:data": "node tools/verify-series-datasets.mjs && node tools/verify-followups.mjs && node tools/verify-display-copy.mjs && node tools/build-us-dataset.mjs --check",
     "pretest:e2e": "node tools/build-print.mjs",

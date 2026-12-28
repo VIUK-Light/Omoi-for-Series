@@ -39,15 +39,21 @@ test('filtered letters use the Web allowlist and retain every discussion prompt 
   const cards = deckCards(d, questions);
   const prompts = (await read('followups/couples')).discussionQuestions;
   assert.deepEqual(cards.map(c => c.id), couplesPool(questions, 'deep', true).map(c => c.id));
-  assert.ok(cards.length < deckCards(deck('couples-deep'), questions).length);
+  const letter = deckCards(deck('couples-deep'), questions).find(c => c.id === 'editorial-couples-episode-155');
+  assert.ok(letter);
+  assert.ok(!cards.some(c => c.id === letter.id));
   for (const card of cards) {
     assert.deepEqual(card.prompts.slice(1), prompts[card.id].slice(1));
   }
-  const previous = await editionFor([...cards, { id: 'no-longer-allowed', prompts: ['secret'] }]);
+  const previous = await editionFor([...cards, letter]);
   const edition = await editionFor(cards, previous);
   assert.deepEqual(edition.removed, [previous.last]);
   assert.deepEqual(sheetsFor(d, cards, edition, true), []);
-  assert.doesNotMatch(paperMarkup(d, edition, sheetsFor(d, cards, edition)), /secret|no-longer-allowed/);
+  assert.equal(previous.last, 21);
+  const available = sheetsFor(d, cards, edition).flat().filter(Boolean);
+  assert.doesNotMatch(paperMarkup(d, edition, sheetsFor(d, cards, edition)), /卑猥|嫉妬して怒った|CF-021/);
+  assert.throws(() => selectedSheets(d, available, [letter.id]), /対象外/);
+  assert.ok(drawSheet(d, available, new Set()).questions.every(c => c.id !== letter.id));
 });
 
 test('unpublished and unapproved content cannot enter a preview or PDF', async () => {

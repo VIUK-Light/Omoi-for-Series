@@ -253,7 +253,9 @@ test('odd: hides who had the other question until the group settles on one perso
 
 // Starts a clock game on this device. The page's own clock is under the test's control.
 async function clockGame(page, count) {
-  await page.clock.install();
+  // Real time between assertions must not run out the 700 ms tap guard.
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
   await page.goto('/us/');
   await action(page, 'choose-offline').click();
   await page.locator('[data-action="choose-game"][data-category="clock"]').click();

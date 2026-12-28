@@ -1,4 +1,4 @@
-import { series, decks, readSeries, deckCards, editionFor, sheetsFor, pdfName, cardNumber, validEdition } from './decks.mjs?v=2';
+import { series, decks, readSeries, deckCards, editionFor, sheetsFor, pdfName, cardNumber, validEdition } from './decks.mjs?v=3';
 import { applyPrintLines, paperMarkup } from './paper.mjs?v=5';
 import { drawSheet, openPicker, selectedSheets } from './picker.mjs';
 

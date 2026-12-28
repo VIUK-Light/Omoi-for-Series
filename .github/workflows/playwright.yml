@@ -12,6 +12,25 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  readiness:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/v3.1'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - name: Report production prerequisites without changing or deploying anything
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
+        run: npm run check:release -- --report-only
+
   test:
     runs-on: ubuntu-latest
     env:
@@ -52,12 +71,21 @@ jobs:
             echo "::error::Cannot read the published card catalog (HTTP $status)"
             exit 1
           fi
-      - name: Render and validate PDFs, then run browser tests
-        run: npm run test:e2e
+      - name: Render and validate PDFs
+        run: node tools/build-print.mjs
+      - name: Assemble the Pages site, including generated downloads
+        run: |
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD CNAME *.html robots.txt sitemap.xml adults couples family friends online print self-care shared teens us docs/screenshots | tar -x -C "$RUNNER_TEMP/site"
+          cp -R print/files "$RUNNER_TEMP/site/print/"
+      - name: Test the actual Pages site against the matching local Worker
+        env:
+          OMOI_SITE_DIR: ${{ runner.temp }}/site
+        run: npx playwright test
       - uses: actions/upload-artifact@v5
         with:
           name: print-cards
-          path: print/files/
+          path: ${{ runner.temp }}/site/print/files/
           if-no-files-found: error
           retention-days: 30
       - name: Save the tested preview catalog
@@ -66,12 +94,14 @@ jobs:
         with:
           path: print/files/catalog.json
           key: print-v3.1-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Stage the static site and tested print files together
-        if: env.publish == 'true'
-        run: |
-          mkdir "$RUNNER_TEMP/site"
-          git archive HEAD CNAME *.html robots.txt sitemap.xml adults couples family friends online print self-care shared teens us docs/screenshots | tar -x -C "$RUNNER_TEMP/site"
-          cp -R print/files "$RUNNER_TEMP/site/print/"
+      - name: Keep the tested v3.1 site for review, without deploying it
+        if: env.preview == 'true'
+        uses: actions/upload-artifact@v5
+        with:
+          name: site-preview
+          path: ${{ runner.temp }}/site/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/upload-pages-artifact@v3
         if: env.publish == 'true'
         with:
@@ -90,11 +120,23 @@ jobs:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled')
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+      - name: Stop before publication if Pages or the production Live Worker is not ready
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
+        run: npm run check:release
       - uses: actions/deploy-pages@v4
         id: deploy

@@ -5,6 +5,35 @@ const { finishHomeGuide } = require('./home-guide');
 
 const cardNumbers = ':is(.paper-card:not(.paper-guide, .paper-blank), .letter-front) .paper-head span';
 
+test('every published sheet, full deck, change pack and selection pack is downloadable', async ({ request }) => {
+  const { decks, pdfName, sheetsFor, validEdition } = await import('../print/decks.mjs');
+  const get = async name => {
+    const response = await request.get('/print/files/' + name);
+    expect(response.status(), name).toBe(200);
+    return response;
+  };
+  const checkPDF = async (name, count) => {
+    const pdf = await PDFDocument.load(await (await get(name)).body());
+    expect(pdf.getPageCount(), name).toBe(count);
+  };
+  const catalog = await (await get('catalog.json')).json();
+  expect(catalog.schema).toBe(1);
+  await get('pdf-lib.mjs');
+  for (const deck of decks) {
+    const edition = catalog.decks[deck.key];
+    expect(validEdition(edition), deck.key).toBe(true);
+    const cards = edition.slots.filter(Boolean);
+    if (!cards.length) continue;
+    const sheets = sheetsFor(deck, cards, edition);
+    await checkPDF(pdfName(deck, edition, 'all'), sheets.length);
+    for (let i = 1; i <= sheets.length; i++) await checkPDF(pdfName(deck, edition, 'p' + i), 1);
+    if (edition.changed.length) {
+      await checkPDF(pdfName(deck, edition, 'changes'), sheetsFor(deck, cards, edition, true).length);
+    }
+    await checkPDF('cards/' + catalog.packs[deck.key] + '.pdf', cards.length + (deck.size === 2 ? 1 : 2));
+  }
+});
+
 async function saveSelection(page, name, sheets) {
   const link = page.locator('#download');
   await expect(link).toHaveAttribute('href', /^blob:/);
@@ -132,6 +161,10 @@ test('both letter editions preserve font sizes and start each bullet on its own 
       }));
     });
     const entries = decks[key].slots.filter(Boolean);
+    const filtered = key.endsWith('-filtered');
+    expect(entries.some(e => e.id === 'editorial-couples-episode-155')).toBe(!filtered);
+    if (filtered) await expect(page.locator('#paper')).not.toContainText('卑猥');
+    else await expect(page.locator('#paper')).toContainText('卑猥');
     expect(sizes.map(s => s.body)).toEqual(entries.map(e => longLetters.has(e.id) ? 12 : 13));
     expect(sizes.every(s => s.prompts.length && s.prompts.every(pt => pt === 14))).toBeTruthy();
 

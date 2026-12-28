@@ -3,6 +3,7 @@ import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { checkLiveProtocol } from '../shared/live-api.mjs';
 
 test('only a named service binding can start the isolated checks', async () => {
   const compatibilityDate = '2026-11-28';
@@ -19,6 +20,9 @@ test('only a named service binding can start the isolated checks', async () => {
   }));
   try {
     const live = await mf.getWorker('live');
+    const config = await live.fetch('https://probe/api/config');
+    assert.equal(config.status, 200);
+    assert.equal(checkLiveProtocol(await config.json()), '');
     const url = 'https://probe/check/';
     const post = { method: 'POST' };
     assert.equal((await live.fetch(url + 'us', post)).status, 404);

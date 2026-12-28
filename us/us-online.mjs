@@ -17,7 +17,7 @@ import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
 import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=clock-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
-import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-4';
+import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-6';
 import { mountRoomInvite } from '../shared/room-invite.mjs?v=invite-3';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
 

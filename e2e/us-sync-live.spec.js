@@ -1,6 +1,9 @@
 const { test, expect } = require('@playwright/test');
 const { readGuide, skipGuide } = require('./us-guide');
 
+// Each match coordinates two or three separate browsers, including reloads.
+test.describe.configure({ timeout: 60_000 });
+
 const action = (page, name) => page.locator(`button[data-action="${name}"]`);
 const game = (page, category) => page.locator(`[data-action="choose-game"][data-category="${category}"]`);
 const option = (page, index) => page.locator(`[data-sync-choice="${index}"]`);
