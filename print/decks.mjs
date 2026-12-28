@@ -50,7 +50,7 @@ export async function readSeries(id, read) {
     const letter = id === 'couples' && intensityForQuestion(q) === 'deep';
     if (letter && !q.followUps?.length) throw new Error(`${id}/${q.id}: 相談の追加の問いが必要です。`);
     const text = field => displayTextForQuestion(q, field, entries, !letter);
-    const paragraphs = letter ? text('text').split(/\n{2,}/).map(p => p.replaceAll('\n', '')) : [text('text')];
+    const paragraphs = letter ? text('text').split(/\n{2,}/) : [text('text')];
     const prompts = [text('followUp'), ...(q.followUps ?? []).slice(1)];
     if (!q.id || paragraphs.some(p => !p.trim()) || prompts.some(p => !p?.trim())) {
       throw new Error(`${id}/${q.id}: 質問と追加の問いが必要です。`);
