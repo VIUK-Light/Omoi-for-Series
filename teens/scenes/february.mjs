@@ -184,54 +184,42 @@ const messages = `
   <path fill="#88d2b4" d="M-103 10H87q18 0 18 18v27q0 17-18 17H-76l-20 12 3-12h-10q-15 0-15-17V28q0-18 15-18Z"/>
   <path stroke="#3d4162" stroke-width="6" stroke-linecap="round" stroke-dasharray="32 11 20 10" d="M-99-50h78M-98 31H83M-98 51H39"/>`;
 
-// The question came at 22:47. The minute hand points just past nine.
+// The question came at 19:47. The minute hand points just past nine.
 const eveningClock = `
   <circle cy="7" r="78" fill="#25213f" opacity=".5"/>
   <circle r="76" fill="#ffdeac" stroke="#413950" stroke-width="8"/>
   ${Array.from({length:12}, (_,i) =>
     `<path transform="rotate(${30*i})" stroke="#8d5f5f" stroke-width="5" d="M0-65v10"/>`).join('')}
-  <path stroke="#37334e" stroke-width="8" stroke-linecap="round" d="M0 0v-36" transform="rotate(323.5)"/>
+  <path stroke="#37334e" stroke-width="8" stroke-linecap="round" d="M0 0v-36" transform="rotate(233.5)"/>
   <path stroke="#b64b48" stroke-width="6" stroke-linecap="round" d="M0 0v-51" transform="rotate(282)"/>
   <circle r="7" fill="#463249"/>`;
 
-// Looking out from the tiled entryway. The light from the open door
-// falls across the shoes and the shadow of the person on the doorstep.
-const doorstep = `
-  <defs>
-    <linearGradient id="outside" x2="0" y2="1">
-      <stop stop-color="#94c6db"/><stop offset=".57" stop-color="#ffe8bb"/><stop offset="1" stop-color="#fff5cf"/>
-    </linearGradient>
-    <linearGradient id="tile" x2=".2" y2="1">
-      <stop stop-color="#927890"/><stop offset="1" stop-color="#574964"/>
-    </linearGradient>
-  </defs>
-  <path fill="#3a334e" d="M0 0h640v200H0z"/>
-  <path fill="url(#outside)" d="M129 0h315v126H129z"/>
-  <path fill="#979bb0" d="M129 82h14V41h73v26h57v-9h109V38h70v85H129Z"/>
-  <path stroke="#746f87" stroke-width="5" d="M129 78h320m-240 0v49m54-49v49m122-49v49"/>
-  <path fill="#fff2c9" d="M129 107h316v17H129z"/>
-  <path fill="url(#tile)" d="M0 127h640v73H0Z"/>
-  <path fill="#ffdb9c" d="M129 127h303l110 73H55Z"/>
-  <path stroke="#483850" stroke-width="2" opacity=".35" d="M0 154h640M0 192h640M205 127l-53 73m170-73 18 73m84-73 73 73"/>
-  <path fill="#544059" opacity=".82" d="M248 119h37l32 35 26-35h40l-18 81H260ZM262 126l-20 15 13 9 27-18Z"/>
-  <path fill="#242b46" d="M245 0h120l-6 96h-34l-15-79-20 79h-37Z"/>
-  <path fill="#171d35" d="M252 88h36l-1 29q-10 11-50 4-6-9 12-19Zm74 0h32l3 14q22 10 19 20h-54Z"/>
-  <path fill="#574461" d="M384 0h76v130l-76-12Z"/>
-  <path fill="#84617a" d="M399 0h57v123l-57-10Z"/>
-  <path stroke="#f5c387" stroke-width="9" stroke-linecap="round" d="M415 16v42"/>
-  <path fill="#28233b" d="M0 0h135v138L0 169Zm461 0h179v177l-179-41Z"/>
-  <path fill="#785773" d="M0 0h111v130L0 151Z"/>
-  <path fill="#ac7a79" d="M486 0h154v161l-154-33Z"/>
-  <path stroke="#77516a" stroke-width="3" d="M486 39l154 7m-154 39 154 20M557 0v143"/>
-  <g transform="translate(78 172) rotate(-12)">
-    <path fill="#272640" d="M-51 0h106v16H-51Z"/>
-    <path fill="#7391ac" d="M-49-7l14-23 27-1 11 12 33 6L51 0H-51Z"/>
-    <path stroke="#ffefce" stroke-width="6" d="M-51 1H51M2-18l-6 10m18-8-6 10"/>
+// An opened envelope and the folded notice beside the date his mother marked.
+const courtLetter = table + `
+  <path fill="#47304d" opacity=".23" d="M0 0h130L45 200H0Zm513 0h127v200H429Z"/>
+  <g transform="translate(184 110) rotate(-12)">
+    <path fill="#51304b" opacity=".42" d="M-103-54H116V76H-103Z"/>
+    <path fill="#d7ab79" d="M-112-61H112V61H-112Z"/>
+    <path fill="#b78d69" d="M-112-61H112L0 14Z"/>
+    <path fill="#9b6f59" d="M-105-57H105L0 5Z"/>
+    <path fill="#ffe3af" d="M-112-61L0 11 112-61V61H-112Z"/>
+    <path fill="#eebf86" d="M-112 61L-19-4Q0-16 19-4L112 61Z"/>
+    <path fill="#fbd49b" d="M-112 61L-17 0Q0-10 17 0L112 61Z"/>
   </g>
-  <path fill="#fff4c2" opacity=".27" d="M136 0h62l140 200H136Z"/>`;
+  <g transform="translate(334 96) rotate(8)">
+    <path fill="#50314a" opacity=".4" d="M-67-75H85V99H-67Z"/>
+    <path fill="#fff5dc" d="M-76-87H76V87H-76Z"/>
+    <path fill="#e1d9c8" d="M-76-25H76V30H-76Z"/>
+    <path stroke="#fff9e5" stroke-width="4" d="M-76-25H76M-76 30H76"/>
+    <path stroke="#494660" stroke-width="7" d="M-34-64H34"/>
+    <path stroke="#968d8f" stroke-width="4" stroke-dasharray="29 5 20 4 6 5" d="M-58-43H37M-58-10H57M-58 1H56M-58 14H17M-58 45H20M-58 56H-5"/>
+    <rect x="31" y="43" width="25" height="24" stroke="#c96b64" stroke-width="3" fill="none"/>
+    <path stroke="#c96b64" stroke-width="3" d="M38 47V63M49 47V63M34 54H53"/>
+  </g>`
+  + at(calendar,543,94,.86,-5) + at(pen,447,125,.92,16);
 
 export const record = {
-  epilogue: doorstep,
+  epilogue: courtLetter,
   opening: town() + at(bike,167,141,1.21) + at(message,450,120,1.23,16),
   choice: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(message,317,121,.81,17),
   branches: [
