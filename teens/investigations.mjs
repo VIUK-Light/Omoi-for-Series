@@ -1,9 +1,9 @@
-import { investigation as record } from './episodes/record.mjs?v=6';
-import { investigation as fan } from './episodes/fan.mjs?v=6';
+import { investigation as record } from './episodes/record.mjs?v=7';
+import { investigation as fan } from './episodes/fan.mjs?v=7';
 import { investigation as login } from './episodes/login.mjs?v=6';
-import { investigation as account } from './episodes/account.mjs?v=7';
+import { investigation as account } from './episodes/account.mjs?v=8';
 import { investigation as album } from './episodes/album.mjs?v=6';
-import { investigation as bike } from './episodes/bike.mjs?v=6';
+import { investigation as bike } from './episodes/bike.mjs?v=7';
 
 export const investigations = {
   dm: {
@@ -32,7 +32,7 @@ export const investigations = {
         {
           label: '「ごめん、DMは送ったよ。でも、裸の写真は送ってない」',
           time: '始発のころ　改札前',
-          text: '「……そっか」\nほっとして、陸の顔を見た。\n「真帆、今、俺が信じたかどうか見たでしょ」\n何も言えないまま、五分たった。\n改札の向こうで、発車ベルが鳴った。\n「もういい。別れよう」',
+          text: '「……そっか」\nほっとして、陸の顔を見た。\n「真帆、今、俺が信じたかどうか見たでしょ」\n何も言えないまま、始発の時間になった。\n改札の向こうで、発車ベルが鳴った。\n「もういい。別れよう」',
           perspective: 'もう送ってるって、俺の中では答えが出てた。それでも真帆の口から聞きたかった。\n「そっか」って言ったら、真帆がほっとした顔をした。あれがいちばんきつかった。',
           regret: '「送ってない」って、最後の最後まで嘘をついた。',
         },
@@ -121,13 +121,13 @@ export const investigations = {
     ending: {
       label: 'リツとナオに、手紙を放送で読んでいいか聞く',
       time: '午後4時40分',
-      text: 'リツに「ナオにも手紙を見せていい？」と聞いた。「うん。私も一緒に行く」\n放送室に来た二人の前に、手紙を広げた。\n「これ、もう先週出してたの？」\nナオが手紙を読み直した。リツがうなずく。「ナオの家族にも聞いてほしくて」\n「明日、この手紙を放送で読んでもいい？」\nリツがうなずいた。ナオは私のペンを指さした。「私も一行、書いていい？」\n実行委員から、投稿するときに一人分写し忘れたと連絡が来た。訂正された投稿を見ながら、うわさが広がった先にも三人で訂正を頼んだ。',
+      text: 'リツに「ナオにも手紙を見せていい？」と聞いた。「うん。私も一緒に行く」\n放送室に来た二人の前に、手紙を広げた。\n「これ、もう先週出してたの？」\nナオが手紙を読み直した。リツがうなずく。「ナオの家族にも聞いてほしくて」\n「明日、この手紙を放送で読んでもいい？」\nリツがうなずいた。ナオは私の鉛筆を指さした。「私も一行、書いていい？」\n実行委員から、投稿するときに一人分写し忘れたと連絡が来た。訂正された投稿を見ながら、うわさが広がった先にも三人で訂正を頼んだ。',
       perspective: {
         who: 'リツ',
         time: '翌日　午後0時15分',
         text: '「猫を描いたのは、相棒のナオです」\n続いて、昨日ナオが書き足した一行が流れた。\n「商店街を描いたのは、相棒のリツです」\n校門で、ナオのお母さんが私たちに手を振ってた。',
       },
-      later: '放送部の机に、猫の絵のカードが届いた。裏にはナオとリツ、二人の名前があった。部室に貼っていいか、今度は先に聞いた。',
+      later: '放送部の机に、猫の絵のカードが届いた。裏にはナオとリツ、二人の名前があった。部室に貼っていいか、二人に聞いた。',
       advice: '手紙から読み取れるのは、リツがナオを紹介したかったこと。投稿に名前がなかった理由は、実行委員への確認で分かった。',
     },
   },

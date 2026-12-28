@@ -16,6 +16,15 @@ function checkDrawing(svg) {
 
 test('Teens concert has its own shared closing illustration', () => checkDrawing(encore));
 
+test('The album magnifier reuses the class photo marked by the teacher', () => {
+  const story = stories.find(story => story.id === 'album');
+  const art = episodeArt(story, investigations.album);
+  const [, print] = art.result.match(/<g id="classPrint">(.+?)<\/g>\s*<clipPath/s);
+  assert.ok(art.decision().includes(print));
+  assert.ok(art.decision(story.choices[0]).includes(print));
+  assert.ok(!art.opening.includes(print));
+});
+
 for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
   test('Teens ' + story.id + ' illustrates each ending, its follow-up and reflection including the unlock', () => {
     const puzzle = investigations[story.id];

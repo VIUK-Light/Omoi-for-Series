@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=9';
-import { stories } from './stories.mjs?v=26';
-import { investigations } from './investigations.mjs?v=33';
+import { stories } from './stories.mjs?v=27';
+import { investigations } from './investigations.mjs?v=34';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=9';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -169,7 +169,7 @@ function play(episode) {
         <p>黄色いペンライトが二回跳ねた。ミナだ。私も二回、手を振った。楽屋に戻って、運営から渡された文の最初に「ミナ」って入れて送った。次はリサ。</p>
         <p>${fan.ending.otherView}</p>
       </div>
-      <h2>ミナの手元には、裏返したチェキが一枚残った。</h2>
+      <h2>二週間後、ミナのスマホケースには、あの「バイト合格おめでとう！」のチェキが、裏返しで入っていた。</h2>
       ${next('choose', 'もう一度、視点を選ぶ')}`, choose, 'concert');
     action('choose').onclick = choose;
   }
