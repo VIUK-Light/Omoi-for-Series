@@ -75,18 +75,32 @@ test('The station meeting stays outside the gates and only follows the three con
   }
 });
 
-test('All reading scenes have inline decorative art with no external requests', () => {
-  const frames = new Set(['opening']);
-  for (const first of story.choices) {
-    for (const second of first.breakup ? [undefined] : dm.second.choices) {
-      for (const scene of [...mahoScenes(story, dm, first, second), ...rikuScenes(dm, first, second)]) {
-        frames.add(scene.art ?? scene.key);
+test('Both viewpoints illustrate all 13 paths with self-contained, distinct scenes', () => {
+  const frames = new Map();
+  for (const [i, first] of story.choices.entries()) {
+    for (const [j, second] of (first.breakup ? [undefined] : dm.second.choices).entries()) {
+      const keys = ['opening', ...mahoScenes(story, dm, first, second).map(s => s.key),
+        'mahoAnswer', ...rikuScenes(dm, first, second).map(s => s.art), 'rikuAnswer'];
+      for (const key of keys) {
+        const svg = illustration(key, i, second ? j : undefined);
+        if (first.breakup) assert.equal(illustration(key, i, 3), svg, key);
+        if (!frames.has(key)) frames.set(key, new Set());
+        frames.get(key).add(svg);
       }
     }
   }
-  for (const key of frames) {
-    const art = illustration(key);
-    assert.match(art, /<svg .*aria-hidden="true".*<path/s, key);
-    assert.doesNotMatch(art, /undefined|<image|href="(?!#)|url\((?!#)/, key);
+  const sizes = { reply: 4, account: 2, escalation: 2, second: 3, breakup: 12, later: 5, post: 2,
+    end: 13, mahoAnswer: 13, rikuFirst: 4, station: 12, last: 13, rikuAnswer: 13 };
+  for (const [key, count] of Object.entries(sizes)) assert.equal(frames.get(key).size, count, key);
+  const drawings = [...frames.values()].flatMap(set => [...set]);
+  assert.equal(new Set(drawings).size, drawings.length);
+  for (const svg of drawings) {
+    assert.match(svg, /<svg .*aria-hidden="true".*<path/s);
+    assert.doesNotMatch(svg, /undefined|NaN|<image|<script|href="(?!#)|url\((?!#)/);
+    const ids = [...svg.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(new Set(ids).size, ids.length);
+    for (const [, ref] of svg.matchAll(/(?:url\(#|href="#)([^")]+)/g)) {
+      assert.ok(ids.includes(ref), 'Missing local SVG reference ' + ref);
+    }
   }
 });

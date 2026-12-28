@@ -1,3 +1,5 @@
+import { mahoReplies, rikuReplies } from './diner.mjs?v=2';
+
 export const station = `
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
@@ -160,3 +162,133 @@ export const goodbye = `
   <path stroke="#805f66" stroke-dasharray="5 6" stroke-width="3" d="M0 178h326"/>
   <path fill="#252b44" d="M0 196h640v4H0Z"/>
 `;
+
+// The station stays on the street side of the gates. A diagonal panel recalls
+// the same table from the reader's current point of view.
+function memory(scene, focus, right) {
+  const edge = right ? 'M398 0 468 200' : 'M242 0 172 200';
+  const side = right ? 640 : 0;
+  const offset = (right ? 536 : 104) - focus;
+  const inset = scene.replace(/(id="|href="#|url\(#)/g, '$1diner-');
+  return `
+    <clipPath id="recollection"><path d="${edge}H${side}V0Z"/></clipPath>
+    <g clip-path="url(#recollection)">
+      <g transform="translate(${offset} 0)">${inset}</g>
+      <path fill="#ffbf86" opacity=".12" d="M0 0h640v200H0Z"/>
+    </g>
+    <path d="${edge}" stroke="#252c45" stroke-width="9"/>
+    <path d="${edge}" stroke="#ffedc6" stroke-width="3"/>`;
+}
+
+const mahoFocus = [235, 407, 333];
+const rikuFocus = [409, 207, 236];
+
+export const atGate = mahoFocus.map((focus, i) => station + memory(mahoReplies[i], focus, true));
+
+const departureBell = station + `
+  <path fill="#212740" d="M534 0h12v51h-12zM515 38h63q9 0 9 9v12q0 8-9 8h-63Z"/>
+  <path fill="#8390a8" d="M461 11 540 38v28l-65 28Z"/>
+  <path fill="#ffcc9f" d="m461 11 79 27v4l-78-26z"/>
+  <path fill="#495473" d="m475 94 65-28V52l-63 5Z"/>
+  <g transform="rotate(-10 469 52)">
+    <ellipse cx="469" cy="52" rx="24" ry="42" fill="#292f4d" stroke="#ffd4ab" stroke-width="4"/>
+    <ellipse cx="475" cy="53" rx="14" ry="26" fill="#171f37"/>
+    <path fill="#9aacbd" d="m477 47-13 2v13l14-3Z"/>
+    <ellipse cx="464" cy="55" rx="4" ry="7" fill="#ffe0af"/>
+    <path fill="none" stroke="#fff2bd" stroke-width="4" stroke-linecap="round" d="M432 40q-7 13 0 26m-12-34q-12 22 0 42m-13-49q-17 27 0 56"/>
+  </g>`;
+
+const pocket = stationRiku + `
+  <path fill="#222943" d="M640 12Q510 30 354 151l-38 49h324Z"/>
+  <g transform="translate(382 110) rotate(-21)">
+    <rect width="201" height="126" rx="12" fill="#d7fff1"/>
+    <rect x="4" y="4" width="193" height="118" rx="9" fill="#33969b"/>
+    <path fill="#73d3c8" d="M4 66Q97 41 197 85v28q0 9-9 9H13q-9 0-9-9Z"/>
+    <circle cx="140" cy="41" r="20" fill="#fff7ca"/>
+    <path fill="#e1fff1" d="m118 33 11-5 5 3 10-5-10 9-6-3zm33 18 11-6 6 3 11-7-11 12-6-4zM17 25l12-8v16Z"/>
+    <path fill="none" stroke="#e1fff1" stroke-linecap="round" stroke-width="3" d="M46 22q7 5 0 10m6-14q11 9 0 18m6-22q14 13 0 26"/>
+  </g>
+  <path fill="#364261" d="M319 200q125-88 321-117v117Z"/>
+  <path fill="#536083" d="M319 200q125-88 321-117v15q-183 25-304 102Z"/>
+  <path fill="none" stroke="#a7a8be" stroke-width="2" stroke-dasharray="6 5" d="M366 199q109-67 274-91"/>
+  <path fill="#29304d" d="M507 200q93-29 133-75v75Z"/>`;
+
+// A dropped tear catches the light on a tile in front of the yellow strip.
+const tileTears = `
+  <defs>
+    <linearGradient id="tiles" x2="0" y2="1">
+      <stop stop-color="#b9898d"/><stop offset="1" stop-color="#484c71"/>
+    </linearGradient>
+    <linearGradient id="drop" x2=".1" y2="1">
+      <stop stop-color="#c1e9ef" stop-opacity=".1"/><stop offset=".65" stop-color="#8898bb"/><stop offset="1" stop-color="#fff3c6"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#tiles)" d="M0 0h640v200H0Z"/>
+  <path fill="#ffd39c" d="M375 0h53l67 200H267Z"/>
+  <path fill="#262c49" opacity=".54" d="M0 0h303L60 200H0ZM472 0h107l61 36v164h-20Z"/>
+  <path stroke="#484763" fill="none" stroke-width="2" d="M0 55h640M0 145h640M330 0 168 200M475 0l77 200"/>
+  <path fill="#dfa464" d="M0 0h640v27H0Z"/>
+  <path stroke="#a46950" stroke-width="7" stroke-dasharray="17 10" d="M0 5h640M0 18h640"/>
+  <ellipse cx="400" cy="157" rx="27" ry="8" fill="#80607a" opacity=".74"/>
+  <ellipse cx="396" cy="154" rx="22" ry="7" fill="url(#drop)"/>
+  <path fill="url(#drop)" stroke="#fff1c7" stroke-width="2" d="M396 55c0 20-17 37-17 47a17 17 0 0 0 34 0c0-10-17-27-17-47Z"/>
+  <path fill="none" stroke="#fffce5" stroke-width="4" stroke-linecap="round" d="M391 86q-6 9-6 16m-1 52 8-2"/>
+  <circle cx="403" cy="107" r="2.6" fill="#fff"/>
+  <circle cx="420" cy="54" r="5" fill="#ffefc6"/>`;
+
+const unsaid = `
+  <g transform="translate(640 0) scale(-1 1)">${goodbye}</g>
+  <path fill="#282b47" opacity=".3" d="M0 0h640v200H0Z"/>
+  <path fill="#fbead6" opacity=".23" d="M85 28h241a22 22 0 0 1 0 44H177l-19 17 4-17H85a22 22 0 0 1 0-44Z"/>
+  <path stroke="#ffebc7" stroke-width="5" opacity=".53" stroke-linecap="round" d="M96 50h79m15 0h45m15 0h55"/>
+  <path fill="#ffedd1" d="M146 88h55a20 20 0 0 1 0 40h-37l-13 13 2-13h-7a20 20 0 0 1 0-40Z"/>
+  <g fill="#58546d"><circle cx="155" cy="108" r="5"/><circle cx="173" cy="108" r="5"/><circle cx="191" cy="108" r="5"/></g>`;
+
+const lateCall = `
+  <defs>
+    <linearGradient id="night" x2="0" y2="1">
+      <stop stop-color="#22284d"/><stop offset="1" stop-color="#696796"/>
+    </linearGradient>
+    <linearGradient id="phone" x2="0" y2="1">
+      <stop stop-color="#6198b4"/><stop offset="1" stop-color="#273961"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#night)" d="M0 0h640v200H0Z"/>
+  <path fill="#ffebc3" d="M337 22a24 24 0 1 0 22 34 26 26 0 0 1-22-34Z"/>
+  <path fill="#cdc5e7" d="m246 36 2-7 2 7 6 2-6 2-2 6-2-6-7-2Zm134 34 2-5 1 5 5 1-5 1-1 5-2-5-5-1Z"/>
+  <path fill="#31365c" d="M0 86h94v16h108V82h34v18h23V62h29v55h30V90h43v13h26V85h95v60H0Z"/>
+  <path fill="#ffd699" d="M266 72h7v5h-7zm12 10h6v5h-6zm-12 0h7v5h-7zm62 17h8v5h-8zm15 0h8v5h-8zm0 10h8v5h-8z"/>
+  <path fill="#1e2644" d="M0 123h485v77H0Zm32-123h17v134H32zm347 0h11v126h-11Z"/>
+  <path fill="#514e73" d="M0 135h488v65H0Z"/>
+  <path fill="#2d304f" d="M57 172 203 132l150 68H111Z"/>
+  <g transform="translate(110 10) rotate(12)">
+    <rect width="112" height="186" rx="17" fill="#171d37" stroke="#8a92b8" stroke-width="3"/>
+    <rect x="6" y="6" width="100" height="174" rx="13" fill="url(#phone)"/>
+    <path stroke="#1e2447" stroke-width="6" stroke-linecap="round" d="M42 10h28"/>
+    <circle cx="56" cy="71" r="30" stroke="#83ddd3" stroke-width="2" fill="#397889"/>
+    <path fill="#e4fff3" d="M39 57q-5 11 9 24t24 6l5-6-13-8-5 4-10-10 4-5-8-12Z"/>
+    <path fill="none" stroke="#b9f6eb" stroke-linecap="round" stroke-width="3" d="M59 59q7 1 8 8M60 52q13 2 14 14"/>
+    <circle cx="56" cy="144" r="16" fill="#ef716c"/>
+    <path stroke="#ffebcb" stroke-width="5" fill="none" d="M47 146q8-9 18 0"/>
+  </g>`;
+
+const blurredMorning = `
+  <defs><filter id="tears"><feGaussianBlur stdDeviation="4"/></filter></defs>
+  <g filter="url(#tears)" transform="translate(-464 -56) scale(1.75)">${station}</g>
+  <g fill="#fff5c5" opacity=".4">
+    <circle cx="221" cy="64" r="30"/><circle cx="207" cy="94" r="20"/>
+    <circle cx="181" cy="125" r="8"/><circle cx="157" cy="159" r="13"/>
+    <circle cx="227" cy="195" r="17"/><circle cx="331" cy="106" r="8"/>
+  </g>
+  <path fill="#fff4cb" opacity=".6" d="m246 66-23 3-4-27-3 27-44 4 44 1 5 25 2-25Z"/>`;
+
+export const mahoFarewells = [goodbye, departureBell, pocket, tileTears];
+export const rikuFarewells = [stationRiku, unsaid, lateCall, blurredMorning];
+
+export function mahoGate(first, second) {
+  return mahoFarewells[second] + memory(mahoReplies[first], mahoFocus[first], false);
+}
+
+export function rikuGate(first, second) {
+  return rikuFarewells[second] + memory(rikuReplies[first], rikuFocus[first], true);
+}
