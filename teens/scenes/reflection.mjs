@@ -1,4 +1,4 @@
-import { mahoMemories, rikuMemories } from './memories.mjs?v=3';
+import { mahoMemories, rikuMemories } from './memories.mjs?v=4';
 
 // A pair of illustrated cards on the desk. Namespace each drawing's local
 // references because the two cards can share symbols and gradients.

@@ -152,14 +152,6 @@ blockquote {
 }
 .notice small { margin-left: auto; color: var(--muted); font-weight: 400; }
 .rewind { display: block; align-self: center; margin: 10px auto 0; text-decoration: underline; text-underline-offset: 4px; }
-.epilogue .end-mark {
-  margin-top: 2.5em;
-  text-align: center;
-  font-size: 14px;
-  letter-spacing: .24em;
-  font-weight: 700;
-  color: var(--muted);
-}
 .chapter .opening { padding-block: 18px 24px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
@@ -245,18 +237,6 @@ blockquote {
   line-height: 1.65;
   font-size: 15px;
 }
-.dm .post {
-  background: var(--paper);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 13px 16px;
-  font-size: 15px;
-  font-weight: 400;
-  line-height: 1.7;
-  margin-block: 14px;
-}
-.post small { display: block; margin-bottom: 4px; color: var(--muted); font-weight: 600; }
-.dm .post p + p { margin-top: .5em; }
 /* Every episode owns its board. Only the surrounding navigation is shared. */
 .chapter .game { padding-block: 18px 8px; }
 .game h1 { font-size: clamp(20px, 5.5vw, 26px); margin: 4px 0 12px; }
