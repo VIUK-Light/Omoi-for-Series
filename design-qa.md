@@ -51,13 +51,13 @@
 |---|---|---|
 | ![二度目の四択](docs/screenshots/teens-v31-second.png) | ![改札を通らないまま](docs/screenshots/teens-v31-breakup.png) | ![真帆の結末](docs/screenshots/teens-v31-end.png) |
 
-| 陸の金曜の夜 | 「送ってない」と聞いて | 同級生からのLINE |
+| 陸の金曜の夜 | 「送ってない」と聞いて | 陸が送ったDM |
 |---|---|---|
-| ![陸の金曜の夜](docs/screenshots/teens-v31-riku.png) | ![「送ってない」と聞いて](docs/screenshots/teens-v31-riku-reply.png) | ![同級生からのLINE](docs/screenshots/teens-v31-riku-search.png) |
+| ![陸の金曜の夜](docs/screenshots/teens-v31-riku.png) | ![「送ってない」と聞いて](docs/screenshots/teens-v31-riku-reply.png) | ![陸が送ったDM](docs/screenshots/teens-v31-riku-search.png) |
 
-| 消える前の投稿 | もう一度聞いた理由 | 陸の七か月記念日 |
+| 顔写真を開いたあと | もう一度聞いた理由 | 陸の七か月記念日 |
 |---|---|---|
-| ![消える前の投稿](docs/screenshots/teens-v31-riku-proof.png) | ![もう一度聞いた理由](docs/screenshots/teens-v31-riku-breakup.png) | ![陸の七か月記念日](docs/screenshots/teens-v31-riku-last.png) |
+| ![顔写真を開いたあと](docs/screenshots/teens-v31-riku-proof.png) | ![もう一度聞いた理由](docs/screenshots/teens-v31-riku-breakup.png) | ![陸の七か月記念日](docs/screenshots/teens-v31-riku-last.png) |
 
 | こたえと相談先 | 第2話のチケット | 第3話の放送卓 |
 |---|---|---|

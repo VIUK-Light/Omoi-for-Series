@@ -48,6 +48,21 @@ test('All 13 paths close on the breakup night and reserve the warning for the an
   assert.equal(n, 13);
 });
 
+test('Maho and Riku recall the same DM, and Riku owns up to sending it at the gate', () => {
+  const { escalation, second, riku } = dm;
+  const request = '「顔見せて？」';
+  assert.ok(escalation.text.includes(request));
+  assert.ok(riku.search.text.endsWith(request));
+  assert.match(riku.search.text, /ユーザーネーム.*そっくり.*フォロー.*RT.*監視.*確信/s);
+  assert.match(riku.proof.text, /真帆だった。.*俺も同じようなこと/s);
+  for (const scene of [second, riku.station]) {
+    assert.match(scene.text, /あれ、俺なんだ.*試すようなことして、ごめん.*DM一覧/s);
+  }
+  assert.match(riku.station.text, /DM一覧.*何人分も.*三回目/s);
+  assert.match(second.choices[1].label, /裸の写真は送ってない/);
+  assert.doesNotMatch(JSON.stringify(dm), /中学の同級生|そいつから聞いた|LINEのアイコン/);
+});
+
 test('Changing the first answer discards any later confession', () => {
   const first = story.choices[3];
   const old = dm.second.choices[3];
@@ -60,7 +75,7 @@ test('The station meeting stays outside the gates and only follows the three con
   assert.match(second.time, /改札前/);
   assert.match(riku.station.time, /改札前/);
   const spoken = text => text.split('\n').filter(line => line.startsWith('「') && line.endsWith('」'));
-  assert.deepEqual(spoken(riku.station.text), spoken(second.text).slice(0, 5));
+  assert.deepEqual(spoken(riku.station.text), spoken(second.text));
   for (const first of story.choices) {
     for (const choice of first.breakup ? [undefined] : second.choices) {
       const maho = mahoScenes(story, dm, first, choice);
