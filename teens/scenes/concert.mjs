@@ -320,8 +320,8 @@ const songPage = `${notebook}
   ${place(53,2,camera,.37)}
   <path stroke="#e47e79" stroke-width="5" d="M-88 30h55"/>
   <path fill="#75528c" d="M-25 30v-22l19-5v21a7 5 0 1 1-3-4V10l-13 3v17a7 5 0 1 1-3-4Z"/>`;
-const bag = color => `
-  <path d="M-30-15q0-42 30-42t30 42" fill="none" stroke="#292745" stroke-width="9"/>
+const bag = (color, contents = '') => `
+  <path d="M-30-15q0-42 30-42t30 42" fill="none" stroke="#292745" stroke-width="9"/>${contents}
   <rect x="-71" y="-27" width="142" height="83" rx="15" fill="#292745"/>
   <rect x="-66" y="-22" width="126" height="72" rx="11" fill="${color}"/>
   <path d="M-61-10H54M-32-25v76m64-76v76" stroke="#343252" stroke-width="7"/>
@@ -456,7 +456,8 @@ export const job = {
   ],
   outcomes: [
     stage('rose', place(303,70,mic,.81) + place(501,181,baton,.94,21)),
-    counter(place(275,108,envelope,.94,4) + place(359,132,ticket,1,-4), true),
+    counter(place(212,118,bag('#60789b',place(6,-38,envelope,.57,-9)),1.22,-4)
+      + place(440,98,bookingForm,1.02,9), true),
     counter(place(315,106,book,1.42,7) + place(79,82,stageSnapshot,1,-13), true),
     sunsetRoad,
     city('gold') + `

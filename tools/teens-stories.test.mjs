@@ -203,6 +203,36 @@ test('Mina distinguishes being asked her name from hearing it before her first t
   assert.ok(game.check(state));
 });
 
+test('Ren can see Mina showing her phone, but can only guess what was on the screen', () => {
+  const { fan } = stories.find(story => story.id === 'job');
+  assert.match(fan.choices[1].choices[0].otherView, /友達にスマホを見せた。.*DM、友達に見せたみたいです/);
+});
+
+test('Only the letter from Ritsu has a switchable aside, including during sound checks', () => {
+  const game = games.post;
+  const state = game.create();
+  function preview(...keys) {
+    for (const key of [...keys, 'monitor']) game.move(state, key);
+    return game.render(state);
+  }
+  for (const [move, response] of [['aside', '母さん呼んでこよう'], ['prev', 'ポスターの前？']]) {
+    const html = preview(move);
+    assert.match(html, /data-move="aside" aria-pressed="false" disabled/);
+    assert.ok(html.includes(response));
+    assert.doesNotMatch(html, /名前を消した|勝手に消す/);
+    assert.match(game.check(state), /別の手紙/);
+  }
+  const ritsu = preview('prev');
+  assert.match(ritsu, /名前を消したそうです/);
+  assert.match(ritsu, /勝手に消す子/);
+  assert.match(game.check(state), /私の一言/);
+  preview('host', 'aside');
+  const restored = preview('next', 'prev');
+  assert.doesNotMatch(restored, /名前を消した|勝手に消す/);
+  assert.match(restored, /リツとナオの二人/);
+  assert.equal(game.check(state), '');
+});
+
 test('Teens requires a unique game for each episode after the opening conversation', () => {
   const edited = { ...games, dm: games.job, bike: games.album };
   delete edited.job;

@@ -14,7 +14,7 @@ export function mahoScenes(story, dm, first, second) {
     });
     if (!second) return scenes;
     scenes.push({
-      key: 'breakup', title: '改札を通らないまま', time: dm.second.time, reply: second.label, text: second.text,
+      key: 'breakup', title: '改札を通らないまま', time: second.time ?? dm.second.time, reply: second.label, text: second.text,
     });
   }
 

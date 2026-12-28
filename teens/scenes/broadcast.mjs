@@ -110,14 +110,22 @@ const corrected = phone('#418377', `
   <path stroke="#468279" stroke-width="5" d="M-48 18h38m13 0h38M-48 32h73"/>
   <circle cy="70" r="20" fill="#488d7f"/>
   <path stroke="#f8f8d6" fill="none" stroke-width="5" d="M-11 69l8 9 15-18"/>`);
-const linked = phone('#597a96', `
+const newFollower = phone('#597a96', `
   <rect x="-48" y="-54" width="96" height="66" rx="8" fill="#b7dddb"/>
-  <g transform="translate(0 -21) rotate(-34)" stroke-width="6" stroke="#395a7e" fill="none">
+  <g transform="translate(0 -21) rotate(-34)" stroke-width="6" stroke="#395a7e" fill="none" opacity=".3">
     <rect x="-35" y="-10" width="30" height="20" rx="10"/>
     <rect x="5" y="-10" width="30" height="20" rx="10"/>
     <path d="M-16 0h32"/>
   </g>
-  <path stroke="#5c839a" stroke-width="5" d="M-46 32h84m-84 14h62"/>`);
+  <path stroke="#9db5b6" stroke-width="5" d="M-46 32h84m-84 14h62"/>`) + `
+  <g transform="translate(87 11) rotate(10)">
+    <rect x="-50" y="-35" width="112" height="84" rx="24" fill="#293657" opacity=".3"/>
+    <path fill="#407e79" stroke="#fff6d9" stroke-width="5" d="M-29-42H33q24 0 24 24v32q0 24-24 24H-9l-27 20 3-20q-23 0-23-24v-32q0-24 27-24Z"/>
+    <circle cx="-13" cy="-16" r="14" fill="#fff6d9"/>
+    <path fill="#fff6d9" d="M-39 21q0-21 26-21t26 21Z"/>
+    <path stroke="#fff6d9" stroke-width="7" stroke-linecap="round" d="M27-16V8M15-4h24"/>
+    <circle cx="49" cy="-37" r="13" fill="#e44d4e" stroke="#fff6d9" stroke-width="4"/>
+  </g>`;
 const pin = `
   <circle cy="4" r="7" fill="#243654" opacity=".5"/><circle r="7" fill="#ef7252"/>
   <circle cx="-2" cy="-2" r="2" fill="#ffefba"/>`;
@@ -213,7 +221,7 @@ export const post = {
   later: [
     desk('#666080','#a0a1bd') + at(corrected,140,140,.81,-18) + at(screenshot,383,103,.97,9)
       + '<path stroke="#ffed94" stroke-width="8" stroke-linecap="round" d="M482 65l27-14m-24 43 38 3m-44 27 26 16"/>',
-    desk('#9d7560','#efc18a') + at(letter,446,112,1.08,7) + at(linked,192,109,.88,-10)
+    desk('#9d7560','#efc18a') + at(letter,446,112,1.08,7) + at(newFollower,192,109,.88,-10)
       + at(pencil('#3f7277'),546,98,.96,28) + at(pencil('#e15e50'),587,103,.89,36),
     classroom + at(letter,46,70,.68,-4) + at(pin,54,29) + at(poster,310,90,.92)
       + at(pin,204,23) + at(pin,416,23) + at(letter,592,83,.69,5) + at(pin,590,38),

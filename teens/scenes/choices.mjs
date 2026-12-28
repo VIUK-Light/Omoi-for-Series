@@ -147,6 +147,17 @@ const sealed = `
   <path fill="#cf835f" d="M-88-45-10 18q10 8 20 0l78-63Z"/>
   <path fill="#fff2ca" d="M-88-47q0-6 6-6H82q6 0 6 6L9 10q-9 7-18 0Z"/>
   <circle cy="6" r="20" fill="#5568a7"/>${pose(0,6,0,.33,starTicket)}`;
+const opened = `
+  <rect x="-85" y="-29" width="176" height="94" rx="7" fill="#14203f" opacity=".34"/>
+  <path fill="#ffda99" d="M-88-31-9-94q9-7 18 0l79 63Z"/>
+  <path fill="#b8685c" d="M-88-31H88v79H-88Z"/>
+  <g transform="rotate(4)">
+    <rect x="-70" y="-76" width="140" height="115" rx="3" fill="#fff5d6"/>
+    <path stroke="#687ca0" stroke-width="4" stroke-linecap="round" d="M-52-57h42m-42 15h66m11 0h24M-52-27h29m12 0h48M-35-12h58"/>
+  </g>
+  <path fill="#eeb986" d="M-88-31 0 26l88-57v80q0 6-6 6H-82q-6 0-6-6Z"/>
+  <path fill="#ffdfac" d="M-88 49-12 3q12-7 24 0l76 46q0 6-6 6H-82q-6 0-6-6Z"/>
+  <circle cy="24" r="20" fill="#5568a7"/>${pose(0,24,0,.33,starTicket)}`;
 // His two reserved seats and her one unread message are separate clues.
 const seatNotice = `
   <rect x="-100" y="-56" width="200" height="112" rx="12" fill="#ecf7f8"/>
@@ -261,7 +272,7 @@ export const login = {
       ${pose(493,132,0,.62,padlock)}</g>`,
   answer: [
     `${dome(473,42)}${row(22,172,1.56,2)}${row(460,172,1.56,2)}
-      ${pose(318,99,-6,1.15,sealed)}`,
+      ${pose(318,116,-6,1.06,opened)}`,
     `${lobby}${pose(164,144,0,.88,bench)}
       <path d="M312 0h328v200H312Z" fill="#15214a"/>
       <path d="M370 0h270v150H370Z" fill="#253769"/>

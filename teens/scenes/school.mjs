@@ -248,7 +248,7 @@ export const album = {
       <path fill="#6b7b8a" d="M239 71h130v22H239Z"/><path stroke="#c6d6c7" stroke-dasharray="14 6" stroke-width="35" d="M257 138h98"/> `,
     `${wood}${at(314,109,print(entrancePhoto),1.58,-7)}${at(189,76,cosmos('#ffbbad'),.66)}`,
     `${schoolGate}${at(325,171,phone(),1.34,14)}`,
-    `${folders}${at(276,148,print(field),1.1,11)}${at(422,155,print('<path fill="#8bc5c6" d="M-71-52H71V40H-71Z"/><path fill="#986756" d="M-71-12H71V40H-71Z"/>'),.98,-9)}`,
+    `${folders}${at(270,122,print(field),1.1,11)}${at(421,126,print(planted),1.04,-9)}`,
   ],
   later: [
     `${wood}${at(224,102,print(classPhoto('merged')),1.25,-9)}
@@ -272,8 +272,15 @@ export const album = {
       ${at(560,124,cosmos('#ef7980'),1.3,8)}`,
   ],
   game: `${sky(gold)}${trees}${bed}<path fill="#b98d6a" d="m303 80 18-3 21 123h-19Z"/>${at(317,76,'<rect x="-78" y="-35" width="156" height="70" rx="4" fill="#f8d8a2"/><path stroke="#947150" stroke-width="4" d="M-49-6h90m-78 14h86"/>',1,-9)}`,
-  result: `${wood}${at(177,98,print(planted + '<path stroke="#875c46" stroke-width="2.5" d="M20-25h30m-25 6h21"/>'),1.3,-10)}
-    ${at(411,99,print(field + '<path stroke="#497083" stroke-width="3.5" stroke-linecap="round" d="M-54 51h12m6 0h20m27 0h18m7 0h14"/>'),1.32,7)}
+  // Only the class photo is available here. Gaku finds the planting photo later.
+  result: `${wood}
+    <defs><g id="classPrint">${print(classPhoto('original'))}</g>
+      <clipPath id="lens"><circle cx="418" cy="95" r="77"/></clipPath></defs>
+    ${at(194,98,'<use href="#classPrint"/>',1.49,-4)}
+    <path d="M473 147l81 66" stroke="#39425d" stroke-width="25" stroke-linecap="round"/>
+    <g clip-path="url(#lens)"><use href="#classPrint" transform="translate(418 95) scale(4.8) translate(55 -24)"/></g>
+    <circle cx="418" cy="95" r="77" stroke="#39425d" stroke-width="10" fill="none"/>
+    <path d="M360 57q13-21 42-30" stroke="#fffcea" stroke-width="6" opacity=".8" fill="none" stroke-linecap="round"/>
     ${at(584,31,pencil,.97,20)}${at(32,174,cosmos('#e85774'),1.43)}`,
   answer: [
     `${sky(dusk)}<circle cx="552" cy="67" r="34" fill="#ffeba6"/>${trees}

@@ -30,6 +30,7 @@
 .game-post .tuner button { min-height: 44px; font-size: 24px; line-height: 1; }
 .game-post .faders { grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 10px 4px; }
 .game-post .faders button { font-size: 13px; line-height: 1.4; padding: 7px 1px 5px; }
+.game-post .faders button:disabled { opacity: .68; cursor: default; }
 .game-post .faders span {
   display: block;
   width: 46px;
@@ -70,6 +71,6 @@
   font-weight: 700;
 }
 @media (hover:hover) {
-  .game-post .console button:hover { background: #465e5b; }
+  .game-post .console button:hover:not(:disabled) { background: #465e5b; }
   .game-post [data-move="monitor"]:hover { background: var(--bubble); }
 }
