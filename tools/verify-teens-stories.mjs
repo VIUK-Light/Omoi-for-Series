@@ -134,6 +134,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     if (story?.id !== id) issues.push(`${route}のIDは ${id} です。`);
     requireText(story, id, ['title', 'time', 'text']);
     if (id !== 'fan') requireText(story, id, ['teaser', 'topic']);
+    if (id === 'record') requireText(story?.epilogue, id + '.epilogue', ['title', 'time', 'text']);
     if (id !== 'job' && story?.fan) issues.push(`${id} にファンの視点は設定できません。`);
     if (REFLECTION_STORIES.has(id)) {
       requireText(story?.reflection, id + '.reflection', ['question', 'context', 'example', 'nextStep']);

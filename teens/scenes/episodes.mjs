@@ -1,7 +1,7 @@
 // Static imports keep choices, including unlocks and both concert roles, off the network.
 import { job, fan, together } from './concert.mjs?v=5';
 import { post } from './broadcast.mjs?v=5';
-import { record } from './february.mjs?v=5';
+import { record } from './february.mjs?v=6';
 import { login, account } from './choices.mjs?v=5';
 import { album, bike } from './school.mjs?v=5';
 
@@ -20,6 +20,7 @@ export function episodeArt(story, puzzle) {
   const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
   return {
     opening: frame(images.opening),
+    epilogue: images.epilogue && frame(images.epilogue),
     decision: branch => frame(branch ? images.branches[story.choices.indexOf(branch)] : images.choice),
     game: frame(images.game),
     result: frame(images.result),

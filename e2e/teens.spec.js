@@ -66,7 +66,7 @@ async function readEnding(page, story, ending) {
   await expect(page.locator('[data-shift]')).toHaveCount(0);
   const later = page.locator('main details.later');
   await expect(later).toHaveJSProperty('open', false);
-  await expect(action(page, 'answer')).toBeEnabled();
+  await expect(action(page, story.epilogue ? 'epilogue' : 'answer')).toBeEnabled();
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
@@ -77,6 +77,13 @@ async function readEnding(page, story, ending) {
   await expect(later).toContainText(ending.later, { useInnerText: true });
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
+  if (story.epilogue) {
+    await expect(action(page, 'answer')).toHaveCount(0);
+    await action(page, 'epilogue').click();
+    await expectScene(page, story, story.epilogue);
+    await expectPicture(page.locator('main section > svg.scene-art'), art.epilogue);
+    await expectScreen(page, '逮捕状', '逮捕された');
+  }
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
   await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
@@ -231,6 +238,27 @@ for (const id of Object.keys(routes)) {
     await startBranch();
   });
 }
+
+test('Teens record: the arrest is part of the story even without opening the optional follow-up', async ({ page }) => {
+  await page.goto('/teens/');
+  await storyButton(page, 'record').click();
+  await expectScreen(page, '自慢したかった', 'ケイに動画を送った');
+  await action(page, 'read').click();
+  await expectScreen(page, '部活のグループに流した');
+  await choice(page, 0).click();
+  await choice(page, 1).click();
+  await action(page, 'perspective').click();
+  await expectScreen(page, 'ケイの視点', '中学のときの友達に動画を送った');
+  await expect(page.locator('details.later')).toHaveJSProperty('open', false);
+  await action(page, 'epilogue').click();
+  await expectScreen(page, '逮捕された');
+  await action(page, 'answer').click();
+  await expectScreen(page, '第2条・第3条');
+  await action(page, 'back').click();
+  await expectScreen(page, '逮捕された');
+  await action(page, 'back').click();
+  await expectScreen(page, 'ケイの視点');
+});
 
 for (const first of ['job', 'fan']) {
   test(`Teens concert: play ${first} first, cross paths, then change just one ending`, async ({ page }) => {
