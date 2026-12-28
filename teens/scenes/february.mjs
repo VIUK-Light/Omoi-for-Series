@@ -55,6 +55,21 @@ const message = phone(`
   <rect x="-36" y="-36" width="65" height="30" rx="9" fill="#ffe4b8"/>
   <rect x="-24" y="4" width="60" height="36" rx="9" fill="#78c3bd"/>
   <path stroke="#555570" stroke-linecap="round" stroke-width="4" d="M-26-25h38m-38 9h23M-14 17h38m-38 10H8"/>`);
+// Haru first saves the back of the receipt in Photos. In the extra route
+// both messages she shows her sister came from the same sender.
+const receiptPhoto = phone(`
+  <path fill="#c08565" d="M-43-64h88V58h-88Z"/>
+  <path fill="#ffdd93" d="M-43-64h35L-43 8Zm88 31V6L19 58H0Z"/>
+  ${at(note,0,-4,.61,4)}
+  <path d="M-27-79l-5 5 5 5M-7 69h14" stroke="#f3edd2" fill="none" stroke-linecap="round" stroke-width="3"/>
+  <path fill="#c3d4d7" d="M17-76h4v4h-4zm7 0h4v4h-4zm7 0h4v4h-4Z"/>`);
+const twoReplies = phone(`
+  <g stroke="#afb1c7" stroke-width="4" stroke-linecap="round">
+    <path d="M-11-64h22M-7-5H7"/>
+  </g>
+  <path fill="#ffecbf" d="M-36-43q0-9 9-9h40q9 0 9 9v14q0 9-9 9h-39l-13 5 3-11Z"/>
+  <path fill="#ffecbf" d="M-36 16q0-9 9-9h50q9 0 9 9v27q0 9-9 9h-49l-13 5 3-11Z"/>
+  <path fill="none" stroke="#505071" stroke-width="4" stroke-linecap="round" d="M-26-41H11M-26-31H3M-26 19H21M-26 29H9m6 0h5M-26 39H4"/>`);
 const call = phone(`
   <circle cy="-15" r="18" fill="#ffe0ba"/><circle cx="-20" cy="49" r="12" fill="#f47a73"/>
   <circle cx="20" cy="49" r="12" fill="#80d2ba"/>
@@ -194,11 +209,11 @@ export const record = {
     table + at(message,356,102,.97,8) + at(note,149,142,1,-16) + at(pen,497,123,1,22),
   ],
   perspectives: [
-    street + at(message,391,124,1,-12),
+    street + at(receiptPhoto,384,104,1.02,-12),
     street + at(bike,301,140,1.15),
     town(true) + '<path fill="#242541" d="M0 0h101l-79 135q301 38 589-4L530 0h110v200H0Z"/><path stroke="#242541" stroke-width="11" d="M320 0v32"/><rect x="236" y="17" width="168" height="42" rx="13" fill="#242541"/><rect x="242" y="23" width="156" height="30" rx="9" fill="#776784"/><path stroke="#ffd897" stroke-width="6" stroke-dasharray="9 14" d="M251 44h137"/>',
     town(true) + '<path fill="#985658" d="M0 107h640v93H0Z"/><path stroke="#543452" stroke-width="6" d="M0 138h640M0 177h640"/>' + at(bun,328,129,1.13),
-    table + '<path fill="#282443" opacity=".57" d="M0 0h640v200H0Z"/>' + at(mug('#66b2ae'),155,105,1.1) + at(message,318,105,.83,-15) + at(mug('#f79775'),481,141),
+    table + '<path fill="#282443" opacity=".57" d="M0 0h640v200H0Z"/>' + at(mug('#66b2ae'),155,105,1.1) + at(twoReplies,318,101,1,-10) + at(mug('#f79775'),481,141),
   ],
   later: [
     table + at(books,52,120,1.39,8) + at(rewrite,309,102,1.24,-7) + at(pen,464,99,1.05,18),

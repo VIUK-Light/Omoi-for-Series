@@ -148,6 +148,11 @@ export const notes = `
     <path fill="#fff2c6" d="M165 3q81-10 151 8 81-18 151-8v183q-81-8-151 8-92-17-151-8Z"/>
     <path fill="#f0c99c" d="M316 11v182l12-125 4-60Z"/>
     <path fill="none" stroke="#ccaa93" stroke-width="1.5" d="M176 34h124m-124 19h124m-124 19h124m-124 19h124m-124 19h124m-124 19h124m-124 19h124m-124 19h124M339 34h113m-113 19h113m-113 19h113m-113 19h113m-113 19h113m-113 19h113m-113 19h113m-113 19h113"/>
+    <g fill="none" stroke="#474465" stroke-width="4.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M186 26l8-7 5 10 8-8q2 8 10 2l6 4m9-6 6 6 9-8 2 8 12-4m8 4h2"/>
+      <path d="M186 46l9-7 5 7 8-4m8 2q6-8 10 1l8-5 6 6 7-2m8 2h2"/>
+      <path d="M186 62l8 3 6-7 6 8 9-5 4 5m9-4 7-5 5 8 9-4 6 4 8-7q2 9 13 4m8 2h2"/>
+    </g>
     <path d="M370 60l69 124" stroke="#dab690" stroke-width="14"/>
     <path stroke="#316c7c" stroke-width="11" d="M367 62l64 116"/>
     <path fill="#393757" d="m361 65-3-22 14 17Z"/>

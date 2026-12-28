@@ -2,9 +2,9 @@
 // while reading would disclose which answers led to a particular scene.
 import { diner, mahoReplies, rikuReplies } from './diner.mjs?v=2';
 import { atGate, mahoGate, rikuGate } from './station.mjs?v=2';
-import { train, nurse, mahoEnd, rikuEnd } from './memories.mjs?v=2';
-import { midnight, city, clear, forecast, messages, alert, alarm, quiet, noGoodnight, erased, afterWeek } from './evening.mjs?v=2';
-import { mahoAnswer, rikuAnswer } from './reflection.mjs?v=1';
+import { train, nurse, mahoEnd, rikuEnd } from './memories.mjs?v=3';
+import { midnight, city, clear, forecast, messages, alert, alarm, quiet, noGoodnight, erased, afterWeek } from './evening.mjs?v=3';
+import { mahoAnswer, rikuAnswer } from './reflection.mjs?v=2';
 
 // Only after Riku's warning does the station clock return in the train window.
 const warnedTrain = train + `

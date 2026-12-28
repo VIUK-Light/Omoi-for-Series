@@ -69,6 +69,16 @@ test('unpublished and unapproved content cannot enter a preview or PDF', async (
 
 const card = id => ({ id, paragraphs: ['質問' + id], prompts: ['理由は？'] });
 
+test('print breaks keep quoted phrases together without changing the card or its edition', async () => {
+  const cards = [{ id: 'quote', paragraphs: ['「本当？」\nって言われたら？'], prompts: ['「うん」\nって、答える？'] }];
+  const edition = await editionFor(cards);
+  const html = paperMarkup(lite, edition, sheetsFor(lite, cards, edition));
+  assert.ok(html.includes('「本当？」って\n言われたら？'));
+  assert.ok(html.includes('「うん」って、\n答える？'));
+  assert.equal(cards[0].paragraphs[0], '「本当？」\nって言われたら？');
+  assert.equal(await editionFor(cards, edition), edition);
+});
+
 test('reordering and rewrapping do not renumber cards, edits and withdrawals yield a compact update', async () => {
   const cards = Array.from({ length: 18 }, (_, i) => card(String(i + 1)));
   const first = await editionFor(cards);

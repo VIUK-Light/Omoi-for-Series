@@ -6,24 +6,34 @@ function head(deck, number) {
 
 function guide(deck) {
   const solo = deck.series === 'self-care';
-  const intro = solo ? '1枚引いて、今の自分に聞いてみよう。' : '1枚引いて、上の問いから交互に話そう。';
-  const more = solo ? '下の問いは、もう少し考えたいときに。' : '話が弾んだら、下の問いもどうぞ。';
-  const note = deck.series === 'adults' ? '大人向け。ふたりが話したい範囲で。'
+  const intro = solo ? '今の自分に聞いてみよう。' : '上の問いから交互に話そう。';
+  const more = solo ? '下の問いは、<br>もう少し考えたいときに。' : '話が弾んだら、<br>下の問いもどうぞ。';
+  const note = deck.series === 'adults' ? '大人向け。<br>ふたりが話したい範囲で。'
     : solo ? 'つらいときは、ここでおしまい。' : '答えにくいときは、パスしてOK。';
   return `<div class="paper-card paper-guide">
     ${head(deck, deck.title)}
     <b class="guide-title">遊び方</b>
-    <p>${intro}${more}</p><p>${note}</p>
+    <p>1枚引いて、<br>${intro}<br>${more}</p><p>${note}</p>
     <div class="paper-qr"><img src="qr.svg" alt=""><span>次のカードも<br>印刷する</span></div>
   </div>`;
+}
+
+function shortText(text) {
+  // Keep って with the preceding phrase. Split longer quotes at a natural pause.
+  const lines = text.replace(/\n(って、?)(?=[\p{L}\p{N}])/gu, '$1\n')
+    .replace(/(相手から|「今日、|「好きなら)(?=[^」\n]+」って)/gu, '$1\n');
+  // Move the break back a phrase when the mobile copy leaves a short ending.
+  return escape(lines
+    .replace(/\n(どんな)(タイミングが)\n(?=いい？$)/u, '$1\n$2')
+    .replace(/(.)(ことって|つけるのは)\n(?=(?:ある|いつ)？$)/u, '$1\n$2'));
 }
 
 function question(deck, card) {
   if (!card) return `<div class="paper-card paper-blank">${head(deck, '自由に書こう')}</div>`;
   return `<div class="paper-card">
     ${head(deck, card.number)}
-    <div class="paper-question"><p>${escape(card.paragraphs.join(''))}</p></div>
-    <div class="paper-extra"><p>${escape(card.prompts[0])}</p></div>
+    <div class="paper-question"><p>${shortText(card.paragraphs.join(''))}</p></div>
+    <div class="paper-extra"><p>${shortText(card.prompts[0])}</p></div>
   </div>`;
 }
 
@@ -33,9 +43,15 @@ const compactLetterIds = new Set([
   'editorial-couples-episode-155',
 ]);
 
+// Phrase wrapping can still strand a question ending or start a line with っ.
+function letterText(text) {
+  const keep = /(?:じゃない)?でしょうか。|相手に|そもそも|ああいう|今日|この前|寝ちゃう|\p{L}[！？]?」って/gu;
+  return escape(text).replace(keep, '<span class="keep">$&</span>');
+}
+
 function letterParagraph(text) {
   // Reflow desktop line wraps, keeping bullets at the start of their own lines.
-  const lines = text.split(/\n(?=・)/).map(line => escape(line.replaceAll('\n', '')));
+  const lines = text.split(/\n(?=・)/).map(line => letterText(line.replaceAll('\n', '')));
   const prose = text.startsWith('・') ? '' : `<p>${lines.shift()}</p>`;
   if (!lines.length) return prose;
   return `${prose}<ul>${lines.map(line => `<li>${line}</li>`).join('')}</ul>`;
@@ -52,7 +68,7 @@ function letter(deck, card) {
     <div class="letter-back">
       ${head(deck, '恋の相談室')}
       <div class="letter-prompts">
-        ${card.prompts.map((p, i) => `<p><b>${i + 1}</b>${escape(p)}</p>`).join('')}
+        ${card.prompts.map((p, i) => `<p><b>${i + 1}</b><span>${letterText(p)}</span></p>`).join('')}
       </div>
       <div class="letter-note">ひとりずつ、相談への返事を考えよう。<br>答えにくいときは、パスしてOK。</div>
     </div>
