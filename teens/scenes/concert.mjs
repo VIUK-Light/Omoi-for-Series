@@ -105,7 +105,14 @@ const congrats = `
   <path fill="#dac5af" d="M-46-38l24 1-2-25Z"/>
   <path fill="#ffedc4" d="M-46-40h22v-22Z"/>
   <path d="M-39 44l8 1m5-2 4 2m-17 3 16 2m7-5 6-2m6-1 4 2m-39 12q5-8 8-2t10-3q0 9 12-2l7 4q4-9 7-4t9-2m6-5-3 8m-1 5v.1" stroke="#9d4263" stroke-width="2.5" fill="none" stroke-linecap="round"/>`;
-function twoShot(tilt, pose, folded = false) {
+const natsuHead = `
+  <circle cx="5" cy="-24" r="9" fill="#343451"/>
+  <path d="M-2-19q6-4 13 0" fill="none" stroke="#75e1cd" stroke-width="4" stroke-linecap="round"/>
+  <circle cy="-2" r="17" fill="#343451"/>
+  <circle cy="1" r="14" fill="#ffdbaf"/>
+  <path fill="#343451" d="M-15 2q-3-19 15-19t15 18Q6-2 3-11Q-3-2-15 2Z"/>
+  <path d="M-9 3q3-5 6 0m6 0q3-5 6 0M-3 8q3 3 6 0" stroke="#51334c" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+function twoShot(tilt, pose, { folded = false, natsu = false } = {}) {
   return `
     <rect x="-42" y="-57" width="93" height="125" rx="3" fill="#3b315c" opacity=".34"/>
     <path fill="#fff9e6" d="M-46 62V${folded?'-40L-24-62':'-62'}H46V62Z"/>
@@ -113,15 +120,16 @@ function twoShot(tilt, pose, folded = false) {
     <path fill="#775491" d="M-39-55H39L-39-4Z"/>
     <path d="M4-51v8m-4-4h8M26-34v8m-4-4h8" stroke="#ffe295" stroke-width="3"/>
     ${place(-18,-8,head(true,tilt>=0),1,tilt)}
-    ${place(18,-8,head(false,tilt<=0),1,-tilt)}
+    ${place(18,-8,natsu?natsuHead:head(false,tilt<=0),1,-tilt)}
     <path fill="#fff0af" d="M-39 36V24q1-12 21-12T2 36Z"/>
-    <path fill="#3a697d" d="M0 36q0-24 18-24t21 12v12Z"/>
+    <path fill="${natsu?'#ac345e':'#3a697d'}" d="M0 36q0-24 18-24t21 12v12Z"/>
     <path fill="#ce4662" d="M-27 13l9 5 9-5v12l-9-4-9 4Z"/>
     ${pose}
     ${folded?congrats:''}
     <path fill="#e15c78" d="M31 45c-6-10-19 1 0 11 19-10 5-21 0-11Z"/>`;
 }
-const aprilPrint = twoShot(7,'<path fill="#fff8d3" d="M5 1l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>',true);
+const aprilPrint = twoShot(7,'<path fill="#fff8d3" d="M5 1l3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/>',{folded:true});
+const natsuPrint = twoShot(8,'<path fill="#fff9e6" d="M8 14q10-4 21 0l-5 9-6-6-6 6Z"/>',{natsu:true});
 const prints = [
   twoShot(12,'<path fill="#f45473" stroke="#fff6cd" stroke-width="2.5" d="M0 13C-11-3-25 17 0 31 25 17 11-3 0 13Z"/>'),
   twoShot(-6,'<path d="M17 11l6 13 8-13m-8 13v9" fill="none" stroke="#ffdbaf" stroke-width="6" stroke-linecap="round"/>'),
@@ -528,7 +536,7 @@ export const fan = {
   perspectives: [
     windowSeat('night', place(151,152,pass,.84,12) + place(309,142,earphones,.98,-23)),
     counter(place(279,116,card,1.1,11) + place(371,74,pass,.9,-15)),
-    counter(place(205,94,card,.8,-16) + place(432,115,prints[1],1.12,20)),
+    counter(place(205,94,card,.8,-16) + place(432,115,natsuPrint,1.12,20)),
     city('night') + place(424,106,activeCall,1,-13),
     windowSeat('dusk', place(389,144,pass,.95,-8)),
   ],

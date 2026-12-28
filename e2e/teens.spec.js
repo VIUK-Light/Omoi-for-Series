@@ -300,6 +300,8 @@ for (const [id, firstReply, secondReply] of [
         await action(page, 'investigate').click();
         await solveGame(page, id, games[id]);
       }
+      // The same unlocked button leads to a different reply after switching branches.
+      await expect(choice(page, 2).locator('small')).toHaveText('新しい選択肢');
       await choice(page, 2).click();
       if (id === 'account') {
         await action(page, 'perspective').click();
@@ -321,6 +323,12 @@ for (const [id, firstReply, secondReply] of [
       } else {
         await expect(scene).not.toContainText(firstReply);
         if (secondReply) await expect(scene).toContainText(secondReply);
+        if (id === 'account') await action(page, 'back').click();
+        await action(page, 'back').click();
+        await expect(choice(page, 2).locator('small')).toHaveText('選択済み');
+        await action(page, 'back').click();
+        await choice(page, 0).click();
+        await expect(choice(page, 2).locator('small')).toHaveText('選択済み');
       }
     }
   });
@@ -359,6 +367,7 @@ for (const first of ['job', 'fan']) {
     await page.goto('/teens/');
     await storyButton(page, 'job').click();
     await expectScreen(page, '演者のレンで遊ぶ', 'ファンのミナで遊ぶ');
+    await expect(page.locator('.role-note')).toContainText('両方の視点で振り返りまで進むと');
     await expect(action(page, 'together')).toHaveCount(0);
     await roleButton(page, 'fan').press('Enter');
     await action(page, 'back').press('Enter');
@@ -400,11 +409,25 @@ for (const first of ['job', 'fan']) {
     if (first === 'job') await choice(page, 1).click();
     await expect(choice(page, 2)).toContainText('選択済み');
     await action(page, 'roles').click();
-    await roleButton(page, second === 'job' ? 'performer' : 'fan').click();
-    await action(page, 'read').click();
-    await choice(page, 1).click();
-    await choice(page, 1).click();
-    await action(page, 'perspective').click();
+
+    async function replaySecondRole() {
+      await roleButton(page, second === 'job' ? 'performer' : 'fan').click();
+      await action(page, 'read').click();
+      await choice(page, 1).click();
+      await choice(page, 1).click();
+      await action(page, 'perspective').click();
+    }
+
+    // Leaving a replay before the reflection keeps the last completed ending.
+    await replaySecondRole();
+    await page.locator('details.later summary').click();
+    await action(page, 'roles').click();
+    await expect(page.locator('.role-note')).toContainText('最後に振り返りまで読んだ結末が反映されます');
+    await action(page, 'together').click();
+    await expect(secondView).toContainText(initial.otherView);
+    await action(page, 'choose').click();
+
+    await replaySecondRole();
     if (secondStory.epilogue) await action(page, 'epilogue').click();
     await action(page, 'answer').click();
     await advance.click();

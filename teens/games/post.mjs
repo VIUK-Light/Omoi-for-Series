@@ -33,7 +33,7 @@ export const game = {
   title: '校門まで、どう聞こえる？',
   submit: 'リハーサルを終える',
   resultTitle: 'リツが届けたかった名前',
-  result: '先週、リツが書いた手紙だ。「猫を描いたのは、相棒のナオです」\nナオの名前を学校中に伝えたかったんだ。公式の投稿に名前がなかった理由は、この手紙だけでは分からない。\n私は二人に、明日の放送でこの手紙を読んでもいいか聞いてみることにした。',
+  result: '先週、リツが書いた手紙だ。「猫を描いたのは、相棒のナオです」\nナオの名前を学校中に伝えたかったんだ。公式の投稿に名前がなかった理由は、この手紙だけでは分からない。\n明日の放送でこの手紙を読んでもいいか、二人に聞いてみようかな。',
   create: () => ({ slot: 0, host: false, letter: true, aside: true, monitored: false }),
   render(state) {
     const slot = letters[state.slot];
@@ -72,7 +72,7 @@ export const game = {
     if (!state.monitored) return '今の原稿、放送室の外ではどう聞こえる？　校門での聞こえ方を試そう。';
     if (state.slot !== 1) return 'あと一通、猫の話があったはず。時刻の横の矢印で別の手紙を探してみよう。';
     if (state.aside) return 'ナオの名前が抜けてるのは見た。リツが消したところも見た？　私の一言までマイクに入ってる。';
-    if (!state.letter) return '手紙の中にしか出てこない名前がある。朗読のスイッチ、入ってる？';
+    if (!state.letter) return '猫を描いた人の名前、校門まで届いた？　朗読のスイッチ、入ってる？';
     if (!state.host) return '「相棒」って書いたのは誰？　校門にいる子には、差出人の欄は見えない。';
     return '';
   },

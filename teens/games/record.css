@@ -35,7 +35,7 @@
 .game-record .slip-line strong { font-size: 17px; }
 .game-record .shuttle { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
 .game-record .shuttle div { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.game-record .shuttle strong { display: block; color: var(--brand-ink); font-size: 15px; }
+.game-record .shuttle strong { display: block; color: var(--brand-ink); font-size: 15px; text-wrap: balance; }
 .game-record [data-move] {
   min-height: 44px;
   font-size: 14px;
@@ -49,6 +49,9 @@
 .game-record .memory { margin-block: 10px; font-size: 15px; line-height: 1.65; white-space: pre-line; min-height: 3.3em; }
 .game-record [data-move="stop"] { width: 100%; font-weight: 700; }
 .game-record [aria-pressed="true"] { background: var(--bubble); border-color: currentColor; }
+@media (max-width: 359px) {
+  .game-record .shuttle [data-move] { padding-inline: 6px; }
+}
 @media (hover: hover) {
   .game-record [data-move]:enabled:hover { border-color: var(--accent); }
 }
