@@ -446,6 +446,55 @@ test('Teens: a game can be found from a normal ending, restarted, or left to pla
   await expect(focus).toBeVisible();
 });
 
+const supportContacts = [
+  ['#9110', 'tel:%239110'],
+  ['#8891', 'tel:%238891'],
+  ['0120-0-78310', 'tel:0120078310'],
+];
+
+async function expectSupportContacts(scope) {
+  for (const [name, href] of supportContacts) {
+    const link = scope.getByRole('link', { name, exact: true });
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', href);
+  }
+}
+
+async function openStaticSupport(page) {
+  await page.locator('#help').press('Enter');
+  await expect(page).toHaveURL('/teens/howto.html#support-contacts');
+  const contacts = page.locator('#support-contacts');
+  await expect(contacts).toBeInViewport();
+  await expectSupportContacts(contacts);
+}
+
+test.describe('Teens: static support', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+  for (const module of ['teens', 'stories']) {
+    test(`is reachable without the ${module} module before and after a successful visit`, async ({ page }) => {
+      const unavailable = `**/teens/${module}.mjs*`;
+      for (const warm of [false, true]) {
+        if (warm) {
+          await page.unroute(unavailable);
+          await page.goto('/teens/');
+          await expect(storyButton(page, 'dm')).toBeVisible();
+        }
+        await page.route(unavailable, route => route.abort());
+        await page.goto('/teens/');
+        await expect(page.locator('#startup-help')).toBeVisible({ timeout: 20000 });
+        await openStaticSupport(page);
+      }
+    });
+  }
+  test.describe('without JavaScript', () => {
+    test.use({ javaScriptEnabled: false });
+    test('is reachable without starting a story', async ({ page }) => {
+      await page.goto('/teens/');
+      await openStaticSupport(page);
+    });
+  });
+});
+
 test('Teens: support is available before reading and both dialogs preserve the current decision', async ({ page }) => {
   const { stories } = await import('../teens/stories.mjs');
   const story = stories.find(item => item.id === 'dm');
@@ -455,8 +504,10 @@ test('Teens: support is available before reading and both dialogs preserve the c
   async function checkSupport() {
     await page.locator('#help').click();
     await expect(support).toBeVisible();
+    await expectSupportContacts(support);
     await page.keyboard.press('Escape');
     await expect(support).toBeHidden();
+    await expect(page.locator('#help')).toBeFocused();
   }
   await checkSupport();
   await storyButton(page, story.id).click();
