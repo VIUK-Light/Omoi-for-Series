@@ -1,4 +1,4 @@
-export const diner = `
+const mahoTable = `
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#98c5d0"/><stop offset="1" stop-color="#ffe6c8"/></linearGradient>
     <linearGradient id="seat" x2="0" y2="1"><stop stop-color="#587285"/><stop offset="1" stop-color="#303554"/></linearGradient>
@@ -41,6 +41,9 @@ export const diner = `
   <use href="#cup" transform="translate(338 33) scale(.73)"/>
   <ellipse cx="188" cy="166" rx="47" ry="11" fill="none" stroke="#fff4da" stroke-width="2"/>
   <use href="#cup" transform="translate(188 63)"/>
+`;
+
+export const diner = mahoTable + `
   <path fill="#724c61" opacity=".6" d="m380 139 121-16 138 70-175 7Z"/>
   <path fill="#292e4a" d="m369 136 125-13 69 45v7q0 5-9 6l-126 13-64-50v-5Z"/>
   <path fill="#4c5777" stroke="#637d93" stroke-width="2" d="m374 135 114-13q6-1 12 2l61 44q2 3-5 4l-119 14q-8 1-13-2l-58-43q-5-5 8-6Z"/>
@@ -50,9 +53,7 @@ export const diner = `
   <ellipse cx="414" cy="141" rx="4" ry="2.3" fill="#ffecbb"/>
 `;
 
-export const fries = `
-  <defs>
-    <linearGradient id="table" x2="1" y2=".4"><stop stop-color="#f5c99d"/><stop offset="1" stop-color="#cc8d79"/></linearGradient>
+const chipDefs = `
     <linearGradient id="plate" x2=".8" y2=".62"><stop stop-color="#fffdf0"/><stop offset=".65" stop-color="#fef0d7"/><stop offset="1" stop-color="#bbc4c7"/></linearGradient>
     <g id="chip">
       <path fill="#d17a37" d="M-66-3 61-6l6 6-5 7-125 3-6-5Z"/>
@@ -60,13 +61,9 @@ export const fries = `
       <path fill="#ffe89a" d="m-66-5 127-1-5 3-105 1-14 6Z"/>
       <path fill="#e89b44" d="m-63 4 8-1-7 7-7-5 3-10Zm39-3 7-1-2 3-5 1Z"/>
     </g>
-  </defs>
-  <path fill="url(#table)" d="M0 0h640v200H0z"/>
-  <path fill="#ffebb5" d="M0 0h263l377 167v33H400ZM327 0h72l241 105v30Z" opacity=".75"/>
-  <path fill="#875870" d="M620 0h20v84L457 0ZM0 98l311 102H0Z" opacity=".38"/>
-  <g fill="none" stroke="#fff8d4" stroke-width="2" opacity=".76">
-    <ellipse cx="539" cy="46" rx="60" ry="18"/><ellipse cx="541" cy="47" rx="66" ry="20"/><ellipse cx="453" cy="17" rx="5" ry="2"/><ellipse cx="574" cy="77" rx="6" ry="2.5"/>
-  </g>
+`;
+
+const sharedPlate = `
   <ellipse cx="295" cy="158" rx="258" ry="75" fill="#664562" opacity=".46"/>
   <ellipse cx="248" cy="127" rx="262" ry="82" fill="#73869f"/>
   <ellipse cx="248" cy="111" rx="264" ry="88" fill="url(#plate)" stroke="#fff6df" stroke-width="4"/>
@@ -104,12 +101,26 @@ export const fries = `
   <path fill="#de5547" d="M347 58q6-11 29-10 14 1 24-3l-2 4q24-1 29 9-36 19-80 0Z"/>
   <path d="M361 56q9-6 23-4m4 9 18-3" stroke="#ffb073" fill="none" stroke-width="3" stroke-linecap="round"/>
   <g fill="#e49d59"><path d="m93 103 6-3 5 7-8 1zm182 51 5-3 2 5-5 2zm69-6 8-1-3 4h-3z"/><circle cx="155" cy="150" r="2"/><circle cx="287" cy="155" r="1.7"/></g>
+`;
+
+export const fries = `
+  <defs>
+    <linearGradient id="table" x2="1" y2=".4"><stop stop-color="#f5c99d"/><stop offset="1" stop-color="#cc8d79"/></linearGradient>
+${chipDefs}
+  </defs>
+  <path fill="url(#table)" d="M0 0h640v200H0z"/>
+  <path fill="#ffebb5" d="M0 0h263l377 167v33H400ZM327 0h72l241 105v30Z" opacity=".75"/>
+  <path fill="#875870" d="M620 0h20v84L457 0ZM0 98l311 102H0Z" opacity=".38"/>
+  <g fill="none" stroke="#fff8d4" stroke-width="2" opacity=".76">
+    <ellipse cx="539" cy="46" rx="60" ry="18"/><ellipse cx="541" cy="47" rx="66" ry="20"/><ellipse cx="453" cy="17" rx="5" ry="2"/><ellipse cx="574" cy="77" rx="6" ry="2.5"/>
+  </g>
+${sharedPlate}
   <path fill="#2e3553" d="m546 200 94-76v76Z"/>
   <path fill="#4c5777" stroke="#647e94" stroke-width="3" d="m530 200 110-87v87Z"/>
   <path fill="#697f99" d="m563 200 77-61v35l-32 26Z"/>
 `;
 
-export const dinerRiku = `
+const rikuTable = `
   <defs>
     <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#98c5d0"/><stop offset="1" stop-color="#ffe6c8"/></linearGradient>
     <linearGradient id="seat" x2="0" y2="1"><stop stop-color="#587285"/><stop offset="1" stop-color="#303554"/></linearGradient>
@@ -150,6 +161,9 @@ export const dinerRiku = `
   <path fill="#ffefbd" d="M0 103 311 87l241 113H262Z" opacity=".66"/>
   <path fill="#be796d" d="M0 103 126 96l249 104h-32ZM0 140l201 60H0Z" opacity=".47"/>
   </g>
+`;
+
+export const dinerRiku = rikuTable + `
   <path fill="#64475d" d="m92 141 233-13 175 72H195Z" opacity=".57"/>
   <path fill="#313652" d="m55 16 153 26 149-39-17 141-124 45-139-37Z"/>
   <path fill="#b5bfbd" d="m61 13 147 26 143-38-18 139-118 44-133-36Z"/>
@@ -231,3 +245,101 @@ export const dinerExit = `
   <path fill="#8d8796" d="M577 200h63v-29l-59 12z"/>
   <path d="M640 158h-64q-18 0-18 18v25M617 159v41" stroke="#363c59" stroke-width="8" fill="none"/>
 `;
+
+// Riku pushes the plate towards Maho. Her glass is on the far side.
+const pushedPlate = rikuTable + `
+  <defs>${chipDefs}</defs>
+  <path fill="#71566c" opacity=".42" d="m98 164 93-6 98 42H136zm165-54 40-5 190 55-46 7Z"/>
+  <use href="#cup" transform="translate(296 38) scale(.69)"/>
+  <g transform="translate(271 63) scale(.57 .54)">${sharedPlate}</g>
+  <use href="#cup" transform="translate(155 71) scale(.94)"/>
+  <g stroke="#ffedca" fill="none" opacity=".67">
+    <ellipse cx="162" cy="174" rx="52" ry="10" stroke-width="2"/>
+    <ellipse cx="402" cy="181" rx="97" ry="21" stroke-width="3"/>
+    <ellipse cx="406" cy="185" rx="96" ry="22"/>
+  </g>`;
+
+// Maho only sees the cloth cover. The printed pages face Riku.
+const menuCover = mahoTable + `
+  <path fill="#614061" opacity=".49" d="M318 102 524 91 640 137v63H478Z"/>
+  <path fill="#3a304e" d="M345 3 465 22 583 4 565 115 456 102 316 125Z"/>
+  <path fill="#853c4d" d="M344-4 465 16 583-2 566 109 456 96 319 118Z"/>
+  <path fill="#b25555" d="M344-4 460 15 452 95 319 118Z"/>
+  <path d="M352 8 450 23 442 87 332 105Zm123 14 97-12-14 88-92-10Z" stroke="#f9ba75" stroke-width="2.5" fill="none"/>
+  <path fill="#ffc982" d="M522 60q-1-14-15-20-7 9 8 20-18-7-22 3 18 10 29-3Z"/>
+  <path fill="#ffd99e" d="M387 35q-20 9-19 35l41-5q-2-23-22-30Z"/>
+  <path stroke="#ffd99e" stroke-linecap="round" stroke-width="4" d="m363 76 51-6M389 37l1-6"/>
+  <g transform="translate(253 119) rotate(-14) skewX(-8)">
+    <rect x="-14" y="-9" width="121" height="204" rx="19" fill="#603847" opacity=".35"/>
+    <rect x="-24" y="-17" width="117" height="202" rx="18" fill="#272843" stroke="#4c5777" stroke-width="4"/>
+    <rect x="-17" y="-10" width="103" height="191" rx="13" fill="#c3e3dc"/>
+    <path stroke="#272843" stroke-width="7" d="M21-7h26" stroke-linecap="round"/>
+    <rect x="-10" y="13" width="89" height="29" rx="7" fill="#fbf6dd"/>
+    <rect x="-10" y="48" width="89" height="29" rx="7" fill="#fbf6dd"/>
+    <circle cx="4" cy="27" r="8" fill="#5b83a6"/><circle cx="4" cy="62" r="8" fill="#b76f87"/>
+    <path stroke="#5d7687" stroke-width="4" d="M20 24h43m-43 8h28M20 59h49m-49 8h36"/>
+  </g>`;
+
+// Long afternoon shadows meet on the pavement on their way home.
+const walkHome = `
+  <defs>
+    <linearGradient id="paving" x2=".7" y2="1">
+      <stop stop-color="#fae4b0"/><stop offset=".57" stop-color="#f8c087"/><stop offset="1" stop-color="#c17b74"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#paving)" d="M0 0h640v200H0Z"/>
+  <path fill="#a67071" d="M0 0h339L71 200H0Z" opacity=".3"/>
+  <path stroke="#ba8275" stroke-width="2" fill="none" opacity=".6" d="M0 34h640M0 109h640M160 0 15 200M260 0l-52 200M357 0l52 200M462 0l164 200"/>
+  <path fill="#65516b" opacity=".38" d="M0 151 142 0h32L0 189Zm36 49L194 0h14L59 200Zm20-62 30-39 50 2-24 31ZM481 0h75l84 64v70Z"/>
+  <path fill="#53506c" opacity=".85" d="M119 200l62-104q9-23 39-22l6-13q-26-27 4-47Q266-1 268 31q1 18-23 31l-2 17 16 11 30 53 43 23 35-36 37-65q8-9 22-10l2-13q-16-12-12-27 7-30 36-28 30 5 14 39l-17 16v15l30 13 20 130H365l27-94-13 34-37 38q-10 10-20 2l-52-26-22-32-15 78Z"/>
+  <path fill="#5d6177" d="M0 0h119L0 124Zm563 0h77v54Z"/>
+  <path stroke="#d5c5a8" stroke-width="6" d="M-5 124 115 0M640 52 564-4"/>
+  <g fill="#6d977c"><path d="M0 0h57Q78 20 44 30 56 45 13 55L0 77Zm640 200h-55q-10-31 15-30 0-30 40-29Z"/></g>
+  <path fill="#cad690" d="M0 23Q8 3 36 6 20 22 0 23Zm600 158q14-20 35-17-12 13-35 17Z"/>`;
+
+// The ripples on Maho's side of the table are what Riku notices.
+const unsteadyGlass = rikuTable + `
+  <path fill="#724e69" opacity=".45" d="m176 134 105-3 137 69H219zm275 22 70-6 104 50H506Z"/>
+  <use href="#cup" transform="translate(237 16) scale(1.17)"/>
+  <use href="#cup" transform="translate(485 71) scale(.85)"/>
+  <g fill="none" stroke="#fff8d4" stroke-linecap="round" stroke-width="3">
+    <ellipse cx="236" cy="139" rx="56" ry="11"/>
+    <path d="M175 47q-6 18 1 31m-12-37q-10 25-1 42m136-27q7 15 1 28m11-34q8 18 0 37"/>
+    <ellipse cx="156" cy="147" rx="7" ry="3"/><ellipse cx="320" cy="131" rx="5" ry="2"/>
+  </g>
+  <path fill="#322e48" d="m316 164 85-14 86 40-17 10h-96Z"/>
+  <path fill="#657b97" d="m314 159 89-14 86 40-92 15Z"/>
+  <ellipse cx="344" cy="163" rx="10" ry="5" fill="#222440" stroke="#ccd7d2" stroke-width="2"/>`;
+
+// Back outside, the entrance has already closed behind him.
+const closedDoors = `
+  <defs>
+    <linearGradient id="lobby" x2="0" y2="1">
+      <stop stop-color="#486883"/><stop offset=".64" stop-color="#89b3b9"/><stop offset="1" stop-color="#f8c687"/>
+    </linearGradient>
+  </defs>
+  <path fill="#884e53" d="M0 0h640v200H0Z"/>
+  <path stroke="#cc8271" fill="none" stroke-width="3" d="M0 16h640M0 49h640M0 82h640M0 115h640M0 148h640M42 0v16m0 33v33m0 33v33M95 16v33m0 33v33m0 33v33M591 0v16m0 33v33m0 33v33M551 16v33m0 33v33m0 33v33"/>
+  <path fill="#293252" d="M120 0h402v173H120Z"/>
+  <path fill="url(#lobby)" d="M136 0h370v148H136Z"/>
+  <path fill="#ffda9b" d="M136 51h370v8H136zm0 31h160v47H136zm235 0h135v47H371Z"/>
+  <path fill="#99756d" d="M136 98h151v31H136zm245-5h125v36H381Z"/>
+  <path fill="#ffe3b4" d="M194 0h4v18q22 0 26 23h-55q5-23 25-23Zm240 0h4v18q22 0 26 23h-55q5-23 25-23Z"/>
+  <path fill="#fff0bf" opacity=".3" d="M166 0h57l-83 148h-4V61Zm154 0h18l-83 148h-18Zm91 0h75l-91 148h-72Z"/>
+  <path stroke="#293252" stroke-width="8" d="M191 0v150M321 0v150M451 0v150"/>
+  <path fill="#35415a" d="M136 64h370v9H136Z"/>
+  <path fill="#ffeeca" d="M277 87h-22v-6l-17 9 17 9v-6h22Zm88 0h22v-6l17 9-17 9v-6h-22Z"/>
+  <path fill="#ffd0a1" d="M0 160h640v40H0Z"/>
+  <path fill="#9e7776" d="M134 164h373l45 36H84Z"/>
+  <path fill="#785965" d="M143 168h358l30 27H105Z"/>
+  <path fill="#413755" opacity=".54" d="M0 160h112l80 40H0zm419 40 73-34h42l-25 34Z"/>
+  <path fill="#547b77" d="M0 142V44q29-6 35 18 27-18 43 9 34 2 21 50l-25 22Z"/>
+  <path fill="#84ae8f" d="M0 86V44q29-6 35 18 27-18 43 9l-18 7-24-4-19 12Z"/>
+  <path fill="#4a475f" d="M0 121h97l-9 60H0Z"/>
+  <path fill="#697288" d="M0 120h101v11H0Z"/>
+  <path fill="#fff8d6" d="M534 42h64v65h-64Z"/>
+  <path fill="#b25453" d="M540 49h52v9h-52Z"/>
+  <path fill="#577c8f" d="M542 67h36v4h-36Zm0 9h48v4h-48Zm0 9h48v4h-48Z"/>`;
+
+export const mahoReplies = [fries, menuCover, walkHome, dinerExit];
+export const rikuReplies = [pushedPlate, dinerRiku, unsteadyGlass, closedDoors];

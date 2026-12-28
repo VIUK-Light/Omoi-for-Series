@@ -3,9 +3,9 @@ import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=5';
 import { stories } from './stories.mjs?v=18';
 import { investigations } from './investigations.mjs?v=23';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=8';
 import { episodeArt, encore } from './scenes/episodes.mjs?v=4';
-import { illustration } from './scenes/index.mjs?v=1';
+import { illustration } from './scenes/index.mjs?v=2';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -231,6 +231,8 @@ function createReader(story, page, concert) {
 
   // The first episode has two conversations, with no puzzle or alternate ending.
   function conversation(index = 0, first, second) {
+    const draw = key => illustration(key, first && story.choices.indexOf(first),
+      second && puzzle.second.choices.indexOf(second));
     const scene = mahoScenes(story, puzzle, first, second)[index];
     const back = index ? () => conversation(index - 1, first, second) : opening;
     const again = () => conversation(index, first, second);
@@ -243,7 +245,7 @@ function createReader(story, page, concert) {
           <button class="text-button rewind" data-action="answer">こたえを見る</button>`
         : next('next', scene.action ?? '続きを読む');
     page(scene.title, scene.time, `
-      ${illustration(scene.art ?? scene.key)}
+      ${draw(scene.key)}
       ${scene.reply ? `<p class="outgoing">${scene.reply}</p>` : ''}
       ${scene.post ? `<p>${scene.intro}</p>
         <blockquote class="post"><small>${scene.post.source}</small>${paragraphs(scene.post.text)}</blockquote>` : ''}
@@ -258,23 +260,24 @@ function createReader(story, page, concert) {
           : conversation(index + 1, first, choice);
       }
     } else if (done) {
-      action('riku').onclick = () => readRiku(rikuScenes(puzzle, first, second), 0, again);
-      action('answer').onclick = () => answer(null, puzzle, again);
+      action('riku').onclick = () => readRiku(rikuScenes(puzzle, first, second), 0, again, draw);
+      action('answer').onclick = () => answer(null, puzzle, again, draw('mahoAnswer'));
     } else {
       action('next').onclick = () => conversation(index + 1, first, second);
     }
   }
 
-  function readRiku(scenes, index, returnToEnd) {
+  function readRiku(scenes, index, returnToEnd, draw) {
     const scene = scenes[index];
     const last = index === scenes.length - 1;
     page(scene.title, `陸の視点　／　${scene.time}`, `
-      ${illustration(scene.art)}
+      ${draw(scene.art)}
       <div class="prose">${paragraphs(scene.text)}</div>
       ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
-      index ? () => readRiku(scenes, index - 1, returnToEnd) : returnToEnd, 'perspective');
-    if (last) action('answer').onclick = () => answer(null, puzzle, () => readRiku(scenes, index, returnToEnd));
-    else action('next').onclick = () => readRiku(scenes, index + 1, returnToEnd);
+      index ? () => readRiku(scenes, index - 1, returnToEnd, draw) : returnToEnd, 'perspective');
+    if (last) action('answer').onclick = () => answer(null, puzzle,
+      () => readRiku(scenes, index, returnToEnd, draw), draw('rikuAnswer'));
+    else action('next').onclick = () => readRiku(scenes, index + 1, returnToEnd, draw);
   }
 
   // Only this visit owns the game state. Leaving the board for the story
@@ -363,7 +366,7 @@ function createReader(story, page, concert) {
     action('answer').onclick = () => answer(branch, ending);
   }
 
-  function answer(branch, ending, back = () => perspective(branch, ending)) {
+  function answer(branch, ending, back = () => perspective(branch, ending), picture = art?.answer(ending)) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
@@ -386,7 +389,7 @@ function createReader(story, page, concert) {
       <p>${story.repair}</p>`;
     const continuation = concert?.finish(ending);
     page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `
-      ${art?.answer(ending) ?? ''}
+      ${picture ?? ''}
       ${content}
       ${storyBackground(story.background)}
       ${continuation ? next('continue', continuation.label) : ''}

@@ -7,7 +7,7 @@ export function mahoScenes(story, dm, first, second) {
   const { account, escalation, post, regret, talk, epilogue } = dm;
   const status = first.breakup ? 'apart' : 'together';
   scenes.push(
-    { key: 'reply', art: first.breakup ? 'exit' : 'reply', title: '私の返事', time: first.time, reply: first.label, text: first.text },
+    { key: 'reply', title: '私の返事', time: first.time, reply: first.label, text: first.text },
     { key: 'account', ...account, text: [account[status], account.text].join('\n') },
     { key: 'escalation', ...escalation, text: [escalation.text, escalation[status]].join('\n') },
   );

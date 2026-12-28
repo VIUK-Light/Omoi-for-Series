@@ -1,3 +1,6 @@
+import { diner, dinerRiku, mahoReplies, rikuReplies } from './diner.mjs?v=2';
+import { mahoFarewells, rikuFarewells } from './station.mjs?v=2';
+
 export const train = `
   <defs>
     <linearGradient id="trSky" x2="0" y2="1">
@@ -128,7 +131,7 @@ export const letter = `
   <g fill="#ffdf94"><circle cx="123" cy="32" r="2"/><circle cx="162" cy="19" r="1"/><circle cx="142" cy="112" r="1.5"/><circle cx="465" cy="40" r="1.5"/><circle cx="508" cy="124" r="2"/></g>
 `;
 
-export const calendar = `
+const desk = `
   <defs>
     <linearGradient id="calSky" x2="0" y2="1"><stop stop-color="#20233e"/><stop offset=".76" stop-color="#525589"/><stop offset="1" stop-color="#9c779e"/></linearGradient>
     <linearGradient id="calDesk"><stop stop-color="#242843"/><stop offset=".62" stop-color="#545a7f"/><stop offset="1" stop-color="#332e51"/></linearGradient>
@@ -168,10 +171,63 @@ export const calendar = `
       <use href="#calRing" x="16"/><use href="#calRing" x="36"/><use href="#calRing" x="56"/><use href="#calRing" x="76"/><use href="#calRing" x="96"/><use href="#calRing" x="116"/><use href="#calRing" x="136"/><use href="#calRing" x="156"/><use href="#calRing" x="176"/>
     </g>
   </g>
+  <path fill="#534e72" d="M0 0h84L53 154H0z"/>
+  <path fill="#373654" d="M0 0h55L21 169H0z"/>
+`;
+
+const phone = `
   <path fill="#24273e" d="m357 183 102-37 96 8v7l-92 36-106-7z"/>
   <path fill="#55729c" d="m357 183 102-37 96 8-92 36z"/>
   <path fill="#8ebed4" d="m372 181 88-32 80 6-80 32z"/>
   <path fill="#b5d8e3" d="m380 180 71-26 16 1-68 26zm37 2 69-26 30 2-68 26z"/>
-  <path fill="#534e72" d="M0 0h84L53 154H0z"/>
-  <path fill="#373654" d="M0 0h55L21 169H0z"/>
 `;
+
+export const calendar = desk + phone;
+const midnight = `
+  <g transform="translate(54 0)">${desk}</g>
+  <g transform="translate(8 41) scale(.79)">${phone}</g>`;
+
+// The side panels recall what each of them saw. Keep the letter/calendar
+// in the present and crop around the detail that went with each reply.
+function triptych(present, [left, leftX], [right, rightX]) {
+  // Both memories may define the same local gradient or symbol (e.g. sky).
+  const firstPanel = left.replace(/(id="|href="#|url\(#)/g, '$1echo-');
+  return `
+    <defs>
+      <clipPath id="echoLeft"><path d="M0 0h192l-44 200H0Z"/></clipPath>
+      <clipPath id="echoRight"><path d="M492 0h148v200H448Z"/></clipPath>
+      <linearGradient id="echoTint" x2="0" y2="1">
+        <stop stop-color="#fff1c7" stop-opacity=".24"/>
+        <stop offset=".55" stop-color="#bb8598" stop-opacity=".08"/>
+        <stop offset="1" stop-color="#33294c" stop-opacity=".48"/>
+      </linearGradient>
+    </defs>
+    ${present}
+    <g clip-path="url(#echoLeft)">
+      <g transform="translate(${85 - leftX} 0)">${firstPanel}</g>
+    </g>
+    <g clip-path="url(#echoRight)">
+      <g transform="translate(${555 - rightX} 0)">${right}</g>
+    </g>
+    <path fill="url(#echoTint)" d="M0 0h192l-44 200H0ZM492 0h148v200H448Z"/>
+    <path stroke="#392943" stroke-width="10" opacity=".44" d="M195 0 151 200M489 0 445 200"/>
+    <path stroke="#ffe7bd" stroke-width="3" d="M192 0 148 200M492 0 448 200"/>`;
+}
+
+export function mahoMemories(first, second) {
+  // When they split at the diner, neither of them went to the station.
+  if (first === 3) return [[diner, 460], [mahoReplies[3], 405]];
+  return [
+    [mahoReplies[first], [295, 383, 330][first]],
+    [mahoFarewells[second], [460, 510, 505, 395][second]]];
+}
+
+export function rikuMemories(first, second) {
+  if (first === 3) return [[rikuReplies[3], 321], [dinerRiku, 465]];
+  return [
+    [rikuFarewells[second], [120, 172, 155, 220][second]],
+    [rikuReplies[first], [421, 195, 235][first]]];
+}
+
+export const mahoEnd = (first, second) => triptych(letter, ...mahoMemories(first, second));
+export const rikuEnd = (first, second) => triptych(midnight, ...rikuMemories(first, second));

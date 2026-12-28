@@ -463,61 +463,78 @@ for (const firstIndex of [0, 1, 2, 3]) {
     test.setTimeout(60000);
     await page.goto('/teens/');
     const { story, puzzle } = await startDm(page);
+    const { illustration } = await import('../teens/scenes/index.mjs');
     const first = story.choices[firstIndex];
     const advance = () => action(page, 'next').click();
     const main = page.locator('main');
     for (const secondIndex of first.breakup ? [null] : [0, 1, 2, 3]) {
+      const checkPicture = key => expectPicture(main.locator('section > svg.scene-art'),
+        illustration(key, firstIndex, secondIndex ?? undefined));
       await expect(action(page, 'riku')).toHaveCount(0);
       await expect(main.locator('[data-choice]')).toHaveCount(4);
       await choice(page, firstIndex).click();
       await expectBeforeReveal(page, first.label, ...first.text.split('\n'));
+      await checkPicture('reply');
       await advance();
       await expectBeforeReveal(page, first.breakup ? puzzle.account.apart : puzzle.account.together);
+      await checkPicture('account');
       await advance();
       const ending = first.breakup ? puzzle.escalation.apart : puzzle.escalation.together;
       await expectBeforeReveal(page, ...puzzle.escalation.text.split('\n'), ...ending.split('\n'));
+      await checkPicture('escalation');
       await advance();
       const last = first.breakup ? first : puzzle.second.choices[secondIndex];
       if (!first.breakup) {
         await expectBeforeReveal(page, ...puzzle.second.text.split('\n'), first.reminder, puzzle.second.question);
+        await checkPicture('second');
         await expect(main.locator('[data-choice]')).toHaveCount(4);
         await choice(page, secondIndex).click();
         await expectScreen(page, last.label, '別れよう');
+        await checkPicture('breakup');
         if (secondIndex === 3) await expect(main).toContainText('犯罪');
         else await expectBeforeReveal(page);
         await advance();
       }
       await expectScreen(page, '別れて一週間後', ...last.later.split('\n'));
+      await checkPicture('later');
       await expect(action(page, 'riku')).toHaveCount(0);
       await advance();
       await expectScreen(page, '別れて一か月後', '公式X', '架空', '犯罪',
         ...(last.warned ? puzzle.post.warned : puzzle.post.unaware).split('\n'));
+      await checkPicture('post');
       await advance();
       await expectScreen(page, '私って、クズだ');
       await expect(action(page, 'riku')).toHaveCount(0);
       await advance();
       await expectScreen(page, ...puzzle.talk.text.split('\n'));
+      await checkPicture('talk');
       await expect(action(page, 'riku')).toHaveCount(0);
       await advance();
       await expectScreen(page, 'BAD END', '一生後悔した', last.label);
+      await checkPicture('end');
       await action(page, 'riku').click();
       await expectScreen(page, '陸の視点', puzzle.riku.opening.title);
       await advance();
       await expectScreen(page, first.label, ...first.perspective.split('\n'));
+      await checkPicture('rikuFirst');
       await advance();
       if (first.breakup) {
         await expectScreen(page, puzzle.riku.apart.title);
+        await checkPicture('apart');
       } else {
         await expectScreen(page, puzzle.riku.search.title, ...puzzle.riku.search.text.split('\n'));
         await advance();
         await expectScreen(page, puzzle.riku.proof.title, ...puzzle.riku.proof.text.split('\n'));
         await advance();
         await expectScreen(page, ...puzzle.riku.station.text.split('\n'), last.label, ...last.perspective.split('\n'));
+        await checkPicture('station');
       }
       await advance();
       await expectScreen(page, puzzle.riku.last.title, ...puzzle.riku.last.text.split('\n'));
+      await checkPicture('last');
       await action(page, 'answer').click();
       await expectScreen(page, story.answer, puzzle.advice, story.crime, story.repair);
+      await checkPicture('rikuAnswer');
       await expect(main.locator('.law')).toHaveAttribute('href', story.lawUrl);
       await expect(action(page, 'search')).toHaveCount(0);
       await action(page, 'retry').click();
@@ -529,6 +546,8 @@ for (const firstIndex of [0, 1, 2, 3]) {
 test('Teens dm: keyboard navigation keeps the two perspectives private and resets later choices', async ({ page }) => {
   await page.goto('/teens/');
   const { story, puzzle } = await startDm(page);
+  const { illustration } = await import('../teens/scenes/index.mjs');
+  const picture = page.locator('main section > svg.scene-art');
   const snapshot = () => page.evaluate(() => ({
     url: location.href, history: history.state, entries: history.length,
     local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie,
@@ -542,8 +561,10 @@ test('Teens dm: keyboard navigation keeps the two perspectives private and reset
   for (let i = 0; i < 3; i++) await press('next');
   await choice(page, 3).press('Enter');
   await expectScreen(page, '犯罪');
+  await expectPicture(picture, illustration('breakup', 0, 3));
   await press('back');
   await choice(page, 1).press('Enter');
+  await expectPicture(picture, illustration('breakup', 0, 1));
   await expectBeforeReveal(page, ...puzzle.second.choices[1].text.split('\n'));
   for (let i = 0; i < 5; i++) await press('next');
   await expectScreen(page, 'BAD END', puzzle.second.choices[1].label);
@@ -551,6 +572,7 @@ test('Teens dm: keyboard navigation keeps the two perspectives private and reset
   await press('back');
   await expectScreen(page, 'BAD END');
   await press('answer');
+  await expectPicture(picture, illustration('mahoAnswer', 0, 1));
   await expectScreen(page, story.answer);
   await press('back');
   await expectScreen(page, 'BAD END');
