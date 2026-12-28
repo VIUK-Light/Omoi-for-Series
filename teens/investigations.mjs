@@ -1,5 +1,5 @@
-import { investigation as record } from './episodes/record.mjs?v=1';
-import { investigation as fan } from './episodes/fan.mjs?v=3';
+import { investigation as record } from './episodes/record.mjs?v=2';
+import { investigation as fan } from './episodes/fan.mjs?v=4';
 import { investigation as login } from './episodes/login.mjs?v=5';
 import { investigation as account } from './episodes/account.mjs?v=5';
 import { investigation as album } from './episodes/album.mjs?v=5';

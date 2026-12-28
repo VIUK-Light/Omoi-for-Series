@@ -495,9 +495,22 @@ export const job = {
   ],
 };
 
+// The two nearly identical messages above the screen differ only at the start.
+const requestBubble = accent => `
+  <path d="M-89-35H89Q104-35 104-20V19Q104 35 89 35H-49L-77 51L-72 35H-89Q-104 35-104 19V-20Q-104-35-89-35Z" fill="#fff4dc"/>
+  <path d="M-82-14h26" stroke="${accent}" stroke-width="10" stroke-linecap="round"/>
+  <path d="M-36-14H76M-82 3H56M-82 19H5" stroke="#655479" stroke-width="6" stroke-linecap="round"/>`;
+const foldedPrint = `
+  <path d="M-52-68H53V70H-64V-56Z" fill="#3b2c4b" opacity=".48" transform="translate(8 8)"/>
+  <path d="M-52-68H53V70H-64V-56Z" fill="#f3d4c1"/>
+  <path d="M-54-54H44V51H-54Z" fill="#413646"/>
+  <path fill="#d6ada5" d="M-52-68V-56H-64Z"/>`;
 export const fan = {
+  epilogue: counter(place(150,113,foldedPrint,.99,-12) + place(304,99,phone,1.07,8)
+    + place(464,47,requestBubble("#d8876e"),.9) + place(472,128,requestBubble("#52afaa"),.9)
+  ),
   opening: stage('rose', place(206,101,minaCase,.96,-9) + place(420,101,baton,1.12,16), 'left'),
-  choice: lobby(place(436,135,card,.97,-11)),
+  choice: lobby(place(220,104,phone,1,-12) + place(436,135,card,.97,-11)),
   branches: [
     counter(place(129,88,bills,1.08,-13) + place(340,88,wallet,1,-5) + place(476,132,pass,.97,10)),
     lobby(place(184,101,invitation,1.08,-13),true),
@@ -508,7 +521,7 @@ export const fan = {
     counter(place(241,96,pass,1.06,-11) + place(434,115,card,.9,16), true),
     lobby(place(382,100,activeCall,1.05,18)),
     gates + place(319,101,activeCall,1.13,8),
-    lobby(place(539,113,baton,.84,16), true),
+    lobby(place(320,105,phone,1.02,-8) + place(539,113,baton,.84,16), true),
   ],
   perspectives: [
     windowSeat('night', place(151,152,pass,.84,12) + place(309,142,earphones,.98,-23)),
