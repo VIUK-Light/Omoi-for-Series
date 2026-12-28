@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=8';
-import { stories } from './stories.mjs?v=23';
-import { investigations } from './investigations.mjs?v=30';
+import { stories } from './stories.mjs?v=24';
+import { investigations } from './investigations.mjs?v=31';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
 import { episodeArt, encore } from './scenes/episodes.mjs?v=8';
 import { illustration } from './scenes/index.mjs?v=4';
