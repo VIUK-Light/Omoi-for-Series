@@ -62,8 +62,8 @@ export function welcome() {
   return `${gameMenu({ preview: true })}
     <h1 class="us-menu-title us-sr-only" id="device-title" tabindex="-1">端末を選ぶ</h1>
     <div class="us-modes" role="group" aria-labelledby="device-title">
-      <button type="button" data-action="choose-live">
-        <strong>Omoi Live</strong><span>各自の端末で参加</span>
+      <button type="button" class="is-recommended" data-action="choose-live">
+        <strong>Omoi Live</strong><em>推奨</em><span>各自の端末で参加</span>
       </button>
       <button type="button" data-action="choose-offline">
         <strong>この端末</strong><span>1台を順番に回す</span>

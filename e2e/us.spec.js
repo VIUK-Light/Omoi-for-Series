@@ -751,7 +751,10 @@ test('Us previews every game before one device choice, then lets the group choos
   const art = await menu.locator('img').evaluateAll(images => images.map(image => image.src));
   await expect(page.locator('.us-modes')).toHaveCount(1);
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
+  // Every game is best with a screen each, so the device choice says so once.
+  await expect(page.locator('.us-modes em')).toHaveText('推奨');
   const live = page.getByRole('button', { name: /Omoi Live/ });
+  await expect(live).toContainText('推奨');
   await expect(live).toContainText('各自の端末');
   await live.focus();
   await page.keyboard.press('Tab');

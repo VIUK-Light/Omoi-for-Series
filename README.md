@@ -9,7 +9,7 @@
 | シリーズ | 人数 | できること | 公開版の遊び方 |
 | --- | --- | --- | --- |
 | [Couples](https://omoi-for.viuk-light.org/couples/) | 2人 | 恋人とお互いのことを話す、相手の本音を当てる | 1台・Omoi Live |
-| [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と5つのゲームで遊ぶ | 1台・Omoi Live |
+| [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と5つのゲームで遊ぶ | Omoi Live（推奨）・1台 |
 | [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
 | [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 10代の身近な迷いや犯罪につながる行動を、8つの物語で考える | 1台 |
@@ -34,7 +34,7 @@ Omoi Live の「ふたりの話」と「恋の相談室」では、自分の意�
 
 ## Us
 
-1台を順番に回す「この端末」と、ひとりずつ自分の端末で答える「Omoi Live」のどちらでも、5つのゲームを遊べます。
+5つのゲームがあります。どれも、ひとりずつ自分の端末で答える「Omoi Live」がおすすめです。端末を回さずに進み、答えをのぞかれる心配も減ります。1台を順番に回す「この端末」でも、すべて遊べます。
 
 | ゲーム | 遊び方 | 勝ち方 |
 | --- | --- | --- |

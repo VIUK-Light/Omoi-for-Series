@@ -301,6 +301,8 @@ body:has(.us-guide[open]) .us-session-shell :is(
 }
 .us-modes strong { font-size: clamp(16px, 4.4vw, 18px); letter-spacing: -.02em; }
 .us-modes span { color: var(--us-copy, #625c54); font-size: clamp(12px, 3.4vw, 14px); }
+.us-modes .is-recommended { border-color: var(--us-action); background: var(--us-soft); }
+.us-modes em { flex: none; margin-right: auto; padding: 1px 8px; border-radius: 99px; background: var(--us-action); color: var(--paper); font-size: 12px; font-style: normal; font-weight: 700; line-height: 1.6; }
 .us-modes button:is(:focus-visible, :active) strong { color: var(--us-action); }
 @media (hover: hover) {
   .us-modes button:hover { border-color: var(--us-action); }
