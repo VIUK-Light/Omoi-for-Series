@@ -86,12 +86,22 @@ const counter = `<path fill="#51598c" d="M0 104h269v96H0Z"/><path fill="#fae1ad"
   <path fill="#364775" d="M0 109h267v12H0Z"/><path fill="#172740" d="M54 90h79v6H54ZM85 67h12v28H85Z"/>
   <rect x="37" y="25" width="113" height="60" rx="5" fill="#263551"/><circle cx="96" cy="55" r="4" fill="#7e91b9"/>
   ${pose(207,68,0,.47,podium)}`;
-const call = `
+const callScreen = `
   <rect x="-44" y="-82" width="88" height="168" rx="12" fill="#19274b" stroke="#b8e6dc" stroke-width="3"/>
   <rect x="-38" y="-74" width="76" height="152" rx="10" fill="#526abc"/>
-  <circle cy="-17" r="26" fill="#233765"/>${pose(0,-17,0,.8,glint)}
+  <circle cy="-17" r="26" fill="#233765"/>${pose(0,-17,0,.8,glint)}`;
+const call = `${callScreen}
   <circle cx="-17" cy="48" r="13" fill="#ff8864"/><circle cx="17" cy="48" r="13" fill="#96ead5"/>
   <path d="M-26 49q9-9 18 0M11 44q3 10 13 9" stroke="#fff" stroke-linecap="round" stroke-width="4" fill="none"/>`;
+const activeCall = `${callScreen}
+  <path stroke="#8dfce3" stroke-width="4" stroke-linecap="round" d="M-22 20v6m7-11v16m7-20v24m8-19v14m8-18v22m7-19v16m7-11v6"/>
+  <circle cy="55" r="15" fill="#fb684d"/>
+  <path d="M-10 56q10-10 20 0" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none"/>`;
+const endedCall = `${callScreen}
+  <rect x="-38" y="-74" width="76" height="152" rx="10" fill="#111a36" opacity=".68"/>
+  <path d="M-23 39q22-20 46 0" stroke="#ff9582" stroke-width="9" stroke-linecap="round" fill="none"/>
+  <path d="M-19 53 19 15" stroke="#212c50" stroke-width="12"/>
+  <path d="M-19 53 19 15" stroke="#ffd4bc" stroke-width="5" stroke-linecap="round"/>`;
 const pair = `${pose(272,86,-8,1.08,seat)}${pose(403,86,6,1.08,seat)}`;
 const starTicket = `<path fill="#ffd06e" d="M0-45 14-16 45-14 21 10 28 42 0 27-28 42-21 10-45-14-14-16Z" stroke="#fff8e0" stroke-width="6"/>
   <path fill="#fff4c9" d="M-31-10-12-11-1-31-6-5Z"/>`;
@@ -137,6 +147,23 @@ const sealed = `
   <path fill="#cf835f" d="M-88-45-10 18q10 8 20 0l78-63Z"/>
   <path fill="#fff2ca" d="M-88-47q0-6 6-6H82q6 0 6 6L9 10q-9 7-18 0Z"/>
   <circle cy="6" r="20" fill="#5568a7"/>${pose(0,6,0,.33,starTicket)}`;
+// His two reserved seats and her one unread message are separate clues.
+const seatNotice = `
+  <rect x="-100" y="-56" width="200" height="112" rx="12" fill="#ecf7f8"/>
+  <path d="M65 49 91 72V46Z" fill="#ecf7f8"/>
+  <path d="M-74-36Q0-51 74-36" fill="none" stroke="#7299b5" stroke-width="6" stroke-linecap="round"/>
+  ${repeat(18, i => {
+    const x = (i%6)*30 - 75;
+    const y = Math.floor(i/6)*25 - 16;
+    const reserved = i===8 || i===9;
+    return `<g transform="translate(${x} ${y})">
+      <rect x="-10" y="-9" width="20" height="17" rx="4" fill="${reserved ? '#da604d' : '#b1c9dc'}"/>
+      ${reserved ? '<path d="M-5 0l4 4 6-9" fill="none" stroke="#fff3bc" stroke-linecap="round" stroke-width="3"/>' : ''}
+    </g>`;
+  })}`;
+const unread = `${sealed}
+  <circle cx="76" cy="-45" r="28" fill="#e55650" stroke="#fff3d0" stroke-width="4"/>
+  <path d="M69-54 77-59V-32" stroke="#fff8d3" stroke-width="7" stroke-linecap="round" fill="none"/>`;
 const padlock = `
   <path d="M-22-7v-13a22 22 0 0 1 44 0v13" stroke="#ffebba" stroke-width="10" fill="none"/>
   <rect x="-34" y="-10" width="68" height="50" rx="8" fill="#ffc464"/>
@@ -165,8 +192,8 @@ export const login = {
   opening: `${dome(368,53)}
     <path d="M242 0h155l-79 115Z" fill="#a2e9ff" opacity=".12"/>
     ${pose(320,135,0,.86,podium)}${row(15,175,1.1,7)}`,
-  choice: `${table('#707d9e','#313760')}${pose(172,97,-14,1.22,ticket)}
-    ${pose(200,127,1,1.15,ticket)}${pose(433,96,11,.99,phone)}`,
+  choice: `${table('#707d9e','#313760')}${pose(153,83,-7,1,seatNotice)}
+    ${pose(327,100,8,.99,phone)}${pose(485,115,7,.92,unread)}`,
   branches: [
     `${table('#7f8fb3','#2e3b64')}${pose(292,70,-13,1.32,ticket)}${pose(346,128,13,1.24,ticket)}`,
     `${lobby}${counter}${pose(414,98,17,1.08,call)}
@@ -178,9 +205,10 @@ export const login = {
     `${lobby}${pose(378,140,0,1.05,bench)}${pose(497,113,2,.31,ticket)}`,
     `${lobby}<path fill="#404271" d="M0 30h58v25h50v26h50v26h50v26h50v26h50v25h50v16H0Z"/>
       <path d="M0-29 447 198M7 34V5M108 83V26m99 110V77m100 108v-60" stroke="#1f2a50" fill="none" stroke-width="8"/>
-      ${pose(464,109,27,.8,call)}`,
+      ${pose(463,100,17,.99,endedCall)}`,
     `${lobby}${counter}<path fill="#d89c75" d="M188 138h452v62H126Z"/>
-      ${pose(375,166,0,1,'<g transform="scale(1 .38)">'+pose(0,0,79,1.13,call)+'</g>')}`,
+      <ellipse cx="400" cy="178" rx="91" ry="12" fill="#713b53" opacity=".48"/>
+      ${pose(393,95,-13,1.02,activeCall)}`,
     `${lobby}${counter}${pose(486,150,0,.84,bench)}
       <path fill="#efa878" d="M0 173h356l90 27H0Z"/>${pose(160,180,0,.47,ticket)}`,
   ],
@@ -219,8 +247,11 @@ export const login = {
     `${table('#6f82ac','#353661')}${pose(229,101,-11,1.37,starTicket)}${pose(395,101,12,1.37,starTicket)}`,
   ],
   game: `${sky('#142354','#368eab')}${stars}
-    <g stroke="#d3edff" stroke-width="2" fill="none"><path d="M28 64 166 119 300 60 453 108 568 28"/><path stroke-dasharray="5 8" d="M300 60 222 170M300 60 397 186"/></g>
-    ${pose(166,119,0,.82,glint)}${pose(300,60,0,1.64,glint)}${pose(453,108,0,.86,glint)}`,
+    <path d="M-8 40Q320 218 648 40M-8 0Q320 160 648 0" stroke="#88d6ef" opacity=".44" fill="none" stroke-width="2"/>
+    <path d="M187 103 22 0H217L231 111ZM394 48 459 0H618L429 74Z" fill="#baf9ff" opacity=".23"/>
+    <path d="M0 112Q320 220 640 112V200H0Z" fill="#19274e"/>
+    ${pose(320,113,0,1.86,podium)}
+    ${row(0,183,.98,3)}${row(436,183,.98,3)}`,
   result: `${sky('#302859','#6d7db1')}${stars}
     <path fill="#fff1cd" d="M144 39h142q15 0 15 15v71q0 15-15 15h-92l-32 23 6-23h-24q-15 0-15-15V54q0-15 15-15Z"/>
     <path stroke="#ffdc81" stroke-width="4" d="M300 85q58-51 115-21" fill="none"/>
@@ -298,6 +329,17 @@ const form = `
   <path d="M-61-68H60" stroke-width="9" stroke="#4c8394"/>
   <path d="M-62-44H59V66H-62ZM-62-17H59M-62 11H59M-62 38H59M-23-44V65" stroke="#aba9aa" stroke-width="2" fill="none"/>
   <path stroke="#8697a0" stroke-width="5" d="M-56-31h23m-23 28h17m-17 28h26m-26 27h20"/>`;
+// Fold the lower half up. Leave the heading and top edge visible.
+const foldedForm = `
+  <path d="M-72-49H79V53H-72Z" fill="#4f3040" opacity=".3"/>
+  <path d="M-75-59H72V42H-75Z" fill="#fff4da"/>
+  <path d="M-61-38H60" stroke="#4c8394" stroke-width="9"/>
+  <path d="M-62 34V-14H59V34M-23-14V34M-62 13H59" fill="none" stroke="#aba9aa" stroke-width="2"/>
+  <path d="M-56-1h23" stroke="#8697a0" stroke-width="5"/>
+  <path d="M-75 10 72-19V42H-75Z" fill="#885645" opacity=".32"/>
+  <path d="M-76 1 69-29 72 42H-75Z" fill="#f6dda9"/>
+  <path d="M-76 1 69-29" stroke="#fff7d1" stroke-width="4"/>
+  <path d="M-75 39H72" stroke="#dba97d" stroke-width="5"/>`;
 const mug = `
   <path fill="none" d="M38 11Q78 10 63-14L35-21" stroke="#f5e7c8" stroke-width="14"/>
   <circle cy="7" r="50" fill="#8d6558" opacity=".6"/>
@@ -397,12 +439,12 @@ export const account = {
     <path fill="#fce592" opacity=".32" d="M390 0h67l-29 172H197Z"/>
     <path d="M40 0h200v25H40Zm421 0h149v25H461Z" fill="#374557"/>
     <path d="M47 13h185m239 0h137" stroke="#fff5ce" stroke-width="13" stroke-dasharray="21 5"/>`,
-  choice: `${kitchen}${pose(290,92,-10,.95,form)}${pose(439,99,5,.93,form)}
+  choice: `${kitchen}${pose(268,99,-9,.94,form)}${pose(432,122,8,.96,foldedForm)}
     ${pose(113,93,71,1,mug)}${pose(539,99,11,.97,pencil)}`,
   branches: [
     `${kitchen}${pose(211,103,-16,1.13,form)}
       <path d="M195 65q16-22 24-2l10-14q5 9 16-2" stroke="#364b67" stroke-width="4" fill="none"/>
-      ${pose(316,109,27,.96,pencil)}${pose(463,103,-7,.98,phone)}`,
+      ${pose(316,109,27,.96,pencil)}${pose(463,99,-7,.98,phoneBack)}`,
     `${kitchen}${pose(310,98,6,1.1,form)}
       <path d="M223 89 389 108l-15 98-164-16Z" fill="#deb582" opacity=".35"/>
       <path d="M223 89 389 108" stroke="#bd9d7c" stroke-width="2"/>

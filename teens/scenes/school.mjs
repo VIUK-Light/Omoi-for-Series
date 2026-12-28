@@ -127,16 +127,53 @@ const folders = `
     <path fill="#ffecbb" d="M11 14h26v49H11Z"/><circle cx="24" cy="99" r="9" fill="#39425b"/>`))}
   <path fill="#ac7258" d="M0 127h640v73H0Z"/><path fill="#ffdb8a" opacity=".35" d="M340 0h211L385 200H150Z"/>`;
 
-// The class proof stays on the table. The photo on the phone is just the two friends.
-const portraits = (n, width) => `
-  <rect x="${-width/2}" y="-42" width="${width}" height="84" fill="#93cbd3"/>
-  <path fill="#487c67" d="M${-width/2} 4q${width/2} -30 ${width} 0v38h-${width}Z"/>
-  ${row(n,i=>at((i-(n-1)/2)*width/n,38,`
-    <path fill="#354568" d="M-36 0v-14q4-18 36-20 32 2 36 20V0Z"/>
-    <path fill="#fff3d5" d="M-13-33h26L0-10Z"/>
-    <circle cy="-49" r="21" fill="#ffc68c"/>
-    <path fill="${i%2?'#54404c':'#29354c'}" d="M-21-42q-5-31 22-31 25 0 21 32l-13-17-6 10-5-9-17 8Z"/>`,width/n/78))}
-  ${at(12,33,cosmos('#ee7889'),n === 2 ? .39 : .23)}${at(-width/2+8,34,cosmos('#ffb7a2'),n === 2 ? .34 : .21)}`;
+// Gaku is at the end of the front row. Leave the same space beside him in
+// the original and the pencilled proof. Only the composite fills that space.
+const uniform = (jacket, hair) => `
+  <path fill="${jacket}" d="M-6 0v-3q0-4 6-4t6 4v3Z"/>
+  <path fill="#ffeed5" d="M-3-7h6L0-2Z"/>
+  <circle cy="-10" r="4.5" fill="#ffc38c"/>
+  <path fill="${hair}" d="M-4.5-9q-.8-6 4.5-6 5.1 0 4.6 6L2-12l-2 2-1-2Z"/>`;
+const gaku = uniform('#405d83','#65414a');
+const narrator = uniform('#27354c','#21263f');
+const classRows = `
+  <defs>
+    <g id="blazer">${uniform('#394866','#41384c')}</g>
+    <g id="navy">${uniform('#223557','#273145')}</g>
+  </defs>
+  ${row(3,r=>row(10-r,i=>`<use href="#${(i+r)%3?'blazer':'navy'}" x="${-63+r*6+i*12}" y="${r*14-11}"/>`))}
+  ${at(45,17,gaku)}`;
+const classPhoto = state => `
+  <path fill="#a4d6d7" d="M-71-42H71v84H-71Z"/>
+  <path fill="#fbeabb" d="m-69-33 21-5 25 3-18 3Zm71-3 18-3 27 4-23 2Z"/>
+  <path fill="#78a070" d="M-71-24q15-18 39 3 22-8 37 0 24-13 40-4 12-7 26 0v67H-71Z"/>
+  <path fill="#c8ddaa" d="M51-18h20v37H51z"/>
+  ${classRows}
+  ${state === 'merged' ? at(61,17,narrator) : ''}
+  ${state === 'marked' ? `<path d="M64-8C50-10 48 10 61 10 74 9 71-7 60-8" stroke="#553447" stroke-width="2.2" stroke-linecap="round" fill="none"/>` : ''}
+  <path fill="#4a7960" d="M-71 17H71v25H-71Z"/>
+  ${row(8,i=>at(-29+i*13,26+i%2*7,cosmos(i%3?'#ec6682':'#ffd0b7'),.21))}
+  <g transform="translate(-55 24) rotate(-6)">
+    <path fill="#966347" d="M-2 0h4v17h-4Z"/>
+    <rect x="-14" y="-7" width="28" height="14" rx="1" fill="#ffe0a9"/>
+    <path d="M-11-2H4m2 0h4M-9 2H7" stroke="#875645" stroke-width="2"/>
+  </g>`;
+
+// The second photo was taken after they had collected seeds together.
+const friendsPhoto = `
+  <path fill="#94c9d4" d="M-71-42H71v84H-71Z"/>
+  <path fill="#487c67" d="M-71 4q80-24 142 0v38H-71Z"/>
+  ${at(-31,42,gaku,5)}${at(31,42,narrator,5)}
+  <path fill="#bf7c52" d="M-56 27q6-8 10 4l-8 4ZM43 18l7 2-4 10-7-3Z"/>
+  <g fill="#ecab71"><circle cx="-44" cy="24" r="2"/><circle cx="50" cy="33" r="3"/><circle cx="39" cy="16" r="2"/></g>
+  ${at(-56,39,cosmos('#ffb7a2'),.34)}${at(12,33,cosmos('#ee7889'),.39)}`;
+const entrancePhoto = `
+  <path fill="#a9cbd0" d="M-71-52H71V40H-71Z"/>
+  ${at(-69,-46,classroom,.45)}
+  <path fill="#be8a69" d="M-71 10H71v30H-71Z"/>
+  ${row(7,i=>at(-57+i*19,34,i%2?gaku:narrator,1.43))}
+  <path fill="#ffd2ca" d="M-71-52h39q3 11-14 10 3 9-11 8-2 10-14 10Zm142 0v30q-10 1-11-9-14 3-13-9-12 2-15-12Z"/>
+  <path fill="#fff0df" d="M-57-28q11 2 4 8-5-1-4-8Zm94 7q-1-9 8-6-1 6-8 6Z"/>`;
 const press = `
   <path d="M75-12q27 1 36 33t48 6q26-13 56 1" fill="none" stroke="#40455c" stroke-width="6"/>
   <path fill="none" stroke="#fff9ec" stroke-width="17" d="M-49 5q8-52 43-52h70l9 51"/>
@@ -186,11 +223,14 @@ const wateringCan = `
   <path d="M-49-31H65M-31-10v44" stroke="#9dd3c6" stroke-width="6" stroke-linecap="round"/>`;
 
 export const album = {
-  opening: `${sky(gold)}${classroom}${trees}${bed}`,
-  choice: `${wood}${at(310,110,albumBook,1,-6)}${at(248,99,print(field),.77,-4)}${at(545,21,pencil,1,22)}`,
+  opening: `${sill(gold,95)}${at(310,110,albumBook,1.3,-4)}
+    ${at(316,101,print(classPhoto('original')),1.87,-4)}${at(99,149,cosmos('#ef8390'),1.4)}`,
+  choice: `${wood}${at(287,112,albumBook,1.39,3)}
+    ${at(278,101,print(classPhoto('marked')),1.91,3)}${at(577,21,pencil,1.16,62)}`,
   branches: [
     `${sill(gold)}<path fill="#d5836c" d="M0 0h400v200H0Z"/><path stroke="#875565" stroke-width="5" d="M30 0v200M365 0v200"/>
-      <circle cx="202" cy="12" r="8" fill="#66415b"/>${at(195,109,shirt)}${at(495,148,phone(),.62,19)}`,
+      <circle cx="202" cy="12" r="8" fill="#66415b"/>${at(195,109,shirt)}${at(491,98,print(classPhoto('marked')),1.24,6)}
+      ${at(380,134,phone(),.83,-14)}`,
     `${wood}${at(326,107,papers,1.38,-10)}${at(328,85,field,.73,-10)}${at(192,143,seeds,1.07,13)}${at(463,34,pencil,1,9)}`,
   ],
   outcomes: [
@@ -201,17 +241,18 @@ export const album = {
     `${wood}${at(167,105,phone(),.95,9)}${at(330,94,print(field),1.17,-9)}${at(479,153,seeds,1,-6)}`,
   ],
   perspectives: [
-    `${wood}${at(259,99,print(field),1.23,-6)}${at(439,113,seeds,1.22,12)}${at(173,139,cosmos())}`,
+    `${wood}${at(180,101,print(classPhoto('original')),1.48,-6)}
+      ${at(449,96,phone('#4a617b')+at(0,0,friendsPhoto,.77,90),1.7,-82)}${at(579,160,seeds,.76,9)}`,
     `${sill(dusk)}${at(80,98,papers,.94,3)}${at(509,129,phone(),.95,22)}
       <path fill="#3d485f" d="M212 86h179l31 86H191Z"/><rect x="204" y="59" width="199" height="45" rx="19" fill="#26334d"/>
       <path fill="#6b7b8a" d="M239 71h130v22H239Z"/><path stroke="#c6d6c7" stroke-dasharray="14 6" stroke-width="35" d="M257 138h98"/> `,
-    `${wood}${at(314,109,print(`<path fill="#a9cbd0" d="M-71-52H71V40H-71Z"/>${at(-69,-27,classroom,.48)}`),1.45,-7)}${at(189,76,cosmos('#ffbbad'),.66)}`,
+    `${wood}${at(314,109,print(entrancePhoto),1.58,-7)}${at(189,76,cosmos('#ffbbad'),.66)}`,
     `${schoolGate}${at(325,171,phone(),1.34,14)}`,
     `${folders}${at(276,148,print(field),1.1,11)}${at(422,155,print('<path fill="#8bc5c6" d="M-71-52H71V40H-71Z"/><path fill="#986756" d="M-71-12H71V40H-71Z"/>'),.98,-9)}`,
   ],
   later: [
-    `${wood}${at(224,102,print(portraits(5,142)),1.25,-9)}
-      ${at(435,103,phone('#4a617b')+at(0,0,portraits(2,152),.77,90),1.32,-77)}`,
+    `${wood}${at(224,102,print(classPhoto('merged')),1.25,-9)}
+      ${at(435,103,phone('#4a617b')+at(0,0,friendsPhoto,.77,90),1.32,-77)}`,
     `${sky(gold)}${trees}<path fill="#8eae61" d="M0 134h640v66H0Z"/>
       <path fill="#fed394" d="M371 134h54l123 66H135Z"/>
       <path stroke="#594758" stroke-width="6" d="M471 134l-11 42m120-42 9 42"/>
@@ -237,8 +278,8 @@ export const album = {
   answer: [
     `${sky(dusk)}<circle cx="552" cy="67" r="34" fill="#ffeba6"/>${trees}
       <path fill="none" stroke="#524257" stroke-width="4" d="M-7 7Q309 65 650 11"/>
-      ${at(192,105,print(portraits(5,142)),1.12,4)}${at(198,35,peg,1,5)}
-      ${at(432,106,print(portraits(2,142)),1.15,-5)}${at(426,35,peg,1,-7)}`,
+      ${at(192,105,print(classPhoto('merged')),1.12,4)}${at(198,35,peg,1,5)}
+      ${at(432,106,print(friendsPhoto),1.15,-5)}${at(426,35,peg,1,-7)}`,
     `${sky(gold)}${at(0,15,classroom)}${trees}
       <path fill="#95ae66" d="M0 136h640v64H0Z"/><path fill="#f1c485" d="M50 136h180l108 64H18Z"/>
       <path fill="#395d65" d="M452 155q-37-19-36-57-29-5-20-36 8-28 43-19 42-40 69-8 61 2 45 52-9 18-49 16l-24 52Z"/>
@@ -246,7 +287,7 @@ export const album = {
       <path stroke="#624b51" stroke-width="12" d="M469 149V72m0 41 32-27"/>
       <path stroke="#fff6cf" stroke-width="6" fill="none" d="M389 19h-37v36m0 89v36h37m162 0h37v-36m0-89V19h-37"/>
       ${at(171,193,cosmos(),1.11)}${at(245,174,cosmos('#ffb8ad'),1.32)}`,
-    `${sill(gold,126)}${at(207,92,framePhoto(portraits(5,142),142),1.21)}${at(398,111,framePhoto(individual,66),1.26)}
+    `${sill(gold,126)}${at(207,92,framePhoto(classPhoto('original'),142),1.21)}${at(398,111,framePhoto(individual,66),1.26)}
       ${at(503,156,cosmos('#f2938e'),1.17)}`,
     `${sill(gold,140)}${at(207,103,sprout('#e27e57'),1.2)}${at(410,119,sprout('#5096a1'),1.05)}`,
     `${sky(dusk)}<circle cx="140" cy="54" r="25" fill="#ffefb7"/>${trees}${bed}
@@ -313,6 +354,32 @@ const florist = `
   <path fill="#b96c62" d="M-2 102h67l-9 62H8Zm69 18h54l-6 57H75Z"/>
   <path fill="#547684" d="M124 124h61l-7 58h-50Z"/>
   <path stroke="#f2c09b" stroke-width="6" d="M0 103h68m0 19h54m0 4h64"/>`;
+// Still under the florist's awning. The stand and Suzu's umbrella are down
+// until the next scene, when they start crossing the road.
+const shelter = `
+  ${sky(blue)}${rain}
+  <path fill="#455973" d="M0 0h447v164H0Z"/>
+  <path fill="#ffc88b" d="M53 0h359v137H53Z"/>
+  <path fill="#e99878" d="M46 43h377v9H46ZM226 40h9v102h-9Z"/>
+  <path fill="#fff3bd" opacity=".55" d="M344 33h45l-85 102h-45ZM403 33h9v9l-77 94h-13Z"/>
+  <path fill="#7e91a1" d="M0 145h640v55H0Z"/>
+  <path fill="#fac586" d="M0 148h423l-64 52H0Z"/>
+  <path fill="#584767" d="M427 5h13v167h-13Z"/>
+  ${at(0,0,florist)}
+  ${row(10,i=>`<path fill="${i%2?'#fff0be':'#d45c67'}" d="M${i*46} 0h46v20q-23 20-46 0Z"/>`)}
+  ${at(291,139,bicycle,.93)}
+  <path d="m273 143-23 43h-9" stroke="#213451" stroke-linecap="round" stroke-width="5" fill="none"/>
+  <g transform="translate(456 116) rotate(-12)">
+    <ellipse cy="65" rx="30" ry="5" fill="#324763" opacity=".5"/>
+    <path stroke="#26334d" fill="none" stroke-width="6" stroke-linecap="round" d="M0 62V-51q-1-24-17-12-6 4-4 12"/>
+    <path fill="#ee941e" d="M-19-36h37L2 54h-5Z"/>
+    <path fill="#ffe35f" d="M-19-36-10-42-4-33-1-41 6-35 16-40 2 54H0L3-26-5 26Z"/>
+    <path fill="#fff4ac" d="M-17-34-9-36-6 21Z"/>
+    <path fill="#bd652e" d="M-16-19h31l-1 8h-29Z"/>
+    <circle cx="5" cy="-15" r="2.4" fill="#fff1b1"/>
+  </g>
+  <path d="M529 7l-5 14m46 38-7 20m-47 22-4 14m102-78-4 12m-57 70-6 17" fill="none" stroke="#d5e9ef" stroke-width="3"/>
+  <g stroke="#b9d8e4" fill="none" stroke-width="2"><ellipse cx="565" cy="170" rx="34" ry="6"/><ellipse cx="565" cy="169" rx="17" ry="3"/></g>`;
 const calendar = `
   <rect x="-95" y="-78" width="190" height="159" rx="3" fill="#5a3d53" opacity=".55"/>
   <rect x="-101" y="-83" width="190" height="156" rx="3" fill="#fff0ca"/>
@@ -383,6 +450,21 @@ const tune = color => `
     <path d="M-20 18v-36l40-11v35h-5v-23l-30 8v27Z"/>
     <ellipse cx="-24" cy="18" rx="9" ry="7"/><ellipse cx="11" cy="7" rx="9" ry="7"/>
   </g>`;
+// The replacement is in the lower voice section of the new part list.
+const partList = `
+  <rect x="-123" y="-70" width="268" height="167" rx="3" fill="#563d56" opacity=".3"/>
+  <rect x="-132" y="-83" width="264" height="166" rx="3" fill="#fff5da"/>
+  <path fill="#406883" d="M-132-83h264v35h-264Z"/>
+  ${at(-105,-64,tune('#ffdd81'),.45)}
+  <path d="M-77-65h28m10 0h49m58 0h43" stroke="#fffbee" stroke-width="6" stroke-linecap="round"/>
+  <path fill="#e7cb91" d="M-115-37h48V8h-48Z"/>
+  <path fill="#99cbcc" d="M-115 20h48v46h-48Z"/>
+  <path stroke="#49627c" stroke-width="6" stroke-linecap="round" d="M-104-14h24m-24 58h24"/>
+  <path stroke="#c8b692" stroke-width="2" d="M-115 14h230M-58-14h172M-58 43h172M-6-37V8m0 12v46"/>
+  <path d="M-50-26h24m-24 23h31m-31 34h24m-24 24h31M9-26h19m10 0h32M9-3h26m10 0h37M9 31h36m9 0h25" stroke-linecap="round" stroke="#526178" stroke-width="5"/>
+  <path fill="#ffd3a1" d="M0 46h112v21H0Z"/>
+  <path d="M9 58q6-12 9-5t12-2q5 11 9 3m9 3 9-6q2 10 12 0l6 5 12-1" fill="none" stroke="#ae4647" stroke-width="4" stroke-linecap="round"/>
+  <path d="M91 53q20-1 12 12" fill="none" stroke="#ae4647" stroke-width="3"/>`;
 const chair = color => `
   <path stroke="#384562" stroke-width="7" d="M-39 4V84M39 4V84"/>
   <rect x="-55" y="-36" width="110" height="72" rx="15" fill="${color}"/>
@@ -410,7 +492,7 @@ const cookingPot = `
   <path stroke="#fff8cf" stroke-linecap="round" fill="none" stroke-width="6" opacity=".83" d="M-32-58q-16-15-2-29t0-29m46 64q-13-13-3-27t3-26m39 54q-10-13-1-21"/>`;
 
 export const bike = {
-  opening: `${street}${at(250,141,bicycle)}${at(524,78,umbrella,.93,9)}${rain}`,
+  opening: shelter,
   choice: `${street}${florist}${at(279,83,umbrella,1.02,7)}${rain}`,
   branches: [
     `${room}<rect width="354" height="213" x="175" y="-4" rx="19" fill="#83aaa9"/><path stroke="#305363" stroke-width="9" d="M187 153h331"/>${at(342,73,calendar,.86,-4)}
@@ -418,7 +500,7 @@ export const bike = {
     `${room}${at(412,131,laundry)}${at(196,146,cup,1.13)}`,
   ],
   outcomes: [
-    `${litRoom}${at(150,123,stand,.72)}${at(416,96,stand,1.12)}`,
+    `${litRoom}${at(138,123,stand,.71)}${at(402,101,partList,1.04,-4)}${at(598,20,pencil,.99,14)}`,
     `${wash('#34344d','#786285')}${at(346,89,score,1.35,-8)}${at(206,95,phone(),1,12)}${at(300,87,headphones)}`,
     `${litRoom}${at(334,116,calendar,.94,6)}${at(451,31,pencil,.88,-12)}${at(165,142,cup,.76)}`,
     `${room}${at(287,125,calendar,.96,-9)}${at(450,121,cup)}${at(499,152,cup,.77)}`,
