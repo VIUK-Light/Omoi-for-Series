@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=9';
+import { games } from './games/index.mjs?v=10';
 import { stories } from './stories.mjs?v=27';
 import { investigations } from './investigations.mjs?v=34';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=10';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=11';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -138,6 +138,7 @@ function play(episode) {
   }
 
   function choose() {
+    const ready = bothRead();
     page('どちらの視点で遊ぶ？', '第2話　あとひとり', `
       ${cover(episode)}
       <p>地下アイドルのレンが迎える一周年ライブ。<br>九人目の予約を入れたのは、ファンのミナ。</p>
@@ -149,11 +150,13 @@ function play(episode) {
               <strong>${role.name}で遊ぶ</strong>${role.line}</span>
           </button>`).join('')}
       </div>
-      ${bothRead() ? next('together', 'ふたりが見ていた景色を読む') :
-        '<p class="role-note">両方を遊ぶと、最後の場面が読めます。</p>'}`,
+      <p class="role-note">${ready
+        ? 'それぞれの視点で、最後に振り返りまで読んだ結末が反映されます。'
+        : '両方の視点で振り返りまで進むと、最後の場面が読めます。'}</p>
+      ${ready ? next('together', 'ふたりが見ていた景色を読む') : ''}`,
     null, 'opening roles');
     for (const button of main.querySelectorAll('[data-role]')) button.onclick = roles[button.dataset.role].open;
-    if (bothRead()) action('together').onclick = together;
+    if (ready) action('together').onclick = together;
   }
 
   function together() {
@@ -205,10 +208,15 @@ function createReader(story, page, concert) {
     return gameAvailable(branch) && unlocked ? [...choices, puzzle.ending] : choices;
   }
 
+  // Share the unlock, but track a branch-specific reply or follow-up separately.
+  function choiceKey(branch, choice) {
+    return choice === puzzle.ending && branch?.extraEnding ? branch.extraEnding : choice;
+  }
+
   function choiceButtons(branch) {
     return `<div class="options">${choicesFor(branch).map((choice, i) => `
       <button data-choice="${i}"${choice === puzzle.ending ? ' class="extra-choice"' : ''}><span>
-        ${seen.has(choice) ? '<small>選択済み</small>' : choice === puzzle.ending
+        ${seen.has(choiceKey(branch, choice)) ? '<small>選択済み</small>' : choice === puzzle.ending
           ? '<small>新しい選択肢</small>' : ''}
         ${choice.label}
       </span></button>`).join('')}</div>`;
@@ -219,7 +227,7 @@ function createReader(story, page, concert) {
     for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
       const choice = options[i];
       button.onclick = () => {
-        seen.add(choice);
+        seen.add(choiceKey(branch, choice));
         if (branch || choice === puzzle.ending) outcome(branch, choice);
         else decide(choice);
       };

@@ -13,7 +13,8 @@ const moments = [
     hint: '動画は送らなかった。ハルが「誰にも見せないで」と言った約束は守れた？',
   },
   {
-    when: '2月15日　僕と別れたあと', place: 'ケイが転送する前',
+    when: '2月15日', place: 'ケイが友達に送ったとき',
+    stoppedPlace: 'ケイが友達に送る前',
     action: 'ケイが友達に送った',
     memory: '「おまえにだけ見せてやるよ」\nケイは小学校のときの友達に、僕と同じことを言って動画を送った。',
     instead: 'ケイは転送しなかった。小学校のときの友達には届かない。ケイのスマホには動画がある。',
@@ -31,6 +32,7 @@ export const game = {
   create: () => ({ index: moments.length - 1, stopped: false }),
   render({ index, stopped }) {
     const item = moments[index];
+    const place = stopped && item.stoppedPlace ? item.stoppedPlace : item.place;
     const completed = stopped ? index : moments.length;
     return `
       <p class="receipt-guide">「前へ」で時間を戻そう。どこで止まれば「二人だけで見る」という約束を守れる？</p>
@@ -43,7 +45,7 @@ export const game = {
       </div>
       <div class="shuttle">
         <button data-move="earlier" ${index === 0 ? 'disabled' : ''}>‹ 前へ</button>
-        <div aria-live="polite">${item.when}<strong>${item.place}</strong></div>
+        <div aria-live="polite">${item.when}<strong>${place}</strong></div>
         <button data-move="later" ${index === moments.length - 1 ? 'disabled' : ''}>次へ ›</button>
       </div>
       <p class="memory" aria-live="polite">${stopped ? item.instead : item.memory}</p>

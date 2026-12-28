@@ -221,6 +221,30 @@ test('The school radio follow-up works even if the reader never posted a comment
   assert.match(ending.later, /部室に貼っていいか、二人に聞いた/);
 });
 
+test('The rehearsal distinguishes the margin note from the broadcast and leaves the decision open', () => {
+  const game = games.post;
+  const state = game.create();
+  for (const move of ['next', 'host', 'letter', 'aside', 'monitor']) game.move(state, move);
+  assert.match(game.render(state), /余白のメモ　「ナオ」/);
+  assert.match(game.check(state), /猫を描いた人の名前、校門まで届いた？/);
+  game.move(state, 'letter');
+  game.move(state, 'monitor');
+  assert.equal(game.check(state), '');
+  assert.match(game.result, /読んでもいいか、二人に聞いてみようかな。$/);
+});
+
+test('The last step of the video timeline identifies Kei before rewinding to the narrator', () => {
+  const game = games.record;
+  const state = game.create();
+  assert.match(game.render(state), /2月15日.*ケイが友達に送ったとき/);
+  game.move(state, 'stop');
+  assert.match(game.render(state), /ケイが友達に送る前/);
+  assert.doesNotMatch(game.render(state), /ケイが友達に送ったとき/);
+  game.move(state, 'earlier');
+  assert.match(game.render(state), /ケイに送る前/);
+  assert.doesNotMatch(game.render(state), /ケイが友達に送ったとき/);
+});
+
 test('The boxing reflection refers to the question sent to the older brother on Sunday', () => {
   const account = stories.find(story => story.id === 'account').choices[0];
   assert.match(account.text, /「ケガしたの？」と返信が来た/);
