@@ -88,6 +88,14 @@ async function readEnding(page, story, ending) {
       await expect(main.locator('.chat-messages p')).toHaveText([
         'ケイ：お前んとこにも届いた？', '僕：何が？', 'ケイ：家庭裁判所のやつ',
         '僕：……うん', 'ケイ：俺んちにも来た。親に全部バレた',
+        '僕：そういえば、お前が動画送ったやつは？',
+        'ケイ：部活のグループに流したやつ？',
+        '僕：うん',
+        'ケイ：あいつも警察に呼ばれたって。学校にも知られて、最近は部活にも来てないらしい',
+        '僕：動画は？',
+        'ケイ：グループからは消したって',
+        '僕：保存したやつも全員消したの？',
+        'ケイ：知らん',
       ]);
       await expect(main.locator('.chat-draft')).toHaveText('未送信だから誰にも送るなって言ったじゃん');
       await expect(main.locator('.closing-chat > p').last()).toHaveText('ハルも、僕に同じことを言っていた。');
@@ -261,9 +269,9 @@ test('Teens record: the family court letter appears even without opening the opt
   await expectScreen(page, 'ケイの視点', '小学校のときの友達に動画を送った');
   await expect(page.locator('details.later')).toHaveJSProperty('open', false);
   await action(page, 'epilogue').click();
-  await expectScreen(page, '僕宛ての封筒', '家庭裁判所', 'その日の夜、ケイからLINEが来た。', 'そこまで打って、消した。');
+  await expectScreen(page, '僕宛ての封筒', '家庭裁判所', 'その日の夜、ケイからLINEが来た。', 'あいつも警察に呼ばれたって', 'そこまで打って、消した。');
   await action(page, 'answer').click();
-  await expectScreen(page, '第2条・第7条第2項', '「撮っていいよ」', '二人は14歳');
+  await expectScreen(page, '第2条・第7条第2項、第6項', '「撮っていいよ」', '二人は14歳');
   await action(page, 'back').click();
   await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
   await action(page, 'back').click();
