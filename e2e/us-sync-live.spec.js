@@ -34,7 +34,7 @@ async function syncRoom(browser, baseURL, count, category) {
   await readGuide(host);
   const join = async (name, path) => {
     const page = await player(browser, `${baseURL}/${path}/?room=${room}`);
-    await expect(page.locator('.us-group-art img')).toHaveCount(4);
+    await expect(page.locator('.us-group-art img')).toHaveCount(5);
     await page.getByPlaceholder('あなたの名前').fill(name);
     await action(page, 'join-room').click();
     await expect(page.locator('.online-code')).toHaveText(room);
@@ -216,4 +216,49 @@ test('odd waits for a third person and returns to the lobby when only two remain
   await expect(action(host, 'sync-start')).toBeDisabled();
   await game(host, 'split').click();
   await expect(action(host, 'sync-start')).toBeEnabled();
+});
+
+test('clock hides every time until the server rings, survives a reload and scores a full round', async ({ browser, baseURL }) => {
+  test.setTimeout(120_000);
+  const host = await player(browser, `${baseURL}/us/`);
+  await action(host, 'choose-live').click();
+  await action(host, 'live-create').click();
+  await host.getByPlaceholder('あなたの名前').fill('そら');
+  await action(host, 'create-room').click();
+  const room = await host.locator('.online-code').innerText();
+  const guest = await player(browser, `${baseURL}/online/?room=${room}`);
+  await guest.getByPlaceholder('あなたの名前').fill('うみ');
+  await action(guest, 'join-room').click();
+  await expect(guest.locator('.online-code')).toHaveText(room);
+  await game(host, 'clock').click();
+  await action(host, 'sync-start').click();
+  await skipGuide(host, guest);
+  await expect(action(guest, 'sync-clock')).toHaveCount(0);
+
+  // First round: the guest never presses, so the room's alarm has to ring.
+  await action(host, 'sync-clock').click();
+  await expect(action(guest, 'sync-press')).toBeDisabled();
+  await expect(action(host, 'sync-press')).toBeEnabled({ timeout: 8000 });
+  await action(host, 'sync-press').click();
+  await expect(action(host, 'sync-press')).toHaveCount(0);
+  await expect(guest.locator('.us-clock-waiting li.is-pressed')).toHaveText('そら押した');
+  await guest.reload();
+  await expect(action(guest, 'sync-press')).toBeEnabled();
+  await expect(guest.locator('.us-tally')).toHaveCount(0);
+  for (const page of [host, guest]) {
+    await expect(page.locator('h1')).toHaveText('ボーン！', { timeout: 60_000 });
+    await expect(page.locator('.us-tally li')).toHaveCount(2);
+    await expect(page.locator('.us-tally li').nth(1)).toContainText('間に合わず');
+  }
+
+  // Second round: everybody presses, so nobody waits for the bell.
+  await host.waitForTimeout(800);
+  await action(host, 'sync-next').click();
+  await action(host, 'sync-clock').click();
+  for (const page of [host, guest]) {
+    await expect(action(page, 'sync-press')).toBeEnabled({ timeout: 8000 });
+    await action(page, 'sync-press').click();
+  }
+  await expect(guest.locator('.us-tally li')).toHaveCount(2);
+  await expect(guest.locator('.us-tally')).not.toContainText('間に合わず');
 });

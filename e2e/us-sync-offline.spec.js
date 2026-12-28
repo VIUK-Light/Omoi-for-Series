@@ -96,7 +96,7 @@ for (const category of ['solo', 'split']) {
     await page.getByRole('button', { name: 'ゲームメニュー' }).click();
     await action(page, 'finish').click();
     await action(page, 'confirm-finish').click();
-    await expect(action(page, 'choose-game')).toHaveCount(4);
+    await expect(action(page, 'choose-game')).toHaveCount(5);
     await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   });
 }
@@ -128,7 +128,7 @@ test('six people can tie, and shared-device votes never survive a reload', async
   await expect(page.locator('.us-tally li').nth(2)).toContainText('宣言どおり');
   await expect(page.locator('.us-tally li').nth(5)).toContainText('宣言は「');
   await page.reload();
-  await expect(action(page, 'choose-game')).toHaveCount(4);
+  await expect(action(page, 'choose-game')).toHaveCount(5);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
@@ -151,7 +151,7 @@ test('the same group goes from solo results to split or prediction setup without
     await action(page, 'sync-next').click();
   }
   await page.getByRole('button', { name: '次のゲームを選ぶ' }).click();
-  await expect(action(page, 'choose-game')).toHaveCount(4);
+  await expect(action(page, 'choose-game')).toHaveCount(5);
   await expect(page.locator('.us-modes, .us-tally')).toHaveCount(0);
   await page.locator('[data-action="choose-game"][data-category="split"]').click();
   await expect(page.locator('[data-count="2"]')).toHaveAttribute('aria-pressed', 'true');
@@ -249,4 +249,108 @@ test('odd: hides who had the other question until the group settles on one perso
   await expect(page.locator('.us-tally strong')).toHaveText([...totals].sort((a, b) => b - a).map(points => `${points}点`));
   await action(page, 'sync-again').click();
   await expect(action(page, 'sync-ready')).toBeVisible();
+});
+
+// Starts a clock game on this device. The page's own clock is under the test's control.
+async function clockGame(page, count) {
+  await page.clock.install();
+  await page.goto('/us/');
+  await action(page, 'choose-offline').click();
+  await page.locator('[data-action="choose-game"][data-category="clock"]').click();
+  await page.locator(`[data-count="${count}"]`).click();
+  await action(page, 'sync-start').click();
+}
+const target = async page => Number((await page.locator('.us-clock-goal strong').textContent()).replace('秒', ''));
+
+test('clock: one screen for everyone, a hidden count, a bell and five rounds of points', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 568 });
+  await clockGame(page, 3);
+  await readGuide(page);
+  const targets = new Set();
+  const press = action(page, 'sync-press');
+  for (let round = 0; round < 5; round++) {
+    const seconds = await target(page);
+    targets.add(seconds);
+    await expect(press).toHaveCount(0);
+    await action(page, 'sync-clock').click();
+    await expect(page.locator('[data-countdown]')).toHaveText('3');
+    await expect(press.first()).toBeDisabled();
+    await page.clock.runFor(3000);
+    await expect(page.locator('[data-countdown]')).toHaveCount(0);
+    await expect(press).toHaveCount(3);
+    await expect(press.last()).toBeInViewport({ ratio: 1 });
+    // 1番 is three seconds early, 2番 one second early.
+    await page.clock.runFor((seconds - 3) * 1000);
+    await press.nth(0).click();
+    await expect(press.nth(0)).toBeDisabled();
+    await expect(press.nth(0)).toHaveText('1番押した');
+    // Who pressed is public. How long it took isn't, and nothing counts.
+    await expect(page.locator('.us-tally')).toHaveCount(0);
+    expect(await page.locator('main').innerText()).not.toMatch(/残り|[0-9]\.[0-9]秒/);
+    await page.clock.runFor(2000);
+    await press.nth(1).click();
+    if (round) {
+      // Nobody waits for the bell once everyone has pressed.
+      await press.nth(2).click();
+      await expect(page.locator('.us-tally')).toContainText('＋3点');
+    } else {
+      await page.clock.runFor(1100);
+      await expect(page.locator('h1')).toHaveText('ボーン！');
+      const rows = page.locator('.us-tally li');
+      await expect(rows).toHaveCount(3);
+      await expect(rows.nth(0)).toContainText('2番');
+      await expect(rows.nth(0)).toContainText('＋3点');
+      await expect(rows.nth(1)).toContainText('1番');
+      await expect(rows.nth(1)).toContainText('＋2点');
+      await expect(rows.nth(2)).toContainText('間に合わず');
+    }
+    // A finger going for the clock can't skip the result.
+    await action(page, 'sync-next').evaluate(button => button.click());
+    await expect(page.locator('.us-tally li')).toHaveCount(3);
+    await page.clock.runFor(1000);
+    await action(page, 'sync-next').click();
+  }
+  expect(targets.size).toBe(5);
+  await expect(page.locator('.us-goal')).toContainText('2番の勝ち');
+  await expect(page.locator('.us-tally strong')).toHaveText(['15点', '12点', '10点']);
+  await page.getByRole('button', { name: '次のゲームを選ぶ' }).click();
+  await page.locator('[data-action="choose-game"][data-category="split"]').click();
+  await expect(page.locator('[data-count="3"]')).toHaveAttribute('aria-pressed', 'true');
+});
+
+test('clock: leaving the page restarts the round, and the bell can be turned off', async ({ page }) => {
+  await clockGame(page, 2);
+  await skipGuide(page);
+  const prompt = await page.locator('h1').innerText();
+  const seconds = await target(page);
+  await action(page, 'sync-clock').click();
+  await page.clock.runFor(8000);
+  await action(page, 'sync-press').first().click();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await expect(page.locator('main')).toContainText('最初から計り直します');
+  expect(await page.locator('h1').innerText()).toBe(prompt);
+  expect(await target(page)).toBe(seconds);
+  await page.clock.runFor(60_000);
+  await expect(page.locator('.us-tally')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'ゲームメニュー' }).click();
+  const bell = on => page.locator(`[data-action="set-bell"][data-bell="${on}"]`);
+  await expect(bell('on')).toHaveAttribute('aria-pressed', 'true');
+  await bell('off').click();
+  await expect(bell('off')).toHaveAttribute('aria-pressed', 'true');
+  await expect(bell('on')).toHaveAttribute('aria-pressed', 'false');
+  // The test clock also replaces `performance`, so the page can't tell this was a reload.
+  await page.reload();
+  await action(page, 'choose-offline').click();
+  await page.locator('[data-action="choose-game"][data-category="clock"]').click();
+  await page.locator('[data-count="2"]').click();
+  await action(page, 'sync-start').click();
+  await skipGuide(page);
+  await page.getByRole('button', { name: 'ゲームメニュー' }).click();
+  await expect(bell('off')).toHaveAttribute('aria-pressed', 'true');
 });

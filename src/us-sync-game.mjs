@@ -1,4 +1,4 @@
-import { advance, deal, declare, finish, isSyncGame, minPlayers, submit, vote } from '../shared/us-sync-round.mjs';
+import { advance, deal, declare, finish, isSyncGame, minPlayers, press, ring, startClock, submit, vote } from '../shared/us-sync-round.mjs';
 
 function enoughPlayers(room, result) {
   const min = minPlayers(room.category);
@@ -7,7 +7,9 @@ function enoughPlayers(room, result) {
   return false;
 }
 
-export function handleSyncMessage(room, playerId, msg, random = Math.random) {
+export const BELL = 'ボーン！ 鐘が鳴りました。';
+
+export function handleSyncMessage(room, playerId, msg, random = Math.random, now = Date.now()) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   const host = room.hostId === playerId;
   const game = room.game;
@@ -21,7 +23,14 @@ export function handleSyncMessage(room, playerId, msg, random = Math.random) {
     return result;
   }
   if (msg?.turnIndex !== game.turnIndex || msg.match !== game.match) return result;
-  if (msg.type === 'sync-declare') {
+  // The room's alarm rings the bell. Anything that arrives first settles it too.
+  if (ring(game, now)) return { ...result, changed: true, announce: BELL };
+  if (host && msg.type === 'sync-clock') {
+    result.changed = startClock(game, now);
+  } else if (msg.type === 'sync-press') {
+    result.changed = press(game, playerId, now);
+    if (result.changed && game.screen === 'sync-reveal') result.announce = '全員が押しました。結果を公開しました。';
+  } else if (msg.type === 'sync-declare') {
     result.changed = declare(game, playerId, msg.choice);
     if (result.changed && game.screen === 'sync-choose') result.announce = '全員の宣言がそろいました。こっそりひとつ選んでください。';
   } else if (msg.type === 'sync-submit') {

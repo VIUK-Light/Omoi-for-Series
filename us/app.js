@@ -1,19 +1,20 @@
-import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
-import { createGame, advanceGame, correctCount, currentCard, guesserCount, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=bluff-1';
+import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=4';
+import { createGame, advanceGame, correctCount, currentCard, guesserCount, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=clock-1';
+import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
-import { gameCardMarkup } from './card-view.mjs?v=bluff-1';
+import { gameCardMarkup } from './card-view.mjs?v=clock-1';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=bluff-1';
+import { createUsOnlineController } from './us-online.mjs?v=clock-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=bluff-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=clock-1';
 import { tabState } from '../shared/tab-state.mjs';
-import { isSyncGame } from '../shared/us-sync-round.mjs?v=bluff-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=bluff-1';
-import { majority, teamResult } from './score.mjs?v=bluff-1';
-import { confirmVote, createTogetherCards } from './play-together.mjs?v=bluff-1';
+import { isSyncGame } from '../shared/us-sync-round.mjs?v=clock-1';
+import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=clock-1';
+import { majority, teamResult } from './score.mjs?v=clock-1';
+import { confirmVote, createTogetherCards } from './play-together.mjs?v=clock-1';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
@@ -270,8 +271,29 @@ function results() {
     </div>`);
 }
 
+// Several people share one screen, and they may tap at the same moment.
+function tapClock(button) {
+  if (!together?.handle(button)) return;
+  const done = !together.clock;
+  if (together.rang) ringBell();
+  render(done);
+  if (!done) app.querySelector('[data-action="sync-press"]:enabled')?.focus({ preventScroll: true });
+}
+
 function render(moveFocus = false) {
   if (online.isActive()) return;
+  draw(moveFocus);
+  watchClock(app, together?.clock, {
+    onStart: () => render(),
+    onBell: () => {
+      const rang = together.ring();
+      if (rang) ringBell();
+      render(rang);
+    },
+  });
+}
+
+function draw(moveFocus) {
   app.setAttribute('aria-busy', String(loadState === 'loading'));
   if (loadState === 'loading') shell('<h1 class="us-page-title" tabindex="-1">問いを読み込んでいます。</h1>');
   else if (loadState === 'unpublished') shell('<h1 class="us-page-title" tabindex="-1">公開準備中です。</h1><p class="us-intro">Omoi for Usは、ただいま公開に向けて準備しています。</p><div class="us-actions"><a class="us-secondary" href="../">シリーズ選択へ戻る</a></div>');
@@ -338,10 +360,21 @@ app.addEventListener('input', event => {
   if (input && !game) names[Number(input.dataset.nameIndex)] = input.value;
 });
 
+// A second finger never gets a click of its own.
+document.addEventListener('pointerdown', event => {
+  const button = event.target.closest?.('[data-action="sync-press"]');
+  if (button && !button.disabled && event.button === 0 && !online.isActive()) tapClock(button);
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && together?.interrupt()) render();
+});
+
 document.addEventListener('click', event => {
   if (online.isActive()) return;
+  if (selectedGame === 'clock') prepareBell();
   const button = event.target.closest('button');
   if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
+  if (button.dataset.action === 'sync-press') return tapClock(button);
   if (event.detail > 1 && (together || game)) return;
   if (button.dataset.action === 'show-intro') {
     openGuide(together?.category ?? 'predict');
@@ -452,6 +485,7 @@ document.addEventListener('click', event => {
       }
       break;
     case 'set-text-size': setTextSize(app, button.dataset.size); break;
+    case 'set-bell': setBell(app, button.dataset.bell === 'on'); break;
     case 'receive': act({ type: 'RECEIVE' }); break;
     case 'reselect': act({ type: 'RESELECT' }); break;
     case 'reveal': act({ type: 'REVEAL', prediction: Number(button.dataset.prediction) }); break;

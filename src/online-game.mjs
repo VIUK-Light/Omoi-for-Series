@@ -271,7 +271,7 @@ function recoverRoom(room, playerId, msg, cards, random, result) {
 // turn rules for everyone. The answer and the main's reason stay on the server
 // until the reveal; guess contents stay until the reveal too — views carry
 // only guessed/un-guessed markers before that.
-export function handleMessage(room, playerId, msg, cards, random = Math.random) {
+export function handleMessage(room, playerId, msg, cards, random = Math.random, now = Date.now()) {
   const result = { changed: false, announce: '', voiceKeys: [] };
   if (!room || !room.players.some(player => player.id === playerId)) return result;
   // A reconnect can flush actions queued while a previous game was visible.
@@ -307,7 +307,7 @@ export function handleMessage(room, playerId, msg, cards, random = Math.random) 
     result.changed = true;
     return result;
   }
-  if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg, random);
+  if (game?.mode === 'sync' || (!game && type === 'sync-start')) return handleSyncMessage(room, playerId, msg, random, now);
   if (!game) {
     if (type === 'start' && playerId === room.hostId) return startGame(room, playerId, msg, cards, random);
     return result;

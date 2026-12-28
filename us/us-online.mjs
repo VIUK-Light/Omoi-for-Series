@@ -1,19 +1,20 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
+import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=bluff-1';
-import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=3';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=clock-1';
+import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=4';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
 // Every state change arrives as a per-player sanitized view from the server
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
-import { majority, teamResult } from './score.mjs?v=bluff-1';
-import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=bluff-1';
-import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=bluff-1';
-import { openGuide, closeGuide, guideButton } from './rules.mjs?v=bluff-1';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=bluff-1';
+import { majority, teamResult } from './score.mjs?v=clock-1';
+import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=clock-1';
+import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=clock-1';
+import { openGuide, closeGuide, guideButton } from './rules.mjs?v=clock-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=clock-1';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
-import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=bluff-1';
+import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=clock-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-4';
@@ -64,6 +65,9 @@ export function createUsOnlineController({
   let lastCardId = null;
   let conditionOpen = false;
   let askDraft = { key: '', text: '' };
+  // When this device saw the clock start. The server alone decides the bell.
+  let clock = { key: '', start: 0 };
+  let settledAt = -Infinity;
 
   function cardById(id) {
     return getCards().find(card => card.id === id);
@@ -95,6 +99,7 @@ export function createUsOnlineController({
     let detail = '外した人は待機画面で再び参加できます。';
     if (ends && view.screen !== 'lobby') detail = '今のゲームを終了し、同じコードで参加者を募集できます。';
     else if (['sync-declare', 'sync-choose'].includes(view.screen)) detail = '今のお題は全員で選び直します。これまでの得点は残ります。';
+    else if (['clock-ready', 'clock-run'].includes(view.screen)) detail = '今のお題は最初から計り直します。これまでの得点は残ります。';
     else if (view.screen === 'sync-vote') detail = '今のお題は得点なしで終わります。これまでの得点は残ります。';
     else if (['score', 'sync-reveal'].includes(view.screen)) detail = '公開した結果を残して次へ進みます。';
     else if (view.main && absent.some(p => p.id === view.main.id) && view.screen !== 'results') detail = '今の問いは公開せず、次の人に進みます。';
@@ -413,8 +418,23 @@ export function createUsOnlineController({
       ${review}<div class="us-actions">${hostActions}<button class="us-text-button" data-action="leave" type="button">ルームを出る</button></div>`);
   }
 
+  function clockWait() {
+    if (!session || view?.screen !== 'clock-run') return null;
+    const passed = performance.now() - clock.start;
+    // Ask after the bell should have rung, in case the room's alarm is late.
+    return { startsIn: Math.max(0, -passed), bellIn: Math.max(0, view.target * 1000 + 1500 - passed) };
+  }
+
   function render() {
-    if (!active) return;
+    if (!active) return watchClock(app, null, {});
+    draw();
+    watchClock(app, clockWait(), {
+      onStart: render,
+      onBell: () => send({ type: 'sync-ring', turnIndex: view.turnIndex, match: view.match }),
+    });
+  }
+
+  function draw() {
     if (!session) return startLobby();
     if (!view) return shell('<h1 class="us-page-title" tabindex="-1">ルームに接続しています。</h1>');
     if (view.screen === 'retired') {
@@ -423,7 +443,7 @@ export function createUsOnlineController({
         <div class="us-actions">${primary('ルームを出る', 'leave')}</div>`);
     }
     if (view.screen === 'lobby') return roomLobby(view);
-    if (view.mode === 'sync') return shell(roundMarkup(view, { primary, escape }), view.screen !== 'sync-results');
+    if (view.mode === 'sync') return shell(roundMarkup({ ...view, startsIn: clockWait()?.startsIn }, { primary, escape }), view.screen !== 'sync-results');
     if (view.screen === 'pick') return pickScreen(view);
     if (view.screen === 'answer') return answerScreen(view);
     if (view.screen === 'ask') return askScreen(view);
@@ -453,12 +473,19 @@ export function createUsOnlineController({
     // composition. Other players' markers don't change this form.
     const editing = sameScreen && !next.ownGuess && next.ask?.question === view?.ask?.question && activeControl?.id === 'online-reason' && next.card?.id === view?.card?.id;
     const starting = (newMatch || ['lobby', 'results', 'sync-results'].includes(view?.screen))
-      && ['pick', 'sync-declare', 'sync-choose'].includes(next.screen) && next.turnIndex === 0;
+      && ['pick', 'sync-declare', 'sync-choose', 'clock-ready'].includes(next.screen) && next.turnIndex === 0;
     const gameChanged = next.category !== view?.category;
-    if (newMatch || gameChanged || ['results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
+    if (newMatch || gameChanged || ['clock-run', 'results', 'sync-results', 'retired'].includes(next.screen)) closeGuide();
     if (next.screen === 'lobby' && !sameScreen) {
       audience = isUsDeck(session.audience) ? session.audience : next.audience ?? (isUsDeck(deck) ? deck : 'everyone');
       rounds = [1, 5, 10].includes(session.rounds) ? session.rounds : next.rounds ?? 1;
+    }
+    if (next.screen === 'clock-run') {
+      const key = [next.match, next.turnIndex].join();
+      if (key !== clock.key || next.startsIn) clock = { key, start: performance.now() + next.startsIn };
+    } else if (view?.screen === 'clock-run' && next.screen === 'sync-reveal') {
+      settledAt = performance.now();
+      if (next.pressedIds.length < next.players.length) ringBell();
     }
     view = next;
     notice = '';
@@ -763,6 +790,7 @@ export function createUsOnlineController({
 
   document.addEventListener('click', event => {
     if (!active) return;
+    if (view?.category === 'clock') prepareBell();
     const button = event.target.closest('button');
     if (!button || button.disabled || (!app.contains(button) && !dialog.contains(button))) return;
     if (button.dataset.action === 'show-intro') {
@@ -828,10 +856,14 @@ export function createUsOnlineController({
         break;
       case 'retry-check': render(); break;
       case 'sync-start': send({ type: 'sync-start' }); break;
+      case 'sync-next':
+        // The result can appear under a finger that was going for the clock.
+        if (performance.now() < settledAt + 700) break;
       case 'sync-again':
+      case 'sync-clock':
+      case 'sync-press':
       case 'sync-declare':
       case 'sync-submit':
-      case 'sync-next':
         send({ type: button.dataset.action, turnIndex: view.turnIndex, match: view.match,
           choice: button.dataset.syncChoice == null ? undefined : Number(button.dataset.syncChoice) });
         break;
@@ -909,6 +941,7 @@ export function createUsOnlineController({
         break;
       case 'cancel-finish': dialog.close(); break;
       case 'set-text-size': setTextSize(app, button.dataset.size); break;
+      case 'set-bell': setBell(app, button.dataset.bell === 'on'); break;
       case 'leave':
         if (view?.screen === 'lobby') {
           send({ type: 'leave-lobby' });

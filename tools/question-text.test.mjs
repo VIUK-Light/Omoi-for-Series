@@ -8,6 +8,7 @@ import { quizQuestionMarkup } from "../shared/display-copy/quiz.mjs";
 import { followUpForQuestion } from "../shared/question-engine.mjs";
 import { SYNC_CARDS } from "../shared/us-sync-cards.mjs";
 import { ODD_CARDS } from "../shared/us-odd-cards.mjs";
+import { CLOCK_CARDS } from "../shared/us-clock-cards.mjs";
 import { THEMES } from "../src/couples-quiz-deck.mjs";
 
 test("the renderer adds no inferred word boundaries or hard line breaks", () => {
@@ -51,7 +52,7 @@ test("long game prompts have phrase breaks without changing saved or shared text
       check(condition, usQuestionMarkup);
     }
   }
-  for (const { prompt } of SYNC_CARDS) check(prompt, usQuestionMarkup);
+  for (const { prompt } of [...SYNC_CARDS, ...CLOCK_CARDS]) check(prompt, usQuestionMarkup);
   for (const { questions } of ODD_CARDS) for (const prompt of questions) check(prompt, usQuestionMarkup);
   for (const [, cards] of THEMES) {
     for (const [prompt, followUp] of cards) {

@@ -1,0 +1,28 @@
+// おしゃべり時計: everybody can answer in a word or two, and every answer
+// leaves something to ask about. Nothing here needs a long or private story.
+export const CLOCK_CARDS = [
+  ['laugh', '最近、笑ったことは？', 'approved'],
+  ['treasure', '子どものころの宝物は？', 'approved'],
+  ['craving', '今いちばん食べたいものは？', 'approved'],
+  ['wake', '朝起きて最初にすることは？', 'approved'],
+  ['onigiri', '好きなおにぎりの具は？', 'approved'],
+  ['bought', '最近買ってよかったものは？', 'approved'],
+  ['school', '学校で好きだった時間は？', 'approved'],
+  ['invisible', 'もし透明になれたら、何をする？', 'approved'],
+  ['packing', '旅行に必ず持っていくものは？', 'approved'],
+  ['collect', 'つい集めてしまうものは？', 'approved'],
+  ['place', 'お気に入りの場所は？', 'approved'],
+  ['lasting', 'いちばん長く続いていることは？', 'approved'],
+  ['fridge', '冷蔵庫にいつも入っているものは？', 'approved'],
+  ['phrase', '自分の口ぐせは？', 'approved'],
+  ['turnaround', '苦手だったのに、好きになったものは？', 'approved'],
+  ['lottery', '宝くじが当たったら、まず何をする？', 'approved'],
+  ['found', '最近、道で見つけたものは？', 'approved'],
+  ['bedtime', '寝る前にしていることは？', 'approved'],
+  ['smell', '好きなにおいは？', 'approved'],
+  ['lunch', '忘れられない給食は？', 'approved'],
+  ['surprise', '最近びっくりしたことは？', 'approved'],
+  ['job', 'やってみたい仕事は？', 'approved'],
+  ['return', 'もう一度行きたい場所は？', 'approved'],
+  ['lend', '誰かに貸したい本や映画は？', 'approved'],
+].map(([id, prompt, reviewStatus = 'pending']) => ({ id, prompt, reviewStatus }));

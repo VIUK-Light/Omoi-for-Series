@@ -1,13 +1,14 @@
 import { chooseSessionQuestions, shuffle } from './question-engine.mjs';
 import { SYNC_CARDS } from './us-sync-cards.mjs?v=approved-2';
 import { ODD_CARDS } from './us-odd-cards.mjs?v=1';
+import { CLOCK_CARDS } from './us-clock-cards.mjs?v=1';
 
 const approved = cards => cards.filter(card => card.reviewStatus === 'approved');
 const approvedCards = approved(SYNC_CARDS);
-const oddCards = approved(ODD_CARDS);
-const cardsFor = category => category === 'odd' ? oddCards : approvedCards;
+const ownCards = { odd: approved(ODD_CARDS), clock: approved(CLOCK_CARDS) };
+const cardsFor = category => ownCards[category] ?? approvedCards;
 
-export const isSyncGame = key => key === 'solo' || key === 'split' || key === 'odd';
+export const isSyncGame = key => ['solo', 'split', 'odd', 'clock'].includes(key);
 
 // With two people, whoever isn't the odd one out already knows the answer.
 export const minPlayers = category => category === 'odd' ? 3 : 2;
@@ -26,6 +27,15 @@ export function soloPoints({ card, picks, declared }, id) {
   return card.options.length - pick + Number(declared?.[id] === pick);
 }
 
+// Clock: seconds until the bell. Everybody has to say something first, so a
+// larger group gets more time. Five of the six are used in a match.
+export const COUNTDOWN_MS = 3000;
+export const clockTargets = count => Array.from({ length: 6 }, (_, i) => Math.max(20, count * 5) + i * 5);
+
+// Scored against the bell, not against each other. Ranking the players would
+// favour whoever taps right after somebody else. `left` is in tenths of a second.
+export const clockPoints = left => left == null ? 0 : left <= 20 ? 3 : left <= 50 ? 2 : left <= 100 ? 1 : 0;
+
 export function deal(category, players, previous = null, random = Math.random) {
   const { questions, usedIds } = chooseSessionQuestions(cardsFor(category), handSize(category), new Set(previous?.used), random);
   const game = {
@@ -39,6 +49,7 @@ export function deal(category, players, previous = null, random = Math.random) {
     // The record survives replays, but not a change of game.
     game.best = (previous?.category === 'split' && previous.best) || 0;
   }
+  if (category === 'clock') game.targets = shuffle(clockTargets(players.length), random).slice(0, game.hand.length);
   startRound(game, random);
   return game;
 }
@@ -55,6 +66,12 @@ function startRound(game, random, lead) {
     game.odd = shuffle(order, random)[0];
     game.votes = {};
     game.accused = null;
+    return;
+  }
+  if (category === 'clock') {
+    game.card = { prompt: source.prompt };
+    game.target = game.targets[turnIndex];
+    rewindClock(game);
     return;
   }
   game.card = { prompt: source.prompt, options: source[category].slice(0, prizesFor(order.length)) };
@@ -138,6 +155,46 @@ export function accuse(game, target) {
   return true;
 }
 
+// Also used when the only phone was put away while the clock was running.
+export function rewindClock(game) {
+  game.screen = 'clock-ready';
+  game.startsAt = null;
+  game.pressed = {};
+}
+
+export function startClock(game, now = Date.now()) {
+  if (game.screen !== 'clock-ready') return false;
+  game.startsAt = now + COUNTDOWN_MS;
+  game.screen = 'clock-run';
+  return true;
+}
+
+// When the bell is due, or null while no clock is running. Safe for any game.
+export const ringsAt = game => game?.screen === 'clock-run' ? game.startsAt + game.target * 1000 : null;
+
+// A tap that arrives after the bell is too late, even if the bell itself has
+// not been handled yet. It ends the round instead.
+export function press(game, id, now = Date.now()) {
+  if (game.screen !== 'clock-run' || !game.order.includes(id) || Object.hasOwn(game.pressed, id)
+    || now < game.startsAt) return false;
+  if (ring(game, now)) return true;
+  game.pressed[id] = Math.ceil((ringsAt(game) - now) / 100);
+  if (Object.keys(game.pressed).length === game.order.length) stopClock(game);
+  return true;
+}
+
+export function ring(game, now = Date.now()) {
+  const due = ringsAt(game);
+  if (due === null || now < due) return false;
+  stopClock(game);
+  return true;
+}
+
+function stopClock(game) {
+  for (const id of game.order) game.totals[id] += clockPoints(game.pressed[id]);
+  game.screen = 'sync-reveal';
+}
+
 export function advance(game, random = Math.random, lead) {
   if (game.screen !== 'sync-reveal') return false;
   nextRound(game, random, lead);
@@ -165,7 +222,7 @@ export const canContinue = (game, count) => count >= (isLastWord(game) ? 2 : min
 // A pending vote is private and can be restarted. A revealed round has already
 // been scored, even when a player who affected the outcome has since left.
 export function resumeSyncRound(game, players, random = Math.random) {
-  if (!isSyncGame(game?.category) || !['sync-declare', 'sync-choose', 'sync-vote', 'sync-reveal', 'sync-results'].includes(game.screen)) return false;
+  if (!isSyncGame(game?.category) || !['sync-declare', 'sync-choose', 'sync-vote', 'clock-ready', 'clock-run', 'sync-reveal', 'sync-results'].includes(game.screen)) return false;
   const active = new Set(players.map(player => player.id));
   const order = game.order.filter(id => active.has(id));
   if (!canContinue(game, order.length) || order.length !== players.length) return false;
@@ -182,7 +239,7 @@ export function resumeSyncRound(game, players, random = Math.random) {
   // The group has already seen the question behind these answers. Skip the
   // round without scoring it instead of asking the same question again.
   if (['sync-reveal', 'sync-vote'].includes(game.screen)) nextRound(game, random, lead);
-  else if (['sync-declare', 'sync-choose'].includes(game.screen)) startRound(game, random, lead);
+  else if (game.screen !== 'sync-results') startRound(game, random, lead);
   return true;
 }
 
@@ -192,6 +249,7 @@ export function finish(game, endedEarly = false) {
   game.picks = {};
   game.card = null;
   if (game.category === 'solo') game.declared = {};
+  if (game.category === 'clock') game.pressed = {};
   if (game.category === 'split') {
     // Cards the group never reached stay fresh for the next match.
     const unseen = new Set(game.hand.slice(game.turnIndex + 1));
@@ -207,7 +265,7 @@ export function finish(game, endedEarly = false) {
 }
 
 // No future prompts, private votes, or target for the blind player.
-export function syncView(game, id) {
+export function syncView(game, id, now = Date.now()) {
   const { category, screen, turnIndex, match, totals, score, streak, lead, card, endedEarly } = game;
   const reveal = screen === 'sync-reveal';
   const view = {
@@ -222,6 +280,7 @@ export function syncView(game, id) {
     const { hearts, maxHearts, best, newBest } = game;
     return { ...view, hearts, maxHearts, best, newBest };
   }
+  if (category === 'clock') return { ...view, ...clockView(game, now) };
   return category === 'odd' && card ? { ...view, ...oddView(game, id) } : view;
 }
 
@@ -229,6 +288,14 @@ export function syncView(game, id) {
 const soloView = ({ screen, order, declared = {} }) => ({
   declaredIds: order.filter(key => Object.hasOwn(declared, key)),
   declared: screen === 'sync-declare' ? null : { ...declared },
+});
+
+// Who has tapped is public. How close they were stays hidden until the bell.
+// No time is sent either, except for the countdown before the clock starts.
+const clockView = ({ screen, order, startsAt, pressed }, now) => ({
+  startsIn: screen === 'clock-run' ? Math.max(0, startsAt - now) : 0,
+  pressedIds: order.filter(key => Object.hasOwn(pressed, key)),
+  pressed: screen === 'sync-reveal' ? { ...pressed } : null,
 });
 
 // Nobody is told that their question differs. They find out when the group's
