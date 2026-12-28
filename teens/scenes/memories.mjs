@@ -135,13 +135,9 @@ const desk = `
   <defs>
     <linearGradient id="calSky" x2="0" y2="1"><stop stop-color="#20233e"/><stop offset=".76" stop-color="#525589"/><stop offset="1" stop-color="#9c779e"/></linearGradient>
     <linearGradient id="calDesk"><stop stop-color="#242843"/><stop offset=".62" stop-color="#545a7f"/><stop offset="1" stop-color="#332e51"/></linearGradient>
-    <linearGradient id="calPage" x2="1" y2=".3"><stop stop-color="#737eaa"/><stop offset="1" stop-color="#c5dfe2"/></linearGradient>
-    <g id="calRing">
-      <circle cy="6" r="3" fill="#3e395d"/>
-      <path d="M-2 6v-9q0-6 4-6t4 8" stroke="#272940" stroke-width="4" fill="none"/>
-      <path d="M0-7q5-4 6 5" stroke="#f7bc9b" stroke-width="1.5" fill="none"/>
-    </g>
-    <path id="calRow" d="M0 0h18v11H0zm24 0h18v11H24zm24 0h18v11H48zm24 0h18v11H72zm24 0h18v11H96zm24 0h18v11h-18zm24 0h18v11h-18z"/>
+    <linearGradient id="calDawn" x2="0" y2="1">
+      <stop stop-color="#b889a1"/><stop offset="1" stop-color="#ffce85"/>
+    </linearGradient>
   </defs>
   <path fill="url(#calSky)" d="M0 0h640v140H0z"/>
   <path fill="#ffe3ac" d="M501 12a15 15 0 1 0 18 21q-20 2-18-21Z"/>
@@ -153,39 +149,34 @@ const desk = `
   <path fill="#696a92" d="M0 118h640v4H0zM333 0h2v118h-2zM600 0h2v118h-2z"/>
   <path fill="url(#calDesk)" d="M0 134h640v66H0z"/>
   <path fill="#9297bb" opacity=".18" d="M445 134h130l-72 66H339zM333 134h62l-88 66h-73z"/>
-  <path fill="#24233e" d="m65 191 74-46 238-6-86 46z"/>
-  <g transform="translate(158 30) rotate(-4)">
-    <path fill="#352f4c" d="M0 0h193l32 137-35 9H-20Z"/>
-    <path fill="#56658a" d="M192 0h4l31 139-40 6v-4l34-7Z"/>
-    <g transform="skewX(-10)">
-      <path fill="#313755" d="M0 0h193v146H0z"/>
-      <path fill="url(#calPage)" d="M0 0h193v134H0z"/>
-      <path fill="#7187a5" d="M0 0h193v18H0z"/>
-      <path fill="#444766" d="M15 24h162v2H15z"/>
-      <g fill="#55648d" opacity=".58">
-        <use href="#calRow" x="15" y="35"/><use href="#calRow" x="15" y="54"/>
-        <use href="#calRow" x="15" y="73"/><use href="#calRow" x="15" y="92"/>
-        <use href="#calRow" x="15" y="111"/>
-      </g>
-      <g stroke="#bb4e62" stroke-width="3.5" fill="none"><ellipse cx="120" cy="78" rx="14" ry="11" transform="rotate(-14 120 78)"/><path d="M111 87q21 4 23-11"/></g>
-      <use href="#calRing" x="16"/><use href="#calRing" x="36"/><use href="#calRing" x="56"/><use href="#calRing" x="76"/><use href="#calRing" x="96"/><use href="#calRing" x="116"/><use href="#calRing" x="136"/><use href="#calRing" x="156"/><use href="#calRing" x="176"/>
+  <ellipse fill="#98cbe3" opacity=".24" cx="316" cy="182" rx="144" ry="25"/>
+  <ellipse fill="#25283e" cx="330" cy="183" rx="103" ry="11"/>`;
+
+// Riku is down to one event. Its sunrise echoes the card in Maho's envelope.
+export const calendar = desk + `
+  <g transform="translate(320 119) rotate(8)">
+    <rect x="-88" y="-112" width="176" height="300" rx="24" fill="#191c35" stroke="#8899b7" stroke-width="4"/>
+    <rect x="-79" y="-103" width="158" height="280" rx="17" fill="#374571"/>
+    <path stroke="#191c35" stroke-width="8" stroke-linecap="round" d="M-14-99h28"/>
+    <g transform="translate(-50 -72)">
+      <rect x="-15" y="-13" width="30" height="27" rx="4" fill="#d4f2ed"/>
+      <path fill="#f08075" d="M-15-13h30v9h-30Z"/>
+      <path stroke="#ddefff" stroke-width="4" stroke-linecap="round" d="M-8-16v6m16-6v6"/>
+      <path fill="#d25460" d="M0 10Q-13 0-5-2Q-2-3 0 0Q3-4 6-2Q13 1 0 10Z"/>
     </g>
-  </g>
-  <path fill="#534e72" d="M0 0h84L53 154H0z"/>
-  <path fill="#373654" d="M0 0h55L21 169H0z"/>
-`;
-
-const phone = `
-  <path fill="#24273e" d="m357 183 102-37 96 8v7l-92 36-106-7z"/>
-  <path fill="#55729c" d="m357 183 102-37 96 8-92 36z"/>
-  <path fill="#8ebed4" d="m372 181 88-32 80 6-80 32z"/>
-  <path fill="#b5d8e3" d="m380 180 71-26 16 1-68 26zm37 2 69-26 30 2-68 26z"/>
-`;
-
-export const calendar = desk + phone;
-const midnight = `
-  <g transform="translate(54 0)">${desk}</g>
-  <g transform="translate(8 41) scale(.79)">${phone}</g>`;
+    <path d="M-21-78h52m-52 12h34" stroke="#bbd4eb" stroke-width="5" stroke-linecap="round"/>
+    <rect x="-68" y="-46" width="136" height="100" rx="10" fill="#f6f2dd"/>
+    <path fill="url(#calDawn)" d="M-62-34q0-6 6-6H56q6 0 6 6V8H-62Z"/>
+    <circle cx="14" cy="-14" r="14" fill="#fff8bf"/>
+    <path fill="#735d80" d="M-62-22l24 6 16 11 24 3 31-5 29-12V9H-62Z"/>
+    <path fill="#5192a3" d="M-62-7H62v22H-62Z"/>
+    <path stroke="#ffe5ab" stroke-width="3" d="M-2-5h32M4 1h21m-16 6h12"/>
+    <path stroke="#4d5974" stroke-width="5" stroke-linecap="round" d="M-54 28h52m-52 12h30"/>
+    <g transform="translate(43 33)" fill="none" stroke="#c94555" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-11-7h22m-14-5h6M-8-2l1 13H7L8-2M0-1v6"/>
+    </g>
+    <path stroke="#7387b1" stroke-width="2" d="M-64 69H64M-64 89H64"/>
+  </g>`;
 
 // The side panels recall what each of them saw. Keep the letter/calendar
 // in the present and crop around the detail that went with each reply.
@@ -230,4 +221,4 @@ export function rikuMemories(first, second) {
 }
 
 export const mahoEnd = (first, second) => triptych(letter, ...mahoMemories(first, second));
-export const rikuEnd = (first, second) => triptych(midnight, ...rikuMemories(first, second));
+export const rikuEnd = (first, second) => triptych(calendar, ...rikuMemories(first, second));

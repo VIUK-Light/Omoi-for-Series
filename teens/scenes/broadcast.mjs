@@ -128,6 +128,32 @@ const classroom = `
   <path fill="#244756" opacity=".4" d="M0 185h640v7H0Z"/>
   <path stroke="#fffad9" stroke-width="7" stroke-linecap="round" d="M94 169h21m-50 0h19"/>
   <path fill="#d57d50" d="M496 158h76v14h-76Z"/><path fill="#334762" d="M496 170h76v6h-76Z"/>`;
+// Nao hears her name in the classroom. Only Ritsu's route uses the outdoor horn.
+const wallSpeaker = `
+  <path fill="#ffe2ad" d="M0 0h640v200H0Z"/>
+  <path fill="#d09d76" d="M0 0h640v10H0ZM0 96h419v104H0Z"/>
+  <path fill="#426e78" d="M430 0h210v200H430Z"/>
+  <path fill="#9dd7d5" d="M444 0h81v200h-81ZM537 0h103v200H537Z"/>
+  <path fill="#fff9d3" d="M453 83q6-13 23-8 14-24 45-1v9ZM537 85V68q18-1 24 6 21-4 35 11Z"/>
+  <path fill="#77ac87" d="M444 131q22-36 43-11 16-18 38-14v94h-81ZM537 106q19-8 35 17 21-12 31 7 11-33 37-29v99H537Z"/>
+  <path fill="#efeac8" opacity=".43" d="M467 0h54l-77 117V35Zm107 0h24l-61 91V54Z"/>
+  <path fill="#426e78" d="M433 42h207v9H433Zm0 128h207v10H433Z"/>
+  <path fill="#eea871" d="M0 92h416v108H0Z"/>
+  <path fill="#315e60" d="M0 100h406v100H0Z"/>
+  <path fill="#478573" d="M0 108h398v92H0Z"/>
+  <path fill="#a2ce9b" opacity=".4" d="M270 108h98l-84 92h-94Zm111 0h17v7l-79 85h-17Z"/>
+  <path stroke="#ffefca" stroke-width="4" stroke-linecap="round" fill="none" d="M50 149l2-26 16 14q11-3 23 1l13-15 3 28q4 26-26 28-34 1-31-30ZM67 153v3m23-3v3m-16 9q5 6 10 0m-27-3-19-4m19 10-20 4m63-9 18-6m-17 12 16 3"/>
+  <path fill="#8d634d" opacity=".36" d="M108 31h199v67H98Z"/>
+  <rect x="125" y="17" width="190" height="73" rx="6" fill="#4d4141"/>
+  <rect x="128" y="16" width="184" height="68" rx="5" fill="#9f5d43"/>
+  <rect x="133" y="20" width="174" height="59" rx="3" fill="#ffcd8d"/>
+  <rect x="141" y="26" width="158" height="47" rx="4" fill="#484451"/>
+  <path stroke="#edb980" stroke-width="4" d="M141 35h158M141 45h158M141 55h158M141 65h158"/>
+  <path stroke="#f7ac51" stroke-width="6" stroke-linecap="round" fill="none" d="M327 37q13 14 0 27m16-36q22 22 0 45M113 37q-13 14 0 27M97 28q-22 22 0 45"/>
+  <path stroke="#355763" stroke-width="2" fill="none" d="M-20 104q237 94 440-7"/>
+  <path fill="#ff916e" d="M11 115l44 12-31 31ZM254 147l44-6-13 36Z"/>
+  <path fill="#fff0a3" d="M133 146l40 4-22 34ZM352 124l38-15-5 40Z"/>`;
+
 const catCard = `
   <rect x="-116" y="-64" width="254" height="166" fill="#2d374f" opacity=".3" rx="8"/>
   <rect x="-125" y="-81" width="250" height="164" fill="#fff1ca" rx="8"/>
@@ -181,7 +207,7 @@ export const post = {
     desk('#444b65','#778697') + at(poster,156,134,1,-14) + at(incoming,453,115,.89,13),
     desk('#96757c','#e9b897') + at(sketch,128,101,.82,-10) + at(cat,412,123,1.5,10) + at(pencil('#e97452'),581,111,1,-22),
     desk() + at(poster,361,100,.98,6) + at(pencil('#477ba6'),100,90,1,-18) + at(pencil('#ee8255'),121,98,1,-20),
-    school + bunting + at(horn,182,100,1.22),
+    wallSpeaker,
     school + bunting + '<path fill="#415f69" d="M0 161h212v39H0Zm490 0h150v39H490Z"/>' + at(poster,477,124,.69,-4) + at(horn,66,78,.65),
   ],
   later: [
@@ -203,8 +229,10 @@ export const post = {
     school + at(talk,205,75,.98,-5) + at(cat,413,108,1.27,5) + at(pencil('#ed8754'),529,143,.72,36),
     desk('#5c807c','#b5d6b5') + at(poster,102,112,.84,-9) + at(incoming,373,110,.85,4)
       + at(lens,391,87,1.04) + at(pencil('#f7ac46'),569,94,.96,15),
-    booth + at(mixer,179,106,1.04) + at(mic,439,102,.99)
-      + '<path stroke="#ff825f" stroke-width="11" stroke-linecap="round" d="M387 153 495 34"/>',
+    booth + at(mixer,99,158,.85,-6) + at(mic,275,108,.95)
+      + '<path fill="none" stroke="#ffdf76" stroke-width="6" stroke-linecap="round" d="M317 46q12 15 0 31m14-45q24 28 0 59"/>'
+      + at(talk,480,97,1.05)
+      + '<path stroke="#d14945" stroke-width="12" stroke-linecap="round" d="M418 155 542 35"/>',
     desk('#985c58','#e9b280') + at(letter,165,103,1,-7) + at(cat,227,138,.53,-7)
       + at(application,431,103,.98,6) + at(pencil('#446a89'),589,112,.99,12),
   ],

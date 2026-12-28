@@ -32,7 +32,7 @@ async function previousCatalog() {
 }
 
 async function checkLayout(page, cdp, key, count) {
-  const problems = await page.evaluate(async expected => {
+  const { problems, wraps } = await page.evaluate(async expected => {
     await Promise.all([...document.images].map(image => image.decode()));
     await document.fonts.ready;
     const problems = [];
@@ -56,8 +56,34 @@ async function checkLayout(page, cdp, key, count) {
         bottom = rect.bottom;
       }
     }
-    return problems;
+    // Inspect the actual lines after font loading, including soft wraps and
+    // inline spans. Short endings can be intentional, so report them for review.
+    const wraps = new Set();
+    const range = document.createRange();
+    const copy = '.paper-card p, .letter-copy p, .letter-copy li, .letter-prompts p > span, .letter-note';
+    for (const el of document.querySelectorAll(copy)) {
+      const lines = new Map();
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+        let offset = 0;
+        for (const char of node.data) {
+          range.setStart(node, offset);
+          offset += char.length;
+          if (!char.trim()) continue;
+          range.setEnd(node, offset);
+          const y = Math.round(range.getBoundingClientRect().top);
+          lines.set(y, (lines.get(y) ?? '') + char);
+        }
+      }
+      const rest = [...lines.values()].slice(1);
+      if (rest.some(line => /^[、。！？）」』ぁぃぅぇぉっゃゅょァィゥェォッャュョー]/u.test(line)) ||
+          /^[ぁ-ん]{0,2}[。！？]$/u.test(rest.at(-1))) {
+        wraps.add(el.closest('.paper-card, .paper-letter').querySelector('.paper-head span').textContent);
+      }
+    }
+    return { problems, wraps: [...wraps] };
   }, count);
+  if (wraps.length) console.warn(`${key} 改行位置を確認してください: ${wraps.join('、')}`);
   if (problems.length) throw new Error(`${key} はみ出し: ${JSON.stringify(problems)}`);
 
   // Fail on a missing glyph even on machines that happen to have a fallback font.
