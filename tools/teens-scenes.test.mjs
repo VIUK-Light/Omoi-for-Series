@@ -22,7 +22,7 @@ for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
     const art = episodeArt(story, puzzle);
     const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
     const drawings = [art.opening, art.decision(), ...story.choices.map(art.decision),
-      art.game, ...endings.map(art.outcome), ...endings.map(art.perspective),
+      art.game, art.result, ...endings.map(art.outcome), ...endings.map(art.perspective),
       ...endings.map(art.later), ...endings.map(art.answer)];
     drawings.forEach(checkDrawing);
     assert.equal(new Set(drawings).size, drawings.length);

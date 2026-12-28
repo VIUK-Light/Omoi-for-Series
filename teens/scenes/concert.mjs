@@ -348,6 +348,16 @@ const unsent = `
   <circle cy="-8" r="38" fill="#9b5888"/>
   <path fill="#ffeabe" d="M-10-29 22-8-10 13Z"/>`;
 
+// Two messages have arrived. Neither confirms a reservation.
+const question = color => `
+  <path fill="#282544" opacity=".34" d="M-72-31h154v74H-39l-23 16 2-16h-12Z"/>
+  <path fill="#fff1cf" d="M-62-40H62q16 0 16 16v42q0 16-16 16H-33l-24 16 3-16h-8q-16 0-16-16v-42q0-16 16-16Z"/>
+  <circle cx="-44" cy="-4" r="20" fill="${color}"/>
+  <path fill="#fff3c0" d="m-44-18 4 9 10 1-8 7 2 10-8-5-8 5 2-10-8-7 10-1Z"/>
+  <path stroke="#655276" stroke-width="5" stroke-linecap="round" d="M-11-10h64M-11 6h42"/>`;
+const leaf = `<path fill="#f49255" d="M-18 12Q-20-10 17-13 17 18-18 12Z"/>
+  <path stroke="#ffce80" stroke-width="3" d="M-24 17 6-4"/>`;
+
 export const job = {
   opening: classroom('day', place(192,153,book,.7,-4) + place(395,147,phone,.86,69)),
   choice: classroom('gold', place(226,145,ticket,1.06,8) + place(421,115,phone,1.04,13)),
@@ -377,6 +387,8 @@ export const job = {
     counter(place(180,122,cheki,.99,-17) + place(359,95,runningOrder,1,5)),
   ],
   game: counter(place(132,99,ticket,1.06,-13) + place(320,90,ticket,1.06,1) + place(505,108,ticket,1.06,11)),
+  result: city('dusk') + place(311,100,phone,1.13,-7)
+    + place(134,78,question('#4e9e9c'),1.05,-7) + place(501,122,question('#a35c92'),1.03,6),
   answer: [
     stage('rose', place(277,85,mic,.72) + place(117,122,baton,1.11,-12)
       + place(500,119,travelPurse,1.15,8) + place(413,164,coin,1.06)),
@@ -420,6 +432,13 @@ export const fan = {
       + place(325,105,phone,1.01,-7),
   ],
   game: counter(place(201,130,ticket,1.12,-9) + place(349,96,book,.96,5) + place(455,113,cheki,1.08,17),true),
+  result: concertHall + `
+    <path fill="#fff3b5" d="M220 85h202v81H220Z"/>
+    <path fill="#ffcf83" opacity=".6" d="M220 166h202l81 34H137Z"/>
+    <path fill="#8a517c" d="M220 85l48 14v51l-48 16Zm202 0-48 14v51l48 16Z"/>
+    <path stroke="#f5be8d" stroke-width="5" d="M254 116v20m134-20v20"/>
+    <path stroke="#fff9cd" stroke-width="7" stroke-linecap="round" d="M459 102l26-16m-24 34h35m-37 18 27 16"/>`
+    + place(94,106,leaf,1.35,-48) + place(169,153,leaf,.79,63) + place(562,55,leaf,1.15,13),
   answer: [
     counter(place(154,113,pass,1,-13) + place(481,95,cheki,1.12,11)
       + place(354,101,earphones,1.15),true),
