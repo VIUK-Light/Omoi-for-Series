@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=8';
-import { stories } from './stories.mjs?v=22';
-import { investigations } from './investigations.mjs?v=28';
+import { stories } from './stories.mjs?v=23';
+import { investigations } from './investigations.mjs?v=29';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
 import { episodeArt, encore } from './scenes/episodes.mjs?v=8';
 import { illustration } from './scenes/index.mjs?v=4';
@@ -37,6 +37,18 @@ function paragraphs(text, notice) {
     return /^「.*」$/.test(line) ? `<p class="voice">${line}</p>` : `<p>${line}</p>`;
   }).join('');
 }
+function closingChat({ intro, messages, draft, closing }) {
+  return `<div class="closing-chat">
+    <p>${intro}</p>
+    <div class="chat-messages">
+      ${messages.map(({ from, text }) => `
+        <p class="${from === '僕' ? 'outgoing' : 'incoming'}"><span class="chat-sender">${from}：</span>${text}</p>`).join('')}
+    </div>
+    <p class="chat-draft"><small>未送信</small>${draft}</p>
+    ${paragraphs(closing)}
+  </div>`;
+}
+
 const next = (name, label) => `<button class="primary-button" data-action="${name}">${label}</button>`;
 
 const playTypes = {
@@ -370,7 +382,10 @@ function createReader(story, page, concert) {
     const scene = story.epilogue;
     page(scene.title, scene.time, `
       ${art.epilogue}
-      <div class="prose">${paragraphs(scene.text)}</div>
+      <div class="prose">
+        ${paragraphs(scene.text)}
+        ${scene.chat ? closingChat(scene.chat) : ''}
+      </div>
       ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => perspective(branch, ending));
     action('answer').onclick = () => answer(branch, ending, () => epilogue(branch, ending));
   }

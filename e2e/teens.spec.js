@@ -85,6 +85,12 @@ async function readEnding(page, story, ending) {
     if (story.id === 'record') {
       await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時');
       await expect(main).not.toContainText('逮捕');
+      await expect(main.locator('.chat-messages p')).toHaveText([
+        'ケイ：お前んとこにも届いた？', '僕：何が？', 'ケイ：家庭裁判所のやつ',
+        '僕：……うん', 'ケイ：俺んちにも来た。親に全部バレた',
+      ]);
+      await expect(main.locator('.chat-draft')).toHaveText('未送信だから誰にも送るなって言ったじゃん');
+      await expect(main.locator('.closing-chat > p').last()).toHaveText('ハルも、僕に同じことを言っていた。');
     }
     if (story.id === 'fan') await expectScreen(page, 'リサにしか頼めない', 'ミナにしか頼めない', '捨てられなかった');
   }
@@ -255,7 +261,7 @@ test('Teens record: the family court letter appears even without opening the opt
   await expectScreen(page, 'ケイの視点', '小学校のときの友達に動画を送った');
   await expect(page.locator('details.later')).toHaveJSProperty('open', false);
   await action(page, 'epilogue').click();
-  await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
+  await expectScreen(page, '僕宛ての封筒', '家庭裁判所', 'その日の夜、ケイからLINEが来た。', 'そこまで打って、消した。');
   await action(page, 'answer').click();
   await expectScreen(page, '第2条・第7条第2項', '「撮っていいよ」', '二人は14歳');
   await action(page, 'back').click();
