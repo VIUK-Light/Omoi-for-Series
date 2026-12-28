@@ -113,13 +113,15 @@
   padding-inline: 6mm;
 }
 .letter-copy, .letter-prompts { align-self: center; text-rendering: geometricPrecision; }
+.letter-copy p, .letter-copy li, .letter-prompts p { word-break: auto-phrase; text-wrap: balance; }
+.paper-letter .keep { white-space: nowrap; }
 .letter-copy { font-size: 13pt; }
-.letter-copy-compact { font-size: 12pt; line-height: 1.3; }
-.letter-copy-compact:has(ul) { line-height: 1.25; }
+.letter-copy-compact { font-size: 12pt; line-height: 1.25; }
 .letter-copy ul { list-style: none; padding: 0; margin: 0; }
 /* The printed typeface's ・ is half an em wide. */
 .letter-copy li { padding-left: .5em; text-indent: -.5em; }
 .letter-copy > :not(:first-child) { margin-top: 1.25mm; }
+.letter-copy-compact > :not(:first-child) { margin-top: .8mm; }
 .letter-prompts p {
   display: grid;
   grid-template-columns: 6mm auto;
