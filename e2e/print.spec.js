@@ -71,7 +71,7 @@ test('folding letters default to the filtered edition and keep distinct files', 
   await expect(page.locator('#paper')).not.toContainText('性的な話題を除く');
 });
 
-test('mobile preview comes before the save and print buttons, desktop keeps the preview on the right', async ({ page }) => {
+test('save and print follow the preview on mobile and stay directly under it on desktop', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/print/');
   await expect(page.locator('#download')).toBeVisible();
@@ -90,9 +90,20 @@ test('mobile preview comes before the save and print buttons, desktop keeps the 
   await expect(page.locator('#download')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('#print')).toBeFocused();
-  await page.setViewportSize({ width: 800, height: 844 });
-  const print = await box('#print');
-  expect((await box('#proof')).x).toBeGreaterThan(print.x + print.width);
+  for (const [width, height] of [[800, 844], [1280, 720], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const preview = await box('#proof');
+    const options = await box('#range');
+    expect(preview.x).toBeGreaterThan(options.x + options.width);
+    for (const selector of ['#download', '#print']) {
+      const button = await box(selector);
+      expect(button.y).toBeGreaterThanOrEqual(preview.y + preview.height);
+      expect(button.x).toBeGreaterThanOrEqual(preview.x);
+      expect(button.x + button.width).toBeLessThanOrEqual(preview.x + preview.width + 1);
+      expect(button.y + button.height).toBeLessThanOrEqual(height);
+    }
+  }
   await expect(page.locator('#download')).toHaveAttribute('href', /-p2\.pdf$/);
 });
 
