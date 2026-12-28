@@ -109,7 +109,7 @@ async function readEnding(page, story, ending, branch) {
         '僕：保存したやつも全員消したの？',
         'ケイ：知らん',
       ]);
-      await expect(main.locator('.chat-draft')).toHaveText('未送信だから誰にも送るなって言ったじゃん');
+      await expect(main.locator('.chat-draft')).toHaveText('未送信だから誰にも見せんなって言ったじゃん');
       await expect(main.locator('.closing-chat > p').last()).toHaveText('ハルも、僕に同じことを言っていた。');
     }
     if (story.id === 'fan') await expectScreen(page, 'リサにしか頼めない', 'ミナにしか頼めない', '捨てられなかった');
@@ -392,6 +392,7 @@ for (const first of ['job', 'fan']) {
     const secondView = page.locator(`[data-view="${first === 'job' ? 'performer' : 'fan'}"]`);
     await expect(firstView).toContainText(investigations[first].ending.otherView);
     await expect(secondView).toContainText(initial.otherView);
+    await expectScreen(page, '二週間後、ミナのスマホケースには、あの「バイト合格おめでとう！」のチェキが、裏返しで入っていた。');
     await action(page, 'choose').click();
     await expect(page.locator('[data-role] small')).toContainText(['読了', '読了']);
     await roleButton(page, first === 'job' ? 'performer' : 'fan').click();

@@ -208,6 +208,32 @@ test('Ren can see Mina showing her phone, but can only guess what was on the scr
   assert.match(fan.choices[1].choices[0].otherView, /友達にスマホを見せた。.*DM、友達に見せたみたいです/);
 });
 
+test('Mina tells Natsu about the request before sharing the private wording of the DM', () => {
+  const { fan } = stories.find(story => story.id === 'job');
+  assert.match(fan.text, /レンちゃんに頼まれた。.*ナツに、小声で言った/s);
+  assert.match(games.fan.result, /まだ「ミナにしか頼めない」のところを見せてない/);
+  assert.match(investigations.fan.ending.advice, /「二人だけ」のDMを見せたら、ナツも先月のことを話してくれた/);
+});
+
+test('The school radio follow-up works even if the reader never posted a comment', () => {
+  const { ending } = investigations.post;
+  assert.match(ending.text, /ナオは私の鉛筆を指さした/);
+  assert.match(ending.later, /部室に貼っていいか、二人に聞いた/);
+});
+
+test('The boxing reflection refers to the question sent to the older brother on Sunday', () => {
+  const account = stories.find(story => story.id === 'account').choices[0];
+  assert.match(account.text, /「ケガしたの？」と返信が来た/);
+  assert.match(account.choices[0].advice, /「ケガしたの？」と聞かれた兄/);
+});
+
+test('The mother recalls the usual trip home and the reflection identifies the Friday the aunt helped', () => {
+  const bike = stories.find(story => story.id === 'bike').choices[1].choices[1];
+  assert.match(bike.perspective.text, /歌う声が、よく窓から聞こえてくる/);
+  assert.match(bike.later, /金曜は叔母が迎えに行ってくれた/);
+  assert.match(bike.advice, /金曜の一日と、これからの毎日/);
+});
+
 test('Only the letter from Ritsu has a switchable aside, including during sound checks', () => {
   const game = games.post;
   const state = game.create();

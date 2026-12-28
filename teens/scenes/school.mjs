@@ -272,9 +272,9 @@ export const album = {
       ${at(560,124,cosmos('#ef7980'),1.3,8)}`,
   ],
   game: `${sky(gold)}${trees}${bed}<path fill="#b98d6a" d="m303 80 18-3 21 123h-19Z"/>${at(317,76,'<rect x="-78" y="-35" width="156" height="70" rx="4" fill="#f8d8a2"/><path stroke="#947150" stroke-width="4" d="M-49-6h90m-78 14h86"/>',1,-9)}`,
-  // Only the class photo is available here. Gaku finds the planting photo later.
+  // The reader rechecks the teacher's marked print. Gaku finds the planting photo later.
   result: `${wood}
-    <defs><g id="classPrint">${print(classPhoto('original'))}</g>
+    <defs><g id="classPrint">${print(classPhoto('marked'))}</g>
       <clipPath id="lens"><circle cx="418" cy="95" r="77"/></clipPath></defs>
     ${at(194,98,'<use href="#classPrint"/>',1.49,-4)}
     <path d="M473 147l81 66" stroke="#39425d" stroke-width="25" stroke-linecap="round"/>
