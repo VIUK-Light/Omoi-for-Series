@@ -152,7 +152,7 @@ test('FamilyとFriends: 製品データの問いを載せ、未承認の続き�
   }
 });
 
-test('Party games: 4つの遊び方を先に読み、開始は最後の案内から本編へ進める', async ({ page }) => {
+test('Party games: 5つの遊び方を先に読み、開始は最後の案内から本編へ進める', async ({ page }) => {
   await page.goto(pages.us);
   await expect(page.locator('[data-try-game]')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
@@ -165,7 +165,7 @@ test('Party games: 4つの遊び方を先に読み、開始は最後の案内か
 test('Discord: 通話中の遊び方を先に書き、部屋の案内は最後にある', async ({ page }) => {
   await page.goto(pages.discord);
   const games = page.locator('.discord-game');
-  await expect(games).toHaveCount(4);
+  await expect(games).toHaveCount(5);
   const promo = page.locator('.discord-play');
   await expect(promo).toBeVisible();
   expect(await games.last().evaluate((el, promoSel) => {
@@ -175,7 +175,7 @@ test('Discord: 通話中の遊び方を先に書き、部屋の案内は最後�
   await expect(promo.locator('a[href="/us/"]')).toHaveCount(1);
 });
 
-test('Party gamesとDiscord: H1の直後に4つのゲームがあり、人数などの案内は一覧のあと', async ({ page }) => {
+test('Party gamesとDiscord: H1の直後に5つのゲームがあり、人数などの案内は一覧のあと', async ({ page }) => {
   const follows = (earlier, later) => earlier.evaluate((el, laterSel) => {
     const laterEl = document.querySelector(laterSel);
     return Boolean(laterEl) && Boolean(el.compareDocumentPosition(laterEl) & Node.DOCUMENT_POSITION_FOLLOWING);
@@ -195,8 +195,8 @@ test('Party gamesとDiscord: H1の直後に4つのゲームがあり、人数な
   await page.goto(pages.discord);
   expect(await follows(page.locator('main h1'), '.discord-index')).toBe(true);
   expect(await follows(page.locator('.discord-index'), '.discord-game')).toBe(true);
-  await expect(page.locator('.discord-index li')).toHaveCount(4);
-  await expect(page.locator('.discord-index strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの']);
+  await expect(page.locator('.discord-index li')).toHaveCount(5);
+  await expect(page.locator('.discord-index strong')).toHaveText(['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの', 'おしゃべり時計']);
   expect(await follows(page.locator('.discord-game').last(), '.discord-lead')).toBe(true);
   expect(await follows(page.locator('.discord-game').last(), '.discord-facts')).toBe(true);
   expect(await follows(page.locator('.discord-facts'), '.discord-play')).toBe(true);

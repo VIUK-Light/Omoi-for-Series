@@ -324,7 +324,7 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await expect(page.locator('.us-modes')).toHaveCount(0);
   expect(await snapshot(page)).toBeNull();
   await page.reload();
-  await expect(page.locator('.us-game-list button')).toHaveCount(4);
+  await expect(page.locator('.us-game-list button')).toHaveCount(5);
 });
 
 test('damaged saved progress recovers to setup', async ({ page }) => {
@@ -671,8 +671,8 @@ test('Us fits every game preview above the fold with device choices below and a 
   await page.goto('/us/');
   const covers = page.locator('.us-preview li');
   const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
-  await expect(covers).toHaveCount(4);
-  await expect(covers.locator('img[alt=""]')).toHaveCount(4);
+  await expect(covers).toHaveCount(5);
+  await expect(covers.locator('img[alt=""]')).toHaveCount(5);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, img => img.decode()));
@@ -681,8 +681,8 @@ test('Us fits every game preview above the fold with device choices below and a 
     await page.setViewportSize({ width, height });
     const rects = await covers.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
     const [first, second] = rects;
-    // Phones show two rows of two, wider screens a single row.
-    const columns = width < 480 ? 2 : 4;
+    // Phones show three games and then two, wider screens a single row.
+    const columns = width < 480 ? 3 : 5;
     for (const [i, rect] of rects.entries()) {
       if (i % columns) {
         expect(rect.left).toBeGreaterThan(rects[i - 1].right);
@@ -712,10 +712,10 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
     const offline = mode === 'offline';
     const choices = page.locator(offline ? '.us-game-toggle' : '.us-modes button');
     const back = page.locator('[data-action="back-to-mode"]');
-    await expect(choices).toHaveCount(offline ? 4 : 2);
+    await expect(choices).toHaveCount(offline ? 5 : 2);
     if (offline) {
-      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度', '推理戦・3人から']);
-      await expect(choices.locator('.us-game-copy > span')).toHaveCount(4);
+      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度', '推理戦・3人から', '集中戦']);
+      await expect(choices.locator('.us-game-copy > span')).toHaveCount(5);
     }
     for (const [width, height] of menuSizes) {
       await page.setViewportSize({ width, height });
@@ -725,9 +725,15 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
       for (const [index, rect] of rects.entries()) {
         expect(rect.height).toBeGreaterThanOrEqual(!offline ? 44 : height < 520 ? 80 : 100);
         if (!index) continue;
-        // Two games per row; the devices are always stacked.
-        if (offline && index % 2) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
+        // Two games per row, three on a phone on its side; the devices are always stacked.
+        const columns = !offline ? 1 : width >= 640 && height <= 520 ? 3 : 2;
+        if (index % columns) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
         else expect(rect.top).toBeGreaterThan(rects[index - 1].bottom);
+      }
+      // The odd one at the end leaves no gap beside it, and every game is visible at once.
+      if (offline) {
+        expect(rects.at(-1).right).toBeCloseTo(Math.max(...rects.map(r => r.right)), 0);
+        expect(rects.at(-1).bottom).toBeLessThanOrEqual(height);
       }
       await expect(back).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -738,7 +744,7 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
 
 test('Us previews every game before one device choice, then lets the group choose and switch games', async ({ page }) => {
   await page.goto('/us/');
-  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの'];
+  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの', 'おしゃべり時計'];
   const menu = page.locator('.us-game-list');
   await expect(menu.locator('li')).toHaveText(titles);
   await expect(menu.getByRole('button')).toHaveCount(0);
@@ -758,7 +764,7 @@ test('Us previews every game before one device choice, then lets the group choos
     await menu.getByRole('button', { name: title }).press('Space');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
-    await expect(menu.getByRole('button')).toHaveCount(4);
+    await expect(menu.getByRole('button')).toHaveCount(5);
   }
   await page.getByRole('button', { name: /端末を選び直す/ }).click();
   await expect(live).toBeVisible();

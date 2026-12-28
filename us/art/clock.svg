@@ -1,0 +1,36 @@
+<svg id="private" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 160" color="#21202b">
+  <style>
+    @media (prefers-color-scheme:dark) { svg { color:#dff1ff } }
+    .quiet, .surprise { display:none }
+    #private:target .watch, #reveal:target .watch { display:none }
+    #private:target .quiet, #reveal:target .surprise { display:inline }
+    #reveal:target .left { transform:translate(-5px,-6px) }
+    #reveal:target .right { transform:translate(5px,-6px) }
+  </style>
+  <g stroke="currentColor" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M80 122q-3 10-9 18m47-19q3 10 11 16M56 92q-14 1-20 12m108-14q14-1 21-13"/>
+  </g>
+  <path fill="currentColor" d="M72 137q-13-6-18 1c-4 7 10 10 18 7zm56-1q10-9 16-3c6 6-5 11-15 11z"/>
+  <g id="reveal">
+    <g transform="rotate(-5 100 84)">
+      <g class="left"><path fill="#ffb42c" d="M52 53a22 22 0 0 1 35-23q3 2 0 5L58 56q-4 2-6-3"/></g>
+      <g class="right"><path fill="#ffb42c" d="M148 53a22 22 0 0 0-35-23q-3 2 0 5l29 21q4 2 6-3"/></g>
+      <path d="M100 38V24m-8 0h16" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="100" cy="83" r="46" fill="#3a9fe8"/>
+      <circle cx="100" cy="83" r="35" fill="#fffdf4"/>
+      <path d="M100 53v5m0 50v5M70 83h5m50 0h5" fill="none" stroke="#a9cfe9" stroke-width="4.5" stroke-linecap="round"/>
+      <g class="watch" fill="#21202b">
+        <ellipse cx="91" cy="79" rx="5.2" ry="8.4"/><ellipse cx="111" cy="79" rx="5.2" ry="8.4"/>
+        <circle cx="103" cy="96" r="3.6"/>
+      </g>
+      <g stroke="#21202b" stroke-width="4.6" stroke-linecap="round" fill="none">
+        <path class="quiet" d="M83 80q6 6 12 0m10 0q6 6 12 0m-20 15q4 4 8 0"/>
+        <path class="surprise" d="M82 80q7-13 13 0m10 0q7-13 13 0"/>
+      </g>
+      <path class="surprise" fill="#21202b" d="M90 90h20q1 14-10 14t-10-14"/>
+    </g>
+    <path class="surprise" fill="none" stroke="currentColor" stroke-width="4.8" stroke-linecap="round" d="M33 57 21 53m18-20-9-10m137 34 12-4m-18-20 9-10"/>
+    <path class="quiet" fill="none" stroke="currentColor" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round" d="M165 52V32l12-4v18"/>
+    <g class="quiet" fill="currentColor"><ellipse cx="161" cy="53" rx="5.6" ry="4.4"/><ellipse cx="173" cy="47" rx="5.6" ry="4.4"/></g>
+  </g>
+</svg>

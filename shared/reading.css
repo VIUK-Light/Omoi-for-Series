@@ -175,6 +175,9 @@
 /* ---- 遊び方を紹介するページ ---- */
 .reading-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px !important; }
 .reading-index:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) a { flex-direction: row; align-items: center; gap: 28px; }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) img { margin-bottom: 0; }
 .reading-index a {
   display: flex;
   flex-direction: column;
@@ -354,7 +357,7 @@
   .reading-list .aside { padding: 14px 18px; }
   .reading :is(.reading-card, .reading-game, .reading-about) { padding: 20px 18px; }
   .reading-index, .reading-index:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: -4px !important; }
-  .reading-index a { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
+  .reading-index a, .reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) a { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
   .reading-index img { flex: none; width: 76px; margin: 0; }
   .reading-facts, .reading-more ul, .party-ways { grid-template-columns: minmax(0, 1fr); }
   .reading-more ul { gap: 8px; }

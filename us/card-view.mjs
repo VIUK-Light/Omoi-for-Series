@@ -1,4 +1,4 @@
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=bluff-1';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=clock-1';
 import { US_CHOICES } from './deck.mjs?v=live-auth-1';
 import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=card-ui-1';
 

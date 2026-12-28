@@ -15,6 +15,10 @@ export const games = {
     genre: '推理戦・3人から', title: 'まぎれもの',
     summary: 'ひとりだけ違う質問。\n誰なのか見つけよう。',
   },
+  clock: {
+    genre: '集中戦', title: 'おしゃべり時計',
+    summary: '話しながら時間を予想。\n鐘が鳴る直前に押そう。',
+  },
 };
 
 // SVG fragments change the expression without duplicating the drawing.

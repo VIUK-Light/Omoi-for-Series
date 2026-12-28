@@ -1,7 +1,7 @@
-import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=bluff-1';
-import { accuse, advance, deal, declare, isLastRound, minPlayers, redeclare, soloPoints, submit, syncView } from '../shared/us-sync-round.mjs?v=bluff-1';
-import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=bluff-1';
-import { recordResult } from './score.mjs?v=bluff-1';
+import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=clock-1';
+import { accuse, advance, clockPoints, deal, declare, isLastRound, minPlayers, press, redeclare, rewindClock, ring, ringsAt, soloPoints, startClock, submit, syncView } from '../shared/us-sync-round.mjs?v=clock-1';
+import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=clock-1';
+import { recordResult } from './score.mjs?v=clock-1';
 import { confirmAction } from '../shared/action-confirm.mjs?v=1';
 
 export function roundProgress(v, localPhase) {
@@ -13,6 +13,7 @@ export function roundProgress(v, localPhase) {
     round: personal ? `${v.turnIndex + 1} / ${v.totalTurns ?? v.hand.length} 回目` : `${v.turnIndex + 1} 回目`,
     turn: games[v.category].title,
     score: hideScore ? '' : personal ? `合計${v.totals[v.you.id]}点` : `成功${v.score}回・ハート${v.hearts}つ`,
+    bell: v.category === 'clock',
   };
 }
 
@@ -36,6 +37,46 @@ function oddVote(v, { name, escape, heading }, local) {
   }).join('');
   return `${body}<ul class="us-options us-suspects">${rows}</ul>
     ${local ? '<div class="us-actions"><button type="button" class="us-secondary" data-action="sync-accuse" data-sync-target="" aria-haspopup="dialog">同数で決まらなかった</button></div>' : ''}`;
+}
+
+// Clock: nothing on this screen may move at a steady pace while it is running.
+function clockMarkup(v, { name, escape, heading, primary, wait }, local) {
+  const top = `${heading(usQuestionMarkup(v.card.prompt))}<p class="us-goal us-clock-goal">目標<strong>${v.target}秒</strong></p>`;
+  const done = id => v.pressedIds.includes(id);
+  if (v.screen === 'clock-ready') return `${top}
+    <p id="sync-instruction">話しながら、鐘が鳴る直前に押そう。<br>押す前に、ひとことは話してね。</p>
+    ${v.interrupted ? '<p class="us-helper" role="status">画面を離れたので、最初から計り直します。</p>'
+      : `<p class="us-helper">${local ? 'スマホは、みんなの手が届くところに。' : '通話中か、同じ場所で遊んでね。'}</p>`}
+    <div class="us-actions">${v.you.host ? primary('3・2・1ではじめる', 'sync-clock') : wait}</div>`;
+
+  if (v.screen === 'clock-run') {
+    const counting = v.startsIn > 0;
+    const mine = !local && done(v.you.id);
+    const status = counting ? `<p class="us-countdown" data-countdown>${Math.ceil(v.startsIn / 1000)}</p>`
+      : mine ? '<p id="sync-instruction" tabindex="-1" role="status">押しました！<br>まだの人に質問しよう。</p>'
+      : `<p id="sync-instruction">鐘が鳴る直前に押そう！<br>${local ? '押した人は、質問する係。' : '質問されたら、答えてね。'}</p>`;
+    const mark = id => done(id) ? '押した' : 'まだ';
+    if (local) return `${top}<div class="us-clock-status">${status}</div><ul class="us-clock-buttons">${v.players.map(({ id }) =>
+      `<li><button type="button" class="us-option" data-action="sync-press" data-sync-player="${id}" ${counting || done(id) ? 'disabled' : ''}><strong>${name(id)}</strong><small>${mark(id)}</small></button></li>`).join('')}</ul>`;
+    return `${top}<div class="us-clock-status">${status}</div>
+      ${mine ? '' : `<div class="us-actions"><button type="button" class="us-primary us-clock-press" data-action="sync-press" ${counting ? 'disabled' : ''}>今だ！</button></div>`}
+      <ul class="us-clock-waiting" aria-label="押した人">${v.players.map(({ id }) =>
+        `<li${done(id) ? ' class="is-pressed"' : ''}><span>${id === v.you.id ? 'あなた' : name(id)}</span><small>${mark(id)}</small></li>`).join('')}</ul>`;
+  }
+
+  // Closest first. Whoever the bell caught comes last.
+  const rows = [...v.players].sort((a, b) => (v.pressed[a.id] ?? Infinity) - (v.pressed[b.id] ?? Infinity)).map(({ id }) => {
+    const left = v.pressed[id];
+    const points = clockPoints(left);
+    const time = left == null ? '間に合わず' : `${((v.target * 10 - left) / 10).toFixed(1)}秒<small>残り${(left / 10).toFixed(1)}秒</small>`;
+    return `<li><b>${name(id)}</b><span>${time}</span><strong>${points ? `＋${points}点` : '0点'}<small>計${v.totals[id]}点</small></strong></li>`;
+  }).join('');
+  const all = v.players.every(({ id }) => done(id));
+  const best = Math.min(...Object.values(v.pressed));
+  return `${heading(!all ? 'ボーン！' : best <= 20 ? 'ぴったり！' : '全員押した！')}
+    <p>${usQuestionMarkup(v.card.prompt)}</p><p class="us-goal">目標　${v.target}秒</p>
+    <ul class="us-tally us-clock-tally">${rows}</ul>
+    <div class="us-actions">${v.you.host ? primary(isLastRound(v) ? '結果を見る' : '次のお題へ', 'sync-next') : wait}</div>`;
 }
 
 // The buttons sit under a discussion, so a stray tap must not end the round.
@@ -95,6 +136,15 @@ export function roundMarkup(v, { primary, escape }, local = false) {
       : wait;
     const room = local ? '' : '<button type="button" class="us-text-button" data-action="leave">ルームを出る</button>';
     return resultHeading(v.category, v.endedEarly) + results + actions(next + room);
+  }
+
+  const stage = (expression, body, owner = '') => `${owner}<div class="card-stage us-round-stage">
+    <div class="us-play">${gameArt(v.category, expression)}${body}</div>
+  </div>`;
+  if (v.category === 'clock') {
+    const expression = v.screen === 'sync-reveal' ? 'reveal'
+      : !local && v.pressedIds.includes(v.you.id) ? 'private' : '';
+    return stage(expression, clockMarkup(v, { name, escape, heading, primary, wait }, local));
   }
 
   const { options, prompt } = v.card;
@@ -169,16 +219,15 @@ export function roundMarkup(v, { primary, escape }, local = false) {
   }
   const owner = local === 'declare' ? '<p class="us-turn">みんなで画面を見てね</p>'
     : local && v.screen === 'sync-choose' ? `<p class="us-turn">${name(v.you.id)}の人だけが画面を見てね</p>` : '';
-  return `${owner}<div class="card-stage us-round-stage">
-    <div class="us-play">${gameArt(v.category, expression)}${body}</div>
-  </div>`;
+  return stage(expression, body, owner);
 }
 
 export function createTogetherCards(category, ui, count = 4) {
   let game;
   let players;
   let phase = 'setup';
-  let pending;
+  let pending = [];
+  let interrupted = false;
   const min = minPlayers(category);
   count = Math.max(min, count);
   const sizes = [2, 3, 4, 5, 6].filter(n => n >= min);
@@ -190,7 +239,9 @@ export function createTogetherCards(category, ui, count = 4) {
   }
 
   function startRound() {
-    if (game.screen === 'sync-declare') phase = 'declare';
+    interrupted = false;
+    if (game.screen === 'clock-ready') phase = 'clock';
+    else if (game.screen === 'sync-declare') phase = 'declare';
     else handoff();
   }
 
@@ -214,16 +265,21 @@ export function createTogetherCards(category, ui, count = 4) {
     }
     const you = { id: player?.id ?? players[0].id, host: true };
     if (phase === 'declare') return roundMarkup({ ...syncView(game, you.id), declared: game.declared, players, you }, ui, 'declare');
-    return roundMarkup({ ...syncView(game, you.id), players, you }, ui, true);
+    return roundMarkup({ ...syncView(game, you.id), players, you, interrupted }, ui, true);
   }
 
-  function handle({ dataset: { action, count: size, syncChoice, syncTarget } }) {
+  function handle({ dataset: { action, count: size, syncChoice, syncTarget, syncPlayer } }) {
     if (phase === 'setup' && action === 'sync-count' && sizes.includes(Number(size))) {
       count = Number(size);
     } else if ((phase === 'setup' && action === 'sync-start') || (phase === 'results' && action === 'sync-again')) {
       players = Array.from({ length: count }, (_, i) => ({ id: 'p' + (i + 1), name: (i + 1) + '番' }));
       game = deal(category, players, game);
       startRound();
+    } else if (phase === 'clock' && action === 'sync-clock') {
+      if (!startClock(game)) return false;
+    } else if (phase === 'clock' && action === 'sync-press') {
+      if (!press(game, syncPlayer)) return false;
+      settleClock();
     } else if (phase === 'declare' && action === 'sync-declare') {
       const next = players.find(({ id }) => !Object.hasOwn(game.declared, id));
       if (!next || !declare(game, next.id, Number(syncChoice))) return false;
@@ -242,21 +298,48 @@ export function createTogetherCards(category, ui, count = 4) {
     } else if (phase === 'talk' && action === 'sync-accuse') {
       if (!accuse(game, syncTarget || null)) return false;
       phase = 'reveal';
-    } else if (phase === 'reveal' && action === 'sync-next' && advance(game)) {
+    } else if (phase === 'reveal' && action === 'sync-next' && Date.now() > settledAt + 700 && advance(game)) {
       if (game.screen === 'sync-results') phase = 'results';
       else startRound();
     } else return false;
     return true;
   }
 
+  // The result replaces the buttons people are still reaching for.
+  let settledAt = 0;
+  function settleClock() {
+    if (game.screen !== 'sync-reveal') return;
+    phase = 'reveal';
+    settledAt = Date.now();
+  }
+
   return {
     render, handle, category,
+    // The wait for the bell, or null while no clock is running.
+    get clock() {
+      const due = ringsAt(game);
+      return due && { startsIn: Math.max(0, game.startsAt - Date.now()), bellIn: Math.max(0, due - Date.now()) };
+    },
+    get rang() { return category === 'clock' && phase === 'reveal' && Object.keys(game.pressed).length < players.length; },
+    ring() {
+      if (!ring(game)) return false;
+      settleClock();
+      return true;
+    },
+    // The timer can't be trusted while another app is in front.
+    interrupt() {
+      if (!ringsAt(game)) return false;
+      rewindClock(game);
+      interrupted = true;
+      return true;
+    },
     get players() { return players; },
     get count() { return count; },
     get progress() { return roundProgress(game, phase); },
     // The first moment the first question is on screen: time for the guide.
     get opening() {
       if (game?.turnIndex !== 0) return false;
+      if (category === 'clock') return game.screen === 'clock-ready';
       if (category === 'solo') return phase === 'declare' && !Object.keys(game.declared).length;
       return phase === 'pick' && pending.length === players.length;
     },

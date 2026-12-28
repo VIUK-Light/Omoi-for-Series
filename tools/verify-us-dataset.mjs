@@ -7,6 +7,7 @@ import { assertGameDataset } from '../us/deck.mjs';
 import { US_CONTRACT, matchesApprovedSet } from './series-contracts.mjs';
 import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
 import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
+import { CLOCK_CARDS } from '../shared/us-clock-cards.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
 const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
@@ -114,6 +115,18 @@ export function validateOddGame(manifest, cards = ODD_CARDS) {
   return issues;
 }
 
+export function validateClockGame(manifest, cards = CLOCK_CARDS) {
+  const issues = [];
+  if (manifest?.series?.us?.status !== 'published' || cards.some(card => card.reviewStatus !== 'approved')) {
+    issues.push('おしゃべり時計の未承認のお題を公開できません。');
+  }
+  if (!matchesApprovedSet('clock', cards)) issues.push('おしゃべり時計のお題が承認時の内容と一致しません。');
+  if (['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 24))) {
+    issues.push('おしゃべり時計には、重複のない24のお題が必要です。');
+  }
+  return issues;
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const data = read('shared/questions/us.json');
   const manifest = read('shared/series-manifest.json');
@@ -122,7 +135,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...validateEveryoneDataset(read('shared/questions/us-everyone.json'), manifest, data),
     ...validateUsGames(manifest),
     ...validateOddGame(manifest),
+    ...validateClockGame(manifest),
   ];
   if (issues.length) { issues.forEach(issue => console.error(`FAIL: ${issue}`)); process.exitCode = 1; }
-  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦24枚、まぎれもの20枚、公開ゲート');
+  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦24枚、まぎれもの20枚、おしゃべり時計24問、公開ゲート');
 }

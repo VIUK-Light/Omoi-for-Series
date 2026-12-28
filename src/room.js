@@ -6,6 +6,8 @@ import { PROBE_CODE } from './probe.mjs';
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
+import { BELL } from './us-sync-game.mjs';
+import { ring, ringsAt } from '../shared/us-sync-round.mjs';
 import { playableCards } from '../us/deck.mjs';
 import manifest from '../shared/series-manifest.json' with { type: 'json' };
 import adultsData from '../shared/questions/adults.json' with { type: 'json' };
@@ -244,16 +246,26 @@ export class Room {
     // Heartbeats and reconnects must not keep abandoned answers alive.
     if (activity) {
       this.room.expiresAt = Date.now() + (this.room.code === PROBE_CODE ? 60_000 : ROOM_IDLE_MS);
-      return Promise.all([storage.put('room', this.room), storage.setAlarm(this.room.expiresAt)]);
+      return Promise.all([storage.put('room', this.room), this.setAlarm()]);
     }
     return storage.put('room', this.room);
+  }
+
+  // An object has one alarm. The Us clock borrows it while its bell is due.
+  setAlarm() {
+    return this.state.storage.setAlarm(Math.min(this.room.expiresAt, ringsAt(this.room.game) ?? Infinity));
   }
 
   async alarm() {
     await this.ready;
     if (!this.room) return;
-    if (this.room.expiresAt > Date.now()) return this.state.storage.setAlarm(this.room.expiresAt);
-    await this.expire();
+    if (this.room.expiresAt <= Date.now()) return this.expire();
+    const rang = ring(this.room.game);
+    await this.setAlarm();
+    if (!rang) return;
+    // The bell is nobody's activity, so the room does not live any longer for it.
+    await this.save();
+    this.pushViews(null, BELL);
   }
 
   async expire() {
