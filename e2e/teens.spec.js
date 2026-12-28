@@ -138,8 +138,13 @@ const routes = {
 async function solveGame(page, id, game) {
   const check = action(page, 'check');
   const unlock = action(page, 'unlock');
+  const { stories } = await import('../teens/stories.mjs');
+  const { investigations } = await import('../teens/investigations.mjs');
+  const { episodeArt } = await import('../teens/scenes/episodes.mjs');
+  const art = episodeArt(findRoute(stories, id), investigations[id]);
+  const picture = page.locator('main section > svg.scene-art');
   await expectScreen(page, game.title, game.submit);
-  await expect(page.locator('main section > svg.scene-art')).toBeVisible();
+  await expectPicture(picture, art.game);
   const board = page.locator('main .board');
   await expect(board).toBeVisible();
   const initial = await board.innerHTML();
@@ -161,9 +166,12 @@ async function solveGame(page, id, game) {
   expect(await board.innerHTML()).toEqual(solved);
   await check.click();
   await expectScreen(page, game.resultTitle, game.result);
+  await expectPicture(picture, art.result);
   await action(page, 'back').click();
+  await expectPicture(picture, art.game);
   expect(await board.innerHTML()).toEqual(solved);
   await check.click();
+  await expectPicture(picture, art.result);
   await unlock.click();
 }
 

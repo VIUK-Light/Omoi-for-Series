@@ -1,9 +1,9 @@
 // Static imports keep choices, including unlocks and both concert roles, off the network.
-import { job, fan, together } from './concert.mjs?v=3';
-import { post } from './broadcast.mjs?v=3';
-import { record } from './february.mjs?v=3';
-import { login, account } from './choices.mjs?v=3';
-import { album, bike } from './school.mjs?v=3';
+import { job, fan, together } from './concert.mjs?v=4';
+import { post } from './broadcast.mjs?v=4';
+import { record } from './february.mjs?v=4';
+import { login, account } from './choices.mjs?v=4';
+import { album, bike } from './school.mjs?v=4';
 
 const sets = { job, fan, post, record, login, account, album, bike };
 
@@ -22,6 +22,7 @@ export function episodeArt(story, puzzle) {
     opening: frame(images.opening),
     decision: branch => frame(branch ? images.branches[story.choices.indexOf(branch)] : images.choice),
     game: frame(images.game),
+    result: frame(images.result),
     outcome: ending => frame(images.outcomes[endings.indexOf(ending)]),
     perspective: ending => frame(images.perspectives[endings.indexOf(ending)]),
     // The perspective and its follow-up share a document, even while collapsed.

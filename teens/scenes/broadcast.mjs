@@ -196,6 +196,8 @@ export const post = {
     booth + at(mic,122,104,.98) + at(catCard,332,104,.96,-8) + at(mixer,623,133,.99,8),
   ],
   game: booth + at(mixer,310,106,1.05) + at(mic,119,89,.9) + at(letter,554,148,.73,9),
+  result: school + bunting + at(letter,328,103,1.15,-6) + at(cat,377,124,.84,-6)
+    + '<path stroke="#fff8d5" stroke-width="7" stroke-linecap="round" d="M175 68l-22-17m14 41-35-3m352-16 26-22m-23 48 39-6"/>',
   answer: [
     desk('#283851','#516889') + reach + at(corrected,316,99,.77),
     school + at(talk,205,75,.98,-5) + at(cat,413,108,1.27,5) + at(pencil('#ed8754'),529,143,.72,36),

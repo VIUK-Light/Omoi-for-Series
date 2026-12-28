@@ -231,6 +231,9 @@ export const album = {
       ${at(560,124,cosmos('#ef7980'),1.3,8)}`,
   ],
   game: `${sky(gold)}${trees}${bed}<path fill="#b98d6a" d="m303 80 18-3 21 123h-19Z"/>${at(317,76,'<rect x="-78" y="-35" width="156" height="70" rx="4" fill="#f8d8a2"/><path stroke="#947150" stroke-width="4" d="M-49-6h90m-78 14h86"/>',1,-9)}`,
+  result: `${wood}${at(177,98,print(planted + '<path stroke="#875c46" stroke-width="2.5" d="M20-25h30m-25 6h21"/>'),1.3,-10)}
+    ${at(411,99,print(field + '<path stroke="#497083" stroke-width="3.5" stroke-linecap="round" d="M-54 51h12m6 0h20m27 0h18m7 0h14"/>'),1.32,7)}
+    ${at(584,31,pencil,.97,20)}${at(32,174,cosmos('#e85774'),1.43)}`,
   answer: [
     `${sky(dusk)}<circle cx="552" cy="67" r="34" fill="#ffeba6"/>${trees}
       <path fill="none" stroke="#524257" stroke-width="4" d="M-7 7Q309 65 650 11"/>
@@ -456,6 +459,14 @@ export const bike = {
       <path fill="none" stroke="#fff9d7" opacity=".78" stroke-width="3" d="M194 55q34 31 82 2m128 77q33 12 64-12"/>`,
   ],
   game: `${street}${florist}${at(346,73,umbrella,1.47,-9)}${rain}`,
+  result: `${sky(dusk)}
+    <path fill="#44506c" d="M0 123h640v77H0Z"/>
+    <path fill="#e6aa91" opacity=".58" d="m64 123 213 0-107 77H0Zm276 0h60l-40 77H206Z"/>
+    <path stroke="#fff3c7" opacity=".55" fill="none" stroke-width="3" d="M148 94C286-6 370 139 557 40M165 129C305 42 383 198 568 88"/>
+    ${rain}${at(104,95,umbrella,1.22,-16)}
+    ${at(252,62,tune('#fff8cf'),.85,13)}${at(392,86,tune('#fff8cf'),.92,-7)}
+    ${at(299,115,tune('#ffcb54'),.82,-9)}${at(458,126,tune('#ffcb54'),1.14,12)}
+    ${at(543,46,tune('#fff8cf'),.92,9)}`,
   answer: [
     `${sill(gold,144)}
       <path fill="#ffecb9" opacity=".44" d="M202 0h154L257 200H48Z"/>

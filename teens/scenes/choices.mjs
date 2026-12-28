@@ -221,6 +221,13 @@ export const login = {
   game: `${sky('#142354','#368eab')}${stars}
     <g stroke="#d3edff" stroke-width="2" fill="none"><path d="M28 64 166 119 300 60 453 108 568 28"/><path stroke-dasharray="5 8" d="M300 60 222 170M300 60 397 186"/></g>
     ${pose(166,119,0,.82,glint)}${pose(300,60,0,1.64,glint)}${pose(453,108,0,.86,glint)}`,
+  result: `${sky('#302859','#6d7db1')}${stars}
+    <path fill="#fff1cd" d="M144 39h142q15 0 15 15v71q0 15-15 15h-92l-32 23 6-23h-24q-15 0-15-15V54q0-15 15-15Z"/>
+    <path stroke="#ffdc81" stroke-width="4" d="M300 85q58-51 115-21" fill="none"/>
+    ${pose(213,86,0,.53,recordingMic)}
+    ${pose(409,66,0,1.5,glint)}
+    <g opacity=".68"><rect x="447" y="95" width="91" height="73" rx="13" fill="#242650" stroke="#adabd0" stroke-width="3"/>
+      ${pose(493,132,0,.62,padlock)}</g>`,
   answer: [
     `${dome(473,42)}${row(22,172,1.56,2)}${row(460,172,1.56,2)}
       ${pose(318,99,-6,1.15,sealed)}`,
@@ -444,6 +451,14 @@ export const account = {
   ],
   game: `${gym}${ropes}${pose(197,108,21,1.22,glove)}
     ${pose(451,108,-21,1.22,'<g transform="scale(-1 1)">'+glove+'</g>')}`,
+  result: `${sky('#6e819e','#efb887')}${skyline}
+    <path fill="#44465e" d="M0 159h640v41H0Z"/>
+    <path fill="#ffe9bb" d="M231 0h229l-42 200H189Z"/>
+    <path fill="#bb764c" opacity=".23" d="M249 0h179L196 200Z"/>
+    ${pose(100,120,-6,.61,bag)}
+    ${pose(281,84,5,.93,medal('#cf4c41'))}${pose(387,87,7,.93,medal('#407698'))}
+    ${pose(527,115,2,.86,sneaker)}${pose(550,145,-4,.9,sneaker)}
+    <path stroke="#fff5d9" stroke-width="5" d="M231 0l-42 200M460 0l-42 200"/>`,
   answer: [
     `${gym}${ropes}${pose(246,105,-13,.94,phoneBack)}
       ${pose(362,55,3,.98,inquiry)}${pose(483,86,-6,1.13,inquiry)}${pose(377,141,-2,.9,inquiry)}`,

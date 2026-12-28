@@ -4,7 +4,7 @@ import { games } from './games/index.mjs?v=5';
 import { stories } from './stories.mjs?v=18';
 import { investigations } from './investigations.mjs?v=23';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=7';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=3';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=4';
 import { illustration } from './scenes/index.mjs?v=1';
 
 const main = document.getElementById('take-for-app');
@@ -327,7 +327,7 @@ function createReader(story, page, concert) {
 
   function discovery(branch) {
     page(game.resultTitle, story.title, `
-      ${art.game}
+      ${art.result}
       <div class="prose">${paragraphs(game.result)}</div>
       ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
     action('unlock').onclick = () => {

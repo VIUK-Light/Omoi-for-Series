@@ -169,6 +169,16 @@ const messages = `
   <path fill="#88d2b4" d="M-103 10H87q18 0 18 18v27q0 17-18 17H-76l-20 12 3-12h-10q-15 0-15-17V28q0-18 15-18Z"/>
   <path stroke="#3d4162" stroke-width="6" stroke-linecap="round" stroke-dasharray="32 11 20 10" d="M-99-50h78M-98 31H83M-98 51H39"/>`;
 
+// The question came at 22:47. The minute hand points just past nine.
+const eveningClock = `
+  <circle cy="7" r="78" fill="#25213f" opacity=".5"/>
+  <circle r="76" fill="#ffdeac" stroke="#413950" stroke-width="8"/>
+  ${Array.from({length:12}, (_,i) =>
+    `<path transform="rotate(${30*i})" stroke="#8d5f5f" stroke-width="5" d="M0-65v10"/>`).join('')}
+  <path stroke="#37334e" stroke-width="8" stroke-linecap="round" d="M0 0v-36" transform="rotate(323.5)"/>
+  <path stroke="#b64b48" stroke-width="6" stroke-linecap="round" d="M0 0v-51" transform="rotate(282)"/>
+  <circle r="7" fill="#463249"/>`;
+
 export const record = {
   opening: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(phone(),306,168,.66,73),
   choice: table + at(tea,121,50,1.39) + at(phone(),357,95,1,19) + at(note,608,154,.91,-12),
@@ -202,6 +212,9 @@ export const record = {
       + at(handout,362,86,1.02,-2) + at(handout,130,116,1.02,-18) + at(pen,561,115,.96,21),
   ],
   game: table + at(note,317,99,1.13,4) + at(pen,209,119,1,-24) + at(phone(),560,70,1.26,-24),
+  result: town(true) + at(eveningClock,183,101,1.08)
+    + at(speech('#ffdebe','#aa6960'),347,61,.98)
+    + '<g transform="translate(498 141) scale(-1 1)"><path fill="#8bd0bc" d="M-37-24h74q12 0 12 12v22q0 12-12 12H-9l-23 16 3-16h-8q-12 0-12-12v-22q0-12 12-12Z"/><path stroke="#375461" stroke-width="7" stroke-linecap="round" d="M-24 0h48"/></g>',
   answer: [
     school + at(mug('#628f98'),95,130,1.12) + at(phone(),294,161,.79,79)
       + at(speech('#ffe5bb','#a46662'),247,56,.9) + at(speech('#93d2be','#3d666b'),415,93,1.06),
