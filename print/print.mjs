@@ -1,11 +1,15 @@
 import { series, decks, readSeries, deckCards, editionFor, sheetsFor, pdfName, cardNumber, validEdition } from './decks.mjs?v=2';
 import { applyPrintLines, paperMarkup } from './paper.mjs?v=5';
+import { drawSheet, openPicker, selectedSheets } from './picker.mjs';
 
 const $ = selector => document.querySelector(selector);
 const studio = $('.studio');
 const paper = $('#paper');
 const thumbnail = $('#thumbnail');
-const dialog = $('dialog');
+const dialog = $('dialog[aria-labelledby="preview-title"]');
+const download = $('#download');
+const choose = $('#choose');
+const random = $('#random');
 const page = $('#page');
 let current, index, sheets, request = 0;
 
@@ -45,6 +49,7 @@ async function loadDeck() {
   const long = id === 'couples' && mode === 'deep';
   $('.filter').hidden = !long;
   const deck = decks.find(d => d.series === id && d.mode === mode && !!d.exclude === (long && $('#exclude').checked));
+  resetDownload();
   current = null;
   showControls(false);
   $('#state').hidden = false;
@@ -52,7 +57,6 @@ async function loadDeck() {
   paper.replaceChildren();
   thumbnail.replaceChildren();
   $('#enlarged').replaceChildren();
-  $('#download').removeAttribute('href');
   try {
     const [questions, catalog] = await Promise.all([
       readSeries(id, key => read('../shared/' + key + '.json')),
@@ -75,12 +79,13 @@ async function loadDeck() {
       return;
     }
     const built = edition === prior;
-    current = { deck, cards, edition, built, lineLengths: built ? catalog.lineLengths : null };
+    const all = sheetsFor(deck, cards, edition);
+    current = {
+      deck, cards, edition, built, all, available: all.flat().filter(Boolean), picked: [],
+      lineLengths: built ? catalog.lineLengths : null, pack: built ? catalog.packs?.[deck.key] : null,
+    };
     $('#state').hidden = true;
     showControls(true);
-    $('#download').hidden = !current.built;
-    $('#native').hidden = current.built;
-    $('#print span').textContent = current.built ? '印刷する' : '印刷・PDF保存';
     $('[value="page"]').checked = true;
     $('[value="changes"]').parentElement.hidden = !edition.changed.length;
     const update = $('#update');
@@ -101,18 +106,67 @@ async function loadDeck() {
   }
 }
 
-function setRange() {
-  const { deck, edition, cards } = current;
-  const changes = selected('range') === 'changes';
-  if (current.changes !== changes) index = 0;
-  current.changes = changes;
-  sheets = sheetsFor(deck, cards, edition, changes);
+function resetDownload() {
+  if (download.protocol === 'blob:') URL.revokeObjectURL(download.href);
+  download.removeAttribute('href');
+  download.removeAttribute('download');
+  download.querySelector('span').textContent = 'PDFを保存';
+}
+
+function setDownload(ready) {
+  download.hidden = !ready;
+  $('#native').hidden = ready;
+  $('#print span').textContent = ready ? '印刷する' : '印刷・PDF保存';
+}
+
+async function preparePDF(state, selection) {
+  const { deck, available, edition, range, pages } = state;
+  download.querySelector('span').textContent = 'PDFを準備中';
+  try {
+    const { loadPack, composePDF } = await import('./compose.mjs');
+    if (pages !== current?.pages) return;
+    state.source ??= loadPack(state.pack);
+    const source = await state.source;
+    if (pages !== current?.pages) return;
+    const blob = await composePDF(source, deck, available, selection);
+    if (pages !== current?.pages) return;
+    download.download = pdfName(deck, edition, range);
+    download.href = URL.createObjectURL(blob);
+    download.querySelector('span').textContent = 'PDFを保存';
+  } catch (error) {
+    if (pages !== current?.pages) return;
+    console.warn('PDFを準備できないため、ブラウザの印刷機能を使います。', error);
+    state.source = null;
+    setDownload(false);
+  }
+}
+
+function setRange(range = selected('range')) {
+  const { deck, edition, cards, all, available, picked } = current;
+  const custom = range === 'selected' || range === 'random';
+  const changes = range === 'changes';
+  // Only "this page" and "all pages" share the same pagination.
+  if (sheets !== all || custom || changes) index = 0;
+  current.range = range;
+  if (custom) {
+    for (const radio of $('#range').querySelectorAll('input')) radio.checked = false;
+  }
+  choose.setAttribute('aria-pressed', range === 'selected');
+  random.setAttribute('aria-pressed', range === 'random');
+  choose.textContent = custom ? '選び直す' : 'カードを選ぶ';
+  const count = Math.min(deck.size, available.length) + (deck.size === 2 ? '件' : '枚');
+  random.textContent = range === 'random' ? 'もう一度引く' : 'おまかせで' + count;
+  sheets = custom ? selectedSheets(deck, available, picked)
+    : changes ? sheetsFor(deck, cards, edition, true) : all;
+  resetDownload();
+  setDownload(custom ? !!current.pack : current.built);
   const template = document.createElement('template');
   template.innerHTML = paperMarkup(deck, edition, sheets, changes);
   applyPrintLines(template.content, current.lineLengths);
   current.pages = [...template.content.children];
   page.replaceChildren(...sheets.map((_, i) => new Option(`${i + 1} / ${sheets.length}`, i)));
   showPage(index);
+  if (custom && current.pack) preparePDF(current, sheets);
 }
 
 function fit() {
@@ -122,36 +176,47 @@ function fit() {
 new ResizeObserver(fit).observe(thumbnail);
 
 function showPage(i) {
-  const { deck, edition, pages, built } = current;
+  const { deck, edition, pages, built, range } = current;
   index = i;
   page.selectedIndex = i;
   $('#prev').disabled = i === 0;
   $('#next').disabled = i === sheets.length - 1;
-  const one = selected('range') === 'page';
-  const part = one ? 'p' + (i + 1) : selected('range');
+  const one = range === 'page';
+  const part = one ? 'p' + (i + 1) : range;
   const cards = (one ? sheets[i] : sheets.flat()).filter(Boolean).length;
   $('.summary').textContent = `${cards}${deck.size === 2 ? '件' : '枚'}　A4用紙 ${one ? 1 : sheets.length}枚・片面　 第${edition.version}版`;
   thumbnail.replaceChildren(pages[i].cloneNode(true));
   fit();
-  if (built) {
+  if (built && range !== 'selected' && range !== 'random') {
     const file = pdfName(deck, edition, part);
-    $('#download').href = 'files/' + file;
-    $('#download').download = file;
+    download.href = 'files/' + file;
+    download.download = file;
   }
   paper.replaceChildren(...(one ? [pages[i]] : pages));
 }
 
 $('#series').onchange = chooseSeries;
 $('#modes').onchange = $('#exclude').onchange = loadDeck;
-$('#range').onchange = setRange;
+$('#range').onchange = () => setRange();
+function previewSelection(range, ids) {
+  current.picked = ids;
+  setRange(range);
+  if (matchMedia('(max-width: 799px)').matches) $('.pick-actions').scrollIntoView({ block: 'start' });
+}
+choose.onclick = () => openPicker(current, ids => previewSelection('selected', ids));
+random.onclick = () => {
+  const { questions, usedIds } = drawSheet(current.deck, current.available, current.usedIds);
+  current.usedIds = usedIds;
+  previewSelection('random', questions.map(card => card.id));
+};
 page.onchange = () => showPage(page.selectedIndex);
 $('#prev').onclick = () => showPage(index - 1);
 $('#next').onclick = () => showPage(index + 1);
 $('#print').onclick = async () => {
-  const token = request;
+  const pages = current.pages;
   await Promise.all([...paper.querySelectorAll('img')].map(image => image.decode().catch(() => {})));
   await document.fonts.ready;
-  if (token === request) window.print();
+  if (pages === current?.pages) window.print();
 };
 $('#zoom').onclick = () => {
   $('#enlarged').replaceChildren(current.pages[index].cloneNode(true));
