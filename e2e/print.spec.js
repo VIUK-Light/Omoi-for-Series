@@ -71,8 +71,10 @@ test('folding letters default to the filtered edition and keep distinct files', 
   await expect(page.locator('#paper')).not.toContainText('性的な話題を除く');
 });
 
-test('only the two long letters use 12pt in both editions, with 14pt prompts', async ({ page, request }) => {
+test('both letter editions preserve font sizes and start each bullet on its own line', async ({ page, request }) => {
   const { decks } = await (await request.get('/print/files/catalog.json')).json();
+  const questions = await (await request.get('/shared/questions/couples.json')).json();
+  const lists = new Map(questions.map(q => [q.id, q.text.split('\n').filter(line => line.startsWith('・'))]));
   const longLetters = new Set(['editorial-couples-episode-134', 'editorial-couples-episode-155']);
   await page.goto('/print/?series=couples');
   await page.getByRole('radio', { name: '恋の相談室' }).check();
@@ -84,13 +86,18 @@ test('only the two long letters use 12pt in both editions, with 14pt prompts', a
     const sizes = await page.locator('#paper .paper-letter:not(.paper-blank)').evaluateAll(letters => {
       const points = el => Math.round(parseFloat(getComputedStyle(el).fontSize) * 72 / 96);
       return letters.map(letter => ({
-        body: points(letter.querySelector('.letter-copy p')),
+        body: points(letter.querySelector('.letter-copy')),
         prompts: [...letter.querySelectorAll('.letter-prompts p')].map(points),
       }));
     });
     const entries = decks[key].slots.filter(Boolean);
     expect(sizes.map(s => s.body)).toEqual(entries.map(e => longLetters.has(e.id) ? 12 : 13));
     expect(sizes.every(s => s.prompts.length && s.prompts.every(pt => pt === 14))).toBeTruthy();
+
+    const items = page.locator('#paper .letter-copy li');
+    await expect(items).toHaveText(entries.flatMap(entry => lists.get(entry.id)));
+    expect(await items.evaluateAll(rows => rows.every(row => !row.previousElementSibling ||
+      row.getBoundingClientRect().top >= row.previousElementSibling.getBoundingClientRect().bottom))).toBeTruthy();
     await page.emulateMedia({ media: 'screen' });
   }
 });

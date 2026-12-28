@@ -33,13 +33,21 @@ const compactLetterIds = new Set([
   'editorial-couples-episode-155',
 ]);
 
+function letterParagraph(text) {
+  // Reflow desktop line wraps, keeping bullets at the start of their own lines.
+  const lines = text.split(/\n(?=・)/).map(line => escape(line.replaceAll('\n', '')));
+  const prose = text.startsWith('・') ? '' : `<p>${lines.shift()}</p>`;
+  if (!lines.length) return prose;
+  return `${prose}<ul>${lines.map(line => `<li>${line}</li>`).join('')}</ul>`;
+}
+
 function letter(deck, card) {
   if (!card) return '<div class="paper-letter paper-blank"></div>';
   const compact = compactLetterIds.has(card.id) ? ' letter-copy-compact' : '';
   return `<div class="paper-letter">
     <div class="letter-front">
       ${head(deck, card.number)}
-      <div class="letter-copy${compact}">${card.paragraphs.map(p => `<p>${escape(p)}</p>`).join('')}</div>
+      <div class="letter-copy${compact}">${card.paragraphs.map(letterParagraph).join('')}</div>
     </div>
     <div class="letter-back">
       ${head(deck, '恋の相談室')}
