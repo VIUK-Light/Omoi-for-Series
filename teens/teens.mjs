@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=6';
-import { stories } from './stories.mjs?v=20';
-import { investigations } from './investigations.mjs?v=26';
+import { games } from './games/index.mjs?v=7';
+import { stories } from './stories.mjs?v=21';
+import { investigations } from './investigations.mjs?v=27';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=6';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=7';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -108,7 +108,7 @@ function play(episode) {
 
   const roles = {
     performer: { story: episode, name: '演者のレン', day: '金曜', line: 'あと一人予約してくれたら、ソロで歌える。' },
-    fan: { story: episode.fan, name: 'ファンのミナ', day: '土曜', line: 'チェキを買わずに帰っても、私の名前を覚えててくれるかな。' },
+    fan: { story: episode.fan, name: 'ファンのミナ', day: '土曜', line: '推しから初めてのDM。あと三枚、買ってほしいって。' },
   };
   const { performer, fan } = roles;
   const bothRead = () => Boolean(performer.ending && fan.ending);
@@ -145,7 +145,7 @@ function play(episode) {
   }
 
   function together() {
-    page('ふたりが見ていた景色', '土曜　一周年ライブ', `
+    page('ふたりが見ていた景色', '一周年ライブの夜を振り返る', `
       ${encore}
       <div class="show-view" data-view="fan">
         <h2>ミナから見たレン</h2>
@@ -154,10 +154,10 @@ function play(episode) {
       </div>
       <div class="show-view" data-view="performer">
         <h2>レンから見たミナ</h2>
-        <p>黄色い光が二回、ぴょん、ぴょんって跳ねた。あ、ミナだ。私も二回、手を振った。</p>
+        <p>黄色いペンライトが二回跳ねた。ミナだ。私も二回、手を振った。楽屋に戻って、運営から渡された文の最初に「ミナ」って入れて送った。次はリサ。</p>
         <p>${fan.ending.otherView}</p>
       </div>
-      <h2>次のライブで一言だけ話せるなら、ふたりはそれぞれ何を伝えたい？</h2>
+      <h2>ミナの手元には、裏返したチェキが一枚残った。</h2>
       ${next('choose', 'もう一度、視点を選ぶ')}`, choose, 'concert');
     action('choose').onclick = choose;
   }
@@ -371,7 +371,7 @@ function createReader(story, page, concert) {
     page(scene.title, scene.time, `
       ${art.epilogue}
       <div class="prose">${paragraphs(scene.text)}</div>
-      ${next('answer', 'こたえを見る')}`, () => perspective(branch, ending));
+      ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => perspective(branch, ending));
     action('answer').onclick = () => answer(branch, ending, () => epilogue(branch, ending));
   }
 
