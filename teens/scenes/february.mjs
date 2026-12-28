@@ -194,9 +194,46 @@ const eveningClock = `
   <path stroke="#b64b48" stroke-width="6" stroke-linecap="round" d="M0 0v-51" transform="rotate(282)"/>
   <circle r="7" fill="#463249"/>`;
 
+// Looking out from the tiled entryway. The light from the open door
+// falls across the shoes and the shadow of the person on the doorstep.
+const doorstep = `
+  <defs>
+    <linearGradient id="outside" x2="0" y2="1">
+      <stop stop-color="#94c6db"/><stop offset=".57" stop-color="#ffe8bb"/><stop offset="1" stop-color="#fff5cf"/>
+    </linearGradient>
+    <linearGradient id="tile" x2=".2" y2="1">
+      <stop stop-color="#927890"/><stop offset="1" stop-color="#574964"/>
+    </linearGradient>
+  </defs>
+  <path fill="#3a334e" d="M0 0h640v200H0z"/>
+  <path fill="url(#outside)" d="M129 0h315v126H129z"/>
+  <path fill="#979bb0" d="M129 82h14V41h73v26h57v-9h109V38h70v85H129Z"/>
+  <path stroke="#746f87" stroke-width="5" d="M129 78h320m-240 0v49m54-49v49m122-49v49"/>
+  <path fill="#fff2c9" d="M129 107h316v17H129z"/>
+  <path fill="url(#tile)" d="M0 127h640v73H0Z"/>
+  <path fill="#ffdb9c" d="M129 127h303l110 73H55Z"/>
+  <path stroke="#483850" stroke-width="2" opacity=".35" d="M0 154h640M0 192h640M205 127l-53 73m170-73 18 73m84-73 73 73"/>
+  <path fill="#544059" opacity=".82" d="M248 119h37l32 35 26-35h40l-18 81H260ZM262 126l-20 15 13 9 27-18Z"/>
+  <path fill="#242b46" d="M245 0h120l-6 96h-34l-15-79-20 79h-37Z"/>
+  <path fill="#171d35" d="M252 88h36l-1 29q-10 11-50 4-6-9 12-19Zm74 0h32l3 14q22 10 19 20h-54Z"/>
+  <path fill="#574461" d="M384 0h76v130l-76-12Z"/>
+  <path fill="#84617a" d="M399 0h57v123l-57-10Z"/>
+  <path stroke="#f5c387" stroke-width="9" stroke-linecap="round" d="M415 16v42"/>
+  <path fill="#28233b" d="M0 0h135v138L0 169Zm461 0h179v177l-179-41Z"/>
+  <path fill="#785773" d="M0 0h111v130L0 151Z"/>
+  <path fill="#ac7a79" d="M486 0h154v161l-154-33Z"/>
+  <path stroke="#77516a" stroke-width="3" d="M486 39l154 7m-154 39 154 20M557 0v143"/>
+  <g transform="translate(78 172) rotate(-12)">
+    <path fill="#272640" d="M-51 0h106v16H-51Z"/>
+    <path fill="#7391ac" d="M-49-7l14-23 27-1 11 12 33 6L51 0H-51Z"/>
+    <path stroke="#ffefce" stroke-width="6" d="M-51 1H51M2-18l-6 10m18-8-6 10"/>
+  </g>
+  <path fill="#fff4c2" opacity=".27" d="M136 0h62l140 200H136Z"/>`;
+
 export const record = {
-  opening: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(phone(),306,168,.66,73),
-  choice: table + at(tea,121,50,1.39) + at(phone(),357,95,1,19) + at(note,608,154,.91,-12),
+  epilogue: doorstep,
+  opening: town() + at(bike,167,141,1.21) + at(message,450,120,1.23,16),
+  choice: cafe + at(tea,167,114,1.12) + at(tea,491,98,.88) + at(message,317,121,.81,17),
   branches: [
     town() + at(bike,363,135,.94) + '<path stroke="#322c47" stroke-width="21" d="M153 0v200M518 0v200M0 184h640"/>',
     cafe + at(tea,133,98,.97) + at(message,372,118,.85,16),

@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=5';
-import { stories } from './stories.mjs?v=19';
-import { investigations } from './investigations.mjs?v=25';
+import { games } from './games/index.mjs?v=6';
+import { stories } from './stories.mjs?v=20';
+import { investigations } from './investigations.mjs?v=26';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=5';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=6';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -359,9 +359,20 @@ function createReader(story, page, concert) {
         ${art.later(ending)}
         <div class="prose">${paragraphs(ending.later)}</div>
       </details>
-      ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
+      ${story.epilogue ? next('epilogue', 'その後を読む') :
+        next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
       () => outcome(branch, ending), 'perspective');
-    action('answer').onclick = () => answer(branch, ending);
+    if (story.epilogue) action('epilogue').onclick = () => epilogue(branch, ending);
+    else action('answer').onclick = () => answer(branch, ending);
+  }
+
+  function epilogue(branch, ending) {
+    const scene = story.epilogue;
+    page(scene.title, scene.time, `
+      ${art.epilogue}
+      <div class="prose">${paragraphs(scene.text)}</div>
+      ${next('answer', 'こたえを見る')}`, () => perspective(branch, ending));
+    action('answer').onclick = () => answer(branch, ending, () => epilogue(branch, ending));
   }
 
   function answer(branch, ending, back = () => perspective(branch, ending), picture = art?.answer(ending)) {

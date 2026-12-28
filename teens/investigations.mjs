@@ -1,3 +1,4 @@
+import { investigation as record } from './episodes/record.mjs?v=1';
 import { investigation as fan } from './episodes/fan.mjs?v=3';
 import { investigation as login } from './episodes/login.mjs?v=5';
 import { investigation as account } from './episodes/account.mjs?v=5';
@@ -129,19 +130,5 @@ export const investigations = {
       advice: '手紙から読み取れるのは、リツがナオを紹介したかったこと。投稿に名前がなかった理由は、実行委員への確認で分かった。',
     },
   },
-  record: {
-    ending: {
-      label: '「あの日、一本しか撮ってないって言ったのは嘘だよ」と話す',
-      time: '午後4時22分',
-      text: 'ケイには「今日は先に帰って」と送った。\n「記念日の夜、一本だけだよねって聞いてくれたのに、僕は嘘をついた。黙ってもう一本撮って、次の日にケイに見せた。ごめん」\nハルは「今の話、文で残してほしい」と言った。日付と、黙ってもう一本撮ったこと、ケイに見せたことを、言葉だけで送った。\n「ここからは、お姉ちゃんに相談する。今日はもう連絡しないで」',
-      perspective: {
-        who: 'ハル',
-        time: 'その夜　姉の部屋',
-        text: '先月の「うん、あの一本だけだよ」と、今日届いた、もう一本撮っていたことを認める文。二つのメッセージをお姉ちゃんに見せた。\n「私、ちゃんと聞いてたよね」\nどこかで私が聞き落としたのかもって、さっきから何回も思ってた。お姉ちゃんは同じところを二回読んで、「聞いてるよ」って言った。',
-      },
-      later: 'ハルの分もプリントを取ってしまった。先生に「これ、渡してもらえますか」と言いかけて、戻した。\n先週、僕が書いた文に返信はない。あの文は、ハルが自分の記憶を確かめるために欲しかったものだ。僕と話を続けるためじゃない。',
-      advice: '「一本だけ」と答えたことで、ハルは自分の記憶まで疑っていた。撮られた人に確かめる責任はない。映像を開き直さず、事実を言葉で伝えよう。',
-    },
-  },
-  login, account, album, bike,
+  record, login, account, album, bike,
 };

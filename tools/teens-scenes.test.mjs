@@ -24,6 +24,7 @@ for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
     const drawings = [art.opening, art.decision(), ...story.choices.map(art.decision),
       art.game, art.result, ...endings.map(art.outcome), ...endings.map(art.perspective),
       ...endings.map(art.later), ...endings.map(art.answer)];
+    if (story.epilogue) drawings.push(art.epilogue);
     drawings.forEach(checkDrawing);
     assert.equal(new Set(drawings).size, drawings.length);
     // A collapsed <details> still contributes its IDs to the document.
