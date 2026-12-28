@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRoom, joinRoom, handleMessage, viewFor } from '../src/online-game.mjs';
+import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
 import { accuse, advance, deal, declare, finish, heartsFor, isLastRound, redeclare, resumeSyncRound, soloPoints, submit, syncView, vote } from '../shared/us-sync-round.mjs';
 
 function lobby(category, n) {
@@ -493,18 +494,28 @@ test('odd scores a catch, a miss and a tie for every group size', () => {
   }
 });
 
-test('odd uses both questions of a card and draws the odd one out every round', () => {
+test('each odd card can be dealt both ways with any of the three players as the odd one out', () => {
   const { players } = lobby('odd', 3);
-  const owners = new Set();
-  const main = new Set();
-  for (let i = 0; i < 300; i++) {
-    const game = deal('odd', players);
-    owners.add(game.odd);
-    main.add(game.card.prompt);
-    assert.equal(new Set(game.hand).size, 5);
+  const cards = ODD_CARDS.filter(card => card.reviewStatus === 'approved');
+  assert.equal(new Set(cards.flatMap(card => card.questions)).size, 40);
+  // Fisher-Yates: swap only the requested index with zero. Each deal
+  // shuffles the deck, the seat order, the question pair and the odd seat.
+  const first = (size, index) => Array.from({ length: size - 1 }, (_, i) =>
+    size - 1 - i === index ? 0 : 0.999);
+  for (const [index, card] of cards.entries()) {
+    for (const side of [0, 1]) {
+      for (const [seat, player] of players.entries()) {
+        const rolls = [...first(cards.length, index), ...first(players.length, 0),
+          ...first(2, side), ...first(players.length, seat)];
+        const game = deal('odd', players, null, () => rolls.shift());
+        assert.equal(new Set(game.hand).size, 5);
+        assert.equal(game.hand[0], card.id);
+        assert.equal(game.card.prompt, card.questions[side]);
+        assert.equal(game.card.oddPrompt, card.questions[1 - side]);
+        assert.equal(game.odd, player.id);
+      }
+    }
   }
-  assert.equal(owners.size, 3);
-  assert.equal(main.size, 40);
 });
 
 test('a departure restarts private answers, skips an opened question and ends the game below three', () => {

@@ -3,9 +3,9 @@
 // several pages load at once (e2e runs in parallel, LAN rooms join together).
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve } from 'node:path';
+import { extname, join, normalize, resolve, sep } from 'node:path';
 
-const root = resolve(new URL('..', import.meta.url).pathname);
+const root = resolve(process.env.OMOI_SITE_DIR || new URL('..', import.meta.url).pathname);
 const port = Number(process.argv[2]) || 4174;
 const host = process.argv[3] || '127.0.0.1';
 const types = {
@@ -20,7 +20,7 @@ const server = createServer(async (request, response) => {
     let pathname = decodeURIComponent(url.pathname);
     if (pathname.endsWith('/')) pathname += 'index.html';
     const file = normalize(join(root, pathname));
-    if (!file.startsWith(root)) { response.writeHead(403).end(); return; }
+    if (!file.startsWith(root + sep)) { response.writeHead(403).end(); return; }
     const info = await stat(file).catch(() => null);
     const target = info?.isDirectory() ? join(file, 'index.html') : file;
     const body = await readFile(target);

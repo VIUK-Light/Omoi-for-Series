@@ -172,13 +172,13 @@ npm run test:e2e
 
 ## 公開構成
 
-静的サイトは GitHub Pages が `main` から配信します。生成済みPDFも公開する場合は[GitHub Actions に切り替える手順](docs/card-print-plan.md#ブランチでの確認と公開)に従ってください。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
+GitHub Pages は画面と印刷用PDF、[Cloudflare Worker](src/worker.js) は Omoi Live の API と WebSocket を配信します。ルームの状態は [Durable Objects](src/room.js) で管理します。
 
-1. 上記のテストとデータ検証を実行します。
-2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
-3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に[通信仕様](shared/live-spec.mjs)の `LIVE_PROTOCOL` と同じ数値、`turnstileEnabled` に `true` を返すことを確かめます。
-4. 出題番号や開始前の確認を使うため、利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。旧画面を開いたままの参加者には再読み込みを案内してください。
-5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
+1. `v3.1` の GitHub Actions で `test` と `readiness` の結果を確認します。後者は公開元・印刷設定・本番の [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config) を読み取り、必要な作業を実行結果の概要に表示します。ブランチでは公開も設定変更も行いません。
+2. 初回は **マージの前に** [Pages の公開元を GitHub Actions に切り替えます](docs/card-print-plan.md#ブランチでの確認と公開)。ブランチ直接配信のままではテストや公開前検査を経ずに画面だけが更新されます。
+3. 公開時は `main` のテストと成果物作成を先に済ませます。`pages` の配信直前に `npm run check:release` が本番の通信仕様と [LIVE_PROTOCOL](shared/live-spec.mjs) の一致、Turnstile、Pages と印刷設定を検査します。不一致や取得失敗の場合は画面の配信を止めます。手元でも GitHub CLI の Pages と変数の読み取り権限があれば実行できます。
+4. Worker の更新が必要な場合は利用の少ない時間帯に、同じコミットで [本番設定](wrangler.toml) の `TURNSTILE_SITE_KEY`、`TURNSTILE_HOSTNAMES` と登録済みの `TURNSTILE_SECRET` を確認して `npm run deploy` を実行します。本番では音声共有用の R2 は無効です。更新後、停止していた `pages` ジョブだけを再実行します。画面との切替中は旧タブの利用者に再読み込みを案内します。
+5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。「まぎれもの」は3人で確認します。切替に失敗した場合は画面と Worker を同じ正常版に戻します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
 
