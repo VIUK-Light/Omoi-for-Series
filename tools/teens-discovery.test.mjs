@@ -53,7 +53,7 @@ test('Maho and Riku recall the same DM, and Riku owns up to sending it at the ga
   const request = '「顔見せて？」';
   assert.ok(escalation.text.includes(request));
   assert.ok(riku.search.text.endsWith(request));
-  assert.match(riku.search.text, /ユーザーネーム.*そっくり.*フォロー.*RT.*監視.*確信/s);
+  assert.match(riku.search.text, /ユーザーネーム.*真帆の名前と誕生日.*フォロー.*RT.*監視.*確信/s);
   assert.match(riku.proof.text, /真帆だった。.*俺も同じようなこと/s);
   for (const scene of [second, riku.station]) {
     assert.match(scene.text, /あれ、俺なんだ.*試すようなことして、ごめん.*DM一覧/s);
