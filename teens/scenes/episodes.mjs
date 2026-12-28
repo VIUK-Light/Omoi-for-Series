@@ -1,7 +1,7 @@
 // Static imports keep choices, including unlocks and both concert roles, off the network.
 import { job, fan, together } from './concert.mjs?v=6';
 import { post } from './broadcast.mjs?v=5';
-import { record } from './february.mjs?v=6';
+import { record } from './february.mjs?v=7';
 import { login, account } from './choices.mjs?v=5';
 import { album, bike } from './school.mjs?v=5';
 

@@ -82,7 +82,10 @@ async function readEnding(page, story, ending) {
     await action(page, 'epilogue').click();
     await expectScene(page, story, story.epilogue);
     await expectPicture(page.locator('main section > svg.scene-art'), art.epilogue);
-    if (story.id === 'record') await expectScreen(page, '逮捕状', '児童ポルノを提供した疑いで逮捕された');
+    if (story.id === 'record') {
+      await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時');
+      await expect(main).not.toContainText('逮捕');
+    }
     if (story.id === 'fan') await expectScreen(page, 'リサにしか頼めない', 'ミナにしか頼めない', '捨てられなかった');
   }
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
@@ -240,23 +243,23 @@ for (const id of Object.keys(routes)) {
   });
 }
 
-test('Teens record: the arrest is part of the story even without opening the optional follow-up', async ({ page }) => {
+test('Teens record: the family court letter appears even without opening the optional follow-up', async ({ page }) => {
   await page.goto('/teens/');
   await storyButton(page, 'record').click();
-  await expectScreen(page, 'いいよ。でも、見るのは二人だけだよ', '自慢したかった', 'ケイに動画を送った');
+  await expectScreen(page, '二人とも十四歳', 'いいよ。でも、見るのは二人だけだよ', '自慢したかった', 'ケイに動画を送った');
   await action(page, 'read').click();
   await expectScreen(page, '部活のグループに流した');
   await choice(page, 0).click();
   await choice(page, 1).click();
   await action(page, 'perspective').click();
-  await expectScreen(page, 'ケイの視点', '中学のときの友達に動画を送った');
+  await expectScreen(page, 'ケイの視点', '小学校のときの友達に動画を送った');
   await expect(page.locator('details.later')).toHaveJSProperty('open', false);
   await action(page, 'epilogue').click();
-  await expectScreen(page, '逮捕された');
+  await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
   await action(page, 'answer').click();
-  await expectScreen(page, '第2条・第7条第2項', '「撮っていいよ」');
+  await expectScreen(page, '第2条・第7条第2項', '「撮っていいよ」', '二人は14歳');
   await action(page, 'back').click();
-  await expectScreen(page, '逮捕された');
+  await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
   await action(page, 'back').click();
   await expectScreen(page, 'ケイの視点');
 });

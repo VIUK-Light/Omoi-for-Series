@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=7';
-import { stories } from './stories.mjs?v=21';
-import { investigations } from './investigations.mjs?v=27';
+import { games } from './games/index.mjs?v=8';
+import { stories } from './stories.mjs?v=22';
+import { investigations } from './investigations.mjs?v=28';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=7';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=8';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');

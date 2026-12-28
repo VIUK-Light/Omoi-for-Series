@@ -1,4 +1,4 @@
-import { story as record } from './episodes/record.mjs?v=2';
+import { story as record } from './episodes/record.mjs?v=3';
 import { story as fan } from './episodes/fan.mjs?v=4';
 import { story as login } from './episodes/login.mjs?v=5';
 import { story as account } from './episodes/account.mjs?v=5';
