@@ -19,7 +19,7 @@
   <path stroke="#ffdd9c" stroke-width="5" stroke-dasharray="5 5" d="M7 51h33m232 6h35"/>
   <path d="M19 103V13h42v8" stroke="#254663" stroke-width="4" fill="none"/>
   <rect x="53" y="18" width="16" height="36" rx="6" fill="#284361"/>
-  <circle cx="61" cy="28" r="5" fill="#ff866b"/><circle cx="61" cy="43" r="5" fill="#587389"/>
+  <circle cx="61" cy="28" r="5" fill="#745468"/><circle cx="61" cy="43" r="5" fill="#64f1c7"/>
   <path fill="url(#street)" d="M0 98h320v82H0Z"/>
   <path d="M0 102h320M0 82h320m-272-4v24m65-24v24m145-24v24m39-24v24" stroke="#5f7e94" stroke-width="3"/>
   <path fill="#e7f6f6" opacity=".78" d="M0 155 66 107h25l-74 73H0zm55 25 55-73h25l-33 73zm90 0 10-73h24l13 73zm87 0-34-73h25l58 73zm88-4-79-69h23l56 35Z"/>

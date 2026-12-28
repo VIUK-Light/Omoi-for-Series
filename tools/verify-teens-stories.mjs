@@ -78,28 +78,23 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
 
   function checkDmScenes(puzzle, path) {
     const fields = ['title', 'time', 'text'];
-    for (const key of ['account', 'escalation', 'second']) {
-      const keys = fields.concat(key === 'second' ? ['question'] : ['together', 'apart']);
+    for (const key of ['account', 'escalation', 'second', 'epilogue']) {
+      const keys = key === 'second' ? [...fields, 'question'] : fields;
       requireText(puzzle[key], `${path}.${key}`, keys);
       checkBeforeReveal(puzzle[key], `${path}.${key}`, keys);
     }
     for (const [i, choice] of choicesFor(puzzle.second, path + '.second', 4)) {
       const field = `${path}.second.choices[${i}]`;
-      requireText(choice, field, ['label', 'text', 'perspective', 'later']);
-      checkBeforeReveal(choice, field, ['label']);
+      const keys = ['label', 'text', 'perspective', 'regret'];
+      requireText(choice, field, keys);
+      checkBeforeReveal(choice, field, keys);
       if (!String(choice?.text).includes('別れよう')) issues.push(field + '.text で別れを伝えてください。');
-      if (Boolean(choice?.warned) !== (i === 3) || (i === 3 && !String(choice?.text).includes('犯罪'))) {
-        issues.push(field + '.warned は二度目の④でだけ陸が犯罪に触れます。');
-      }
-      if (i !== 3) checkBeforeReveal(choice, field, ['text', 'later', 'perspective']);
     }
-    requireText(puzzle.post, path + '.post', [...fields, 'source', 'intro', 'warned', 'unaware']);
-    for (const term of ['犯罪', '児童ポルノ', '提供']) {
-      if (!String(puzzle.post?.text).includes(term)) issues.push(`${path}.post.text に「${term}」が必要です。`);
+    if (!String(puzzle.epilogue?.text).includes('{regret}')) {
+      issues.push(path + '.epilogue.text に返事に応じた後悔が必要です。');
     }
-    for (const key of ['regret', 'talk', 'epilogue']) requireText(puzzle[key], `${path}.${key}`, fields);
-    if (!String(puzzle.epilogue?.text).includes('{reply}')) issues.push(path + '.epilogue.text に最後の返事が必要です。');
     for (const key of ['opening', 'first', 'search', 'proof', 'station', 'apart', 'last']) {
+      checkBeforeReveal(puzzle.riku?.[key], `${path}.riku.${key}`, fields);
       requireText(puzzle.riku?.[key], `${path}.riku.${key}`, fields);
     }
     requireText(puzzle, path, ['advice']);
@@ -168,6 +163,10 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     requireText(story?.opening, `${id}.opening`, ['time', 'text', 'action']);
     if (id === 'dm') {
       requireText(story?.opening, id + '.opening', ['title']);
+      for (const term of ['児童ポルノ', '提供']) {
+        if (!String(story?.crime).includes(term)) issues.push('dm.crime に「' + term + '」が必要です。');
+      }
+      if (!String(story?.answer).includes('犯罪')) issues.push('dm.answer に警告が必要です。');
       checkBeforeReveal(story?.opening, `${id}.opening`, ['title', 'time', 'text', 'action']);
       checkBeforeReveal(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
     }
@@ -186,8 +185,8 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       const path = `${id}.choices[${first}]`;
       requireText(branch, path, ['label', 'time', 'text']);
       if (id === 'dm') {
-        requireText(branch, path, ['perspective', first === 3 ? 'later' : 'reminder']);
-        checkBeforeReveal(branch, path, ['label', 'time', 'text', 'reminder', 'later', 'perspective']);
+        requireText(branch, path, ['perspective', first === 3 ? 'regret' : 'reminder']);
+        checkBeforeReveal(branch, path, ['label', 'time', 'text', 'reminder', 'regret', 'perspective']);
         if (Boolean(branch?.breakup) !== (first === 3) || String(branch?.text).includes('別れよう') !== (first === 3)) {
           issues.push(path + '.breakup は最初の④だけです。');
         }

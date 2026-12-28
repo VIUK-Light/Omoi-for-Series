@@ -1,11 +1,11 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=5';
-import { stories } from './stories.mjs?v=18';
-import { investigations } from './investigations.mjs?v=23';
-import { mahoScenes, rikuScenes } from './discovery.mjs?v=8';
+import { stories } from './stories.mjs?v=19';
+import { investigations } from './investigations.mjs?v=24';
+import { mahoScenes, rikuScenes } from './discovery.mjs?v=9';
 import { episodeArt, encore } from './scenes/episodes.mjs?v=5';
-import { illustration } from './scenes/index.mjs?v=3';
+import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -241,16 +241,14 @@ function createReader(story, page, concert) {
       ? '<div class="options">' + scene.choices.map((choice, i) =>
         `<button data-choice="${i}"><span>${choice.label.replace(/([。？、]|……)/g, '$1<wbr>')}</span></button>`).join('') + '</div>'
       : done
-        ? `<p class="end-mark">BAD END</p>${next('riku', '陸の視点で読む')}
+        ? `${next('riku', '陸の視点で読む')}
           <button class="text-button rewind" data-action="answer">こたえを見る</button>`
-        : next('next', scene.action ?? '続きを読む');
+        : next('next', '続きを読む');
     page(scene.title, scene.time, `
       ${draw(scene.key)}
       ${scene.reply ? `<p class="outgoing">${scene.reply}</p>` : ''}
-      ${scene.post ? `<p>${scene.intro}</p>
-        <blockquote class="post"><small>${scene.post.source}</small>${paragraphs(scene.post.text)}</blockquote>` : ''}
       <div class="prose">${paragraphs(scene.text)}</div>
-      ${controls}`, back, done ? 'dm epilogue' : 'dm');
+      ${controls}`, back, 'dm');
 
     if (scene.choices) {
       for (const [i, button] of main.querySelectorAll('[data-choice]').entries()) {
@@ -270,7 +268,7 @@ function createReader(story, page, concert) {
   function readRiku(scenes, index, returnToEnd, draw) {
     const scene = scenes[index];
     const last = index === scenes.length - 1;
-    page(scene.title, `陸の視点　／　${scene.time}`, `
+    page(scene.title, scene.time, `
       ${draw(scene.art)}
       <div class="prose">${paragraphs(scene.text)}</div>
       ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,

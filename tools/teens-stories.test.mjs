@@ -108,31 +108,33 @@ test('Teens DM requires two distinct sets of four responses', () => {
   assert.match(errors, /dm.second .*4つ/);
 });
 
-test('Teens DM reserves the early breakup and the warning for the respective fourth replies', () => {
+test('Teens DM reserves the early breakup for the first fourth reply and ends every station conversation', () => {
   const edited = structuredClone(stories);
   const cases = structuredClone(investigations);
   edited[0].choices[0].breakup = true;
   delete edited[0].choices[3].breakup;
-  cases.dm.second.choices[1].warned = true;
   cases.dm.second.choices[2].text = '違う';
-  delete cases.dm.second.choices[3].warned;
   const errors = validateTeensStories(edited, manifest, cases).join('\n');
-  for (const key of ['choices[0].breakup', 'choices[3].breakup', 'second.choices[1].warned',
-    'second.choices[2].text', 'second.choices[3].warned']) assert.ok(errors.includes(key), errors);
+  for (const key of ['choices[0].breakup', 'choices[3].breakup', 'second.choices[2].text']) assert.ok(errors.includes(key), errors);
 });
 
-test('Teens DM delays the warning until the confession or the post', () => {
+test('Teens DM delays the warning until the answer for both readers', () => {
   const edited = structuredClone(stories);
   const cases = structuredClone(investigations);
   edited[0].opening.text += '違法';
   edited[0].choices[1].reminder += '提供';
-  cases.dm.account.apart += '処罰';
+  cases.dm.account.text += '処罰';
   cases.dm.escalation.text += '児童ポルノ';
   cases.dm.second.choices[2].text += '犯罪';
-  cases.dm.post.text = '注意';
+  cases.dm.second.choices[3].text += '犯罪';
+  cases.dm.riku.station.text += '違法';
+  cases.dm.epilogue.text += '法律';
+  edited[0].answer = '注意';
+  edited[0].crime = '注意';
   const errors = validateTeensStories(edited, manifest, cases).join('\n');
-  for (const key of ['opening.text', 'choices[1].reminder', 'account.apart', 'escalation.text',
-    'second.choices[2].text', 'post.text']) assert.ok(errors.includes(key), errors);
+  for (const key of ['opening.text', 'choices[1].reminder', 'account.text', 'escalation.text',
+    'second.choices[2].text', 'second.choices[3].text', 'riku.station.text', 'epilogue.text',
+    'dm.answer', 'dm.crime']) assert.ok(errors.includes(key), errors);
 });
 
 test('Teens DM needs both perspectives and a complete closing scene', () => {
@@ -141,12 +143,12 @@ test('Teens DM needs both perspectives and a complete closing scene', () => {
   delete edited[0].choices[2].perspective;
   delete cases.dm.riku.apart;
   delete cases.dm.riku.proof;
-  delete cases.dm.second.choices[3].later;
-  delete cases.dm.post.unaware;
+  delete cases.dm.second.choices[3].regret;
+  delete edited[0].choices[3].regret;
   delete cases.dm.epilogue;
   const errors = validateTeensStories(edited, manifest, cases).join('\n');
-  for (const key of ['choices[2].perspective', 'riku.apart.title', 'riku.proof.text', 'second.choices[3].later',
-    'post.unaware', 'epilogue.text']) assert.ok(errors.includes(key), errors);
+  for (const key of ['choices[2].perspective', 'riku.apart.title', 'riku.proof.text', 'second.choices[3].regret',
+    'choices[3].regret', 'epilogue.text']) assert.ok(errors.includes(key), errors);
 });
 
 test('All eight stories have covers and the game routes have five unique follow-ups per role', () => {
