@@ -227,16 +227,24 @@ blockquote {
   font-variant-numeric: tabular-nums;
 }
 .dm .outgoing + .prose { margin-top: 1em; }
-.dm .outgoing {
-  background: var(--bubble);
-  border-radius: 15px 15px 3px;
+.dm .outgoing, .chat-messages p {
   padding: 12px 15px;
   width: fit-content;
   max-width: 90%;
-  margin-left: auto;
   line-height: 1.65;
   font-size: 15px;
 }
+:is(.dm, .chat-messages) .outgoing {
+  background: var(--bubble);
+  border-radius: 15px 15px 3px;
+  margin-left: auto;
+}
+.closing-chat { margin-top: 1.6em; border-top: 1px solid var(--line); padding-top: 1.4em; }
+.chat-messages { margin: 1em 0; }
+.chat-messages .incoming { background: var(--tile); border-radius: 15px 15px 15px 3px; }
+.chat-messages .chat-sender { position: absolute; clip-path: inset(50%); }
+.chat-draft { padding: 10px 14px; border: 1px solid var(--line); border-radius: 12px; line-height: 1.65; }
+.chat-draft small { display: block; color: var(--muted); font-size: 12px; }
 /* Every episode owns its board. Only the surrounding navigation is shared. */
 .chapter .game { padding-block: 18px 8px; }
 .game h1 { font-size: clamp(20px, 5.5vw, 26px); margin: 4px 0 12px; }
