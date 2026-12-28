@@ -4,7 +4,7 @@ import { readFile, writeFile, rename, mkdtemp, rm, access } from 'node:fs/promis
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { decks, series, readSeries, deckCards, editionFor, sheetsFor, pdfName, validEdition } from '../print/decks.mjs';
-import { paperMarkup } from '../print/paper.mjs';
+import { cardText, paperMarkup } from '../print/paper.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const dir = join(root, 'print');
@@ -32,7 +32,7 @@ async function previousCatalog() {
 }
 
 async function checkLayout(page, cdp, key, count) {
-  const { problems, wraps } = await page.evaluate(async expected => {
+  const { problems, wraps, lineLengths } = await page.evaluate(async ({ expected, cardText }) => {
     await Promise.all([...document.images].map(image => image.decode()));
     await document.fonts.ready;
     const problems = [];
@@ -60,8 +60,10 @@ async function checkLayout(page, cdp, key, count) {
     // inline spans. Short endings can be intentional, so report them for review.
     const wraps = new Set();
     const range = document.createRange();
-    const copy = '.paper-card p, .letter-copy p, .letter-copy li, .letter-prompts p > span, .letter-note';
+    const lineLengths = {};
+    const copy = cardText + ', .paper-guide p, .letter-note';
     for (const el of document.querySelectorAll(copy)) {
+      const number = el.closest('.paper-card, .paper-letter').querySelector('.paper-head span').textContent;
       const lines = new Map();
       const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
@@ -69,20 +71,22 @@ async function checkLayout(page, cdp, key, count) {
         for (const char of node.data) {
           range.setStart(node, offset);
           offset += char.length;
-          if (!char.trim()) continue;
+          if (char === '\n') continue;
           range.setEnd(node, offset);
           const y = Math.round(range.getBoundingClientRect().top);
           lines.set(y, (lines.get(y) ?? '') + char);
         }
       }
-      const rest = [...lines.values()].slice(1);
+      const text = [...lines.values()];
+      if (el.matches(cardText)) (lineLengths[number] ??= []).push(text.map(line => [...line].length));
+      const rest = text.slice(1).map(line => line.trim());
       if (rest.some(line => /^[、。！？）」』ぁぃぅぇぉっゃゅょァィゥェォッャュョー]/u.test(line)) ||
           /^[ぁ-ん]{0,2}[。！？]$/u.test(rest.at(-1))) {
-        wraps.add(el.closest('.paper-card, .paper-letter').querySelector('.paper-head span').textContent);
+        wraps.add(number);
       }
     }
-    return { problems, wraps: [...wraps] };
-  }, count);
+    return { problems, wraps: [...wraps], lineLengths };
+  }, { expected: count, cardText });
   if (wraps.length) console.warn(`${key} 改行位置を確認してください: ${wraps.join('、')}`);
   if (problems.length) throw new Error(`${key} はみ出し: ${JSON.stringify(problems)}`);
 
@@ -106,6 +110,7 @@ async function checkLayout(page, cdp, key, count) {
       throw new Error(`${key} 書体に未収録の文字があります: ${JSON.stringify(fonts)}`);
     }
   }
+  return lineLengths;
 }
 
 async function generate(browser, previous, out) {
@@ -121,7 +126,7 @@ async function generate(browser, previous, out) {
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('DOM.enable');
   await cdp.send('CSS.enable');
-  const catalog = { schema: 1, decks: {} };
+  const catalog = { schema: 1, decks: {}, lineLengths: {} };
   for (const { id } of series) {
     const questions = await readSeries(id, read);
     for (const deck of decks.filter(d => d.series === id)) {
@@ -138,7 +143,8 @@ async function generate(browser, previous, out) {
         await page.setContent(`<!doctype html><html lang="ja"><meta charset="utf-8">
           <title>${title}</title><style>${css}</style>
           <body><main id="paper">${html}</main></body></html>`);
-        await checkLayout(page, cdp, deck.key, sheets.length);
+        const lengths = await checkLayout(page, cdp, deck.key, sheets.length);
+        if (!changes) Object.assign(catalog.lineLengths, lengths);
         const pdf = async (part, pageRanges) => {
           const path = join(out, pdfName(deck, edition, part));
           const bytes = await page.pdf({ path, preferCSSPageSize: true, printBackground: true, pageRanges, tagged: false });

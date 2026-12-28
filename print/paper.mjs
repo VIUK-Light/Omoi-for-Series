@@ -1,5 +1,34 @@
 const escape = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
+export const cardText = '.paper-question p, .paper-extra p, .letter-copy p, .letter-copy li, .letter-prompts p > span';
+
+// WebKit and Chromium can choose different Japanese line breaks. For a matching
+// PDF, reuse its measured line lengths with the current approved text only.
+export function applyPrintLines(root, lineLengths) {
+  if (!lineLengths) return;
+  for (const card of root.querySelectorAll('.paper-card, .paper-letter')) {
+    const lengths = lineLengths[card.querySelector('.paper-head span')?.textContent];
+    if (!Array.isArray(lengths)) continue;
+    const fields = card.querySelectorAll(cardText);
+    if (fields.length !== lengths.length) continue;
+    fields.forEach((field, i) => {
+      const chars = [...field.textContent.replaceAll('\n', '')];
+      const sizes = lengths[i];
+      if (!Array.isArray(sizes) || !sizes.every(n => Number.isSafeInteger(n) && n > 0) ||
+          sizes.reduce((total, n) => total + n, 0) !== chars.length) return;
+      const lines = document.createDocumentFragment();
+      let start = 0;
+      for (const size of sizes) {
+        if (start) lines.append(document.createElement('br'));
+        lines.append(chars.slice(start, start + size).join(''));
+        start += size;
+      }
+      field.replaceChildren(lines);
+      field.classList.add('paper-lines');
+    });
+  }
+}
+
 function head(deck, number) {
   return `<div class="paper-head"><b>Omoi for <em>${deck.name}</em></b><span>${number}</span></div>`;
 }

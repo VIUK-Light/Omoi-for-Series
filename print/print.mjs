@@ -1,5 +1,5 @@
 import { series, decks, readSeries, deckCards, editionFor, sheetsFor, pdfName, cardNumber, validEdition } from './decks.mjs?v=2';
-import { paperMarkup } from './paper.mjs?v=4';
+import { applyPrintLines, paperMarkup } from './paper.mjs?v=5';
 
 const $ = selector => document.querySelector(selector);
 const studio = $('.studio');
@@ -74,7 +74,8 @@ async function loadDeck() {
         : '現在、印刷できるカードがありません。';
       return;
     }
-    current = { deck, cards, edition, built: edition === prior };
+    const built = edition === prior;
+    current = { deck, cards, edition, built, lineLengths: built ? catalog.lineLengths : null };
     $('#state').hidden = true;
     showControls(true);
     $('#download').hidden = !current.built;
@@ -108,6 +109,7 @@ function setRange() {
   sheets = sheetsFor(deck, cards, edition, changes);
   const template = document.createElement('template');
   template.innerHTML = paperMarkup(deck, edition, sheets, changes);
+  applyPrintLines(template.content, current.lineLengths);
   current.pages = [...template.content.children];
   page.replaceChildren(...sheets.map((_, i) => new Option(`${i + 1} / ${sheets.length}`, i)));
   showPage(index);

@@ -130,3 +130,8 @@
 }
 .letter-prompts b { color: var(--tone); }
 .letter-note { font-size: 9.5pt; line-height: 1.6; color: #555; }
+.paper-sheet .paper-lines { white-space: nowrap; }
+/* WebKit leaves up to 0.8 mm less cutting clearance on the longest lines. */
+@supports not (word-break: auto-phrase) {
+  .paper-question .paper-lines, .letter-copy-compact .paper-lines { letter-spacing: -.012em; }
+}

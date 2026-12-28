@@ -57,6 +57,29 @@ test('preview, selected sheet, saved PDF and print dialog agree', async ({ page 
   expect(bytes.toString('latin1').match(/\/Type\s*\/Page\b/g)).toHaveLength(total);
 });
 
+test('the preview and browser print use the PDF line lengths for each card number', async ({ page, request }) => {
+  const { lineLengths } = await (await request.get('/print/files/catalog.json')).json();
+  await page.goto('/print/');
+  for (const series of ['couples', 'adults', 'self-care']) {
+    await page.locator(`#series input[value="${series}"]`).check();
+    for (const mode of ['lite', 'deep']) {
+      await page.locator(`#modes input[value="${mode}"]`).check();
+      await expect(page.locator('#download')).toHaveAttribute('href', new RegExp(`${series}-${mode}-`));
+      await page.getByRole('radio', { name: '全ページ' }).check();
+      for (const root of ['#thumbnail', '#paper']) {
+        const cards = await page.locator(root + ' :is(.paper-card, .paper-letter):not(.paper-guide, .paper-blank)')
+          .evaluateAll(rows => rows.map(row => ({
+            number: row.querySelector('.paper-head span').textContent,
+            lines: [...row.querySelectorAll('.paper-lines')].map(field =>
+              [...field.childNodes].filter(n => n.nodeType === Node.TEXT_NODE).map(n => [...n.data].length)),
+          })));
+        expect(cards.length).toBeGreaterThan(0);
+        for (const { number, lines } of cards) expect(lines, number).toEqual(lineLengths[number]);
+      }
+    }
+  }
+});
+
 test('folding letters default to the filtered edition and keep distinct files', async ({ page }) => {
   await page.goto('/print/?series=couples');
   await page.getByRole('radio', { name: '恋の相談室' }).check();
@@ -164,6 +187,7 @@ test('an outdated catalog only allows live printing with the corrected card', as
   });
   await page.goto('/print/');
   await expect(page.locator('#native')).toBeVisible();
+  await expect(page.locator('#paper .paper-lines')).toHaveCount(0);
   await expect(page.locator('#download')).not.toHaveAttribute('href', /./);
   await expect(page.locator('#update')).toContainText('外してください');
   await page.getByRole('radio', { name: '変更分' }).check();
