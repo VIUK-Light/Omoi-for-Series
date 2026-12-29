@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } });
 
-const storyIds = ['dm', 'job', 'post', 'record', 'login', 'account', 'album', 'bike'];
+const storyIds = ['dm', 'job', 'post', 'record', 'call', 'account', 'album', 'bike'];
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
@@ -59,6 +59,10 @@ async function expectPicture(picture, expected) {
 
 async function readEnding(page, story, ending, branch) {
   await expectScene(page, story, ending);
+  if (story.id === 'call') {
+    await expect(page.locator('h1')).toHaveText(ending.title);
+    await expect(page.locator('.outgoing')).toHaveText(ending.label);
+  }
   await expect(page.locator('main')).not.toContainText(ending.advice);
   await expect(action(page, 'answer')).toHaveCount(0);
   await action(page, 'perspective').click();
@@ -70,7 +74,7 @@ async function readEnding(page, story, ending, branch) {
   await expect(later.locator('summary')).toContainText('一週間後を読む');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
-  if (story.id === 'account') await expect(later.locator('h2')).toHaveText(ending.laterTitle);
+  if (ending.laterTitle) await expect(later.locator('h2')).toHaveText(ending.laterTitle);
   const { episodeArt } = await import('../teens/scenes/episodes.mjs');
   const { investigations } = await import('../teens/investigations.mjs');
   const art = episodeArt(story, investigations[story.id]);
@@ -136,7 +140,6 @@ async function readEnding(page, story, ending, branch) {
     await expect(main).not.toContainText('こたえ');
   } else {
     await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
-    if (story.id === 'login') await expect(main.locator('.law-note')).toContainText('録音を使っていいかという質問だった');
     const law = main.getByRole('link', { name: story.law });
     await expect(law).toHaveAttribute('href', story.lawUrl);
     await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
@@ -179,7 +182,7 @@ const routes = {
   fan: [['ticket', 'name', 'diary', 'three'], ['chat', 'name']],
   post: [['monitor'], ['next', 'host', 'aside', 'monitor']],
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
-  login: [['focus', 'quote'], ['seat', 'sns']],
+  call: [['sat', 'sun'], ['mon']],
   account: [['july-aug29', 'aug-aug29', 'sep-sep26'], ['july-aug05']],
   album: [['unfold'], ['down', 'down']],
   bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
@@ -240,7 +243,7 @@ for (const id of Object.keys(routes)) {
         await test.step(`choices ${first + 1} → ${second + 1}`, async () => {
           await choice(page, first).click();
           await expectScene(page, story, branch);
-          await expect(action(page, 'investigate')).toHaveCount(['fan', 'account'].includes(id) ? 0 : 1);
+          await expect(action(page, 'investigate')).toHaveCount(['fan', 'call', 'account'].includes(id) ? 0 : 1);
           await choice(page, second).click();
           await readEnding(page, story, ending, branch);
           await action(page, 'retry').click();
@@ -518,28 +521,36 @@ for (const first of ['job', 'fan']) {
   });
 }
 
-test('Teens: a game can be found from a normal ending, restarted, or left to play another story', async ({ page }) => {
+test('Teens call: reopening a log entry preserves progress, reset and leaving the story clear it', async ({ page }) => {
   await page.goto('/teens/');
-  for (const control of readingPath(page, 'login')) await control.click();
+  for (const control of readingPath(page, 'call')) await control.click();
+  await expect(page.locator('.later-summary')).toContainText('寝たふり');
   await action(page, 'search').click();
-  const focus = page.locator('[data-move="focus"]');
-  await focus.click();
-  await page.locator('[data-move="quote"]').click();
-  await page.locator('[data-move="seat"]').click();
-  const seat = page.locator('[data-move="seat"]');
+  const monday = page.locator('[data-move="mon"]');
+  const chat = page.locator('.call-chat');
+  await monday.click();
+  await expect(chat).toContainText('もういい');
+  await monday.click();
+  await expect(chat).toHaveCount(0);
+  await expect(monday).toContainText('確認済み');
+  await monday.click();
   await page.locator('#help').click();
   await page.keyboard.press('Escape');
-  await expect(seat).toHaveAttribute('aria-pressed', 'false');
-  await action(page, 'reset').click();
-  await expect(focus).toBeVisible();
-  await expect(seat).toHaveCount(0);
-  await focus.click();
-  await action(page, 'menu').click();
-  await storyButton(page, 'login').click();
-  await action(page, 'read').click();
-  await choice(page, 0).click();
+  await expect(monday).toHaveAttribute('aria-expanded', 'true');
+  await action(page, 'skip').click();
+  await expect(choice(page, 2)).toHaveCount(0);
   await action(page, 'investigate').click();
-  await expect(focus).toBeVisible();
+  await expect(chat).toContainText('もういい');
+  await action(page, 'reset').click();
+  await expect(monday).toContainText('発信');
+  await expect(chat).toHaveCount(0);
+  await monday.click();
+  await action(page, 'menu').click();
+  await storyButton(page, 'call').click();
+  await action(page, 'read').click();
+  await action(page, 'investigate').click();
+  await expect(monday).toContainText('発信');
+  await expect(chat).toHaveCount(0);
 });
 
 const supportContacts = [

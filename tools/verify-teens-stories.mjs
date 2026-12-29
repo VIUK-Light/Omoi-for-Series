@@ -4,7 +4,7 @@ import { games } from '../teens/games/index.mjs';
 
 // The fan plays a second route under the same cover, never a ninth episode.
 const ROUTE_IDS = [...TEENS_STORY_IDS, 'fan'];
-const REFLECTION_STORIES = new Set(['job', 'fan', 'account', 'album', 'bike']);
+const REFLECTION_STORIES = new Set(['job', 'fan', 'call', 'account', 'album', 'bike']);
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
 
 export function validateTeensStories(stories, manifest, cases = investigations, activities = games) {
@@ -112,8 +112,8 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       return;
     }
     checkGame(id);
-    if (Boolean(puzzle.atFirstChoice) !== ['fan', 'account'].includes(id)) {
-      issues.push(`${path}.atFirstChoice は第2話のファン側と第6話でだけ有効にしてください。`);
+    if (Boolean(puzzle.atFirstChoice) !== ['fan', 'call', 'account'].includes(id)) {
+      issues.push(`${path}.atFirstChoice は第2話のファン側、第5話、第6話でだけ有効にしてください。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);
   }

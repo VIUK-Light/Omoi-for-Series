@@ -1,6 +1,6 @@
 import { investigation as record } from './episodes/record.mjs?v=7';
 import { investigation as fan } from './episodes/fan.mjs?v=7';
-import { investigation as login } from './episodes/login.mjs?v=6';
+import { investigation as call } from './episodes/call.mjs?v=1';
 import { investigation as account } from './episodes/account.mjs?v=11';
 import { investigation as album } from './episodes/album.mjs?v=6';
 import { investigation as bike } from './episodes/bike.mjs?v=7';
@@ -131,5 +131,5 @@ export const investigations = {
       advice: '手紙から読み取れるのは、リツがナオを紹介したかったこと。投稿に名前がなかった理由は、実行委員への確認で分かった。',
     },
   },
-  record, login, account, album, bike,
+  record, call, account, album, bike,
 };

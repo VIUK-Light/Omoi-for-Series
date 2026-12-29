@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=12';
-import { stories } from './stories.mjs?v=30';
-import { investigations } from './investigations.mjs?v=37';
+import { games } from './games/index.mjs?v=13';
+import { stories } from './stories.mjs?v=31';
+import { investigations } from './investigations.mjs?v=38';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=14';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=15';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -62,7 +62,7 @@ const next = (name, label) => `<button class="primary-button" data-action="${nam
 
 const playTypes = {
   dm: '真帆のあとに陸の視点へ', job: '演者とファンで遊ぶ', post: '放送卓を操作する', record: '時間を巻き戻す',
-  login: '星を灯す', account: 'お金のメモを見返す', album: 'しおりを動かす', bike: '会話を地図でたどる',
+  call: '通話履歴をたどる', account: 'お金のメモを見返す', album: 'しおりを動かす', bike: '会話を地図でたどる',
 };
 
 function storyBackground(background) {
@@ -90,7 +90,7 @@ function menu(previous) {
           <button data-story="${story.id}">
             ${cover(story)}
             <span><span class="play-type">${playTypes[story.id]}</span>
-              <strong>${story.title}</strong><small>${story.teaser.replace(/[、。]|日の(?!夜)|のは|くれた/g, '$&<wbr>')}</small></span>
+              <strong>${story.title.replace(/、/g, '、<wbr>')}</strong><small>${story.teaser.replace(/[、。]|日の(?!夜)|のは|くれた/g, '$&<wbr>')}</small></span>
           </button>`).join('')}
       </div>
       <p class="note">選んだ内容は保存も送信もしません。</p>
@@ -248,6 +248,7 @@ function createReader(story, page, concert) {
     const scene = branch ?? story;
     page(openingTitle, scene.time, `
       ${art.decision(branch)}
+      ${story.showReply && branch ? `<p class="outgoing">${branch.label}</p>` : ''}
       <div class="prose">${paragraphs(scene.text)}</div>
       ${gameAvailable(branch) && !unlocked ? `
         <button class="investigate" data-action="investigate">
@@ -380,8 +381,9 @@ function createReader(story, page, concert) {
 
   // Only picking a reply starts a fresh reading of the ending.
   function outcome(branch, ending, laterOpened = false) {
-    page(story.title, ending.time, `
+    page(ending.title ?? story.title, ending.time, `
       ${art.outcome(ending)}
+      ${story.showReply ? `<p class="outgoing">${ending.label}</p>` : ''}
       <div class="prose">${endingParagraphs(branch, ending, 'text')}</div>
       ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
       () => decide(branch));
