@@ -255,9 +255,11 @@ test('Yesterday’s money: two replies lead to four distinct costs, or ask about
   assert.match(story.opening.text, /二万円.*一万円札が三枚/);
   assert.match(ask.later, /私が高望みしすぎなのでしょうか/);
   assert.match(fees.later, /毎月？.*八月の分/s);
+  assert.match(coins.perspective.text, /片耳だけ戻したら.*お姉ちゃん、なんて/);
   assert.match(coins.later, /千六百円.*なんで俺に怒ったの/s);
   assert.match(car.perspective.text, /スマホ貸して/);
   assert.match(car.later, /去年売った青い車/);
+  assert.match(car.reflectionExample, /「貸せない」.*ゲーム機を売りました.*次も断れるか/);
   assert.ok(extra.atFirstChoice);
   assert.match(extra.ending.label, /バイト辞めたら/);
   assert.match(extra.ending.later, /三万円を貸した.*シフト希望/s);
@@ -269,6 +271,7 @@ test('Yesterday’s money: two replies lead to four distinct costs, or ask about
 
 test('Money memo requires all three chronological pairs and lets a player correct the last date', () => {
   const game = games.account;
+  assert.equal(game.resultTitle, 'また「貸して」って言われるまで');
   const state = game.create();
   for (const pick of ['july-aug05', 'aug-aug29', 'sep-aug29']) game.move(state, pick);
   assert.match(game.check(state), /9月25日/);

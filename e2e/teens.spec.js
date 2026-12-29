@@ -120,7 +120,9 @@ async function readEnding(page, story, ending, branch) {
   await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
-    await expectScreen(page, ending.advice, question, branch?.reflectionContext ?? context, branch?.reflectionExample ?? example, nextStep);
+    await expectScreen(page, ending.advice, question, branch?.reflectionContext ?? context,
+      ending.reflectionExample ?? branch?.reflectionExample ?? example, nextStep);
+    await expect(main.locator('.later-summary')).toHaveCount(0);
     if (story.id === 'account') {
       await expect(main.getByRole('heading', { name: '学校で話すなら' })).toBeVisible();
       await expect(main).toContainText('家賃や学校のお金をどうするかは、大人が引き受けること');
@@ -324,6 +326,57 @@ for (const [id, firstReply, secondReply] of [
   });
 }
 
+test('Teens account: a skipped week supplies context for the question and the school example follows the decision', async ({ page }) => {
+  await page.goto('/teens/');
+  await storyButton(page, 'account').click();
+  await action(page, 'read').click();
+  const summary = page.locator('.later-summary');
+  const example = page.locator('main blockquote');
+  for (const [first, second, context] of [
+    [0, 0, /親に貯金.*ネットで相談/],
+    [0, 1, /毎月.*褒められた/],
+    [1, 0, /千六百円.*十円玉が一枚落ちた/],
+    [1, 1, null],
+  ]) {
+    await choice(page, first).click();
+    await choice(page, second).click();
+    await action(page, 'perspective').click();
+    await action(page, 'answer').click();
+    if (context) {
+      await expect(summary).toHaveText(context);
+      await expect(example).toContainText('弟のゲームの話をされると断れません');
+    } else {
+      await expect(summary).toHaveCount(0);
+      await expect(example).toContainText('お母さんが弟のゲーム機を売りました。次も断れるか分かりません。');
+      await expect(example).not.toContainText('断れません');
+    }
+    await action(page, 'retry').click();
+  }
+});
+
+test('Teens account: closing a week keeps it read until a choice is replayed', async ({ page }) => {
+  await page.goto('/teens/');
+  for (const control of readingPath(page, 'account')) await control.click();
+  const recap = page.locator('.later-summary');
+  await expect(recap).toBeVisible();
+  await action(page, 'back').click();
+  const toggle = page.locator('details.later summary');
+  await toggle.click();
+  await expect(page.locator('details.later h2')).toHaveText('今回だけ');
+  await toggle.click();
+  await action(page, 'answer').click();
+  await expect(recap).toHaveCount(0);
+  await action(page, 'back').click();
+  await action(page, 'answer').click();
+  await expect(recap).toHaveCount(0);
+  await action(page, 'retry').click();
+  await choice(page, 0).click();
+  await choice(page, 1).click();
+  await action(page, 'perspective').click();
+  await action(page, 'answer').click();
+  await expect(recap).toHaveText(/毎月.*褒められた/);
+});
+
 test('Teens account: the memo from a normal ending opens a new first reply and keeps both choices on retry', async ({ page }) => {
   await page.goto('/teens/');
   for (const control of readingPath(page, 'account')) await control.click();
@@ -339,6 +392,7 @@ test('Teens account: the memo from a normal ending opens a new first reply and k
   await choice(page, 2).click();
   await action(page, 'perspective').click();
   await action(page, 'answer').click();
+  await expect(page.locator('.later-summary')).toHaveText(/お父さんに頼まれて.*三万円.*シフト表.*土曜/);
   await expect(page.locator('main')).toContainText('シフト表を出す前に');
   await action(page, 'retry').click();
   await expect(choice(page, 2).locator('small')).toHaveText('選択済み');

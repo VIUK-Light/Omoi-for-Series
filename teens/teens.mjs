@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=11';
-import { stories } from './stories.mjs?v=28';
-import { investigations } from './investigations.mjs?v=35';
+import { games } from './games/index.mjs?v=12';
+import { stories } from './stories.mjs?v=29';
+import { investigations } from './investigations.mjs?v=36';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=12';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=13';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -288,7 +288,7 @@ function createReader(story, page, concert) {
       }
     } else if (done) {
       action('riku').onclick = () => readRiku(first, second, again, draw);
-      action('answer').onclick = () => answer(first, puzzle, again, draw('mahoAnswer'));
+      action('answer').onclick = () => answer(first, puzzle, { back: again, picture: draw('mahoAnswer') });
     } else {
       action('next').onclick = () => conversation(index + 1, first, second);
     }
@@ -304,7 +304,7 @@ function createReader(story, page, concert) {
         <div class="prose">${paragraphs(scene.text)}</div>
         ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
         index ? () => show(index - 1) : returnToEnd, 'perspective');
-      if (last) action('answer').onclick = () => answer(first, puzzle, () => show(index), draw('rikuAnswer'));
+      if (last) action('answer').onclick = () => answer(first, puzzle, { back: () => show(index), picture: draw('rikuAnswer') });
       else action('next').onclick = () => show(index + 1);
     }
     show(0);
@@ -387,7 +387,7 @@ function createReader(story, page, concert) {
     action('perspective').onclick = () => perspective(branch, ending);
   }
 
-  function perspective(branch, ending) {
+  function perspective(branch, ending, laterOpened = false) {
     const other = ending.perspective;
     page(`${other.who}の視点`, other.time, `
       ${art.perspective(ending)}
@@ -401,8 +401,14 @@ function createReader(story, page, concert) {
       ${story.epilogue ? next('epilogue', 'その後を読む') :
         next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
       () => outcome(branch, ending), 'perspective');
-    if (story.epilogue) action('epilogue').onclick = () => epilogue(branch, ending);
-    else action('answer').onclick = () => answer(branch, ending);
+    if (story.epilogue) {
+      action('epilogue').onclick = () => epilogue(branch, ending);
+      return;
+    }
+    // Closing the follow-up or going back from the reflection doesn't make it unread.
+    const later = main.querySelector('details.later');
+    later.ontoggle = () => { laterOpened ||= later.open; };
+    action('answer').onclick = () => answer(branch, ending, { laterOpened: laterOpened || later.open });
   }
 
   function epilogue(branch, ending) {
@@ -415,18 +421,23 @@ function createReader(story, page, concert) {
         ${scene.chat ? closingChat(scene.chat) : ''}
       </div>
       ${next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`, () => perspective(branch, ending));
-    action('answer').onclick = () => answer(branch, ending, () => epilogue(branch, ending));
+    action('answer').onclick = () => answer(branch, ending, { back: () => epilogue(branch, ending) });
   }
 
-  function answer(branch, ending, back = () => perspective(branch, ending), picture = art?.answer(ending)) {
+  function answer(branch, ending, {
+    laterOpened = false,
+    back = () => perspective(branch, ending, laterOpened),
+    picture = art?.answer(ending),
+  } = {}) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
       ${paragraphs(branch?.reflectionContext ?? reflection.context)}
       <h2>この結末で考えたいこと</h2>
+      ${!laterOpened && ending.laterSummary ? `<p class="later-summary">${ending.laterSummary}</p>` : ''}
       ${paragraphs(ending.advice)}
       <h2>${reflection.exampleHeading ?? '気持ちを伝えるなら'}</h2>
-      <blockquote>${branch?.reflectionExample ?? reflection.example}</blockquote>
+      <blockquote>${ending.reflectionExample ?? branch?.reflectionExample ?? reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       <p>${reflection.nextStep}</p>` : `
       <p>${ending.advice}</p>
