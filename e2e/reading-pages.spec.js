@@ -50,6 +50,29 @@ const productName = {
 
 test.describe('JavaScriptを使わない場合', () => {
   test.use({ javaScriptEnabled: false });
+
+  test('Couplesの話題20選で、場面別の会話例を開いて一覧に戻れる', async ({ page }) => {
+    await page.goto(pages.topics);
+    const scenes = page.getByRole('navigation', { name: '会話例' });
+    for (const width of [320, 1280]) {
+      await page.setViewportSize({ width, height: 750 });
+      for (const name of ['LINE', 'デート', '沈黙']) {
+        await scenes.getByRole('link', { name }).click();
+        const example = page.locator('.topic-examples section:target');
+        await expect(example.locator('h3')).toContainText(name);
+        await expect(example.locator('h3')).toBeInViewport();
+        await expect(example.locator('dt')).toHaveText(['あなた', '彼女', 'あなた']);
+        await expect(example.locator('dd')).toHaveText([/？$/, /.+/, /？$/]);
+      }
+      await page.getByRole('link', { name: '20の話題から選ぶ' }).click();
+      await expect(page.locator('#toc-title')).toBeInViewport();
+      await expect(page.locator('#group-1 h2')).toBeInViewport();
+    }
+    for (const href of [pages.couples, pages['long-distance'], '/couples/']) {
+      await expect(page.locator(`main a[href="${href}"]`)).toHaveCount(1);
+    }
+  });
+
   test('質問と画面の説明を読める', async ({ page }) => {
     for (const path of questionLists) {
       await page.goto(path);
