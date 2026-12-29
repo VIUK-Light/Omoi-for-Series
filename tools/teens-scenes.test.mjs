@@ -3,6 +3,7 @@ import test from 'node:test';
 import { stories } from '../teens/stories.mjs';
 import { investigations } from '../teens/investigations.mjs';
 import { episodeArt, encore } from '../teens/scenes/episodes.mjs';
+import { snapshots } from '../teens/scenes/call.mjs';
 
 function checkDrawing(svg) {
   assert.match(svg, /^<svg class="scene-art" viewBox="0 0 640 200" aria-hidden="true"/);
@@ -15,6 +16,14 @@ function checkDrawing(svg) {
 }
 
 test('Teens concert has its own shared closing illustration', () => checkDrawing(encore));
+
+test('The three calls have distinct illustrations inside the log', () => {
+  assert.equal(new Set(Object.values(snapshots)).size, 3);
+  for (const day of ['sat', 'sun', 'mon']) {
+    assert.ok(snapshots[day]);
+    assert.doesNotMatch(snapshots[day], /undefined|NaN|<image|<script|https?:/i);
+  }
+});
 
 test('The album magnifier reuses the class photo marked by the teacher', () => {
   const story = stories.find(story => story.id === 'album');

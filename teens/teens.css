@@ -77,7 +77,7 @@ h2 { font-size: clamp(16px, 4.5vw, 18px); line-height: 1.65; }
 .covers button > span { display: block; padding: 11px 12px 14px; }
 .covers strong, .covers small, .play-type { display: block; }
 .play-type { color: var(--accent); font-size: clamp(10.5px, 3vw, 12px); font-weight: 700; letter-spacing: -.02em; line-height: 1.4; }
-.covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; margin-top: 1px; }
+.covers strong { font-size: clamp(16px, 4.6vw, 19px); letter-spacing: -.035em; margin-top: 1px; word-break: keep-all; overflow-wrap: anywhere; }
 .covers small { margin-top: 3px; font-size: clamp(12px, 3.3vw, 13px); line-height: 1.6; color: var(--muted); word-break: keep-all; overflow-wrap: anywhere; }
 .note { font-size: 13px; }
 @media (max-width: 719px) {
@@ -220,6 +220,7 @@ blockquote {
   margin-top: 20px;
 }
 .investigate strong, .options .extra-choice small { color: var(--accent); font-weight: 700; }
+.investigate span { white-space: pre-line; }
 .investigate strong { display: flex; align-items: center; gap: 6px; }
 .investigate strong::after { background: currentColor; }
 .chapter .primary-button:disabled { background: var(--tile); color: var(--muted); border-color: var(--line); }
@@ -233,15 +234,15 @@ blockquote {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-.dm .outgoing + .prose { margin-top: 1em; }
-.dm .outgoing, .chat-messages p {
+.outgoing + .prose { margin-top: 1em; }
+.chapter .outgoing, .chat-messages p {
   padding: 12px 15px;
   width: fit-content;
   max-width: 90%;
   line-height: 1.65;
   font-size: 15px;
 }
-:is(.dm, .chat-messages) .outgoing {
+.chapter .outgoing {
   background: var(--bubble);
   border-radius: 15px 15px 3px;
   margin-left: auto;
