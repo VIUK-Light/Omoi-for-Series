@@ -16,7 +16,16 @@ function openSupport() {
   support.showModal();
   support.querySelector('.howto-content').scrollTop = 0;
 }
-document.getElementById('help').addEventListener('click', openSupport);
+const help = document.getElementById('help');
+if (typeof support.showModal === 'function') {
+  help.setAttribute('aria-haspopup', 'dialog');
+  help.setAttribute('aria-controls', support.id);
+  help.addEventListener('click', event => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    openSupport();
+    event.preventDefault();
+  });
+}
 
 function render(markup, focus = 'h1') {
   main.innerHTML = markup;
