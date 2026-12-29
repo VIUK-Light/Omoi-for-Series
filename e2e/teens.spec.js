@@ -369,6 +369,12 @@ test('Teens account: closing a week keeps it read until a choice is replayed', a
   await action(page, 'back').click();
   await action(page, 'answer').click();
   await expect(recap).toHaveCount(0);
+  // Go all the way back to the outcome without picking another reply.
+  await action(page, 'back').click();
+  await action(page, 'back').click();
+  await action(page, 'perspective').click();
+  await action(page, 'answer').click();
+  await expect(recap).toHaveCount(0);
   await action(page, 'retry').click();
   await choice(page, 0).click();
   await choice(page, 1).click();

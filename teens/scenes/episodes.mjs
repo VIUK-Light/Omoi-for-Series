@@ -3,7 +3,7 @@ import { job, fan, together } from './concert.mjs?v=9';
 import { post } from './broadcast.mjs?v=6';
 import { record } from './february.mjs?v=7';
 import { login } from './choices.mjs?v=7';
-import { account } from './account.mjs?v=2';
+import { account } from './account.mjs?v=3';
 import { album, bike } from './school.mjs?v=7';
 
 const sets = { job, fan, post, record, login, account, album, bike };
