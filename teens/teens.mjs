@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=10';
-import { stories } from './stories.mjs?v=27';
-import { investigations } from './investigations.mjs?v=34';
+import { games } from './games/index.mjs?v=11';
+import { stories } from './stories.mjs?v=28';
+import { investigations } from './investigations.mjs?v=35';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=11';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=12';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -37,7 +37,7 @@ function render(markup, focus = 'h1') {
   }
 }
 
-const cover = story => `<img src="covers/${story.id}.svg" alt="" width="320" height="180">`;
+const cover = story => `<img src="covers/${story.id}.svg?v=2" alt="" width="320" height="180">`;
 function paragraphs(text, notice) {
   return text.split('\n').map((line, index) => {
     if (index === notice?.paragraph) {
@@ -62,7 +62,7 @@ const next = (name, label) => `<button class="primary-button" data-action="${nam
 
 const playTypes = {
   dm: '真帆のあとに陸の視点へ', job: '演者とファンで遊ぶ', post: '放送卓を操作する', record: '時間を巻き戻す',
-  login: '星を灯す', account: '兄弟の立場を入れ替える', album: 'しおりを動かす', bike: '会話を地図でたどる',
+  login: '星を灯す', account: 'お金のメモを見返す', album: 'しおりを動かす', bike: '会話を地図でたどる',
 };
 
 function storyBackground(background) {
@@ -90,7 +90,7 @@ function menu(previous) {
           <button data-story="${story.id}">
             ${cover(story)}
             <span><span class="play-type">${playTypes[story.id]}</span>
-              <strong>${story.title}</strong><small>${story.teaser.replace(/、|日の|のは/g, '$&<wbr>')}</small></span>
+              <strong>${story.title}</strong><small>${story.teaser.replace(/[、。]|日の(?!夜)|のは|くれた/g, '$&<wbr>')}</small></span>
           </button>`).join('')}
       </div>
       <p class="note">選んだ内容は保存も送信もしません。</p>
@@ -394,6 +394,7 @@ function createReader(story, page, concert) {
       <div class="prose">${paragraphs(other.text)}</div>
       <details class="later">
         <summary>一週間後を読む<small>主人公の視点</small></summary>
+        ${ending.laterTitle ? `<h2>${ending.laterTitle}</h2>` : ''}
         ${art.later(ending)}
         <div class="prose">${endingParagraphs(branch, ending, 'later')}</div>
       </details>
@@ -421,10 +422,10 @@ function createReader(story, page, concert) {
     const { reflection } = story;
     const heading = reflection ? reflection.question : story.answer;
     const content = reflection ? `
-      <p>${branch?.reflectionContext ?? reflection.context}</p>
+      ${paragraphs(branch?.reflectionContext ?? reflection.context)}
       <h2>この結末で考えたいこと</h2>
-      <p>${ending.advice}</p>
-      <h2>気持ちを伝えるなら</h2>
+      ${paragraphs(ending.advice)}
+      <h2>${reflection.exampleHeading ?? '気持ちを伝えるなら'}</h2>
       <blockquote>${branch?.reflectionExample ?? reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       <p>${reflection.nextStep}</p>` : `
