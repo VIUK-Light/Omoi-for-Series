@@ -3,7 +3,7 @@ import { game as job } from './job.mjs?v=4';
 import { game as post } from './post.mjs?v=5';
 import { game as record } from './record.mjs?v=8';
 import { game as login } from './login.mjs?v=3';
-import { game as account } from './account.mjs?v=2';
+import { game as account } from './account.mjs?v=3';
 import { game as album } from './album.mjs?v=3';
 import { game as bike } from './bike.mjs?v=4';
 

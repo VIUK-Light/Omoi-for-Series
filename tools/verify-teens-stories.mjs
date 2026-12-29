@@ -112,8 +112,8 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       return;
     }
     checkGame(id);
-    if (Boolean(puzzle.atFirstChoice) !== (id === 'fan')) {
-      issues.push(`${path}.atFirstChoice はファンの視点でだけ有効にしてください。`);
+    if (Boolean(puzzle.atFirstChoice) !== ['fan', 'account'].includes(id)) {
+      issues.push(`${path}.atFirstChoice は第2話のファン側と第6話でだけ有効にしてください。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);
   }

@@ -245,10 +245,36 @@ test('The last step of the video timeline identifies Kei before rewinding to the
   assert.doesNotMatch(game.render(state), /ケイが友達に送ったとき/);
 });
 
-test('The boxing reflection refers to the question sent to the older brother on Sunday', () => {
-  const account = stories.find(story => story.id === 'account').choices[0];
-  assert.match(account.text, /「ケガしたの？」と返信が来た/);
-  assert.match(account.choices[0].advice, /「ケガしたの？」と聞かれた兄/);
+test('Yesterday’s money: two replies lead to four distinct costs, or ask about quitting before answering', () => {
+  const story = stories.find(s => s.id === 'account');
+  const [yes, no] = story.choices;
+  const [ask, fees] = yes.choices;
+  const [coins, car] = no.choices;
+  const extra = investigations.account;
+  assert.equal(story.title, '昨日の三万円');
+  assert.match(story.opening.text, /二万円.*一万円札が三枚/);
+  assert.match(ask.later, /私が高望みしすぎなのでしょうか/);
+  assert.match(fees.later, /毎月？.*八月の分/s);
+  assert.match(coins.later, /千六百円.*なんで俺に怒ったの/s);
+  assert.match(car.perspective.text, /スマホ貸して/);
+  assert.match(car.later, /去年売った青い車/);
+  assert.ok(extra.atFirstChoice);
+  assert.match(extra.ending.label, /バイト辞めたら/);
+  assert.match(extra.ending.later, /三万円を貸した.*シフト希望/s);
+  assert.equal(new Set([ask, fees, coins, car, extra.ending].map(end => end.laterTitle)).size, 5);
+  const edited = structuredClone(investigations);
+  delete edited.account.atFirstChoice;
+  assert.match(validateTeensStories(stories, manifest, edited).join('\n'), /account.atFirstChoice/);
+});
+
+test('Money memo requires all three chronological pairs and lets a player correct the last date', () => {
+  const game = games.account;
+  const state = game.create();
+  for (const pick of ['july-aug05', 'aug-aug29', 'sep-aug29']) game.move(state, pick);
+  assert.match(game.check(state), /9月25日/);
+  game.move(state, 'sep-sep26');
+  assert.equal(game.check(state), '');
+  assert.match(game.result, /十二日。八月は四日。今回は、十一時間/);
 });
 
 test('The mother recalls the usual trip home and the reflection identifies the Friday the aunt helped', () => {

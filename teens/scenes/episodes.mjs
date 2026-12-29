@@ -2,7 +2,8 @@
 import { job, fan, together } from './concert.mjs?v=9';
 import { post } from './broadcast.mjs?v=6';
 import { record } from './february.mjs?v=7';
-import { login, account } from './choices.mjs?v=6';
+import { login } from './choices.mjs?v=7';
+import { account } from './account.mjs?v=1';
 import { album, bike } from './school.mjs?v=7';
 
 const sets = { job, fan, post, record, login, account, album, bike };
@@ -16,7 +17,7 @@ export const encore = frame(together);
 export function episodeArt(story, puzzle) {
   const images = sets[story.id];
   if (!images) return null;
-  // The extra ending is reachable from either branch (and before branching for Mina).
+  // The extra ending is reachable from either branch (and before branching for Mina and episode 6).
   const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
   return {
     opening: frame(images.opening),
