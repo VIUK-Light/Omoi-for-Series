@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
 import { games } from './games/index.mjs?v=12';
-import { stories } from './stories.mjs?v=29';
-import { investigations } from './investigations.mjs?v=36';
+import { stories } from './stories.mjs?v=30';
+import { investigations } from './investigations.mjs?v=37';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=13';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=14';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -378,13 +378,14 @@ function createReader(story, page, concert) {
     return paragraphs(extra ? ending[field] + '\n' + extra : ending[field]);
   }
 
-  function outcome(branch, ending) {
+  // Only picking a reply starts a fresh reading of the ending.
+  function outcome(branch, ending, laterOpened = false) {
     page(story.title, ending.time, `
       ${art.outcome(ending)}
       <div class="prose">${endingParagraphs(branch, ending, 'text')}</div>
       ${next('perspective', `${ending.perspective.who}の視点で見る`)}`,
       () => decide(branch));
-    action('perspective').onclick = () => perspective(branch, ending);
+    action('perspective').onclick = () => perspective(branch, ending, laterOpened);
   }
 
   function perspective(branch, ending, laterOpened = false) {
@@ -400,13 +401,12 @@ function createReader(story, page, concert) {
       </details>
       ${story.epilogue ? next('epilogue', 'その後を読む') :
         next('answer', story.reflection ? 'この選択を振り返る' : 'こたえを見る')}`,
-      () => outcome(branch, ending), 'perspective');
+      () => outcome(branch, ending, laterOpened || later.open), 'perspective');
+    const later = main.querySelector('details.later');
     if (story.epilogue) {
       action('epilogue').onclick = () => epilogue(branch, ending);
       return;
     }
-    // Closing the follow-up or going back from the reflection doesn't make it unread.
-    const later = main.querySelector('details.later');
     later.ontoggle = () => { laterOpened ||= later.open; };
     action('answer').onclick = () => answer(branch, ending, { laterOpened: laterOpened || later.open });
   }

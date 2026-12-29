@@ -252,7 +252,7 @@ test('Yesterday’s money: two replies lead to four distinct costs, or ask about
   const [coins, car] = no.choices;
   const extra = investigations.account;
   assert.equal(story.title, '昨日の三万円');
-  assert.match(story.opening.text, /二万円.*一万円札が三枚/);
+  assert.match(story.opening.text, /八月の終わりに「貸して」.*二万円.*一万円札が三枚/);
   assert.match(ask.later, /私が高望みしすぎなのでしょうか/);
   assert.match(fees.later, /毎月？.*八月の分/s);
   assert.match(coins.perspective.text, /片耳だけ戻したら.*お姉ちゃん、なんて/);

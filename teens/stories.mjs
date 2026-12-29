@@ -1,7 +1,7 @@
 import { story as record } from './episodes/record.mjs?v=7';
 import { story as fan } from './episodes/fan.mjs?v=7';
 import { story as login } from './episodes/login.mjs?v=6';
-import { story as account } from './episodes/account.mjs?v=10';
+import { story as account } from './episodes/account.mjs?v=11';
 import { story as album } from './episodes/album.mjs?v=6';
 import { story as bike } from './episodes/bike.mjs?v=7';
 

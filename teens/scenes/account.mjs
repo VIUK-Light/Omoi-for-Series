@@ -68,6 +68,8 @@ const bill = `
   <path d="M50-43v84" fill="none" stroke="#936861" stroke-width="2" stroke-dasharray="5 3"/>
   <path d="M-82 7H39v28H-82ZM58 9h24v24H58ZM59-28h22v17H59Z" stroke="#db6350" stroke-width="3" fill="none"/>
   <path d="M-77 15h61m6 0h40m-45 11h45m29-27h23" stroke="#c07f67" stroke-width="4"/>`;
+const markedBill = `${bill}
+  <path d="M-6-14h33M-6-5h46" stroke="#c3524c" stroke-width="5"/>`;
 const pencil = `
   <path d="M-71 0-49-7v14Z" fill="#ffedaf"/><path d="M-72 0-62-3v6Z" fill="#4c3645"/>
   <path fill="#246d77" d="M-49-7H71V7H-49Z"/><path stroke="#88bea0" stroke-width="4" d="M-49-4H70"/>
@@ -442,8 +444,7 @@ export const account = {
   later: [
     `${wall('#384467','#9d6675')}
       ${place(503,117,1.17,14,bill)}
-      ${place(177,101,1.05,-8,bill)}
-      <path d="M144 55h56m-56 9h85" stroke="#c3524c" stroke-width="6"/>
+      ${place(177,101,1.05,-8,markedBill)}
       ${place(322,100,.94,6,compose)}
       ${place(61,168,.85,-54,pencil)}`,
     `${kitchen}${place(391,120,.72,0,meal)}${place(170,150,.92,0,meal)}
