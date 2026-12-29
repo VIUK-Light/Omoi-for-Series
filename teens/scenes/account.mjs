@@ -79,12 +79,13 @@ const phone = screen => `
   ${screen}
   <path d="M-15-85H13" stroke="#262944" stroke-width="5" stroke-linecap="round"/>
   <path d="M-13 86H13" stroke="#62657e" stroke-width="3" stroke-linecap="round"/>`;
-const memo = phone(`
+const memo = newLoan => phone(`
   <path d="M-48-67h98" stroke="#f7ba65" stroke-width="8"/>
-  ${times(4,i=>`<g transform="translate(-30 ${i*34-44})">
+  ${times(3,i=>`<g transform="translate(-30 ${i*34-44})">
     <path d="M17-4h49M17 3h33" fill="none" stroke="#749393" stroke-width="4"/>
     <circle r="8" stroke="${i%2?'#df6653':'#73b9a7'}" fill="none" stroke-width="3"/>
-  </g>`)}`);
+  </g>`)}
+  ${newLoan ? '<path d="M-13 54h49M-13 61h33" stroke="#749393" stroke-width="4"/>' : ''}`);
 
 // Kitchen: a mint tiled wall, one bright window and two wooden chairs.
 const windowView = `
@@ -379,9 +380,9 @@ const checkout = `
   <path fill="#fffbd0" opacity=".16" d="M170 0h206L164 200H0Z"/>`;
 
 const chat = phone(`
-  <path fill="#8ed6b9" d="M-42-66h71v30h-59l-12 9Z"/>
-  <path fill="#ffbd75" d="M-26-16h70v39L32 14h-58Z"/>
-  <path d="M-34-55H14M-34-47h29M-17-4h49m-49 8H9" stroke="#606984" stroke-width="4"/>
+  <path fill="#8ed6b9" d="M-27-66h71v39l-12-9h-59Z"/>
+  <path fill="#ffbd75" d="M-42-16h70v30h-58l-12 9Z"/>
+  <path d="M-19-55H29M-19-47h29M-34-4h49m-49 8h26" stroke="#606984" stroke-width="4"/>
   <path d="M-42 56H41" stroke="#d1dbbc" stroke-width="21"/>
   <path fill="#408d82" d="M22 48 39 56 22 64Z"/>`);
 const compose = phone(`
@@ -408,13 +409,13 @@ export const account = {
     <g transform="translate(313 160) scale(1 .48)">${place(0,0,1.25,-8,bill)}</g>
     ${place(479,118,.85,0,tea)}${place(163,174,.8,14,pencil)}`,
   branches: [cupboard, fridge],
-  game: `${wood}${light}${place(319,100,.88,12,memo)}
+  game: `${wood}${light}${place(319,100,.88,12,memo(false))}
     ${place(90,45,.86,0,tea)}${place(158,147,.96,-28,pencil)}
     ${place(553,119,.9,8,bill)}${place(473,0,.75,0,leaves)}`,
   result: overnight,
   // A: three notes, B: two to Mum and one for school, C/D: the console, E: work.
   outcomes: [
-    `${wood}${light}${place(139,104,.87,-18,memo)}
+    `${wood}${light}${place(139,104,.87,-18,memo(true))}
       ${place(308,115,.93,-22,note)}${place(365,101,.94,-4,note)}
       ${place(414,83,.94,14,note)}<g transform="translate(640) scale(-.72 .72)">${leaves}</g>`,
     `${wood}${light}${place(151,78,.9,-16,note)}${place(154,110,.9,3,note)}
