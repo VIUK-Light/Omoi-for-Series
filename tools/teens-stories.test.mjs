@@ -245,8 +245,14 @@ test('Riko distinguishes editing a photo from posting it and compares the origin
   for (const text of [camera.later, camera.laterSummary, camera.advice]) assert.match(text, /スマホ/);
   const compare = story.choices[1];
   assert.match(compare.text, /元のも送ってもらって、お母さんに送った/);
-  assert.match(compare.choices[0].perspective.text, /どこを直すかは聞かなかった/);
-  assert.match(compare.choices[0].advice, /教室で二枚を見比べた/);
+  const oneSide = compare.choices[0];
+  assert.match(oneSide.perspective.text, /どこを直すかは聞かなかった/);
+  assert.match(oneSide.perspective.text, /莉子に送った二枚.*見比べた/);
+  assert.match(oneSide.advice, /教室で二枚を見比べた.*待ち受け/);
+  for (const text of [oneSide.later, oneSide.laterSummary]) {
+    assert.match(text, /茉奈のすました顔.*私の開いた口/);
+    assert.match(text, /茉奈にも?聞.*戻し/);
+  }
   assert.match(story.reflection.question, /直すことと、載せること/);
   const { ending } = investigations.print;
   assert.match(ending.perspective.text, /元のやつ/);
@@ -258,6 +264,7 @@ test('The bus story separates the teacher’s request, Yuto’s words and his in
   assert.match(a.laterSummary, /二人で笑った。.*紙をこっちに広げた。今度は笑えなかった/);
   assert.match(b.perspective.text, /「次、俺もやっていい？」/);
   assert.match(b.later, /『次、俺もやっていい？』.*律に割り方を教えてほしかった/);
+  assert.match(b.advice, /昼休みに「隣、頼むって」/);
   assert.match(c.later, /俺、思わず通路の向こうに声をかけた。\n「えっ、それどこ？」/);
   const may = games.ticket.cards[1];
   assert.equal(may.speaker, '先生');
@@ -270,6 +277,7 @@ test('The listener’s five endings keep the right speaker, timing and shared me
   assert.match(story.text, /紬にしか言えない/);
   assert.match(story.text, /先月、日和が初めて部活の二人のことを/);
   assert.doesNotMatch(story.choices[0].text, /紬にしか言えない/);
+  assert.match(a.perspective.text, /送信を押すまで、画面の上に残って/);
   assert.match(a.laterSummary, /日和が部活の二人とアイス/);
   assert.match(b.laterSummary, /犬のスタンプ/);
   assert.match(c.text, /声と重なった。\nそこへ、日和からもう一通。\n「紬、去年/);

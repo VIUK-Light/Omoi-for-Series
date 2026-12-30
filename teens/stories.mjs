@@ -1,7 +1,7 @@
 import { story as call } from './episodes/call.mjs?v=3';
 import { story as record } from './episodes/record.mjs?v=7';
-import { story as photo } from './episodes/print.mjs?v=2';
-import { story as ride } from './episodes/ticket.mjs?v=2';
+import { story as photo } from './episodes/print.mjs?v=3';
+import { story as ride } from './episodes/ticket.mjs?v=3';
 
 const dm = {
   id: 'dm',
