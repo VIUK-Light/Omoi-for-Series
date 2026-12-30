@@ -2,7 +2,7 @@
 import { job, fan, together } from './concert.mjs?v=9';
 import { post } from './broadcast.mjs?v=6';
 import { record } from './february.mjs?v=7';
-import { call } from './call.mjs?v=1';
+import { call } from './call.mjs?v=2';
 import { account } from './account.mjs?v=3';
 import { album, bike } from './school.mjs?v=7';
 

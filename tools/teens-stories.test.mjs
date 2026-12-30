@@ -268,6 +268,16 @@ test('The three outgoing calls each have their own reason, and only all three un
   }
 });
 
+test('Nao covers the mic before asking for a repeat, and the last route dates both nights', () => {
+  const first = stories.find(s => s.id === 'call').choices[0].choices[0];
+  for (const text of [first.later, first.laterSummary]) {
+    assert.match(text, /マイクを手で覆.*今の、もう一回言って.*手を離して.*向けた。.*ちょっと大きい声で/s);
+  }
+  const { ending } = investigations.call;
+  assert.equal(ending.perspective.time, '前日の月曜　午後10時8分ごろ');
+  assert.match(ending.later, /先週の火曜、電話をしなかった晩に、やっと六巻を読み終えた。/);
+});
+
 test('Yesterday’s money: two replies lead to four distinct costs, or ask about quitting before answering', () => {
   const story = stories.find(s => s.id === 'account');
   const [yes, no] = story.choices;

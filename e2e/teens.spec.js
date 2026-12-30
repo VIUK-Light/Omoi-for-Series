@@ -526,6 +526,12 @@ test('Teens call: reopening a log entry preserves progress, reset and leaving th
   for (const control of readingPath(page, 'call')) await control.click();
   await expect(page.locator('.later-summary')).toContainText('寝たふり');
   await action(page, 'search').click();
+  await expectScreen(page, '先週の火曜　航に返事をする前', '「最近、いっつも奈緒からかけてくれるよね」');
+  await expect(action(page, 'skip')).toHaveText('火曜の選択に戻る');
+  await action(page, 'reset').click();
+  await action(page, 'back').click();
+  await expect(page.locator('.later-summary')).toContainText('寝たふり');
+  await action(page, 'search').click();
   const monday = page.locator('[data-move="mon"]');
   const chat = page.locator('.call-chat');
   await monday.click();
@@ -538,8 +544,10 @@ test('Teens call: reopening a log entry preserves progress, reset and leaving th
   await page.keyboard.press('Escape');
   await expect(monday).toHaveAttribute('aria-expanded', 'true');
   await action(page, 'skip').click();
+  await expectScreen(page, '火曜　午後9時52分');
   await expect(choice(page, 2)).toHaveCount(0);
   await action(page, 'investigate').click();
+  await expect(page.locator('main')).not.toContainText('先週の火曜');
   await expect(chat).toContainText('もういい');
   await action(page, 'reset').click();
   await expect(monday).toContainText('発信');
@@ -551,6 +559,31 @@ test('Teens call: reopening a log entry preserves progress, reset and leaving th
   await action(page, 'investigate').click();
   await expect(monday).toContainText('発信');
   await expect(chat).toHaveCount(0);
+});
+
+test('Teens call: back through a solved log restores the same reflection and read state', async ({ page }) => {
+  await page.goto('/teens/');
+  await storyButton(page, 'call').click();
+  await action(page, 'read').click();
+  await choice(page, 1).click();
+  await choice(page, 0).click();
+  await action(page, 'perspective').click();
+  await page.locator('details.later summary').click();
+  await action(page, 'answer').click();
+  const reflection = await page.locator('main .answer').innerHTML();
+  await action(page, 'search').click();
+  for (const day of ['sun', 'mon', 'sat']) await page.locator(`[data-move="${day}"]`).click();
+  await action(page, 'check').click();
+  await action(page, 'back').click();
+  await expectScreen(page, '私からかけた電話', '先週の火曜');
+  await action(page, 'back').click();
+  expect(await page.locator('main .answer').innerHTML()).toBe(reflection);
+  await expect(page.locator('.later-summary')).toHaveCount(0);
+  await action(page, 'search').click();
+  await action(page, 'check').click();
+  await action(page, 'unlock').click();
+  await expect(choice(page, 2)).toBeFocused();
+  await expect(choice(page, 2)).toContainText('昨日、なんで私からかけたか分かる？');
 });
 
 const supportContacts = [

@@ -151,7 +151,7 @@ function screen(mode) {
       return profile(0,-53,9) + bubble(2,-36,33,true) + bubble(-35,-13,57) +
         bubble(-35,10,43) + bubble(-35,33,49);
     case 'type':
-      return profile(0,-53,9) + bubble(-35,-36,43) + bubble(-35,-13,58) +
+      return profile(0,-53,9) + bubble(-35,-36,58) + bubble(-8,-13,43,true) +
         box(-34,12,68,14,ivory,4) + box(-28,14,2,9,'#4a8d94') +
         repeat(24,i=>box(-34+i%8*8.7,33+Math.floor(i/8)*10,7,8,'#ddcde0',1.5));
     case 'monday':
@@ -303,14 +303,14 @@ const pathMap = `${base('#93c6bb','#cbe4c7')}
   ${lines('M-8 19 640 139M0 199 640 35M198-9l-44 223M339-8l44 221M563 0l-79 200',ivory,18)}
   <path fill="none" stroke="#378799" stroke-width="6" stroke-dasharray="3 13" stroke-linecap="round" d="M174 68 363 103 533 61"/>
   ${place(174,49,1.4,0,pin)}${place(533,42,1.4,0,pin)}
-  ${place(350,87,.94,6,phone('map'))}`;
+  ${place(350,87,.94,6,phone('map',true))}`;
 
 // The three 480 × 92 strips live inside the open call log, below the main scene.
 export const snapshots = {
   sat: `${box(0,0,480,92,'#665882')}${box(0,69,480,23,'#bf8079')}
     ${place(113,76,.54,0,pot)}${place(244,42,1,0,presenter)}${place(353,26,.53,0,books)}`,
   sun: `${box(0,0,480,92,'#343460')}${waveform(68,49,1,rose)}${waveform(408,45,1,mint)}
-    ${place(184,35,1.8,0,bubble(-28,-8,56))}${place(282,62,1.8,0,bubble(-28,-8,56,true))}`,
+    ${place(142,9,1.3,0,bubble(0,0,91)+bubble(92,20,54,true)+bubble(0,40,86))}`,
   mon: `${box(0,0,480,92,'#534677')}${place(241,43,1.08,-10,phone('monday'))}
     ${place(63,48,.67,24,pads)}${place(427,56,.8,20,manga(6))}`,
 };
