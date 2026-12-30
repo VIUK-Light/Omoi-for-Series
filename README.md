@@ -90,6 +90,14 @@ npm run dev
 - **同じ Wi-Fi の端末で試す場合**は、静的サーバーを `node e2e/static-server.mjs 4174 0.0.0.0` で起動します。招待する側も `http://<開発マシンのLAN内IP>:4174/` から開いてください。HTTP 通信は暗号化されないため、信頼できるネットワークで使ってください。
 - Us の接続先は、ローカル・LAN 開発時に `?api=auto` または `?api=<WorkerのURL>` で指定できます。音声録音の確認には、マイクが使える `localhost` または HTTPS と、開発用の R2 が必要です。
 
+### 問いの報告
+
+出題画面の旗の「報告」から、表示中の問いについて理由と補足（任意・500文字以内）を送れます。1台でも Omoi Live でも、報告は相手には届きません。通信にはインターネット接続が必要です。[報告の取り扱い](https://omoi-for.viuk-light.org/terms.html#reports)
+
+- `POST /api/report-question` はルームとは独立しています。Worker は送信回数の制限、公開データとの照合、Turnstile の検証後、サービスバインディング `QUESTION_REPORTS` で Workspace の非公開の質問報告に渡します。質問文、回答、名前、URL、IPアドレス、認証トークンは受信箱に渡しません。
+- 受信箱のコードは `series_<シリーズ>_<カードID>_<箇所>_<元のレベル>` です。`main` は表、`follow-up` は裏、`extra-1` 以降は相談の追加の問い、`stance` は相談の二択、`condition` は Us の追加条件です。ふたりクイズの ID は `quiz-テーマ番号-カード番号`（どちらも0始まり）、Us の共通カードは箇所で `solo` と `split` を区別します。本家の受信箱のレベル欄は2〜4に限られるため、レベル1と設定なしは2にまとめ、コード末尾にそれぞれ `L1` と `NA` を残します。
+- 本番は `viuk-light-dashboard` の `QuestionReports` と送信制限用の `REPORT_LIMIT` を使います。開発用 Worker は受信箱に接続しません。受信箱が使えない場合は 503 を返し、公開 Issue は作りません。ブラウザテストでは送信先を差し替えています。
+
 ## テストとデータ管理
 
 初回は `npm ci` で依存関係を入れます。[GitHub Actions](.github/workflows/playwright.yml) でも、プッシュ時とプルリクエスト時に単体テスト、データ検証、ブラウザテストを実行します。
@@ -111,12 +119,12 @@ npm run test:e2e
 
 ## 公開構成
 
-静的サイトは GitHub Pages が `main` のルートから配信します。Omoi Live の API と WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
+静的サイトは GitHub Pages が `main` のルートから配信します。問いの報告と Omoi Live の API、WebSocket は [Cloudflare Worker](src/index.js)（入口は [src/worker.js](src/worker.js)）が担当し、[Durable Objects](src/room.js) でルームごとの状態を管理します。サイトと Worker は別々に公開します。
 
 1. 上記のテストとデータ検証を実行します。
 2. Worker を更新するときは、[本番設定](wrangler.toml)の `TURNSTILE_SITE_KEY` と `TURNSTILE_HOSTNAMES`、`wrangler secret put TURNSTILE_SECRET` で登録したシークレットを確認し、`npm run deploy` を実行します。本番設定では音声共有用の R2 は無効です。
 3. [公式サイトの接続先](shared/live-api.mjs)と [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config)を確認します。本番の API が `liveProtocol` に[通信仕様](shared/live-spec.mjs)の `LIVE_PROTOCOL` と同じ数値、`turnstileEnabled` に `true` を返すことを確かめます。
-4. 出題番号や開始前の確認を使うため、利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。旧画面を開いたままの参加者には再読み込みを案内してください。
+4. 利用の少ない時間帯に Worker を先に更新し、続けて静的サイトを公開します。問いの報告には `QUESTION_REPORTS` と `REPORT_LIMIT` の両方が必要です。問いの追加・変更時も Worker の照合用データを一緒に更新してください。旧画面を開いたままの参加者には再読み込みを案内してください。
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
