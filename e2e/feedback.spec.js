@@ -34,7 +34,7 @@ for (const series of ['couples','self-care']) {
     await expect(dialog.locator('[name=rating][value="4"]')).toBeChecked();
     await expect(dialog.locator('[type=submit]')).toBeDisabled();
     const consent = dialog.getByRole('checkbox', { name: '送信に同意します', exact: true });
-    await expect(consent).toHaveAccessibleDescription(series === 'couples' ? /リンク種別（広告用）/ : /リンク種別（その他）/);
+    await expect(consent).toHaveAccessibleDescription(/回答とシリーズ名を送ります/);
     await consent.check();
     await expect(dialog.locator('[type=submit]')).toBeEnabled();
     expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
@@ -42,7 +42,7 @@ for (const series of ['couples','self-care']) {
     await expect(dialog.getByRole('status')).toContainText('ありがとう');
     await dialog.getByText('閉じる').click();
     await expect(page.locator('.feedback-thanks')).toBeVisible();
-    expect(sent).toEqual([{id:expect.any(String),series,source:series==='couples'?'ninja':'other',rating:4,again:null,recommend:null,note:'',turnstileToken:''}]);
+    expect(sent).toEqual([{id:expect.any(String),series,rating:4,again:null,recommend:null,note:'',turnstileToken:''}]);
   });
 }
 
