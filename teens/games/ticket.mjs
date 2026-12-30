@@ -1,11 +1,11 @@
-import { ticket } from '../scenes/classmates.mjs?v=1';
+import { ticket } from '../scenes/classmates.mjs?v=2';
 import { snapshot, lines, progress } from './memories.mjs?v=1';
 
 const ride = {
-  title: 'そのとき、誰が誘った？',
+  title: 'そのとき、最初に話を持ちかけたのは？',
   action: '三つの場面を思い出す',
   lead: '律と俺って、いつからいつも一緒なんだっけ。',
-  info: '三つの場面で、先に声をかけたのは誰だっけ。名前を一つ選ぶと、そのときの様子を思い出せる。',
+  info: 'それぞれの場面で、最初に話を持ちかけたのは誰だっけ。名前を一つ選ぶと、そのときの様子を思い出せる。',
   cards: [
     {
       tag: '四月',
@@ -17,7 +17,7 @@ const ride = {
       tag: '五月',
       title: '調理実習の班',
       speaker: '先生',
-      body: '「律も誘って四人で組んでくれる？」\n先生に言われて、俺が声をかけた。\n卵の割り方であんなに笑うことになるとは、まだ知らない。',
+      body: '「律も誘って四人で組んでくれる？」\n先生が俺に頼みに来た。それで俺が律を誘った。\n卵の割り方であんなに笑うことになるとは、まだ知らない。',
     },
     {
       tag: '先週',
@@ -48,10 +48,10 @@ export const game = {
           return `<div class="memory-card">
         <div class="memory-heading"><b>${tag}　${title}</b>${guess ? '<small>振り返った</small>' : ''}</div>
         ${snapshot(ticket, i)}
-        <div class="memory-names" role="group" aria-label="${title}で先に声をかけた人">
+        <div class="memory-names" role="group" aria-label="${title}で最初に話を持ちかけた人">
           ${names.map((name, j) => `<button data-move="guess-${i}-${j}" aria-pressed="${name === guess}"${guess && name === speaker ? ' class="speaker"' : ''}>${name}</button>`).join('')}
         </div>
-        ${guess ? `<div data-reaction><b>${prediction}先に声をかけたのは、${speaker}。</b>${lines(body)}</div>` : ''}
+        ${guess ? `<div data-reaction><b>${prediction}最初に話を持ちかけたのは、${speaker}。</b>${lines(body)}</div>` : ''}
       </div>`;
         })
         .join('') +

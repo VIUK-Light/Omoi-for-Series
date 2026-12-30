@@ -236,20 +236,49 @@ test('Returning to a photo does not forget the memory and guesses need not be co
   const seat = games.ticket.create();
   for (let i = 0; i < 3; i++) games.ticket.move(seat, 'guess-' + i + '-0');
   assert.equal(games.ticket.check(seat), '');
-  assert.match(games.ticket.render(seat), /予想は「悠人」。先に声をかけたのは、律/);
+  assert.match(games.ticket.render(seat), /予想は「悠人」。最初に話を持ちかけたのは、律/);
+});
+
+test('Riko distinguishes editing a photo from posting it and compares the originals in class', () => {
+  const story = stories.find(s => s.id === 'print');
+  const camera = story.choices[0].choices[1];
+  for (const text of [camera.later, camera.laterSummary, camera.advice]) assert.match(text, /スマホ/);
+  const compare = story.choices[1];
+  assert.match(compare.text, /元のも送ってもらって、お母さんに送った/);
+  assert.match(compare.choices[0].perspective.text, /どこを直すかは聞かなかった/);
+  assert.match(compare.choices[0].advice, /教室で二枚を見比べた/);
+  assert.match(story.reflection.question, /直すことと、載せること/);
+  const { ending } = investigations.print;
+  assert.match(ending.perspective.text, /元のやつ/);
+  assert.match(ending.later, /元の写真を開き直して、自分の前髪だけ直した/);
+});
+
+test('The bus story separates the teacher’s request, Yuto’s words and his intention', () => {
+  const [a, b, c] = stories.find(s => s.id === 'ticket').choices.flatMap(branch => branch.choices);
+  assert.match(a.laterSummary, /二人で笑った。.*紙をこっちに広げた。今度は笑えなかった/);
+  assert.match(b.perspective.text, /「次、俺もやっていい？」/);
+  assert.match(b.later, /『次、俺もやっていい？』.*律に割り方を教えてほしかった/);
+  assert.match(c.later, /俺、思わず通路の向こうに声をかけた。\n「えっ、それどこ？」/);
+  const may = games.ticket.cards[1];
+  assert.equal(may.speaker, '先生');
+  assert.match(may.body, /先生が俺に頼みに来た。.*俺が律を誘った/);
 });
 
 test('The listener’s five endings keep the right speaker, timing and shared memory', () => {
   const story = stories[8];
   const [a, b, c, d] = story.choices.flatMap(branch => branch.choices);
   assert.match(story.text, /紬にしか言えない/);
+  assert.match(story.text, /先月、日和が初めて部活の二人のことを/);
   assert.doesNotMatch(story.choices[0].text, /紬にしか言えない/);
   assert.match(a.laterSummary, /日和が部活の二人とアイス/);
   assert.match(b.laterSummary, /犬のスタンプ/);
   assert.match(c.text, /声と重なった。\nそこへ、日和からもう一通。\n「紬、去年/);
+  assert.match(c.laterSummary, /最近どう？.*部長の話/);
+  assert.doesNotMatch(c.laterSummary, /部活/);
   assert.match(d.perspective.text, /二人、どんな顔で私の話したんだろう。/);
   assert.match(investigations.listener.ending.laterSummary, /^次の日、三人でクジラの絵を見た。/);
   const game = games.listener;
+  assert.match(game.cards[0].thought, /いったん消した。.*そのまま忘れてた/);
   assert.equal(game.submit, '消した三行を並べる');
   assert.ok(game.guide.includes(game.unlockLabel));
   for (const card of game.cards) {

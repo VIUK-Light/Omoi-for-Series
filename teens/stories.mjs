@@ -1,7 +1,7 @@
 import { story as call } from './episodes/call.mjs?v=3';
 import { story as record } from './episodes/record.mjs?v=7';
-import { story as photo } from './episodes/print.mjs?v=1';
-import { story as ride } from './episodes/ticket.mjs?v=1';
+import { story as photo } from './episodes/print.mjs?v=2';
+import { story as ride } from './episodes/ticket.mjs?v=2';
 
 const dm = {
   id: 'dm',
@@ -63,5 +63,5 @@ export const stories = [
   { ...call, number: 5, playType: '通話履歴をたどる' },
   { ...record, number: 4, playType: '時間を巻き戻す' },
   { ...photo, number: 3, playType: '写真をめくる' },
-  { ...ride, number: 7, playType: '誘った人を思い出す' },
+  { ...ride, number: 7, playType: '最初の一言をたどる' },
 ];
