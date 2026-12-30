@@ -2,6 +2,7 @@
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. GitHub Pages serves the static files.
 import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
+import { readReport, workspaceReport } from './question-report.mjs';
 export { Room } from './room.js';
 
 const CORS_HEADERS = {
@@ -96,6 +97,29 @@ async function handleApi(request, env, url) {
       turnstileSiteKey: env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
       turnstileEnabled: Boolean(env.TURNSTILE_SECRET),
     });
+  }
+
+  if (path === '/api/report-question' && request.method === 'POST') {
+    const ip = request.headers.get('CF-Connecting-IP');
+    const unavailable = () => jsonResponse({ error: '報告を受け付けられません。' }, 503);
+    try {
+      if (env.ENVIRONMENT === 'production' && (!env.REPORT_LIMIT || !ip)) return unavailable();
+      if (env.REPORT_LIMIT) {
+        const rate = await env.REPORT_LIMIT.limit({ key: ip || 'local' });
+        if (!rate.success) return jsonResponse({ error: 'しばらくお待ちください。' }, 429);
+      }
+      const body = await readReport(request);
+      const report = workspaceReport(body);
+      if (!report) return jsonResponse({ error: '報告内容を確認してください。' }, 400);
+      if (!await verifyTurnstile(env, body.turnstileToken, 'report-question', ip)) {
+        return jsonResponse({ error: 'bot check failed' }, 403);
+      }
+      const result = await env.QUESTION_REPORTS.submit(report);
+      return result?.ok === true ? jsonResponse({ ok: true }) : unavailable();
+    } catch {
+      // Never log the note, forward it to a public fallback, or claim delivery.
+      return unavailable();
+    }
   }
 
   // A single Turnstile token covers creation and the creator's seat.

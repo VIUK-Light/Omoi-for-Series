@@ -1,6 +1,7 @@
 // Couples Live – the room syncs answers, each reader controls their own place.
 import { questionMarkup as escape } from '../shared/question-text.mjs?v=card-ui-1';
 import { discussionQuestionMarkup } from '../shared/display-copy/discussion.mjs?v=topics-2';
+import { reportButton } from '../shared/question-report.mjs';
 
 // Short, two-sided questions for the stance picker. Keep the full letter intact.
 const topics = {
@@ -66,7 +67,8 @@ function letter(text, v, reviewing, skip) {
       <img class="couples-art" src="../shared/art/couples-letter.webp" alt="">
     </div>
     <article id="main-question">${paragraphs}</article>
-    ${primary('answer-letter', reviewing ? labels.revealed : labels[v.screen])}`;
+    ${primary('answer-letter', reviewing ? labels.revealed : labels[v.screen])}
+    ${reportButton(v.questionId, 'main', text)}`;
 }
 
 // Keep the values used by existing rooms and saved rounds.
@@ -185,10 +187,13 @@ export function consultationMarkup(v, draft, panel, text, prompts) {
   const skip = v.canSkip ? link('skip-consultation', 'この相談を飛ばす') : '';
   if (panel.reading && text) return letter(text, v, panel.reviewing, skip);
   const followUp = v.screen.startsWith('deep-') && !panel.reviewing;
+  const topic = topics[v.questionId] ?? ['この相談をどう思う？'];
   const title = followUp ? discussionQuestionMarkup(prompts[v.deepIndex] ?? '')
-    : (topics[v.questionId] ?? ['この相談をどう思う？']).map(part => `<span class="question-line">${escape(part)}</span>`).join('');
+    : topic.map(part => `<span class="question-line">${escape(part)}</span>`).join('');
+  const report = followUp ? reportButton(v.questionId, `extra-${v.deepIndex + 1}`, prompts[v.deepIndex])
+    : reportButton(v.questionId, 'stance', topic.join(''));
   const header = `<div class="consultation-ref"><strong>恋の相談室</strong>
-    ${text ? link('read-letter', '相談を読み返す') : ''}</div>
+    ${text ? link('read-letter', '相談を読み返す') : ''}${report}</div>
     <h1 tabindex="-1"${followUp ? ' class="deep-question-text"' : ''}>${title}</h1>`;
   if (panel.reviewing) {
     return header + replies(v) + primary('return-to-discussion', v.screen === 'deep-writing' ? '回答に戻る' : 'ふたりの答えに戻る') + skip;

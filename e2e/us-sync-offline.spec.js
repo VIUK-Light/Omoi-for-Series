@@ -24,6 +24,7 @@ for (const category of ['solo', 'split']) {
         await action(page, 'sync-ready').click();
         if (!round && !player) {
           await readGuide(page);
+          await expect(page.locator('.report-button')).toHaveAttribute('data-report-part', category);
           await expect(page.locator('.us-play')).toHaveCSS('background-color', color);
           await expect(page.locator('.us-play img')).toHaveAttribute('src', art);
           await expect(action(page, 'sync-submit').last()).toBeInViewport({ ratio: 1 });
