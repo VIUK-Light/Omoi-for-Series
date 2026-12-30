@@ -938,6 +938,8 @@ test('Live quiz opens on entry, hides answer sources, scores both roles and repl
   for (const page of [host, partner]) {
     await expect(page.locator('.quiz-count')).toContainText('全5問');
     await expect(page.locator('.quiz-preview')).toBeVisible();
+    await expect(page.locator('.report-button')).toHaveAttribute('data-report-id', /^quiz-\d+-\d+$/);
+    await expect(page.locator('.report-button')).toHaveAttribute('data-report-part', 'main');
     await expect(guide(page)).toHaveCount(0);
     await expect(page.locator('.quiz-points')).toContainText('＋2点');
   }
@@ -1022,6 +1024,7 @@ test('Live quiz opens on entry, hides answer sources, scores both roles and repl
       await expect(page.locator('.quiz-scores strong')).toHaveText(scores.map(n => n + '点'));
       await expect(page.locator('.quiz-compare')).toContainText(custom[0]);
       await expect(page.locator('.quiz-talk')).toBeVisible();
+      await expect(page.locator('.report-button')).toHaveAttribute('data-report-part', 'follow-up');
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     }
     await quizAction(host, 'next');
@@ -1099,4 +1102,31 @@ test('opinion editing closes at partner submission, whitespace is ignored and sk
   await skip.click();
   await warning.getByRole('button', { name: '飛ばす' }).click();
   for (const page of [host, partner]) await expect(page.locator('#couples-thought')).toHaveValue('');
+});
+
+test('a report stays on the original question when the other seat skips, without sharing either draft', async ({ browser }) => {
+  const { host, partner } = await startLivePair(browser);
+  const sent = [];
+  await host.route('**/api/report-question', route => {
+    const request = route.request();
+    sent.push({ data: request.postDataJSON(), referrer: request.headers().referer, auth: request.headers().authorization });
+    return route.fulfill({ json: { ok: true }, headers: { 'Access-Control-Allow-Origin': '*' } });
+  });
+  const questionId = await host.locator('#question-card').getAttribute('data-question-id');
+  await host.locator('#couples-thought').fill('非公開の回答');
+  await host.getByRole('button', { name: '問いを報告' }).click();
+  const dialog = host.getByRole('dialog', { name: '問いを報告' });
+  await dialog.getByLabel('不適切な表現').check();
+  await dialog.getByRole('textbox').fill('確認をお願いします');
+  await dialog.getByRole('checkbox').check();
+  await expect(partner.locator('body')).not.toContainText(/非公開の回答|確認をお願いします/);
+  await partner.getByRole('button', { name: 'この問いを飛ばす' }).click();
+  await partner.getByRole('dialog').getByRole('button', { name: '飛ばす' }).click();
+  await expect(host.locator('#couples-thought')).toHaveValue('');
+  await expect(host.locator('#question-card')).not.toHaveAttribute('data-question-id', questionId);
+  await dialog.getByRole('button', { name: '報告を送信' }).click();
+  await expect(dialog.getByRole('status')).toContainText('報告を送信しました');
+  expect(sent).toEqual([{ data: {
+    series: 'couples', questionId, part: 'main', reason: 'inappropriate', note: '確認をお願いします', turnstileToken: '',
+  }, referrer: undefined, auth: undefined }]);
 });

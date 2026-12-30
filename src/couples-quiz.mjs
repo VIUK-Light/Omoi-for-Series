@@ -139,10 +139,11 @@ export function playQuiz(room, id, msg) {
 export function quizView(room, id) {
   const g = room.game;
   const partner = room.players.find(p => p.id !== id);
-  const { theme, prompt, followUp, suggestions } = currentCard(g);
+  const { id: [themeIndex, cardIndex], theme, prompt, followUp, suggestions } = currentCard(g);
   const common = { match: room.quizMatch, turn: g.turn, total: g.deck.length, partnerName: partner.name, points: g.points };
-  if (g.screen === 'quiz-ready') return { ...common, prompt, ready: !!g.ready[id] };
   if (g.screen === 'quiz-results') return { ...common, rounds: room.history.slice(-g.deck.length) };
+  common.quizId = `quiz-${themeIndex}-${cardIndex}`;
+  if (g.screen === 'quiz-ready') return { ...common, prompt, ready: !!g.ready[id] };
   if (g.screen === 'quiz-writing') {
     const offset = id === room.hostId ? 0 : 5;
     const hand = (g.suggestions ?? suggestions).slice(offset, offset + 5);
