@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { stories, investigations, episodeArt, encore } from '../src/teens/catalog.mjs';
-import { print, ticket } from '../teens/scenes/classmates.mjs';
+import { print, ticket, cameraPhone, fringeOnly } from '../teens/scenes/classmates.mjs';
 import { listener, whalePainting } from '../src/teens/scenes/listener.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
@@ -41,6 +41,18 @@ test('The Sunday chat and Wataru’s draft follow the speakers, and his phone sh
   for (const drawing of [art.perspective(tenMinutes), art.answer(tenMinutes)]) {
     assert.match(drawing, /rx="15" fill="#509abb"/);
   }
+});
+
+test('The festival photos keep the same phone and the same fringe-only edit across scenes', () => {
+  assert.ok(print.later[1].includes(cameraPhone));
+  assert.ok(print.answer[1].includes(cameraPhone));
+  // The editing screen and the photo beside it should match the later print.
+  assert.equal(print.outcomes[2].split(fringeOnly).length - 1, 2);
+  assert.equal(print.later[4].split(fringeOnly).length - 1, 1);
+  assert.ok(!print.branches[1].includes(fringeOnly));
+  const trimmed = svg => svg.match(/rx="31" ry="34"/g)?.length ?? 0;
+  assert.equal(trimmed(print.branches[1]), 2); // One photo with both faces edited.
+  assert.equal(trimmed(fringeOnly), 0);
 });
 
 test('The close-up on both phones uses the exact original whale painting and waves', () => {

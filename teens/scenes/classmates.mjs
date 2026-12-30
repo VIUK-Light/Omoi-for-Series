@@ -5,7 +5,6 @@ import {
   mint,
   red,
   grape,
-  peach,
   sun,
   g,
   p,
@@ -81,6 +80,7 @@ const bunting =
     content +
     r(-15, -87, 30, 5, ink, 2) +
     r(-14, 84, 28, 3, ivory, 2),
+  cameraPhone = phone(dot(0, 54, 13, ivory) + ln('M-31-27v-30h21M31-27v-30H10M-31 7v19h21M31 7v19H10', mint, 4), sea),
   chat = (who = false) =>
     dot(0, -59, 11, mint) +
     [0, 1, 2]
@@ -116,11 +116,15 @@ const bunting =
   face = (friend, stamp = false, edited = false, fruit = true, fringe = false) => {
     const hair = friend ? '#44324a' : '#713c48',
       skin = friend ? '#ffc48e' : '#ffce9d';
+    // Riko covers this same cheek with her hand in the four club photos.
+    const roundCheek = !friend && !edited && !stamp;
     return (
       (friend ? r(-41, -35, 82, 81, hair, 26) : oval(0, -1, 42, 42, hair)) +
       p('M-46 66Q-39 23-5 27Q39 20 46 66Z', friend ? '#ec8072' : '#27a398') +
       p('M-18 27L0 48 18 27Z', ivory) +
-      oval(0, -3, edited ? 31 : 34, 34, skin) +
+      (roundCheek
+        ? p('M0-37A34 34 0 0 0 0 31C20 31 38 21 38 7C38-2 34-4 33-11Q27-37 0-37Z', skin)
+        : oval(0, -3, edited ? 31 : 34, 34, skin)) +
       p(
         friend
           ? 'M-36-11Q-37-45 0-42Q35-42 36-13L22-24 20-9 6-12 3-20 1-12-18-11-19-22-28-8Z'
@@ -133,17 +137,18 @@ const bunting =
         : ln(edited ? 'M-20 3q6-8 12 0M8 3q6-8 12 0' : 'M-20 3q6-3 12 0M8 3q6-10 12 0', ink, 3) +
           p('M-10 11H11Q1 33-10 11', '#99404b')) +
       oval(-21, 10, 5, 3, '#ef9281') +
-      oval(21, 10, 5, 3, '#ef9281') +
+      oval(roundCheek ? 24 : 21, 10, 5, 3, '#ef9281') +
       (friend && fruit ? g(10, -20, 0.89, 18, cherry) : '') +
       (stamp ? g(-2, -5, 2.7, 10, cherry) : '')
     );
   };
-const pair = (stamp, edited, fruit = true, fringe = edited) =>
+const pair = (stamp, edited, fringe = edited) =>
     r(-88, -60, 176, 120, '#8ccecd', 2) +
     r(-88, -45, 176, 105, '#468a89') +
     g(0, -9, 0.51, 0, soda(false)) +
-    g(-44, -1, 0.92, -5, face(false, stamp, edited, fruit)) +
-    g(43, -1, 0.92, 3, face(true, false, false, fruit, fringe)),
+    g(-44, -1, 0.92, -5, face(false, stamp, edited)) +
+    g(43, -1, 0.92, 3, face(true, false, edited, true, fringe)),
+  fringeOnly = pair(false, false, true),
   pol = (content, back = false) =>
     r(-101, -77, 204, 174, '#361f3c4d', 5) +
     r(-104, -83, 204, 172, back ? '#687791' : ivory, 4) +
@@ -213,7 +218,8 @@ const photoCards = map(
   [560, 110, 0.8, 17, pol(g(0, -5, 0.66, 0, tree))],
 );
 const sliders = many(3, (i) => ln('M-30 ' + i * 12 + 'h60', ivory, 2) + dot([-10, 21, 6][i], i * 12, 4, mint));
-const editPhone = phone(g(0, -21, 1, 0, tinyPair(false, true)) + g(0, 31, 1, 0, sliders), sea),
+const editor = (photo) => phone(g(0, -27, 0.46, 0, photo) + g(0, 31, 1, 0, sliders), sea),
+  editPhone = editor(pair(false, true)),
   bigPhoto = (ed = false) => pol(pair(false, ed)),
   club = (i) =>
     pol(
@@ -258,6 +264,7 @@ const editPhone = phone(g(0, -21, 1, 0, tinyPair(false, true)) + g(0, 31, 1, 0, 
       '#48466f',
       10,
     );
+export { cameraPhone, fringeOnly };
 export const print = storyPanels({
   open: map(
     classroom() + bunting,
@@ -308,8 +315,8 @@ export const print = storyPanels({
   a2: map(
     desk(0),
     [130, 54, 0.7, -12, sodaCard],
-    [325, 96, 0.93, -10, editPhone],
-    [501, 103, 0.84, 11, pol(pair(false, false, true, true))],
+    [325, 96, 0.93, -10, editor(fringeOnly)],
+    [501, 103, 0.84, 11, pol(fringeOnly)],
   ),
   a3: map(
     gradient('#ef8a69', '#f4c58a') + confetti,
@@ -363,13 +370,7 @@ export const print = storyPanels({
   w1: map(
     sky(),
     [113, 94, 1.05, -10, cone],
-    [
-      337,
-      117,
-      1.1,
-      12,
-      phone(dot(0, 54, 13, ivory) + ln('M-31-27v-30h21M31-27v-30H10M-31 7v19h21M31 7v19H10', mint, 4), sea),
-    ],
+    [337, 117, 1.1, 12, cameraPhone],
     [511, 103, 1.23, 10, cone],
   ),
   w2: map(
@@ -388,7 +389,7 @@ export const print = storyPanels({
   w4: map(
     desk(2),
     [183, 91, 0.97, 7, bigPhoto(false)],
-    [427, 104, 1, -4, pol(pair(false, false, true, true))],
+    [427, 104, 1, -4, pol(fringeOnly)],
     [572, 182, 0.8, 0, dot(0, 0, 21, sun) + dot(0, 0, 15, '#d39452')],
   ),
   r0:
@@ -399,7 +400,7 @@ export const print = storyPanels({
       [493, 64, 1.1, 13, heart],
       [568, 159, 0.6, 11, heart],
     ) + starString,
-  r1: map(desk(3), [217, 103, 1.28, -8, camera(peach)], [442, 98, 0.85, 13, cone]),
+  r1: map(desk(3), [217, 96, 0.85, -8, cameraPhone], [442, 98, 0.85, 13, cone]),
   r2: map(
     desk(1),
     [190, 108, 0.97, -10, phone(tinyPair(), '#e8b74c')],
