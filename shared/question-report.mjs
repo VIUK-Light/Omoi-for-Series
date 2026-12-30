@@ -57,13 +57,41 @@ function survey() {
       <p class="report-privacy"><a href="../terms.html#feedback" target="_blank" rel="noopener noreferrer">感想の取り扱い</a></p>`;
 }
 
+const feedbackLink = '<button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">感想を送る</button>';
+const seenKey = 'omoi-for-series:feedback-seen';
+let seenInMemory = false;
+
+function choosePresentation() {
+  let seen = seenInMemory;
+  try {
+    seen ||= localStorage.getItem(seenKey) === '1';
+    if (!seen) localStorage.setItem(seenKey, '1');
+  } catch { /* Storage may be disabled. Remember within this page instead. */ }
+  seenInMemory = true;
+  return !seen || Math.random() < 0.2 ? 'expanded' : 'compact';
+}
+
 export function installQuestionReports(app) {
+  // Online games can redraw the same result. Only roll on entry to results.
+  let presentation;
+  const updateInvite = () => {
+    const card = app.querySelector('.feedback-card');
+    if (!card) {
+      if (!app.querySelector('.feedback-link, .feedback-thanks')) presentation = undefined;
+      return;
+    }
+    presentation ??= choosePresentation();
+    if (presentation === 'compact') card.outerHTML = feedbackLink;
+  };
+  new MutationObserver(updateInvite).observe(app, { childList: true, subtree: true });
+  updateInvite();
   const query = new URLSearchParams(location.search);
   const source = query.get('from') === 'ninja' && !query.has('room') ? 'ninja' : 'other';
   app.addEventListener('click', event => {
     if (event.target.closest('[data-feedback-skip]')) {
       const card = event.target.closest('.feedback-card');
-      card.outerHTML = '<button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">感想を送る</button>';
+      presentation = "compact";
+      card.outerHTML = feedbackLink;
       app.querySelector('.feedback-link')?.focus({ preventScroll: true });
       return;
     }
