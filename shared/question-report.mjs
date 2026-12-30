@@ -51,7 +51,7 @@ function survey(source) {
         ${scale('recommend', '誰かにおすすめしたい？（任意）', choices)}
         <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
         <textarea id="report-note" rows="2" maxlength="500" placeholder="よかったところ、変えてほしいところなど" aria-describedby="report-hint"></textarea>
-        <p id="report-hint">名前・連絡先・ゲームの回答・ルームコードは書かないでください。</p>
+        <p id="report-hint">個人情報は書かないでください。</p>
         <p id="feedback-data" class="report-privacy">送信内容は回答・シリーズ名・リンク種別（${source === 'ninja' ? '忍者広告' : 'その他'}）です。運営だけが確認します。</p>
         <label class="report-consent"><input type="checkbox" required aria-describedby="feedback-data">送信に同意します</label>
       </fieldset>
