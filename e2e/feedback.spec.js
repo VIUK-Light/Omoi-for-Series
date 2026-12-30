@@ -18,10 +18,19 @@ for (const series of ['couples','self-care']) {
     await page.locator('[data-action=start]').click();
     await page.locator('[data-action=finish]').click();
     await page.locator('.action-confirm .primary-button').click();
-    const open = page.locator('[data-feedback]');
-    await open.click();
+    const card = page.locator('.feedback-card');
+    const skip = card.getByRole('button', {name:'スキップ'});
+    await expect(skip).toBeInViewport();
+    await expect(card.locator('[data-feedback]')).toHaveCount(5);
+    if (series === 'self-care') {
+      await skip.click();
+      await expect(card).toHaveCount(0);
+      expect(sent).toEqual([]);
+      await page.locator('.feedback-link').click();
+    } else await card.getByText('楽しい',{exact:true}).click();
     const dialog = page.locator('.feedback');
-    await dialog.getByText('楽しい',{exact:true}).click();
+    if (series === 'self-care') await dialog.getByText('楽しい',{exact:true}).click();
+    await expect(dialog.locator('[name=rating][value="4"]')).toBeChecked();
     await expect(dialog.locator('[type=submit]')).toBeDisabled();
     await dialog.getByRole('checkbox').check();
     await expect(dialog.locator('[type=submit]')).toBeEnabled();
@@ -29,7 +38,7 @@ for (const series of ['couples','self-care']) {
     await dialog.locator('[type=submit]').click();
     await expect(dialog.getByRole('status')).toContainText('ありがとう');
     await dialog.getByText('閉じる').click();
-    await expect(open).toBeDisabled();
+    await expect(page.locator('.feedback-thanks')).toBeVisible();
     expect(sent).toEqual([{id:expect.any(String),series,source:series==='couples'?'ninja':'other',rating:4,again:null,recommend:null,note:'',turnstileToken:''}]);
   });
 }
