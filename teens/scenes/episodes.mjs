@@ -1,15 +1,17 @@
 // Scenes for all currently available choices load together.
 import { record } from './february.mjs?v=7';
 import { call } from './call.mjs?v=2';
-import { print, ticket } from './classmates.mjs?v=3';
+import { print } from './classmates.mjs?v=4';
+import { ticket } from './ticket.mjs?v=1';
 
 const sets = { call, record, print, ticket };
 
-export function frame(drawing) {
+function frame(drawing) {
   return `<svg class="scene-art" viewBox="0 0 640 200" aria-hidden="true" focusable="false">${drawing}</svg>`;
 }
 
-export function episodeArt(story, puzzle, images = sets[story.id]) {
+export function episodeArt(story, puzzle) {
+  const images = sets[story.id];
   if (!images) return null;
   const endings = [...story.choices.flatMap(branch => branch.choices), puzzle.ending];
   return {

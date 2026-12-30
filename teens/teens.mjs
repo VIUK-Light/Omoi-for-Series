@@ -1,6 +1,6 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt, rolePickers } from './library.mjs?v=4';
+import { stories, investigations, games, episodeArt } from './library.mjs?v=5';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
@@ -34,7 +34,7 @@ function render(markup, focus = 'h1') {
   }
 }
 
-const cover = story => `<img src="covers/${story.id}.svg?v=3" alt="" width="320" height="180">`;
+const cover = story => `<img src="covers/${story.id}.svg?v=4" alt="" width="320" height="180">`;
 function paragraphs(text, notice) {
   return text.split('\n').map((line, index) => {
     if (index === notice?.paragraph) {
@@ -93,14 +93,13 @@ function menu(previous) {
   }
 }
 
-// The handlers for one visit own all progress, including both sides of the show.
+// The handlers for one visit own all progress.
 function play(episode) {
   function page(heading, stage, content, back, style = '') {
     render(`
       <article class="chapter">
         <nav aria-label="物語のナビゲーション">
-          ${back ? `<button class="text-button previous" data-action="back">${back === choose ? '視点を選ぶ' : 'ひとつ戻る'}</button>` : ''}
-          ${choose && back && back !== choose ? '<button class="text-button" data-action="roles">視点を選ぶ</button>' : ''}
+          ${back ? `<button class="text-button previous" data-action="back">ひとつ戻る</button>` : ''}
           <button class="text-button" data-action="menu">物語一覧へ</button>
         </nav>
         <section class="${style}">
@@ -111,16 +110,14 @@ function play(episode) {
       </article>`);
     action('menu').onclick = () => menu(episode);
     if (back) action('back').onclick = back;
-    if (action('roles')) action('roles').onclick = choose;
   }
 
-  const choose = rolePickers[episode.id]?.(episode, { main, page, action, cover, next, createReader });
-  const open = choose ?? createReader(episode, page);
+  const open = createReader(episode, page);
   open();
 }
 
 // Each reader keeps its own decisions, unlocked response and unfinished game.
-function createReader(story, page, roles) {
+function createReader(story, page) {
   const puzzle = investigations[story.id];
   const game = games[story.id];
   const art = episodeArt(story, puzzle);
@@ -134,7 +131,7 @@ function createReader(story, page, roles) {
     page(openingTitle, scene.time, `
       ${art?.opening ?? illustration('opening')}
       <div class="prose">${paragraphs(scene.text, scene.notification)}</div>
-      ${next('read', scene.action)}`, roles?.choose, 'opening');
+      ${next('read', scene.action)}`, null, 'opening');
     action('read').onclick = () => decide();
   }
 
@@ -261,7 +258,6 @@ function createReader(story, page, roles) {
     page(game.title, review?.time ?? story.title, `
       ${art.game}
       ${review ? `<div class="prose">${paragraphs(game.lead)}</div>` : ''}
-      ${game.guide && !unlocked ? `<p class="game-guide">${game.guide}</p>` : ''}
       <div class="board">${game.render(state)}</div>
       <p class="feedback" role="status"></p>
       ${next('check', game.submit)}
@@ -309,9 +305,8 @@ function createReader(story, page, roles) {
   function discovery(branch, reopen) {
     page(game.resultTitle, story.title, `
       ${art.result}
-      ${game.resultIntro ?? ''}
       <div class="prose">${paragraphs(game.result)}</div>
-      ${next('unlock', unlocked ? '三つ目の選択肢に戻る' : game.unlockLabel ?? '新しい選択肢を開く')}`, reopen);
+      ${next('unlock', unlocked ? '三つ目の選択肢に戻る' : '新しい選択肢を開く')}`, reopen);
     action('unlock').onclick = () => {
       unlocked = true;
       decide(branch);
@@ -387,18 +382,20 @@ function createReader(story, page, roles) {
     if (game?.trackReview) reviewed.add(ending);
     const showSummary = !laterOpened && ending.laterSummary;
     const heading = reflection ? reflection.question : story.answer;
+    const summary = showSummary ? `<p class="later-summary">
+        ${story.author ? `<strong>一週間後　${story.author}の視点</strong><br>` : ''}${ending.laterSummary}</p>
+      ${story.author ? '<button class="text-button" data-action="later">一週間後を詳しく読む</button>' : ''}` : '';
     const content = reflection ? `
-      ${paragraphs(branch?.reflectionContext ?? reflection.context)}
+      ${paragraphs(reflection.context)}
       <h2>この結末で考えたいこと</h2>
-      ${showSummary ? `<p class="later-summary">
-        ${story.author ? `<strong>一週間後　${story.author}の視点</strong><br>` : ''}${ending.laterSummary}</p>` : ''}
-      ${showSummary && story.author ? '<button class="text-button" data-action="later">一週間後を詳しく読む</button>' : ''}
+      ${summary}
       ${paragraphs(ending.advice)}
       <h2>${reflection.exampleHeading ?? '気持ちを伝えるなら'}</h2>
-      <blockquote>${ending.reflectionExample ?? branch?.reflectionExample ?? reflection.example}</blockquote>
+      <blockquote>${reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       ${paragraphs(reflection.nextStep)}` : `
-      <p>${ending.advice}</p>
+      ${summary}
+      ${paragraphs(ending.advice)}
       <div class="law-note">
         <h2>${story.crime}</h2>
         <p>${story.reason}</p>
@@ -409,21 +406,18 @@ function createReader(story, page, roles) {
         <blockquote>${branch.supportExample.text}</blockquote>` : ''}
       <h2>もう関わっていたら</h2>
       <p>${story.repair}</p>`;
-    const continuation = roles?.finish(ending);
     page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `
       ${picture ?? ''}
       ${content}
       ${storyBackground(story.background)}
-      ${continuation ? next('continue', continuation.label) : ''}
       ${game?.trackReview ? `<p class="review-count">振り返った結末　${reviewed.size} / ${totalEndings}</p>` : ''}
       ${game?.trackReview && branch ? next('rechoose', '最後の返事を選び直す') : ''}
       <div class="ending-actions">
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
-        <button class="${continuation ? 'secondary' : 'primary'}-button" data-action="retry">最初の選択に戻る</button>
+        <button class="primary-button" data-action="retry">最初の選択に戻る</button>
       </div>
       ${game && (!unlocked || game.replayLabel) ? `<button class="text-button rewind" data-action="search">${unlocked ? game.replayLabel : game.action}</button>` : ''}`,
       back, 'answer');
-    if (continuation) action('continue').onclick = continuation.open;
     if (action('later')) action('later').onclick = () => perspective(branch, ending, true, true);
     if (action('rechoose')) action('rechoose').onclick = () => decide(branch);
     action('retry').onclick = () => decide();
