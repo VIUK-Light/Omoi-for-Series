@@ -7,6 +7,13 @@
   <script>
     // Direct visits (including link previews) are not conversions.
     if (window.parent !== window && window.origin === 'null') {
+      // In an opaque frame even reading localStorage throws. Report it as
+      // unavailable so the tag can run without access to this site's storage.
+      try {
+        void window.localStorage;
+      } catch {
+        Object.defineProperty(window, 'localStorage', { value: undefined });
+      }
       const tag = document.createElement('script');
       tag.src = 'https://x9.shinobi.jp/ufo/453136544';
       tag.async = true;
