@@ -1,5 +1,6 @@
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs';
-import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs?v=approved-1';
+import { reportButton } from '../shared/question-report.mjs';
+import { advance, deal, submit, syncView } from '../shared/us-sync-round.mjs?v=report-1';
 import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=us-menu-2';
 import { teamResult } from './score.mjs?v=us-games-4';
 
@@ -80,6 +81,7 @@ export function roundMarkup(v, { primary, escape }, local = false) {
   }
   const owner = local && v.screen === 'sync-choose' ? `<p class="us-turn">${name(v.you.id)}の人だけが画面を見てね</p>` : '';
   return `${owner}<div class="card-stage us-round-stage">
+    ${reportButton(v.card.id, v.category, prompt)}
     <div class="us-play">${gameArt(v.category, expression)}${body}</div>
   </div>`;
 }

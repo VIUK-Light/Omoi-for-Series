@@ -1,4 +1,5 @@
 import { confirmAction } from "./action-confirm.mjs?v=1";
+import { installQuestionReports, reportButton } from "./question-report.mjs";
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
 import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-3";
@@ -13,10 +14,10 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-8";
+import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-9";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-2";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-5";
-import { createAdultsOnline } from "./adults-online.mjs?v=series-7";
+import { createAdultsOnline } from "./adults-online.mjs?v=series-8";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-4";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";
@@ -70,6 +71,7 @@ const series = {
 }[audience];
 if (!series) throw new Error(`未対応のOmoi for Seriesです: ${audience}`);
 const restoreGuide = installSeriesGuide(app);
+installQuestionReports(app);
 
 const intensities = [
   { value: "lite", name: "Lite", description: series.adultOnly ? "性の好みや誘い方" : series.solo ? "日常を振り返る" : "日常の話題" },
@@ -524,9 +526,16 @@ function questionActionsMarkup() {
     <div class="episode-links" role="group" aria-label="相談の操作">${revisit}${skip}</div>`;
 }
 
+function currentReportButton() {
+  const { text, followUp } = currentCardText();
+  const part = discussionIndex === 0 ? "follow-up" : `extra-${discussionIndex}`;
+  return reportButton(currentQuestion.id, revealed ? part : "main", revealed ? followUp : text);
+}
+
 function refreshQuestionActions() {
   rememberScreen();
   app.querySelector(".question-actions").innerHTML = questionActionsMarkup();
+  app.querySelector(".report-button").outerHTML = currentReportButton();
 }
 
 function changeDiscussion(offset) {
@@ -555,6 +564,7 @@ function renderQuestion() {
     <main class="session-content">
       <p class="progress" aria-label="${progress} ${questionsAsked}問目">${progress} ${questionsAsked}</p>
       <div class="card-stage${enterClass}">
+        ${currentReportButton()}
         ${questionCardMarkup({ id: question.id, target: series.target, text, followUp, followUpLabel, textFormat, solo: series.solo, revealed })}
       </div>
       <div class="question-actions">
@@ -575,7 +585,7 @@ function setQuestionSide(showFollowUp) {
 
   revealed = showFollowUp;
   refreshQuestionActions();
-  const actionButtons = [...app.querySelectorAll(".question-actions button")];
+  const actionButtons = [...app.querySelectorAll(".question-actions button, .report-button")];
 
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   let timeout;

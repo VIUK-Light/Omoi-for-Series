@@ -3,9 +3,19 @@ main = "src/worker.js"
 compatibility_date = "2026-11-28"
 
 # Omoi for Seriesの静的サイトはGitHub Pages(omoi-for.viuk-light.org)が配信する。
-# このWorkerはオンライン対戦のAPI専用(/api と /ws)。ページは配信しない。
+# このWorkerはOmoi Liveと問いの報告のAPI専用(/api と /ws)。ページは配信しない。
 # 公式サイトはこのWorkerのworkers.dev URLを使用。静的サイトとDNSは更新しない。
 workers_dev = true
+
+[[services]]
+binding = "QUESTION_REPORTS"
+service = "viuk-light-dashboard"
+entrypoint = "QuestionReports"
+
+[[ratelimits]]
+name = "REPORT_LIMIT"
+namespace_id = "310102"
+simple = { limit = 10, period = 60 }
 
 [durable_objects]
 bindings = [

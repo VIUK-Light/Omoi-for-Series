@@ -33,3 +33,34 @@ test('only a named service binding can start the isolated checks', async () => {
     }
   } finally { await mf.dispose(); }
 });
+
+test('the built Worker delivers a report to a private Workspace RPC without involving a room', async () => {
+  const compatibilityDate = '2026-11-28';
+  const mf = new Miniflare(convertV4MiniflareOptions({ cf: false,
+    workers: [{
+      name: 'live', modules: true, compatibilityDate, script: readFileSync(process.argv[2], 'utf8'),
+      durableObjects: { ROOM: { className: 'Room', useSQLite: true } },
+      bindings: { ENVIRONMENT: 'development' },
+      serviceBindings: { QUESTION_REPORTS: { name: 'workspace', entrypoint: 'QuestionReports' } },
+    }, {
+      name: 'workspace', modules: true, compatibilityDate,
+      script: `import { WorkerEntrypoint } from 'cloudflare:workers';
+        export class QuestionReports extends WorkerEntrypoint {
+          async submit(report) {
+            return { ok: Object.keys(report).sort().join() === 'level,note,questionId,reason'
+              && report.questionId === 'series_us_us-everyone-001_condition_NA'
+              && report.level === 2 && report.reason === 'typo' && report.note === '補足' };
+          }
+        }`,
+    }],
+  }));
+  try {
+    const response = await mf.dispatchFetch('https://live/api/report-question', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ series: 'us', questionId: 'us-everyone-001', part: 'condition',
+        reason: 'typo', note: '補足', answer: 'private', roomId: 'ABC234' }),
+    });
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { ok: true });
+  } finally { await mf.dispose(); }
+});

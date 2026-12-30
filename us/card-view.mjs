@@ -1,5 +1,6 @@
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
 import { questionCardFrameMarkup } from '../shared/question-card.mjs?v=card-ui-1';
+import { reportButton } from '../shared/question-report.mjs';
 
 const escape = value => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]));
 
@@ -39,6 +40,11 @@ function conditionFace(card, game) {
     <p class="us-reason">ここからは自由に話してみよう。</p>`;
 }
 
+export function usReportButton(card, conditionOpen) {
+  return conditionOpen ? reportButton(card.id, 'condition', card.condition)
+    : reportButton(card.id, 'main', card.prompt);
+}
+
 export function gameCardMarkup(card, game, person) {
   const revealed = game.screen === 'score';
   const choosing = !revealed && game.screen === 'choose';
@@ -52,7 +58,7 @@ export function gameCardMarkup(card, game, person) {
   const front = revealed
     ? revealFace(card, game, person)
     : `<h1 id="main-question" class="question-text" tabindex="-1">${usQuestionMarkup(card.prompt)}</h1>${choosing ? choiceOptions(card, 'choose') : predictions}`;
-  return `<div class="card-stage">${questionCardFrameMarkup({
+  return `<div class="card-stage">${usReportButton(card, game.conditionOpen)}${questionCardFrameMarkup({
     id: card.id, target: 'Us', className: 'us-question', revealed: game.conditionOpen,
     frontLabel: revealed ? '主役の答え' : game.screen === 'choose' ? '主役だけが答える' : 'みんなで予想する',
     backLabel: 'おまけの会話',
