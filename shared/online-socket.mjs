@@ -1,3 +1,6 @@
+import { LIVE_PROTOCOL, LIVE_VERSION_CODE, LIVE_UPDATE_MESSAGE, LiveVersionError } from './live-version.mjs';
+export { LiveVersionError };
+
 // 各シリーズのLiveが共有するWebSocket下回り。
 // 接続・再接続(指数バックオフ)・ハートビート(ping/pong)・接続確立前の送信キュー
 // をここに集約し、画面側は onMessage でビューを受け取るだけにする。
@@ -13,6 +16,7 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
   let outbox = [];
   let lost = false;
   let closedByUs = false;
+  let authenticated = false;
 
   const rawSend = msg => {
     if (ws?.readyState !== 1) return false;
@@ -23,7 +27,8 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
   // ビューはHTTPフォールバックで先に描画されることがあるため、接続確立前の
   // 操作はここで溜め、auth のあとに順に流す。
   function send(msg) {
-    if (!rawSend(msg) && outbox.length < OUTBOX_MAX) outbox.push(msg);
+    if (closedByUs) return;
+    if ((!authenticated || !rawSend(msg)) && outbox.length < OUTBOX_MAX) outbox.push(msg);
   }
   function flushOutbox() {
     const queued = outbox;
@@ -53,6 +58,7 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
   }
   function connect() {
     clearTimeout(reconnectTimer);
+    authenticated = false;
     const base = apiBase
       ? apiBase.replace(/^http/, 'ws')
       : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
@@ -61,13 +67,8 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
       reconnectAttempt = 0;
       awaitingPong = false;
       // Only this frame carries the credential. The socket stays bound to the seat.
-      ws.send(JSON.stringify({ type: 'auth', playerId, seatToken }));
-      flushOutbox();
+      ws.send(JSON.stringify({ type: 'auth', playerId, seatToken, liveProtocol: LIVE_PROTOCOL }));
       startHeartbeat();
-      if (lost) {
-        lost = false;
-        onStatus?.({ lost: false });
-      }
     };
     ws.onmessage = event => {
       let msg;
@@ -76,10 +77,29 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
         awaitingPong = false;
         return;
       }
-      if (msg?.type === 'room_gone') close();
+      if (msg?.type === 'room_gone') {
+        close();
+      } else if (msg?.type === 'view') {
+        // Auth on an old Worker can succeed but does not acknowledge our
+        // protocol. Never display its view or flush queued game operations.
+        if (msg.liveProtocol !== LIVE_PROTOCOL) {
+          close();
+          onMessage?.({ type: 'room_gone', code: LIVE_VERSION_CODE, message: LIVE_UPDATE_MESSAGE });
+          return;
+        }
+        if (!authenticated) {
+          authenticated = true;
+          flushOutbox();
+          if (lost) {
+            lost = false;
+            onStatus?.({ lost: false });
+          }
+        }
+      }
       onMessage?.(msg);
     };
     ws.onclose = () => {
+      authenticated = false;
       stopHeartbeat();
       if (closedByUs) return;
       lost = true;
@@ -91,6 +111,7 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
   }
   function close() {
     closedByUs = true;
+    authenticated = false;
     clearTimeout(reconnectTimer);
     stopHeartbeat();
     try { ws?.close(); } catch { /* Already closed. */ }
@@ -104,10 +125,16 @@ export function createOnlineSocket({ apiBase = '', roomId, playerId, seatToken, 
 
 export async function fetchOnlineView({ apiBase = '', roomId, seatToken }) {
   if (!seatToken) return null;
-  const params = new URLSearchParams({ roomId });
+  const params = new URLSearchParams({ roomId, liveProtocol: String(LIVE_PROTOCOL) });
   const headers = { Authorization: `Bearer ${seatToken}` };
   const res = await fetch(`${apiBase}/api/room/view?${params}`, { cache: 'no-store', headers });
   if (res.status >= 500) throw new Error('Live room unavailable');
+  if (res.status === 409) {
+    const data = await res.json().catch(() => null);
+    if (data?.code === LIVE_VERSION_CODE) throw new LiveVersionError(data.error);
+  }
   if (!res.ok) return null;
-  return (await res.json()).view;
+  const data = await res.json();
+  if (data?.liveProtocol !== LIVE_PROTOCOL) throw new LiveVersionError();
+  return data.view;
 }

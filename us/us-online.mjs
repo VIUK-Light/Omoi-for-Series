@@ -1,4 +1,5 @@
-import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
+import { LIVE_PROTOCOL } from '../shared/live-version.mjs';
+import { requestSeat, RoomRequestError } from '../shared/room-request.mjs?v=live-wire-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
@@ -16,7 +17,7 @@ import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=clock-1';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
 import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=clock-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
-import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
+import { createOnlineSocket, fetchOnlineView, LiveVersionError } from '../shared/online-socket.mjs?v=live-wire-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-6';
 import { mountRoomInvite } from '../shared/room-invite.mjs?v=invite-3';
 import { mountSlots, resetAllSlots, ensureScript } from '../shared/turnstile.mjs?v=live-check-1';
@@ -557,7 +558,7 @@ export function createUsOnlineController({
         if (msg.type === 'view') renderView(msg.view, msg.announce);
         else if (msg.type === 'announce') announcement.textContent = msg.message;
         else if (msg.type === 'error') { notice = msg.message; render(); }
-        else if (msg.type === 'room_gone') leave('ルームが見つかりませんでした。新しいルームを作るか、コードで参加してください。');
+        else if (msg.type === 'room_gone') leave(msg.message || 'ルームが見つかりませんでした。新しいルームを作るか、コードで参加してください。');
       },
       onStatus: ({ lost }) => {
         connectionLost = lost;
@@ -617,7 +618,11 @@ export function createUsOnlineController({
     url.searchParams.set('room', roomId);
     history.replaceState(null, '', url);
     // A dropped HTTP response after joining can still recover over the socket.
-    const initialView = await fetchView().catch(() => null);
+    let initialView;
+    try { initialView = await fetchView(); }
+    catch (error) {
+      if (error instanceof LiveVersionError) { leave(error.message); return; }
+    }
     connect();
     if (initialView) renderView(initialView);
     else render();
@@ -713,6 +718,7 @@ export function createUsOnlineController({
     const draft = guessDraft;
     const form = new FormData();
     form.append('roomId', session.roomId);
+    form.append('liveProtocol', String(LIVE_PROTOCOL));
     form.append('audio', new File([blob], 'reason.webm', { type: blob.type || 'audio/webm' }));
     draft.uploading = true;
     render();
@@ -982,7 +988,12 @@ export function createUsOnlineController({
       let initialView;
       try {
         initialView = await fetchView();
-      } catch {
+      } catch (error) {
+        if (error instanceof LiveVersionError) {
+          active = true;
+          leave(error.message);
+          return true;
+        }
         // A temporary HTTP failure can still recover over the authenticated socket.
         active = true;
         render();
