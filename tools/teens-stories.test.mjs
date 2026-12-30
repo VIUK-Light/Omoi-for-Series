@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { stories } from '../teens/stories.mjs';
-import { investigations } from '../teens/investigations.mjs';
-import { games } from '../teens/games/index.mjs';
-import { validateTeensStories } from './verify-teens-stories.mjs';
+import { stories, investigations, games, held } from '../src/teens/catalog.mjs';
+import * as release from '../teens/library.mjs';
+import { validateTeensStories, validateTeensRelease } from './verify-teens-stories.mjs';
 
 const manifest = JSON.parse(readFileSync(new URL('../shared/series-manifest.json', import.meta.url), 'utf8'));
 
@@ -25,7 +24,7 @@ test('Teens catches missing topics, ambiguous choices and incomplete branches', 
   delete choices[1].advice;
   delete edited[3].repair;
   const errors = validateTeensStories(edited, manifest).join('\n');
-  for (const field of ['ID', 'job.choices[0]', '重複', 'post.choices[1].choices[1].perspective.text', 'advice', 'repair']) {
+  for (const field of ['ID', 'job.choices[0]', '重複', 'print.choices[1].choices[1].perspective.text', 'advice', 'repair']) {
     assert.ok(errors.includes(field), errors);
   }
 });
@@ -57,28 +56,28 @@ test('Teens requires the offense, law and a direct e-Gov law link for each legal
   const edited = structuredClone(stories);
   delete edited[0].crime;
   edited[3].law = ' ';
-  delete edited[2].lawUrl;
+  delete edited[0].lawUrl;
   edited[3].lawUrl = 'https://laws.e-gov.go.jp.example.org/law/140AC0000000045';
   const errors = validateTeensStories(edited, manifest).join('\n');
-  for (const field of ['dm.crime', 'record.law', 'post.lawUrl', 'record.lawUrl']) {
+  for (const field of ['dm.crime', 'record.law', 'dm.lawUrl', 'record.lawUrl']) {
     assert.ok(errors.includes(field), errors);
   }
 });
 
-test('Teens separates open reflections from legal explanations and credits the sources of stories 2–8', () => {
+test('Teens separates open reflections from legal explanations and credits the sources of stories 2–9', () => {
   const edited = structuredClone(stories);
-  assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['job', 'call', 'account', 'album', 'bike']);
+  assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['job', 'print', 'call', 'account', 'ticket', 'bike', 'listener']);
   assert.equal(edited[0].background, undefined);
   delete edited[1].reflection.context;
-  edited[2].reflection = {};
+  edited[3].reflection = {};
   edited[3].background.sources = [];
   edited[4].background.sources[0].url = 'javascript:void(0)';
   edited[5].answer = '正解';
   delete edited[6].background.note;
   delete edited[7].reflection;
   const errors = validateTeensStories(edited, manifest).join('\n');
-  for (const field of ['job.reflection.context', 'post の法律', 'record.background.sources',
-    'call.background.sources[0].url', 'account の振り返り', 'album.background.note', 'bike.reflection.question']) {
+  for (const field of ['job.reflection.context', 'record の法律', 'record.background.sources',
+    'call.background.sources[0].url', 'account の振り返り', 'ticket.background.note', 'bike.reflection.question']) {
     assert.ok(errors.includes(field), errors);
   }
 });
@@ -88,11 +87,11 @@ test('Teens requires each published story to include its interactive content', (
   edited.unknown = edited.dm;
   delete edited.dm;
   delete edited.job.ending;
-  delete edited.post.ending.text;
+  delete edited.print.ending.text;
   delete edited.record.ending.perspective.time;
   delete edited.record.ending.advice;
   const errors = validateTeensStories(stories, manifest, edited).join('\n');
-  for (const field of ['unknown', 'dm', 'job.ending', 'post.ending.text',
+  for (const field of ['unknown', 'dm', 'job.ending', 'print.ending.text',
     'record.ending.perspective.time', 'record.ending.advice']) {
     assert.ok(errors.includes(`investigations.${field}`), errors);
   }
@@ -151,11 +150,12 @@ test('Teens DM needs both perspectives and a complete closing scene', () => {
     'choices[3].regret', 'epilogue.text']) assert.ok(errors.includes(key), errors);
 });
 
-test('All eight stories have covers and the game routes have five unique follow-ups per role', () => {
-  assert.equal(stories.length, 8);
+test('All nine stories have covers and the game routes have five unique follow-ups per role', () => {
+  assert.equal(stories.length, 9);
   const followUps = new Set();
   for (const story of stories) {
-    const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
+    const folder = held.includes(story) ? 'src/teens' : 'teens';
+    const cover = new URL(`../${folder}/covers/${story.id}.svg`, import.meta.url);
     assert.match(readFileSync(cover, 'utf8'), /<svg .*viewBox="0 0 320 180"/);
     if (story.id === 'dm') continue;
     for (const role of [story, story.fan].filter(Boolean)) {
@@ -164,7 +164,7 @@ test('All eight stories have covers and the game routes have five unique follow-
       for (const ending of endings) followUps.add(ending.later);
     }
   }
-  assert.equal(followUps.size, 40);
+  assert.equal(followUps.size, 45);
   const edited = structuredClone(stories);
   delete edited[4].choices[0].choices[1].later;
   edited[7].choices[1].choices[0].later = investigations.bike.ending.later;
@@ -215,22 +215,47 @@ test('Mina tells Natsu about the request before sharing the private wording of t
   assert.match(investigations.fan.ending.advice, /「二人だけ」のDMを見せたら、ナツも先月のことを話してくれた/);
 });
 
-test('The school radio follow-up works even if the reader never posted a comment', () => {
-  const { ending } = investigations.post;
-  assert.match(ending.text, /ナオは私の鉛筆を指さした/);
-  assert.match(ending.later, /部室に貼っていいか、二人に聞いた/);
+test('The release uses original numbers and only the five chosen episodes', () => {
+  assert.deepEqual(release.stories.map(s => [s.number, s.title]), [
+    [1, '七か月記念日'], [5, '今日、電話できない'], [4, 'ケイにだけ'],
+    [3, 'そこ、分かるんだ'], [7, '誰と座りたいですか'],
+  ]);
+  assert.deepEqual(held.map(s => s.number), [2, 6, 8, 9]);
+  assert.deepEqual(validateTeensRelease(release), []);
+  assert.ok(validateTeensRelease({ ...release, stories }).length);
+  assert.ok(validateTeensRelease({ ...release, games }).length);
+  assert.ok(validateTeensRelease({ ...release, investigations }).length);
 });
 
-test('The rehearsal distinguishes the margin note from the broadcast and leaves the decision open', () => {
-  const game = games.post;
-  const state = game.create();
-  for (const move of ['next', 'host', 'letter', 'aside', 'monitor']) game.move(state, move);
-  assert.match(game.render(state), /余白のメモ　「ナオ」/);
-  assert.match(game.check(state), /猫を描いた人の名前、校門まで届いた？/);
-  game.move(state, 'letter');
-  game.move(state, 'monitor');
-  assert.equal(game.check(state), '');
-  assert.match(game.result, /読んでもいいか、二人に聞いてみようかな。$/);
+test('Returning to a photo does not forget the memory and guesses need not be correct', () => {
+  const photo = games.print.create();
+  for (const key of ['flip-1', 'flip-1', 'flip-0']) games.print.move(photo, key);
+  assert.match(games.print.check(photo), /お弁当/);
+  games.print.move(photo, 'flip-2');
+  assert.equal(games.print.check(photo), '');
+  const seat = games.ticket.create();
+  for (let i = 0; i < 3; i++) games.ticket.move(seat, 'guess-' + i + '-0');
+  assert.equal(games.ticket.check(seat), '');
+  assert.match(games.ticket.render(seat), /予想は「悠人」。先に声をかけたのは、律/);
+});
+
+test('The listener’s five endings keep the right speaker, timing and shared memory', () => {
+  const story = stories[8];
+  const [a, b, c, d] = story.choices.flatMap(branch => branch.choices);
+  assert.match(story.text, /紬にしか言えない/);
+  assert.doesNotMatch(story.choices[0].text, /紬にしか言えない/);
+  assert.match(a.laterSummary, /日和が部活の二人とアイス/);
+  assert.match(b.laterSummary, /犬のスタンプ/);
+  assert.match(c.text, /声と重なった。\nそこへ、日和からもう一通。\n「紬、去年/);
+  assert.match(d.perspective.text, /二人、どんな顔で私の話したんだろう。/);
+  assert.match(investigations.listener.ending.laterSummary, /^次の日、三人でクジラの絵を見た。/);
+  const game = games.listener;
+  assert.equal(game.submit, '消した三行を並べる');
+  assert.ok(game.guide.includes(game.unlockLabel));
+  for (const card of game.cards) {
+    assert.ok(game.resultIntro.includes(card.unsent));
+    assert.ok(!game.resultIntro.includes(card.sent));
+  }
 });
 
 test('The last step of the video timeline identifies Kei before rewinding to the narrator', () => {
@@ -320,39 +345,14 @@ test('The mother recalls the usual trip home and the reflection identifies the F
   assert.match(bike.advice, /金曜の一日と、これからの毎日/);
 });
 
-test('Only the letter from Ritsu has a switchable aside, including during sound checks', () => {
-  const game = games.post;
-  const state = game.create();
-  function preview(...keys) {
-    for (const key of [...keys, 'monitor']) game.move(state, key);
-    return game.render(state);
-  }
-  for (const [move, response] of [['aside', '母さん呼んでこよう'], ['prev', 'ポスターの前？']]) {
-    const html = preview(move);
-    assert.match(html, /data-move="aside" aria-pressed="false" disabled/);
-    assert.ok(html.includes(response));
-    assert.doesNotMatch(html, /名前を消した|勝手に消す/);
-    assert.match(game.check(state), /別の手紙/);
-  }
-  const ritsu = preview('prev');
-  assert.match(ritsu, /名前を消したそうです/);
-  assert.match(ritsu, /勝手に消す子/);
-  assert.match(game.check(state), /私の一言/);
-  preview('host', 'aside');
-  const restored = preview('next', 'prev');
-  assert.doesNotMatch(restored, /名前を消した|勝手に消す/);
-  assert.match(restored, /リツとナオの二人/);
-  assert.equal(game.check(state), '');
-});
-
 test('Teens requires a unique game for each episode after the opening conversation', () => {
-  const edited = { ...games, dm: games.job, bike: games.album };
+  const edited = { ...games, dm: games.job, bike: games.ticket };
   delete edited.job;
-  edited.post = { ...games.post, submit: ' ' };
+  edited.print = { ...games.print, submit: ' ' };
   edited.call = { ...games.call, action: '犯罪' };
   edited.account = { ...games.account, move: null };
   const errors = validateTeensStories(stories, manifest, investigations, edited).join('\n');
-  for (const field of ['dm', 'job.create', 'post.submit', 'call.action', 'account.move', 'bike']) {
+  for (const field of ['dm', 'job.create', 'print.submit', 'call.action', 'account.move', 'bike']) {
     assert.ok(errors.includes(`games.${field}`), errors);
   }
 });

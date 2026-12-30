@@ -17,8 +17,9 @@ import { seriesFitIssues } from "./series-fit-rules.mjs";
 import { filterQuestions } from "../shared/question-engine.mjs";
 import { hasVerifiedCouplesConsultation } from "./couples-provided-content.mjs";
 import { validateUsDataset, validateEveryoneDataset, validateUsGames } from "./verify-us-dataset.mjs";
-import { validateTeensStories } from "./verify-teens-stories.mjs";
-import { stories } from "../teens/stories.mjs";
+import { validateTeensStories, validateTeensRelease } from "./verify-teens-stories.mjs";
+import { stories } from "../src/teens/catalog.mjs";
+import * as release from "../teens/library.mjs";
 
 const root = resolve(fileURLToPath(import.meta.url), "../..");
 const expected = Object.fromEntries(["couples", "family", "friends"].map(series => [series, SERIES_CONTRACTS[series]]));
@@ -262,7 +263,8 @@ try {
 } catch (error) { fail(`us: 改稿データを検証できません: ${error.message}`); }
 
 for (const issue of validateTeensStories(stories, manifest)) fail(`teens: ${issue}`);
-console.log(`teens: ${stories?.length ?? 0}話 / ${manifest?.series?.teens?.status || "状態不明"}`);
+for (const issue of validateTeensRelease(release)) fail(`teens: ${issue}`);
+console.log(`teens: 全${stories.length}話 / 配信${release.stories.length}話 / 保留${stories.length - release.stories.length}話`);
 
 if (failures.length) {
   console.error(`結果: FAIL — ${failures.length}件`);

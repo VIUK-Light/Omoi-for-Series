@@ -1,9 +1,7 @@
-import { investigation as record } from './episodes/record.mjs?v=7';
-import { investigation as fan } from './episodes/fan.mjs?v=7';
 import { investigation as call } from './episodes/call.mjs?v=3';
-import { investigation as account } from './episodes/account.mjs?v=11';
-import { investigation as album } from './episodes/album.mjs?v=6';
-import { investigation as bike } from './episodes/bike.mjs?v=7';
+import { investigation as record } from './episodes/record.mjs?v=7';
+import { investigation as print } from './episodes/print.mjs?v=1';
+import { investigation as ticket } from './episodes/ticket.mjs?v=1';
 
 export const investigations = {
   dm: {
@@ -101,35 +99,5 @@ export const investigations = {
     },
     advice: '写真を送ったあとで気が変わっても、相手の手元にある画像は自分では消せない。相手が誰でも、性的な写真は送らない。相手にも求めない。',
   },
-  fan,
-  job: {
-    ending: {
-      label: 'ソラに「友達に頼むのが、しんどくなってきた」と電話する',
-      time: '午後4時25分',
-      text: 'ユウに「ちょっと電話してくるね」と言って、廊下に出た。\n「私も。うちのお姉ちゃん、招待は最初の一回だけでいいって、毎回自分でチケットを買ってくれるの。来るたびに、交通費まで計算しちゃう」\nソラも同じことで悩んでるなんて知らなかった。二人で、次のライブではソロの決め方を変えられないか、リーダーに相談することにした。\n教室に戻って、ユウに「さっきは私の都合ばっかり言ってごめん。来てくれたらうれしいけど、返事は私の前でしなくていいよ」と伝えた。',
-      perspective: {
-        who: 'ソラ',
-        time: '午後4時30分',
-        text: '「十人いけそう？」って送ったのは、自分だけ九人で終わるのが怖かったからだ。\n電話を切って、グループの打ち合わせメモに「次のソロ、くじ引きはどう？」と書いた。',
-      },
-      later: '締め切りの少し前、ユウから「今回はパス。旅行のお土産、一緒に選ぼうね」って来た。予約は私が九人、ソラが十人だった。ソラが歌い出したとき、袖で拍手しながらちょっと泣いた。母は帰り道、「次も見に行くね」とだけ言った。\n今日の打ち合わせでは、四人で順番に歌う案も出た。',
-      otherView: 'レンちゃんのソロはなかった。ソラちゃんのソロが始まったとき、舞台袖で手をたたいてるレンちゃんが私の席からちょっとだけ見えた。',
-      advice: 'ソロの決め方を変えたら、誰の負担が減る？　たくさんお客さんを呼んだ人には、どんな思いが残る？',
-    },
-  },
-  post: {
-    ending: {
-      label: 'リツとナオに、手紙を放送で読んでいいか聞く',
-      time: '午後4時40分',
-      text: 'リツに「ナオにも手紙を見せていい？」と聞いた。「うん。私も一緒に行く」\n放送室に来た二人の前に、手紙を広げた。\n「これ、もう先週出してたの？」\nナオが手紙を読み直した。リツがうなずく。「ナオの家族にも聞いてほしくて」\n「明日、この手紙を放送で読んでもいい？」\nリツがうなずいた。ナオは私の鉛筆を指さした。「私も一行、書いていい？」\n実行委員から、投稿するときに一人分写し忘れたと連絡が来た。訂正された投稿を見ながら、うわさが広がった先にも三人で訂正を頼んだ。',
-      perspective: {
-        who: 'リツ',
-        time: '翌日　午後0時15分',
-        text: '「猫を描いたのは、相棒のナオです」\n続いて、昨日ナオが書き足した一行が流れた。\n「商店街を描いたのは、相棒のリツです」\n校門で、ナオのお母さんが私たちに手を振ってた。',
-      },
-      later: '放送部の机に、猫の絵のカードが届いた。裏にはナオとリツ、二人の名前があった。部室に貼っていいか、二人に聞いた。',
-      advice: '手紙から読み取れるのは、リツがナオを紹介したかったこと。投稿に名前がなかった理由は、実行委員への確認で分かった。',
-    },
-  },
-  record, call, account, album, bike,
+  call, record, print, ticket,
 };

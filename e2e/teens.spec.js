@@ -1,8 +1,32 @@
+const path = require('node:path');
 const { test, expect } = require('@playwright/test');
 
 test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } });
 
-const storyIds = ['dm', 'job', 'post', 'record', 'call', 'account', 'album', 'bike'];
+const storyIds = ['dm', 'call', 'record', 'print', 'ticket'];
+const catalog = import('../src/teens/catalog.mjs');
+
+// Only tests of held episodes get the editorial collection. The shipped site has no preview switch.
+async function includeHeld(page, id) {
+  if (storyIds.includes(id)) return;
+  await page.route(/\/teens\/library\.mjs\?v=\d+$/, route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `export * from '/src/teens/catalog.mjs';
+      for (const story of ['job', 'fan', 'account', 'bike', 'listener']) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = 'games/' + story + '.css';
+        document.head.append(link);
+      }`,
+  }));
+  await page.route(/\/src\/teens\/(catalog|roles|(?:episodes|games|scenes)\/[a-z]+)\.mjs$/, route => route.fulfill({
+    path: path.join(__dirname, '..', new URL(route.request().url()).pathname),
+    contentType: 'text/javascript',
+  }));
+  await page.route(/\/teens\/(covers|games)\/(job|fan|account|bike|listener)\.(svg|css)(?:\?.*)?$/, route => route.fulfill({
+    path: path.join(__dirname, '..', 'src', new URL(route.request().url()).pathname),
+  }));
+}
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
 const choice = (page, index) => page.locator(`[data-choice="${index}"]`);
 const action = (page, name) => page.locator(`[data-action="${name}"]`);
@@ -59,7 +83,7 @@ async function expectPicture(picture, expected) {
 
 async function readEnding(page, story, ending, branch) {
   await expectScene(page, story, ending);
-  if (story.id === 'call') {
+  if (story.showReply && ending.title) {
     await expect(page.locator('h1')).toHaveText(ending.title);
     await expect(page.locator('.outgoing')).toHaveText(ending.label);
   }
@@ -75,15 +99,10 @@ async function readEnding(page, story, ending, branch) {
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
   if (ending.laterTitle) await expect(later.locator('h2')).toHaveText(ending.laterTitle);
-  const { episodeArt } = await import('../teens/scenes/episodes.mjs');
-  const { investigations } = await import('../teens/investigations.mjs');
+  const { episodeArt, investigations } = await catalog;
   const art = episodeArt(story, investigations[story.id]);
   await expectPicture(later.locator('svg.scene-art'), art.later(ending));
   await expect(later).toContainText(ending.later, { useInnerText: true });
-  if (story.id === 'post' && ending === story.choices[0].choices[1]) {
-    await expect(later).toContainText('リンクは消してくれたよ');
-    await expect(later).toContainText('また知らない人にフォローされた');
-  }
   if (story.id === 'record' && ending === story.choices[0].choices[0]) {
     await expect(later).toContainText('その先の人の名前、聞いて');
     await expect(later).toContainText('こっちからケイに聞くね');
@@ -156,23 +175,32 @@ async function readEnding(page, story, ending, branch) {
 }
 
 test('Teens: readers can check the topics separately from the spoiler-free covers', async ({ page }) => {
-  const { stories } = await import('../teens/stories.mjs');
+  const { stories } = await import('../teens/library.mjs');
+  const heldRequests = [];
+  page.on('request', request => {
+    if (/\/src\/teens\/|\/(job|fan|account|bike|listener|concert|school)\./.test(request.url())) heldRequests.push(request.url());
+  });
   await page.goto('/teens/');
   const topics = page.locator('details#topics');
   await expect(topics).toHaveJSProperty('open', false);
   await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
+  expect(await page.locator('[data-story]').evaluateAll(covers => covers.map(c => c.dataset.story))).toEqual(storyIds);
+  expect(stories.map(story => story.number)).toEqual([1, 5, 4, 3, 7]);
   const labels = await page.locator('.play-type').allTextContents();
   expect(new Set(labels.filter(Boolean)).size).toBe(stories.length);
   for (const story of stories) {
     const cover = storyButton(page, story.id);
     await expect(cover).toBeVisible();
     await expect.poll(() => cover.locator('img').evaluate(image => image.naturalWidth)).toBeGreaterThan(0);
+    await expect(cover.locator('.play-type')).toContainText('第' + story.number + '話');
     await expect(cover).toContainText(story.title);
     await expect(cover).toContainText(story.teaser);
     await expect(cover).not.toContainText(story.topic);
   }
   await topics.locator('summary').click();
   await expect(topics).toHaveJSProperty('open', true);
+  expect(heldRequests).toEqual([]);
+  for (const { title } of (await catalog).held) await expect(page.locator('main')).not.toContainText(title);
   for (const story of stories) await expect(topics).toContainText(story.topic, { useInnerText: true });
 });
 
@@ -180,20 +208,19 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
 const routes = {
   job: [['sora', 'friend', 'yuu', 'guess'], ['undo', 'fact']],
   fan: [['ticket', 'name', 'diary', 'three'], ['chat', 'name']],
-  post: [['monitor'], ['next', 'host', 'aside', 'monitor']],
+  print: [['flip-0', 'flip-1'], ['flip-2']],
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
   call: [['sat', 'sun'], ['mon']],
   account: [['july-aug29', 'aug-aug29', 'sep-sep26'], ['july-aug05']],
-  album: [['unfold'], ['down', 'down']],
+  ticket: [['guess-0-0', 'guess-1-1'], ['guess-2-0']],
+  listener: [['read-1', 'read-0'], ['read-2']],
   bike: [['florist', 'mika', 'self', 'rain2'], ['umbrella', 'rain1']],
 };
 
 async function solveGame(page, id, game) {
   const check = action(page, 'check');
   const unlock = action(page, 'unlock');
-  const { stories } = await import('../teens/stories.mjs');
-  const { investigations } = await import('../teens/investigations.mjs');
-  const { episodeArt } = await import('../teens/scenes/episodes.mjs');
+  const { stories, investigations, episodeArt } = await catalog;
   const art = episodeArt(findRoute(stories, id), investigations[id]);
   const picture = page.locator('main section > svg.scene-art');
   await expectScreen(page, game.title, game.submit);
@@ -230,7 +257,8 @@ async function solveGame(page, id, game) {
 
 for (const id of Object.keys(routes)) {
   test(`Teens ${id}: each ending and perspective precede the advice, retry returns to the first choice`, async ({ page }) => {
-    const { stories } = await import('../teens/stories.mjs');
+    await includeHeld(page, id);
+    const { stories, investigations } = await catalog;
     const story = findRoute(stories, id);
     await page.goto('/teens/');
     for (const control of openingPath(page, id)) await control.click();
@@ -243,7 +271,7 @@ for (const id of Object.keys(routes)) {
         await test.step(`choices ${first + 1} → ${second + 1}`, async () => {
           await choice(page, first).click();
           await expectScene(page, story, branch);
-          await expect(action(page, 'investigate')).toHaveCount(['fan', 'call', 'account'].includes(id) ? 0 : 1);
+          await expect(action(page, 'investigate')).toHaveCount(investigations[id].atFirstChoice ? 0 : 1);
           await choice(page, second).click();
           await readEnding(page, story, ending, branch);
           await action(page, 'retry').click();
@@ -254,9 +282,8 @@ for (const id of Object.keys(routes)) {
   });
 
   test(`Teens ${id}: the story game unlocks a third choice for this visit`, async ({ page }) => {
-    const { stories } = await import('../teens/stories.mjs');
-    const { investigations } = await import('../teens/investigations.mjs');
-    const { games } = await import('../teens/games/index.mjs');
+    await includeHeld(page, id);
+    const { stories, investigations, games } = await catalog;
     const story = findRoute(stories, id);
     const puzzle = investigations[id];
     const branch = puzzle.atFirstChoice ? story : story.choices[1];
@@ -287,11 +314,11 @@ for (const id of Object.keys(routes)) {
 
 for (const [id, firstReply, secondReply] of [
   ['record', '店には入らないで。今日は帰って', 'ハルに直接連絡しないで'],
-  ['album', '今日、来なくて大丈夫だよ。ありがと'],
   ['bike', '名前、残しといて', '顧問の先生には、まだ言わないでほしい'],
 ]) {
   test('Teens ' + id + ': replaying the unlocked ending follows the current first choice', async ({ page }) => {
-    const { games } = await import('../teens/games/index.mjs');
+    await includeHeld(page, id);
+    const { games } = await catalog;
     await page.goto('/teens/');
     await storyButton(page, id).click();
     await action(page, 'read').click();
@@ -329,7 +356,60 @@ for (const [id, firstReply, secondReply] of [
   });
 }
 
+test('Teens listener: only reading a reflection marks it complete, even for the third reply', async ({ page }) => {
+  const { stories, investigations, games } = await catalog;
+  const story = findRoute(stories, 'listener');
+  await includeHeld(page, story.id);
+  await page.goto('/teens/');
+  await storyButton(page, story.id).click();
+  await action(page, 'read').click();
+
+  await choice(page, 0).click();
+  await action(page, 'back').click();
+  await expect(choice(page, 0).locator('small')).toHaveText('選択済み');
+  await choice(page, 0).click();
+  await choice(page, 0).click();
+  await action(page, 'back').click();
+  await expect(choice(page, 0).locator('small')).toHaveCount(0);
+  await choice(page, 0).click();
+
+  const summary = page.locator('.later-summary');
+  async function skipWeek(ending, count) {
+    await action(page, 'perspective').click();
+    await action(page, 'answer').click();
+    await expect(summary.locator('strong')).toHaveText('一週間後　紬の視点');
+    await expect(summary).toContainText(ending.laterSummary);
+    await expect(page.locator('.review-count')).toHaveText(`振り返った結末　${count} / 5`);
+  }
+  await skipWeek(story.choices[0].choices[0], 1);
+  await action(page, 'later').click();
+  await expect(page.locator('details.later')).toHaveJSProperty('open', true);
+  await action(page, 'answer').click();
+  await expect(summary).toHaveCount(0);
+  await action(page, 'rechoose').click();
+  await expect(choice(page, 0).locator('small')).toHaveText('振り返り済み');
+  await action(page, 'back').click();
+
+  const game = games.listener;
+  await action(page, 'investigate').click();
+  await expect(page.locator('.game-guide')).toHaveText(game.guide);
+  for (const move of routes.listener.flat()) await page.locator(`[data-move="${move}"]`).click();
+  await expect(action(page, 'check')).toHaveText('消した三行を並べる');
+  await action(page, 'check').click();
+  await expect(page.locator('blockquote p')).toHaveText(game.cards.map(card => card.unsent));
+  await expect(action(page, 'unlock')).toHaveText('新しい返事を開く');
+  await action(page, 'unlock').click();
+  await choice(page, 2).click();
+  await action(page, 'back').click();
+  await expect(choice(page, 2).locator('small')).toHaveText('新しい選択肢');
+  await choice(page, 2).click();
+  await skipWeek(investigations.listener.ending, 2);
+  await action(page, 'retry').click();
+  await expect(choice(page, 2).locator('small')).toHaveText('振り返り済み');
+});
+
 test('Teens account: a skipped week supplies context for the question and the school example follows the decision', async ({ page }) => {
+  await includeHeld(page, 'account');
   await page.goto('/teens/');
   await storyButton(page, 'account').click();
   await action(page, 'read').click();
@@ -358,6 +438,7 @@ test('Teens account: a skipped week supplies context for the question and the sc
 });
 
 test('Teens account: closing a week keeps it read until a choice is replayed', async ({ page }) => {
+  await includeHeld(page, 'account');
   await page.goto('/teens/');
   for (const control of readingPath(page, 'account')) await control.click();
   const recap = page.locator('.later-summary');
@@ -387,6 +468,7 @@ test('Teens account: closing a week keeps it read until a choice is replayed', a
 });
 
 test('Teens account: the memo from a normal ending opens a new first reply and keeps both choices on retry', async ({ page }) => {
+  await includeHeld(page, 'account');
   await page.goto('/teens/');
   for (const control of readingPath(page, 'account')) await control.click();
   await action(page, 'search').click();
@@ -433,9 +515,8 @@ test('Teens record: the family court letter appears even without opening the opt
 
 for (const first of ['job', 'fan']) {
   test(`Teens concert: play ${first} first, cross paths, then change just one ending`, async ({ page }) => {
-    const { stories } = await import('../teens/stories.mjs');
-    const { investigations } = await import('../teens/investigations.mjs');
-    const { games } = await import('../teens/games/index.mjs');
+    await includeHeld(page, first);
+    const { stories, investigations, games } = await catalog;
     const second = first === 'job' ? 'fan' : 'job';
     const firstStory = findRoute(stories, first);
     const secondStory = findRoute(stories, second);
@@ -636,7 +717,7 @@ test.describe('Teens: static support', () => {
 });
 
 test('Teens: support is available before reading and both dialogs preserve the current decision', async ({ page }) => {
-  const { stories } = await import('../teens/stories.mjs');
+  const { stories } = await catalog;
   const story = stories.find(item => item.id === 'dm');
   const saturday = { ...story.choices[1], choices: [] };
   await page.goto('/teens/');
@@ -669,54 +750,61 @@ test('Teens: support is available before reading and both dialogs preserve the c
 });
 
 test('Teens: all screens including the role picker allow an immediate exit', async ({ page }) => {
+  await includeHeld(page, 'job');
   await page.goto('/teens/');
   const controls = readingPath(page, 'job');
   for (let count = 1; count <= controls.length; count++) {
     for (const control of controls.slice(0, count)) await control.click();
     await action(page, 'menu').click();
-    await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
+    await expect(page.locator('[data-story]')).toHaveCount(9);
   }
 });
 
-test('Teens: choices stay off the network and out of storage, history and the URL', async ({ page }) => {
-  const state = () => page.evaluate(() => ({
-    url: location.href, history: history.state, entries: history.length,
-    local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie,
-  }));
-  await page.goto('/teens/');
-  await expect(storyButton(page, 'post')).toBeVisible();
-  const before = await state();
-  const sent = [];
-  page.on('request', request => {
-    if (request.method() !== 'GET' || !['font', 'image', 'stylesheet'].includes(request.resourceType())) {
-      sent.push(request.url());
+for (const mode of ['release', 'editorial']) {
+  test(`Teens: choices stay off the network and out of storage, history and the URL (${mode})`, async ({ page }) => {
+    if (mode === 'editorial') await includeHeld(page, 'job');
+    const state = () => page.evaluate(() => ({
+      url: location.href, history: history.state, entries: history.length,
+      local: { ...localStorage }, session: { ...sessionStorage }, cookies: document.cookie,
+    }));
+    await page.goto('/teens/');
+    await expect(storyButton(page, 'print')).toBeVisible();
+    const before = await state();
+    const sent = [];
+    page.on('request', request => {
+      if (request.method() !== 'GET' || !['font', 'image', 'stylesheet'].includes(request.resourceType())) {
+        sent.push(request.url());
+      }
+    });
+    page.on('websocket', socket => sent.push(socket.url()));
+    for (const control of [...readingPath(page, 'print').slice(0, 2), action(page, 'investigate'),
+      ...routes.print.flat().map(move => page.locator(`[data-move="${move}"]`)), action(page, 'check'),
+      action(page, 'unlock'), choice(page, 2), action(page, 'perspective'), action(page, 'answer')]) {
+      await control.click();
+      expect(await state()).toEqual(before);
     }
+    await expect(action(page, 'retry')).toBeVisible();
+    const followUp = mode === 'release' ? readingPath(page, 'ticket') : [
+      ...readingPath(page, 'fan'), action(page, 'continue'), ...readingPath(page, 'job').slice(2), action(page, 'continue'),
+    ];
+    for (const control of [action(page, 'menu'), ...followUp]) {
+      await control.click();
+      expect(await state()).toEqual(before);
+    }
+    if (mode === 'editorial') await expect(page.locator('[data-view]')).toHaveCount(2);
+    else await expect(action(page, 'retry')).toBeVisible();
+    expect(sent).toEqual([]);
+    await page.reload();
+    await expect(page.locator('[data-story]')).toHaveCount(mode === 'release' ? storyIds.length : 9);
+    await expect(action(page, 'retry')).toHaveCount(0);
   });
-  page.on('websocket', socket => sent.push(socket.url()));
-  for (const control of [...readingPath(page, 'post').slice(0, 3), action(page, 'investigate'),
-    ...routes.post.flat().map(move => page.locator(`[data-move="${move}"]`)), action(page, 'check'),
-    action(page, 'unlock'), choice(page, 2), action(page, 'perspective'), action(page, 'answer')]) {
-    await control.click();
-    expect(await state()).toEqual(before);
-  }
-  await expect(action(page, 'retry')).toBeVisible();
-  for (const control of [action(page, 'menu'), ...readingPath(page, 'fan'), action(page, 'continue'),
-    ...readingPath(page, 'job').slice(2), action(page, 'continue')]) {
-    await control.click();
-    expect(await state()).toEqual(before);
-  }
-  await expect(page.locator('[data-view]')).toHaveCount(2);
-  expect(sent).toEqual([]);
-  await page.reload();
-  await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
-  await expect(action(page, 'retry')).toHaveCount(0);
-});
+}
 
 test('Teens: keyboard readers can revisit each scene and ask for help from an answer', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/teens/');
-  const { stories } = await import('../teens/stories.mjs');
-  const story = stories.find(item => item.id === 'bike');
+  const { stories } = await catalog;
+  const story = stories.find(item => item.id === 'ticket');
   const cover = storyButton(page, story.id);
   await cover.focus();
   await expect(cover).toBeInViewport({ ratio: 1 });
@@ -744,8 +832,7 @@ test('Teens: keyboard readers can revisit each scene and ask for help from an an
 });
 
 async function startDm(page) {
-  const { stories } = await import('../teens/stories.mjs');
-  const { investigations } = await import('../teens/investigations.mjs');
+  const { stories, investigations } = await catalog;
   const story = stories.find(item => item.id === 'dm');
   await storyButton(page, story.id).click();
   await expectSaturday(page, story, story.opening);

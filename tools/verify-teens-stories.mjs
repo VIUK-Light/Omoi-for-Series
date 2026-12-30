@@ -1,10 +1,9 @@
-import { TEENS_STORY_IDS } from './series-contracts.mjs';
-import { investigations } from '../teens/investigations.mjs';
-import { games } from '../teens/games/index.mjs';
+import { TEENS_STORY_IDS, TEENS_RELEASE_ORDER } from './series-contracts.mjs';
+import { investigations, games } from '../src/teens/catalog.mjs';
 
-// The fan plays a second route under the same cover, never a ninth episode.
+// The fan plays a second route under the same cover.
 const ROUTE_IDS = [...TEENS_STORY_IDS, 'fan'];
-const REFLECTION_STORIES = new Set(['job', 'fan', 'call', 'account', 'album', 'bike']);
+const REFLECTION_STORIES = new Set(['job', 'fan', 'print', 'call', 'account', 'ticket', 'bike', 'listener']);
 const DM_SPOILERS = /児童ポルノ|提供|犯罪|違法|法律|処罰/;
 
 export function validateTeensStories(stories, manifest, cases = investigations, activities = games) {
@@ -41,6 +40,9 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
   const laterScenes = new Set();
   const otherViews = new Set();
   function checkEnding(ending, path, id) {
+    if (['print', 'ticket', 'listener'].includes(id)) {
+      requireText(ending, path, ['title', 'laterTitle', 'laterSummary']);
+    }
     if (id === 'job' || id === 'fan') {
       requireText(ending, path, ['otherView']);
       if (typeof ending?.otherView === 'string') {
@@ -112,8 +114,8 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       return;
     }
     checkGame(id);
-    if (Boolean(puzzle.atFirstChoice) !== ['fan', 'call', 'account'].includes(id)) {
-      issues.push(`${path}.atFirstChoice は第2話のファン側、第5話、第6話でだけ有効にしてください。`);
+    if (Boolean(puzzle.atFirstChoice) !== ['fan', 'print', 'call', 'account', 'ticket', 'listener'].includes(id)) {
+      issues.push(`${path}.atFirstChoice が物語の分岐位置と一致しません。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);
   }
@@ -131,6 +133,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     checkInvestigation(id);
     const story = id === 'fan' ? stories[TEENS_STORY_IDS.indexOf('job')]?.fan : stories[index];
     const route = id === 'fan' ? '第2話のファン側' : `第${index + 1}話`;
+    if (id !== 'fan' && story?.number !== index + 1) issues.push(route + 'の話数が不正です。');
     if (story?.id !== id) issues.push(`${route}のIDは ${id} です。`);
     requireText(story, id, ['title', 'time', 'text']);
     if (id !== 'fan') requireText(story, id, ['teaser', 'topic']);
@@ -196,6 +199,26 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       for (const [second, ending] of choicesFor(branch, path)) {
         checkEnding(ending, `${path}.choices[${second}]`, id);
       }
+    }
+  }
+  return issues;
+}
+
+// Check the public modules separately so held episodes cannot leak into the shelf.
+export function validateTeensRelease({ stories, investigations, games }) {
+  const expected = TEENS_RELEASE_ORDER.map(number => TEENS_STORY_IDS[number - 1]);
+  const issues = [];
+  for (const [i, id] of expected.entries()) {
+    const story = stories[i];
+    if (story?.number !== TEENS_RELEASE_ORDER[i] || story.id !== id || !story.playType?.trim()) {
+      issues.push(`配信順の${i + 1}番目は第${TEENS_RELEASE_ORDER[i]}話（${id}）です。`);
+    }
+  }
+  if (stories.length !== expected.length) issues.push('配信する話数が一致しません。');
+  for (const [name, entries] of Object.entries({ investigations, games })) {
+    const keys = expected.filter(id => name !== 'games' || id !== 'dm');
+    if (Object.keys(entries).length !== keys.length || !keys.every(id => entries[id])) {
+      issues.push(name + ' に配信対象外または不足のある話が含まれています。');
     }
   }
   return issues;
