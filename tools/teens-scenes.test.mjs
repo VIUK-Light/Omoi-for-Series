@@ -25,6 +25,24 @@ test('The three calls have distinct illustrations inside the log', () => {
   }
 });
 
+test('The Sunday chat and Wataru’s draft follow the speakers, and his phone shows the map', () => {
+  const story = stories.find(s => s.id === 'call');
+  const art = episodeArt(story, investigations.call);
+  const tenMinutes = story.choices[1].choices[0];
+  // The speech bubbles have a white incoming fill and a mint outgoing fill.
+  const bubbles = svg => [...svg.matchAll(/<rect x="(-?\d+)"[^>]*height="17" rx="6" fill="(#[a-f0-9]+)"/g)]
+    .map(([, x, fill]) => ({ x: Number(x), fill }));
+  const sunday = bubbles(snapshots.sun);
+  assert.deepEqual(sunday.map(b => b.fill), ['#fff1df', '#85ebe2', '#fff1df']);
+  assert.ok(sunday[0].x < sunday[1].x && sunday[1].x > sunday[2].x);
+  const draft = bubbles(art.perspective(tenMinutes));
+  assert.deepEqual(draft.map(b => b.fill), ['#fff1df', '#85ebe2']);
+  assert.ok(draft[0].x < draft[1].x);
+  for (const drawing of [art.perspective(tenMinutes), art.answer(tenMinutes)]) {
+    assert.match(drawing, /rx="15" fill="#509abb"/);
+  }
+});
+
 test('The album magnifier reuses the class photo marked by the teacher', () => {
   const story = stories.find(story => story.id === 'album');
   const art = episodeArt(story, investigations.album);

@@ -1,10 +1,10 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { games } from './games/index.mjs?v=13';
-import { stories } from './stories.mjs?v=31';
-import { investigations } from './investigations.mjs?v=38';
+import { games } from './games/index.mjs?v=14';
+import { stories } from './stories.mjs?v=32';
+import { investigations } from './investigations.mjs?v=39';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { episodeArt, encore } from './scenes/episodes.mjs?v=15';
+import { episodeArt, encore } from './scenes/episodes.mjs?v=16';
 import { illustration } from './scenes/index.mjs?v=4';
 
 const main = document.getElementById('take-for-app');
@@ -313,16 +313,18 @@ function createReader(story, page, concert) {
 
   // Only this visit owns the game state. Leaving the board for the story
   // keeps it, but returning to the shelf drops the whole play session.
-  function investigate(branch) {
-    page(game.title, story.title, `
+  function investigate(branch, review) {
+    const reopen = () => investigate(branch, review);
+    page(game.title, review?.time ?? story.title, `
       ${art.game}
+      ${review ? `<div class="prose">${paragraphs(game.lead)}</div>` : ''}
       <div class="board">${game.render(state)}</div>
       <p class="feedback" role="status"></p>
       ${next('check', game.submit)}
       <div class="game-actions">
         <button class="text-button" data-action="reset">初めから試す</button>
-        <button class="text-button" data-action="skip">物語に戻る</button>
-      </div>`, () => decide(branch), `game game-${story.id}`);
+        <button class="text-button" data-action="skip">${review?.choiceLabel ?? '物語に戻る'}</button>
+      </div>`, review?.back ?? (() => decide(branch)), `game game-${story.id}`);
 
     const board = main.querySelector('.board');
     const feedback = main.querySelector('.feedback');
@@ -349,21 +351,21 @@ function createReader(story, page, concert) {
     };
     action('reset').onclick = () => {
       state = game.create();
-      investigate(branch);
+      reopen();
     };
     action('skip').onclick = () => decide(branch);
     action('check').onclick = () => {
       const hint = game.check(state);
       if (hint) showFeedback(hint);
-      else discovery(branch);
+      else discovery(branch, reopen);
     };
   }
 
-  function discovery(branch) {
+  function discovery(branch, reopen) {
     page(game.resultTitle, story.title, `
       ${art.result}
       <div class="prose">${paragraphs(game.result)}</div>
-      ${next('unlock', '新しい選択肢を開く')}`, () => investigate(branch));
+      ${next('unlock', '新しい選択肢を開く')}`, reopen);
     action('unlock').onclick = () => {
       unlocked = true;
       decide(branch);
@@ -468,7 +470,11 @@ function createReader(story, page, concert) {
     action('retry').onclick = () => decide();
     action('support').onclick = openSupport;
     if (game && !unlocked) {
-      action('search').onclick = () => investigate(puzzle.atFirstChoice ? undefined : branch);
+      const review = game.fromReview && {
+        ...game.fromReview,
+        back: () => answer(branch, ending, { laterOpened, back, picture }),
+      };
+      action('search').onclick = () => investigate(puzzle.atFirstChoice ? undefined : branch, review);
     }
   }
 

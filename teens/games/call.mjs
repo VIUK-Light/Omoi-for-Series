@@ -1,4 +1,4 @@
-import { snapshots } from '../scenes/call.mjs?v=1';
+import { snapshots } from '../scenes/call.mjs?v=2';
 
 const calls = [
   { day: 'sat', time: '土曜　午後8時40分', messages: [
@@ -21,6 +21,10 @@ const calls = [
 export const game = {
   lead: '「最近、いっつも奈緒からかけてくれるよね」\n昨日、航がうれしそうに言ってた。',
   action: '通話履歴をさかのぼる',
+  fromReview: {
+    time: '先週の火曜　航に返事をする前',
+    choiceLabel: '火曜の選択に戻る',
+  },
   title: '私からかけた電話',
   submit: '三日分を振り返る',
   resultTitle: '最初の「もしもし」',
