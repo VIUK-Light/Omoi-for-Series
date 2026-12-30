@@ -167,8 +167,6 @@ blockquote {
 .chapter .opening { padding-block: 18px 24px; }
 .opening .prose { line-height: 1.75; }
 .opening .prose p + p { margin-top: .7em; }
-/* Role selection keeps the concert cover from the shelf. */
-.opening img { order: -1; flex: none; display: block; width: 100%; border-radius: 14px; height: clamp(110px, 21svh, 230px); object-fit: cover; margin-bottom: 18px; }
 .scene-art { display: block; flex: none; width: 100%; height: auto; aspect-ratio: 16 / 5; border-radius: 14px; margin-bottom: 18px; }
 .game .scene-art { margin-bottom: 14px; }
 /* A tinted page marks the switch to the other person's side. */
@@ -313,64 +311,4 @@ blockquote {
   @keyframes arrive { from { opacity: 0; transform: translateY(-10px); } }
   .notice, .extra-choice { animation: arrive 350ms 140ms ease-out backwards; }
   :is(.covers, .options) button { transition: background 160ms, border-color 160ms; }
-}
-
-/* One anniversary show, two tickets. */
-.chapter [data-action="roles"] { margin-inline: auto; color: var(--accent); }
-[data-action="roles"] + [data-action="menu"] { margin-left: 0; }
-.role-tickets [data-role="performer"], .show-view[data-view="performer"] {
-  --role-color: #77438f;
-  --role-paper: #f6effb;
-}
-.role-tickets [data-role="fan"], .show-view[data-view="fan"] {
-  --role-color: #086957;
-  --role-paper: #e8f6f0;
-}
-@media (prefers-color-scheme: dark) {
-  .role-tickets [data-role="performer"], .show-view[data-view="performer"] {
-    --role-color: #dfb3fa;
-    --role-paper: #291f36;
-  }
-  .role-tickets [data-role="fan"], .show-view[data-view="fan"] {
-    --role-color: #79e1c9;
-    --role-paper: #142e28;
-  }
-}
-.chapter .role-tickets { margin-top: 16px; }
-.role-tickets button {
-  background: var(--role-paper);
-  border-color: transparent;
-  font-size: 14px;
-  line-height: 1.6;
-  padding: 0 12px 0 0;
-  text-wrap: pretty;
-}
-.role-tickets .role-stub {
-  display: grid;
-  place-items: center;
-  align-self: stretch;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--role-color);
-  border-right: 1px dashed color-mix(in srgb, var(--role-color) 40%, transparent);
-  flex: 0 0 clamp(44px, 14vw, 72px);
-}
-.role-stub + span { padding-block: 13px; }
-.role-tickets button small, .show-view h2 { color: var(--role-color); }
-.role-tickets strong { display: block; font-size: 17px; margin-bottom: 3px; }
-.role-tickets button::after { background: var(--role-color); }
-.role-tickets button:is(:hover, :focus-visible) {
-  border-color: var(--role-color);
-  background: color-mix(in srgb, var(--role-color) 6%, var(--role-paper));
-}
-.roles .role-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
-.show-view { border-radius: 14px; background: var(--role-paper); padding: 15px 18px; }
-.show-view + .show-view { margin-top: 14px; }
-.show-view h2 { margin-top: 0; font-size: 15px; }
-.show-view p + p { margin-top: .7em; }
-.answer [data-action="continue"] + .ending-actions { margin-top: 12px; }
-@media (max-height: 630px) {
-  .roles img { display: none; }
-  .roles .role-stub + span { padding-block: 8px; }
-  .roles .role-note, .roles .role-tickets { margin-top: 10px; }
 }

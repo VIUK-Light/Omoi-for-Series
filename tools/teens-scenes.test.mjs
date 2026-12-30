@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { stories, investigations, episodeArt, encore } from '../src/teens/catalog.mjs';
-import { print, ticket, cameraPhone, fringeOnly, photoPair, seatForm } from '../teens/scenes/classmates.mjs';
-import { listener, whalePainting } from '../src/teens/scenes/listener.mjs';
+import { stories, investigations, episodeArt } from '../teens/library.mjs';
+import { ticket, ticketCover, stub, signedStub } from '../teens/scenes/ticket.mjs';
+import { print, cameraPhone, fringeOnly, photoPair } from '../teens/scenes/classmates.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
 function checkDrawing(svg) {
@@ -15,8 +15,6 @@ function checkDrawing(svg) {
     assert.ok(ids.includes(ref), 'Missing local SVG reference ' + ref);
   }
 }
-
-test('Teens concert has its own shared closing illustration', () => checkDrawing(encore));
 
 test('The three calls have distinct illustrations inside the log', () => {
   assert.equal(new Set(Object.values(snapshots)).size, 3);
@@ -57,30 +55,26 @@ test('The festival photos keep the same phone and the same fringe-only edit acro
   assert.equal(trimmed(fringeOnly), 0);
 });
 
-test('The covers match the edited festival photo and the bus form with its footnote', () => {
+test('The covers match the edited festival photo and the drummer’s live ticket', () => {
   const cover = id => readFileSync(new URL(`../teens/covers/${id}.svg`, import.meta.url), 'utf8');
   assert.ok(print.choice.includes(photoPair));
   assert.ok(cover('print').includes(photoPair));
-  assert.ok(ticket.branches[1].includes(seatForm));
-  assert.ok(ticket.outcomes[2].includes(seatForm));
-  assert.ok(cover('ticket').includes(seatForm));
-});
-
-test('The close-up on both phones uses the exact original whale painting and waves', () => {
-  assert.ok(whalePainting.includes('#2261ba'));
-  assert.equal(listener.outcomes[4].split(whalePainting).length - 1, 2);
-  for (const svg of [listener.outcomes[4], listener.perspectives[4]]) {
-    assert.ok(svg.split('clip-path="url(#tail)"')[1].includes(whalePainting));
-  }
+  assert.ok(cover('ticket').includes(ticketCover));
+  assert.ok(ticketCover.includes(stub));
+  assert.ok(ticket.opening.includes(stub));
+  assert.ok(ticket.outcomes[4].includes(stub));
+  assert.ok(ticket.later[4].includes(signedStub));
+  assert.ok(ticket.answer[4].includes(signedStub));
+  assert.equal(ticket.later.filter(svg => svg.includes(signedStub)).length, 1);
 });
 
 test('Each memory game has three separate images in addition to the game and its result', () => {
-  for (const panels of [print, ticket, listener]) {
+  for (const panels of [print, ticket]) {
     assert.equal(new Set([panels.game, panels.result, ...panels.snapshots]).size, 5);
   }
 });
 
-for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
+for (const story of stories.slice(1)) {
   test('Teens ' + story.id + ' illustrates each ending, its follow-up and reflection including the unlock', () => {
     const puzzle = investigations[story.id];
     const art = episodeArt(story, puzzle);

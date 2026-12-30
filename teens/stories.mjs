@@ -1,7 +1,7 @@
 import { story as call } from './episodes/call.mjs?v=4';
 import { story as record } from './episodes/record.mjs?v=8';
 import { story as photo } from './episodes/print.mjs?v=4';
-import { story as ride } from './episodes/ticket.mjs?v=3';
+import { story as ticket } from './episodes/ticket.mjs?v=4';
 
 const dm = {
   id: 'dm',
@@ -59,11 +59,10 @@ const dm = {
   repair: '投稿を消しても、送った写真は取り戻せない。でも、これ以上広がるのを防ぐためにできることはある。これ以上送らず、相手にも求めない。募集の投稿を取り下げ、画像をコピー・転送せず、相手のIDや日時を控えて、信頼できる大人や警察に相談しよう。自分から送っても、勝手に広めた人の責任まで背負う必要はない。',
 };
 
-// Display order is independent of the original episode numbers.
 export const stories = [
-  { ...dm, number: 1, playType: '真帆と陸の視点' },
-  { ...call, number: 5, playType: '通話履歴をたどる' },
-  { ...record, number: 4, playType: '時間を巻き戻す' },
-  { ...photo, number: 3, playType: '写真をめくる' },
-  { ...ride, number: 7, playType: '最初の一言をたどる' },
-];
+  { ...dm, playType: '真帆と陸の視点' },
+  { ...call, playType: '通話履歴をたどる' },
+  { ...record, playType: '時間を巻き戻す' },
+  { ...photo, playType: '写真をめくる' },
+  { ...ticket, playType: '誰の言葉か選ぶ' },
+].map((story, index) => ({ ...story, number: index + 1 }));
