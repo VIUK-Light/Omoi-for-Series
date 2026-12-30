@@ -1,4 +1,4 @@
-import { ticket } from '../scenes/classmates.mjs?v=2';
+import { ticket } from '../scenes/classmates.mjs?v=3';
 import { snapshot, lines, progress } from './memories.mjs?v=1';
 
 const ride = {

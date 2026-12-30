@@ -113,7 +113,7 @@ const bunting =
     dot(-5, -55, 40, ivory) +
     p('M-43-47Q-48-21-55-18Q-28-24-22-10Q-14-5-8-25Q16-28 20-17Q28-15 34-27L46-31 30-48', ivory) +
     (fruit ? g(-11, -93, 1.26, -12, cherry) : ''),
-  face = (friend, stamp = false, edited = false, fruit = true, fringe = false) => {
+  face = (friend, { stamp = false, edited = false, fruit = true, fringe = edited, darkBrow = false } = {}) => {
     const hair = friend ? '#44324a' : '#713c48',
       skin = friend ? '#ffc48e' : '#ffce9d';
     // Riko covers this same cheek with her hand in the four club photos.
@@ -132,6 +132,11 @@ const bunting =
         hair,
       ) +
       (friend && !fringe ? p('M-14-28-10-9-6-13Z', skin) : '') +
+      // In Mana's close-up the retouch runs past the gap in her fringe and into one eyebrow.
+      (darkBrow
+        ? p('M-17-14L-16-10Q-22-10-24-5Q-17-7-7-5Q-6-9-11-10L-10-14Z', hair) +
+          ln('M7-6q6-2 12 0', hair, 1.6)
+        : '') +
       (friend
         ? dot(-13, 2, 3, ink) + dot(13, 2, 3, ink) + ln('M-4 14h9', ink, 2)
         : ln(edited ? 'M-20 3q6-8 12 0M8 3q6-8 12 0' : 'M-20 3q6-3 12 0M8 3q6-10 12 0', ink, 3) +
@@ -146,8 +151,8 @@ const pair = (stamp, edited, fringe = edited) =>
     r(-88, -60, 176, 120, '#8ccecd', 2) +
     r(-88, -45, 176, 105, '#468a89') +
     g(0, -9, 0.51, 0, soda(false)) +
-    g(-44, -1, 0.92, -5, face(false, stamp, edited)) +
-    g(43, -1, 0.92, 3, face(true, false, edited, true, fringe)),
+    g(-44, -1, 0.92, -5, face(false, { stamp, edited })) +
+    g(43, -1, 0.92, 3, face(true, { edited, fringe })),
   fringeOnly = pair(false, false, true),
   pol = (content, back = false) =>
     r(-101, -77, 204, 174, '#361f3c4d', 5) +
@@ -224,8 +229,8 @@ const editor = (photo) => phone(g(0, -27, 0.46, 0, photo) + g(0, 31, 1, 0, slide
   club = (i) =>
     pol(
       r(-90, -60, 180, 120, ['#8dc6d3', '#ec9873', '#9dd2ac', '#f5c57b'][i]) +
-        g(-62, 8, 0.7, -8, face(true, false, false, false)) +
-        g(56, 5, 0.74, 9, face(true, false, false, false)) +
+        g(-62, 8, 0.7, -8, face(true, { fruit: false })) +
+        g(56, 5, 0.74, 9, face(true, { fruit: false })) +
         g(-2, 1, 0.94, 0, face(false)) +
         g(
           24,
@@ -264,7 +269,7 @@ const editor = (photo) => phone(g(0, -27, 0.46, 0, photo) + g(0, 31, 1, 0, slide
       '#48466f',
       10,
     );
-export { cameraPhone, fringeOnly };
+export { cameraPhone, fringeOnly, photoPair };
 export const print = storyPanels({
   open: map(
     classroom() + bunting,
@@ -340,7 +345,7 @@ export const print = storyPanels({
     desk(2),
     [151, 102, 0.85, 15, bigPhoto(true)],
     [351, 107, 0.9, -7, editPhone],
-    [505, 145, 1.87, 6, face(true)],
+    [505, 145, 1.87, 6, face(true, { edited: true, darkBrow: true })],
   ),
   v2: map(
     desk(3),
@@ -426,11 +431,15 @@ const sock = ln(
     ink,
     3,
   ),
-  paper = (a, b, fun) =>
+  seatForm =
     r(-102, -64, 208, 143, '#45254142', 5) +
     r(-108, -70, 212, 140, ivory, 4) +
     r(-89, -46, 170, 94, '#ffe6b5', 4) +
     ln('M-88 2H80M-88-46H82V46H-88ZM-68-57H48', '#ba866d', 2) +
+    dot(-82, 58, 3, red) +
+    ln('M-70 58h39m8 0h24m8 0h16', '#97654f', 3),
+  paper = (a, b, fun) =>
+    seatForm +
     (a ? ln('M-70-17l11-10 2 17q10-20 14-4l9-11q9 24 22 4', ink, 3) : '') +
     (b ? ln('M-70 20l22 9m-12-18 19 28M-48 17l20 7-10 6 10-16 24 17', ink, 3) : '') +
     (fun ? g(46, -11, 0.92, 12, sock) : ''),
@@ -585,6 +594,7 @@ const gameNotes = map(
   [502, 90, 0.95, 14, request],
 );
 
+export { seatForm };
 export const ticket = storyPanels({
   open: map(
     desk(0),
@@ -593,10 +603,10 @@ export const ticket = storyPanels({
     [492, 114, 1, 29, pencil],
     [614, 32, 0.77, 15, pencilcase],
   ),
-  choice: map(hall, [567, 134, 1.34, 10, bag], [154, 148, 0.87, -14, paper(true, false, true)]),
+  choice: map(hall, [567, 134, 1.34, 10, bag], [154, 118, 0.87, -14, paper(true, false, true)]),
   b0: map(
     classroom(),
-    [243, 146, 1.04, 7, paper(true, false, true)],
+    [243, 115, 1.04, 7, paper(true, false, true)],
     [422, 121, 0.85, -41, pencil],
     [531, 162, 0.77, 0, pencilcase],
   ),
@@ -613,7 +623,7 @@ export const ticket = storyPanels({
     [573, 105, 1, 28, pencil],
   ),
   a1: map(desk(3), [257, 87, 1, -9, paper(true, false, false)], [394, 109, 1, 8, paper(true, false, false)]),
-  a2: map(classroom(), [213, 146, 0.77, -11, paper(true, false, false)], [490, 138, 0.92, 8, bag]),
+  a2: map(classroom(), [213, 125, 0.77, -11, paper(true, false, false)], [490, 138, 0.92, 8, bag]),
   a3: map(hall, [316, 104, 1.08, 6, paper(true, true, true)], [156, 91, 0.93, -16, pencil]),
   a4: map(hall, [122, 149, 0.86, 13, bag], [450, 120, 0.85, -14, paper(true, true, true)]),
   v0:
@@ -632,7 +642,7 @@ export const ticket = storyPanels({
   ),
   v3: map(
     classroom(),
-    [229, 139, 0.86, -14, paper(true, true, true)],
+    [229, 121, 0.86, -14, paper(true, true, true)],
     [355, 128, 0.98, 39, pencil],
     [518, 130, 1, -5, milk],
   ),

@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { stories, investigations, episodeArt, encore } from '../src/teens/catalog.mjs';
-import { print, ticket, cameraPhone, fringeOnly } from '../teens/scenes/classmates.mjs';
+import { print, ticket, cameraPhone, fringeOnly, photoPair, seatForm } from '../teens/scenes/classmates.mjs';
 import { listener, whalePainting } from '../src/teens/scenes/listener.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
@@ -52,7 +53,17 @@ test('The festival photos keep the same phone and the same fringe-only edit acro
   assert.ok(!print.branches[1].includes(fringeOnly));
   const trimmed = svg => svg.match(/rx="31" ry="34"/g)?.length ?? 0;
   assert.equal(trimmed(print.branches[1]), 2); // One photo with both faces edited.
+  assert.equal(trimmed(photoPair), 2);
   assert.equal(trimmed(fringeOnly), 0);
+});
+
+test('The covers match the edited festival photo and the bus form with its footnote', () => {
+  const cover = id => readFileSync(new URL(`../teens/covers/${id}.svg`, import.meta.url), 'utf8');
+  assert.ok(print.choice.includes(photoPair));
+  assert.ok(cover('print').includes(photoPair));
+  assert.ok(ticket.branches[1].includes(seatForm));
+  assert.ok(ticket.outcomes[2].includes(seatForm));
+  assert.ok(cover('ticket').includes(seatForm));
 });
 
 test('The close-up on both phones uses the exact original whale painting and waves', () => {

@@ -1,7 +1,7 @@
 // Scenes for all currently available choices load together.
 import { record } from './february.mjs?v=7';
 import { call } from './call.mjs?v=2';
-import { print, ticket } from './classmates.mjs?v=2';
+import { print, ticket } from './classmates.mjs?v=3';
 
 const sets = { call, record, print, ticket };
 
