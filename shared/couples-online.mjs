@@ -1,5 +1,5 @@
 import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
-import { feedbackButton, reportButton } from './question-report.mjs?v=feedback-3';
+import { feedbackButton, reportButton } from './question-report.mjs?v=feedback-4';
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
@@ -10,7 +10,7 @@ import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
 import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=terms-2';
 import { requestSeat, RoomRequestError } from './room-request.mjs';
 import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-5';
-import { createQuizUI } from './couples-quiz.mjs?v=feedback-3';
+import { createQuizUI } from './couples-quiz.mjs?v=feedback-4';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-8';

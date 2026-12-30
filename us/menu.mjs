@@ -1,4 +1,4 @@
-import { feedbackButton } from '../shared/question-report.mjs?v=feedback-3';
+import { feedbackButton } from '../shared/question-report.mjs?v=feedback-4';
 export const games = {
   solo: {
     genre: '心理戦', title: 'ひとりじめ',
