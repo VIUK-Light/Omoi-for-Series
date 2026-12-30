@@ -41,3 +41,11 @@ VOICE_MAX_SECONDS = "30"
 TURNSTILE_SITE_KEY = "0x4AAAAAAGX5yFs4_JqDbkoZ"
 TURNSTILE_HOSTNAMES = "omoi-for.viuk-light.org"
 # TURNSTILE_SECRET は `wrangler secret put TURNSTILE_SECRET` で登録する (chat には出さない)。
+
+[[d1_databases]]
+binding = "FEEDBACK"
+database_name = "omoi-series-feedback"
+database_id = "6d15fc37-82f6-4f6a-b744-bfb02ca8ea3c"
+
+[triggers]
+crons = ["17 0 * * *"]
