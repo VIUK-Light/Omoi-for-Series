@@ -16,7 +16,7 @@ import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
 import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=series-9";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=filter-3";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-6";
-import { createAdultsOnline } from "./adults-online.mjs?v=series-7";
+import { createAdultsOnline } from "./adults-online.mjs?v=series-8";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-6";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";

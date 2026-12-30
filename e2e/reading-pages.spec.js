@@ -253,8 +253,10 @@ test('一覧ページは宣伝より先に話題と一覧を出し、製品へ�
     const heading = (await page.getByRole('heading', { level: 1 }).textContent()).trim();
     const lead = (await page.locator('main p').first().textContent()).trim();
     if (path === pages.us) expect(heading, path).toBe('友達や家族と遊べる質問型ゲーム - Omoi for Us');
-    else if (path === pages.discord) expect(heading, path).toBe('離れた友達や家族とも遊べる質問型ゲーム - Omoi for Us');
-    else expect(heading, path).not.toMatch(/Omoi|Omoi for|Self-Care|Adults|Couples/);
+    else if (path === pages.discord) {
+      expect(heading, path).toBe('Discordで通話しながら遊べるゲーム5選');
+      await expect(page).toHaveTitle(heading + '｜Omoi for Us');
+    } else expect(heading, path).not.toMatch(/Omoi|Omoi for|Self-Care|Adults|Couples/);
     expect(lead, path).not.toMatch(/Omoi|カードの使い方|Omoi Live/);
     const promo = page.locator(promoSel).last();
     await expect(promo).toBeVisible();

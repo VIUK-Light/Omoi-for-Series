@@ -112,6 +112,12 @@ test('Guide retry and browser Back keep Live invitation and typed name', async (
   await expect(guide(page).getByRole('alert')).toBeVisible();
   await guide(page).getByRole('button', { name: 'もう一度読み込む' }).click();
   await expect(guide(page).locator('.howto-steps')).toBeVisible();
+  const example = guide(page).getByRole('link', { name: 'パートナーと性について話す質問20選' });
+  const [article] = await Promise.all([page.waitForEvent('popup'), example.click()]);
+  await expect(article).toHaveURL('/adults/communication/');
+  expect(await article.evaluate(() => [document.referrer, window.opener])).toEqual(['', null]);
+  await article.close();
+  await expect(guide(page)).toBeVisible();
   await page.goBack();
   await expect(guide(page)).toHaveCount(0);
   await expect(page).toHaveURL('/adults/?room=AB23CD');

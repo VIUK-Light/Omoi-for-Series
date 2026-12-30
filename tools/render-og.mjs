@@ -3,6 +3,8 @@
 import { chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
+import { decks, readSeries, deckCards, editionFor, sheetsFor } from '../print/decks.mjs';
+import { paperMarkup } from '../print/paper.mjs';
 
 const root = new URL('../', import.meta.url);
 const font = await readFile(new URL('us/fonts/omoi-us-ui-bold.woff2', root), 'base64');
@@ -52,6 +54,37 @@ const style = `
   .github p { font-size: 44px; margin: 0 0 45px; }
 `;
 
+// Use the approved printable deck and its actual A4 layout for the preview.
+async function printPreview() {
+  const deck = decks.find(item => item.key === 'couples-lite');
+  const questions = await readSeries(deck.series, async key =>
+    JSON.parse(await readFile(new URL(`shared/${key}.json`, root), 'utf8')));
+  const printable = deckCards(deck, questions);
+  const edition = await editionFor(printable);
+  const [firstSheet] = sheetsFor(deck, printable, edition);
+  const sheet = paperMarkup(deck, edition, [firstSheet]);
+  const qr = await readFile(new URL('print/qr.svg', root), 'base64');
+  const regular = await readFile(new URL('us/fonts/omoi-us-ui-regular.woff2', root), 'base64');
+  const css = (await readFile(new URL('print/paper.css', root), 'utf8'))
+    .replace('../us/fonts/omoi-us-ui-regular.woff2', `data:font/woff2;base64,${regular}`)
+    .replace('../us/fonts/omoi-us-ui-bold.woff2', `data:font/woff2;base64,${font}`);
+  return `<style>${css}
+    .print h1 { font-size: 91px; margin: 32px 0 24px; }
+    .print header span { color: #b74f1f; }
+    .print small { color: #79543d; font-size: 34px; }
+    .print .paper-sheet { margin: 0; position: absolute; right: 95px; top: 82px;
+      transform-origin: top right; transform: rotate(7deg) scale(.42);
+      outline: 2px solid #e3d7c8; box-shadow: 0 20px 52px #5f370832; }
+    .print .paper-sheet span { color: inherit; }
+  </style><main class="print">
+    <section><header>Omoi for <span>Series</span></header>
+      <h1>質問カードを<br>印刷して遊ぶ</h1>
+      <small>A4サイズ・PDF</small>
+    </section>
+    ${sheet.replace('src="qr.svg"', `src="data:image/svg+xml;base64,${qr}"`)}
+  </main>`;
+}
+
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
 try {
   const page = await browser.newPage({ colorScheme: 'light' });
@@ -66,6 +99,7 @@ try {
     await page.screenshot({ path: fileURLToPath(new URL(file, root)) });
   }
 
+  await render('shared/og/print.png', '#e87835', await printPreview());
   const mascots = (await Promise.all(lineup.map(artwork))).join('');
   await render('shared/og/series.png', '#e87835', `
     <main class="series"><header>Omoi for Series</header>

@@ -12,3 +12,7 @@ Us、Couples、Adults、Self-Careで同じRegular（400）とBold（700）のWOF
 生成にはPythonのfonttoolsとbrotliを使います。上流のTTF2ファイルとOFL.txtを用意して、リポジトリのルートで`python3 tools/subset-us-fonts.py /path/to/upstream-fonts`を実行します。TTFの照合値が異なる場合は停止します。
 
 画面やデータに文字を追加したときは再生成し、各ファイルの`coverage`で収録文字数と必要文字数を確認します。OSの書体に委ねる文字がある場合はUnicodeの符号位置も表示します。
+
+## シリーズ一覧の軽量版
+
+トップページには同じ字形の「Omoi Home UI」を使います。`index.html`、初回案内、質問カードの見本に必要な文字だけを、同梱の「Omoi Us UI」から抜き出します。トップや見本の文言を変更したら、ルートで `python3 tools/subset-us-fonts.py --home-only` を実行し、`shared/home.css` のフォントの版を更新します。共通書体を作り直すと軽量版も更新されます。

@@ -43,7 +43,7 @@
 
 .sheet > header > h1,
 body header :is(.wordmark, .us-brand) {
-  font: 700 var(--wordmark-size, 18px)/1.3 "Omoi Us UI", "BIZ UDPGothic", system-ui, sans-serif;
+  font: 700 var(--wordmark-size, 18px)/1.3 var(--home-font, "Omoi Us UI"), "BIZ UDPGothic", system-ui, sans-serif;
   letter-spacing: -.035em;
   white-space: nowrap;
   color: var(--brand-ink);

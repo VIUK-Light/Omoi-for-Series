@@ -87,7 +87,7 @@ html:has(#welcome[open]) { overflow: hidden; }
   --accent: #b95f36;
   --accent-soft: #f8ece4;
   --hover: #fdfcfb;
-  --font-sans: "Omoi Us UI", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+  --font-sans: var(--home-font, "Omoi Us UI"), "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
   width: 230px;
   zoom: .83;
   color: var(--ink);

@@ -66,6 +66,17 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .content-column { flex: 1; margin: 0 auto; padding: 76px 0 88px; width: min(100%, 560px); }
 .page-title, .hub-shell h1 { font-family: var(--font-sans); font-size: clamp(30px, 5vw, 42px); font-weight: 700; letter-spacing: -.045em; line-height: 1.5; margin: 0; text-wrap: balance; }
 .page-intro { color: #716b64; font-size: 14px; line-height: 1.9; margin: 16px 0 0; }
+/* 読み込み前や JavaScript が使えないときにも、紹介と案内を読めるようにする。 */
+.startup-intro { width: min(100% - 44px, 560px); line-height: 1.75; }
+.startup-intro a, .howto-reading {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: color-mix(in srgb, var(--brand-color) 70%, var(--brand-ink));
+  text-underline-offset: .22em;
+}
+.howto-reading { margin-top: 10px; line-height: 1.7; }
+.howto-reading + .howto-steps { margin-top: 20px; }
 .supporting-copy { color: var(--muted); font-size: 13px; line-height: 1.8; margin: 32px 0 0; }
 .section-label { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .06em; margin: 0 0 8px; }
 

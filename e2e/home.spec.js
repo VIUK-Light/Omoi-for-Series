@@ -19,6 +19,17 @@ test('hub opens a series and renders its setup screen', async ({ page }) => {
   await expect(page.locator('[data-style]')).toHaveCount(2);
 });
 
+test('the hub and welcome example load only the home font subsets', async ({ page }) => {
+  const fonts = new Set();
+  page.on('request', request => {
+    if (request.resourceType() === 'font') fonts.add(new URL(request.url()).pathname);
+  });
+  await page.goto('/');
+  await expect(page.locator('#welcome:modal')).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  expect([...fonts].sort()).toEqual(['/us/fonts/omoi-home-ui-bold.woff2', '/us/fonts/omoi-home-ui-regular.woff2']);
+});
+
 test('each series entry has a direct way back to the series selection', async ({ page }) => {
   for (const series of ['couples', 'us', 'adults', 'self-care', 'teens']) {
     await page.goto(`/${series}/`);
@@ -268,10 +279,13 @@ test('the guide links to each series and its instructions', async ({ page }) => 
   await page.getByRole('link', { name: '使い方' }).click();
   await expect(page).toHaveURL('/howto.html');
   for (const id of ['couples', 'us', 'adults', 'self-care', 'teens']) {
-    const links = page.locator(`.guide-series [data-audience="${id}"] a`);
+    const links = page.locator(`.guide-series [data-audience="${id}"] > div > a`);
+    await expect(links).toHaveCount(2);
     await expect(links.first()).toHaveAttribute('href', id + '/');
     await expect(links.last()).toHaveAttribute('href', id + '/howto.html');
   }
+  await expect(page.getByRole('link', { name: 'カップルで盛り上がる質問20選' })).toHaveAttribute('href', '/couples/questions/');
+  await expect(page.getByRole('link', { name: '友達や家族と遊べるゲーム5選' })).toHaveAttribute('href', '/us/party-games/');
 });
 
 for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], [1464, 800]]) {

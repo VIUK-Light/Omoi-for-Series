@@ -21,9 +21,10 @@
   <meta name="twitter:image:alt" content="Omoi for Self-Care「予定のない半日ができたら、どう過ごしたい？」双葉が出た植木鉢。">
   <meta name="description" content="今日あったことや気持ち、これから大切にしたいことをひとりで考える質問カード。回答の入力は不要で、気が向かない問いは飛ばせます。">
   <link rel="canonical" href="https://omoi-for.viuk-light.org/self-care/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"自分を知る64の質問｜Omoi for Self-Care","description":"今日あったことや気持ち、これから大切にしたいことをひとりで考える質問カード。回答の入力は不要で、気が向かない問いは飛ばせます。","url":"https://omoi-for.viuk-light.org/self-care/","inLanguage":"ja","isPartOf":{"@type":"WebSite","name":"Omoi for Series","url":"https://omoi-for.viuk-light.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Omoi for Series","item":"https://omoi-for.viuk-light.org/"},{"@type":"ListItem","position":2,"name":"Self-Care","item":"https://omoi-for.viuk-light.org/self-care/"}]}]}</script>
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../us/fonts/omoi-us-ui-bold.woff2?v=clock-1" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../shared/styles.css?v=series-5">
+  <link rel="stylesheet" href="../shared/styles.css?v=series-7">
   <link rel="stylesheet" href="../shared/action-confirm.css?v=1">
   <link rel="stylesheet" href="../shared/series-menu.css?v=series-menu-6">
   <link rel="stylesheet" href="../shared/wordmark.css?v=8">
@@ -31,16 +32,21 @@
   <link rel="stylesheet" href="../shared/copyright.css?v=1">
 </head>
 <body data-audience="self-care">
-  <div id="take-for-app" aria-busy="true">
-    <main class="content-column"><p role="status">問いを読み込んでいます。</p>
-      <a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></main>
+  <div id="take-for-app">
+    <main class="content-column startup-intro">
+      <h1 class="page-title">ひとりで自分を知る64の質問</h1>
+      <p class="page-intro">今日の気持ちやこれから大切にしたいことを、カードをめくりながら自分のペースで振り返れます。</p>
+      <p role="status" hidden>問いを読み込んでいます。</p>
+      <noscript><p>カードを使うにはJavaScriptを有効にしてください。</p></noscript>
+      <p><a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></p>
+    </main>
   </div>
   <aside id="startup-help" role="alert" hidden>
     <p>読み込みが完了していません。通信状態を確認してください。</p>
     <button class="primary-button" type="button">もう一度読み込む</button>
     <p><a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></p>
   </aside>
-  <script src="../shared/startup.js"></script>
+  <script src="../shared/startup.js?v=2"></script>
   <script id="game-module" type="module" src="../shared/app.js?v=series-12"></script>
   <small class="site-copyright"><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">© 2026 VIUK-Light</a></small>
 </body>

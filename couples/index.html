@@ -21,9 +21,10 @@
   <meta name="twitter:image:alt" content="Omoi for Couples「次に会ったら何したい？」マグカップから顔を出す黒猫と白猫。">
   <meta name="description" content="デートや遠距離恋愛の通話で、恋人と何を話そうか迷ったら。ふたりの話116問、恋の相談室33件、本音を当てるふたりクイズ100問から選べます。">
   <link rel="canonical" href="https://omoi-for.viuk-light.org/couples/">
+  <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":"カップルの質問カードと本音当てクイズ｜Omoi for Couples","description":"デートや遠距離恋愛の通話で、恋人と何を話そうか迷ったら。ふたりの話116問、恋の相談室33件、本音を当てるふたりクイズ100問から選べます。","url":"https://omoi-for.viuk-light.org/couples/","inLanguage":"ja","isPartOf":{"@type":"WebSite","name":"Omoi for Series","url":"https://omoi-for.viuk-light.org/"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Omoi for Series","item":"https://omoi-for.viuk-light.org/"},{"@type":"ListItem","position":2,"name":"Couples","item":"https://omoi-for.viuk-light.org/couples/"}]}]}</script>
   <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../us/fonts/omoi-us-ui-bold.woff2?v=clock-1" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="../shared/styles.css?v=series-6">
+  <link rel="stylesheet" href="../shared/styles.css?v=series-7">
   <link rel="stylesheet" href="../shared/action-confirm.css?v=1">
   <link rel="stylesheet" href="quiz.css?v=card-ui-1">
   <link rel="stylesheet" href="../shared/series-menu.css?v=series-menu-6">
@@ -35,16 +36,21 @@
   <link rel="stylesheet" href="../shared/copyright.css?v=1">
 </head>
 <body data-audience="couples">
-  <div id="take-for-app" aria-busy="true">
-    <main class="content-column"><p role="status">問いを読み込んでいます。</p>
-      <a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></main>
+  <div id="take-for-app">
+    <main class="content-column startup-intro">
+      <h1 class="page-title">恋人とふたりで遊ぶ質問カードとクイズ</h1>
+      <p class="page-intro">デートでも遠距離の通話でも、質問に答えたり、相手の本音をクイズで当てたりできます。</p>
+      <p role="status" hidden>問いを読み込んでいます。</p>
+      <noscript><p>カードを使うにはJavaScriptを有効にしてください。</p></noscript>
+      <p><a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></p>
+    </main>
   </div>
   <aside id="startup-help" role="alert" hidden>
     <p>読み込みが完了していません。通信状態を確認してください。</p>
     <button class="primary-button" type="button">もう一度読み込む</button>
     <p><a href="../">シリーズ一覧へ</a>　<a href="howto.html">使い方</a></p>
   </aside>
-  <script src="../shared/startup.js"></script>
+  <script src="../shared/startup.js?v=2"></script>
   <script id="game-module" type="module" src="../shared/app.js?v=series-12"></script>
   <small class="site-copyright"><a class="footer-official" href="https://viuk-light.org/" target="_blank" rel="noopener noreferrer">© 2026 VIUK-Light</a></small>
 </body>

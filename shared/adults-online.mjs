@@ -223,7 +223,8 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
         <div class="online-form-actions"><button class="primary-button" data-action="online-reset" type="button">あそびかたに戻る</button></div>`;
     } else if (view.screen === 'waiting') {
       main.innerHTML = waiting(view);
-      if (!view.partner) mountRoomInvite(main, seat.roomId);
+      // 招待先に共有するタイトルは、話題の詳細を含まない製品名に限定する。
+      if (!view.partner) mountRoomInvite(main, seat.roomId, { title: 'Omoi for Adults' });
     } else {
       main.innerHTML = conversation(view);
       if (view.screen === 'writing') {
