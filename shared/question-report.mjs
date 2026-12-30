@@ -52,7 +52,7 @@ function survey(source) {
         <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
         <textarea id="report-note" rows="2" maxlength="500" placeholder="よかったところ、変えてほしいところなど" aria-describedby="report-hint"></textarea>
         <p id="report-hint">個人情報は書かないでください。</p>
-        <p id="feedback-data" class="report-privacy">送信内容は回答・シリーズ名・リンク種別（${source === 'ninja' ? '忍者広告' : 'その他'}）です。運営だけが確認します。</p>
+        <p id="feedback-data" class="report-privacy">送信内容は回答・シリーズ名・リンク種別（${source === 'ninja' ? '広告用' : 'その他'}）です。運営だけが確認します。</p>
         <label class="report-consent"><input type="checkbox" required aria-describedby="feedback-data">送信に同意します</label>
       </fieldset>
       <p class="report-privacy"><a href="../terms.html#feedback" target="_blank" rel="noopener noreferrer">感想の取り扱い</a></p>`;
