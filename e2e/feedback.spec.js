@@ -34,7 +34,7 @@ for (const series of ['couples','self-care']) {
     await expect(dialog.locator('[name=rating][value="4"]')).toBeChecked();
     await expect(dialog.locator('[type=submit]')).toBeDisabled();
     const consent = dialog.getByRole('checkbox', { name: '送信に同意します', exact: true });
-    await expect(consent).toHaveAccessibleDescription(series === 'couples' ? /リンク種別（忍者広告）/ : /リンク種別（その他）/);
+    await expect(consent).toHaveAccessibleDescription(series === 'couples' ? /リンク種別（広告用）/ : /リンク種別（その他）/);
     await consent.check();
     await expect(dialog.locator('[type=submit]')).toBeEnabled();
     expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
