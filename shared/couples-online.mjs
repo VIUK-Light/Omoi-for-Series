@@ -465,9 +465,6 @@ function renderView(next, announce) {
   lastScreen = next.screen;
   const focusedLength = app.querySelector('[data-quiz="length"]:focus')?.dataset.index;
   render();
-  if (changed && ["writing", "quiz-writing"].includes(next.screen)) {
-    document.dispatchEvent(new Event("couples:first-question"));
-  }
   if (focusedLength) app.querySelector(`[data-quiz="length"][data-index="${focusedLength}"]`)?.focus({ preventScroll: true });
   if (announce) announceOnline(announce);
   if (changed) {
