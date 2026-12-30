@@ -152,3 +152,19 @@ Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login`
 - 初回は `npx wrangler d1 execute omoi-series-feedback --local -c wrangler.dev.toml --file=migrations/0001_feedback.sql` で開発用テーブルを作成します。
 - 本番用のテーブルは作成済みです。Worker の FEEDBACK バインディングと Turnstile、送信回数制限を使用し、公開APIは POST /api/feedback だけです。公開サイトの更新前にWorkerを更新します。
 - 毎日 00:17 UTC に30日を過ぎたレコードを削除します。回答には送信単位のUUIDを用い、同じフォームの通信再試行を重複して保存しません。自由記述は個人情報を含む可能性があるため転載・公開しないでください。
+
+### 忍者広告からの参照元（運営用）
+
+Cloudflare にログインした端末で `npm run referrers` を実行します。D1 の
+`omoi-ad-referrers` で `referrers/report.sql` を実行しても同じ結果になります。
+集計は当日を含む直近30日（日本時間）。日別には ad_referrers の day を使います。
+
+シリーズ一覧または Couples に `?from=ninja` か忍者広告の ninja-uid と req_id の両方が付いた場合、
+同意ボタンを押した訪問を1回数えます。再読み込み・招待・DNT・GPC は対象外です。
+ゲーム開始数、広告の表示数、ユニーク人数とは異なります。
+サブドメインをまとめ、参照元が届かない場合は「不明」、既知の中継候補は「忍者広告関連」と表示します。
+広告以外でのリンク共有や中継もあり得るため、掲載先を証明するデータにはなりません。
+
+集計専用 Worker の設定は referrers/wrangler.toml。初期化には
+`npx wrangler d1 migrations apply omoi-ad-referrers -c referrers/wrangler.toml --remote`、
+更新には `npx wrangler deploy -c referrers/wrangler.toml` を使います。公開の読み出し API はありません。
