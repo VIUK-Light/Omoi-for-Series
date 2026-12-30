@@ -134,6 +134,11 @@ html:has(.question-report[open]) { overflow: hidden; }
   border: 1px solid color-mix(in srgb, var(--tone) 24%, transparent);
 }
 .feedback-top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.feedback-top strong { display: inline-flex; align-items: center; gap: 8px; }
+.feedback-optional {
+  background: #5142a5; color: #fff; border-radius: 999px; padding: 4px 11px;
+  font-size: 14px; font-weight: 700; line-height: 1.4;
+}
 .feedback-top button {
   background: none; border: none; text-decoration: underline; text-underline-offset: 4px;
   color: inherit; font: inherit; padding: 0 8px; min-height: 44px; cursor: pointer;

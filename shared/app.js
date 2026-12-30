@@ -1,5 +1,5 @@
 import { confirmAction } from "./action-confirm.mjs?v=1";
-import { feedbackButton, installQuestionReports, reportButton } from "./question-report.mjs?v=feedback-3";
+import { feedbackButton, installQuestionReports, reportButton } from "./question-report.mjs?v=feedback-4";
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { showSeriesWelcome } from "./series-welcome.mjs?v=series-4";
 import { questionCardMarkup, updateQuestionCardSide, updateQuestionCardText, focusQuestionCard } from "./question-card.mjs?v=topics-3";
@@ -14,10 +14,10 @@ import {
 } from "./question-engine.mjs";
 import { QuestionDataError, assertQuestionDataset, questionLoadErrorMessage, canShowReviewedContent, canPreviewDrafts, mergeLegacyFollowUps } from "./content-policy.mjs?v=live-auth-1";
 import { openQuizGuide, quizHelp } from "./couples-quiz-guide.mjs?v=4";
-import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=feedback-3";
+import { startCouplesOnline, resumeCouplesOnline, hasCouplesSeat, isCouplesOnlineActive } from "./couples-online.mjs?v=feedback-4";
 import { couplesPage, deviceMenu, gameHeading, gameMenu } from "../couples/menu.mjs?v=terms-2";
 import { couplesPool, toggleTopicFilter, topicFilterButton } from "../couples/topic-filter.mjs?v=series-5";
-import { createAdultsOnline } from "./adults-online.mjs?v=feedback-3";
+import { createAdultsOnline } from "./adults-online.mjs?v=feedback-4";
 import { isLiveHost, liveApiBase, checkLiveProtocol } from "./live-api.mjs?v=series-4";
 import { mountSlots, resetAllSlots, ensureScript } from "./turnstile.mjs?v=live-check-1";
 import { tabState } from "./tab-state.mjs";

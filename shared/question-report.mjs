@@ -23,7 +23,7 @@ function face(index) {
 
 // Render in the result page so the recap and replay always remain available.
 export const feedbackButton = `<section class="feedback-card" aria-label="感想アンケート">
-  <div class="feedback-top"><strong>アンケート（任意）</strong>
+  <div class="feedback-top"><strong><span class="feedback-optional">任意</span>アンケート</strong>
     <button type="button" data-feedback-skip>スキップ</button>
   </div>
   <h2>遊んでみて、どうだった？</h2>
@@ -40,10 +40,10 @@ function scale(name, legend, values) {
 }
 
 const choices = [['yes','はい'], ['maybe','わからない'], ['no','いいえ']];
-function survey() {
+function survey(source) {
   return `
     <h2 id="report-title" tabindex="-1" autofocus>遊んでみて、どうだった？</h2>
-    <p class="report-privacy">評価だけでも送れます。回答は運営だけが確認します。</p>
+    <p class="report-privacy">回答は任意です。評価だけでも送れます。</p>
     <form id="report-form" autocomplete="off">
       <fieldset>
         ${scale('rating', '楽しさ', ratings)}
@@ -51,8 +51,9 @@ function survey() {
         ${scale('recommend', '誰かにおすすめしたい？（任意）', choices)}
         <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
         <textarea id="report-note" rows="2" maxlength="500" placeholder="よかったところ、変えてほしいところなど" aria-describedby="report-hint"></textarea>
-        <p id="report-hint">名前・連絡先・ゲームの回答・ルームコードは書かないでください。</p>
-        <label class="report-consent"><input type="checkbox" required>感想とシリーズ名、忍者広告用リンクかどうかを送信することに同意します</label>
+        <p id="report-hint">個人情報は書かないでください。</p>
+        <p id="feedback-data" class="report-privacy">送信内容は回答・シリーズ名・リンク種別（${source === 'ninja' ? '忍者広告' : 'その他'}）です。運営だけが確認します。</p>
+        <label class="report-consent"><input type="checkbox" required aria-describedby="feedback-data">送信に同意します</label>
       </fieldset>
       <p class="report-privacy"><a href="../terms.html#feedback" target="_blank" rel="noopener noreferrer">感想の取り扱い</a></p>`;
 }
@@ -116,7 +117,7 @@ function openReport(target, excerpt, invite = null) {
   const dialog = document.createElement('dialog');
   dialog.className = feedback ? 'question-report feedback' : 'question-report';
   dialog.setAttribute('aria-labelledby', 'report-title');
-  const fieldsMarkup = feedback ? survey() : `
+  const fieldsMarkup = feedback ? survey(target.source) : `
     <h2 id="report-title" tabindex="-1" autofocus>問いを報告</h2>
     <p class="report-excerpt"></p>
     <form id="report-form" autocomplete="off">

@@ -20,6 +20,7 @@ for (const series of ['couples','self-care']) {
     await page.locator('.action-confirm .primary-button').click();
     const card = page.locator('.feedback-card');
     const skip = card.getByRole('button', {name:'スキップ'});
+    await expect(card.locator('.feedback-optional')).toHaveText('任意');
     await expect(skip).toBeInViewport();
     await expect(card.locator('[data-feedback]')).toHaveCount(5);
     if (series === 'self-care') {
@@ -32,7 +33,9 @@ for (const series of ['couples','self-care']) {
     if (series === 'self-care') await dialog.getByText('楽しい',{exact:true}).click();
     await expect(dialog.locator('[name=rating][value="4"]')).toBeChecked();
     await expect(dialog.locator('[type=submit]')).toBeDisabled();
-    await dialog.getByRole('checkbox').check();
+    const consent = dialog.getByRole('checkbox', { name: '送信に同意します', exact: true });
+    await expect(consent).toHaveAccessibleDescription(series === 'couples' ? /リンク種別（忍者広告）/ : /リンク種別（その他）/);
+    await consent.check();
     await expect(dialog.locator('[type=submit]')).toBeEnabled();
     expect(await dialog.evaluate(d => d.scrollWidth <= d.clientWidth)).toBe(true);
     await dialog.locator('[type=submit]').click();
