@@ -40,7 +40,7 @@ function scale(name, legend, values) {
 }
 
 const choices = [['yes','はい'], ['maybe','わからない'], ['no','いいえ']];
-function survey(source) {
+function survey() {
   return `
     <h2 id="report-title" tabindex="-1" autofocus>遊んでみて、どうだった？</h2>
     <p class="report-privacy">回答は任意です。評価だけでも送れます。</p>
@@ -52,7 +52,7 @@ function survey(source) {
         <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
         <textarea id="report-note" rows="2" maxlength="500" placeholder="よかったところ、変えてほしいところなど" aria-describedby="report-hint"></textarea>
         <p id="report-hint">個人情報は書かないでください。</p>
-        <p id="feedback-data" class="report-privacy">送信内容は回答・シリーズ名・リンク種別（${source === 'ninja' ? '広告用' : 'その他'}）です。運営だけが確認します。</p>
+        <p id="feedback-data" class="report-privacy">回答とシリーズ名を送ります。運営だけが確認します。</p>
         <label class="report-consent"><input type="checkbox" required aria-describedby="feedback-data">送信に同意します</label>
       </fieldset>
       <p class="report-privacy"><a href="../terms.html#feedback" target="_blank" rel="noopener noreferrer">感想の取り扱い</a></p>`;
@@ -86,8 +86,6 @@ export function installQuestionReports(app) {
   };
   new MutationObserver(updateInvite).observe(app, { childList: true, subtree: true });
   updateInvite();
-  const query = new URLSearchParams(location.search);
-  const source = query.get('from') === 'ninja' && !query.has('room') ? 'ninja' : 'other';
   app.addEventListener('click', event => {
     if (event.target.closest('[data-feedback-skip]')) {
       const card = event.target.closest('.feedback-card');
@@ -98,7 +96,7 @@ export function installQuestionReports(app) {
     }
     const invite = event.target.closest('[data-feedback]');
     if (invite && !document.querySelector('.question-report[open]')) {
-      openReport({ series: document.body.dataset.audience, source, id: crypto.randomUUID() }, null, invite);
+      openReport({ series: document.body.dataset.audience, id: crypto.randomUUID() }, null, invite);
       return;
     }
     const button = event.target.closest('[data-report-id]');
@@ -117,7 +115,7 @@ function openReport(target, excerpt, invite = null) {
   const dialog = document.createElement('dialog');
   dialog.className = feedback ? 'question-report feedback' : 'question-report';
   dialog.setAttribute('aria-labelledby', 'report-title');
-  const fieldsMarkup = feedback ? survey(target.source) : `
+  const fieldsMarkup = feedback ? survey() : `
     <h2 id="report-title" tabindex="-1" autofocus>問いを報告</h2>
     <p class="report-excerpt"></p>
     <form id="report-form" autocomplete="off">

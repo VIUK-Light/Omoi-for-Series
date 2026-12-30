@@ -13,15 +13,15 @@ function read(sql) {
     {encoding:'utf8',maxBuffer:4_000_000,stdio:['ignore','pipe','inherit']});
   return JSON.parse(output)[0].results;
 }
-const summary = read(`SELECT series,source,count(*) n,round(avg(rating),2) rating,
+const summary = read(`SELECT series,count(*) n,round(avg(rating),2) rating,
   count(again) againN, sum(again='yes') againY,
   count(recommend) recN, sum(recommend='yes') recY,
-  sum(note!='') notes FROM feedback WHERE ${since} GROUP BY series,source ORDER BY series,source`);
-const comments = read(`SELECT datetime(created,'unixepoch','+9 hours') day,series,source,rating,note
+  sum(note!='') notes FROM feedback WHERE ${since} GROUP BY series ORDER BY series`);
+const comments = read(`SELECT datetime(created,'unixepoch','+9 hours') day,series,rating,note
   FROM feedback WHERE ${since} AND note!='' ORDER BY created DESC LIMIT 100`);
 const escape = x => String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const names = {couples:'Couples', us:'Us', adults:'Adults','self-care':'Self-Care'};
-const label = r => names[r.series] + ' ・ ' + (r.source==='ninja'?'忍者広告用リンク':'その他');
+const label = r => names[r.series];
 const percent = (yes,total) => total ? Math.round(100*yes/total)+'%（'+yes+'/'+total+'）' : '—';
 const page = `<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Omoi for Series | 利用者の声</title><style>
@@ -31,9 +31,9 @@ table{width:100%;text-align:left;border-collapse:collapse;white-space:nowrap}th,
 th,small{color:#615c78}p{white-space:pre-wrap;overflow-wrap:anywhere;margin-bottom:0}strong{color:#5843b5}
 </style><header>VIUK-Light　 /　 Omoi for Series　 /　 ${local?'ローカル検証':'運営用'}</header>
 <h1>利用者の声</h1>過去30日間 ・ ${summary.reduce((n,r)=>n+r.n,0)}件　<small>${new Date().toLocaleString('ja-JP',{timeZone:'Asia/Tokyo'})} JST 取得</small>
-<div><table><thead><tr><th>シリーズ・経路</th><th>回答</th><th>楽しさ / 5</th><th>また遊びたい</th><th>おすすめしたい</th><th>感想</th></tr></thead>
+<div><table><thead><tr><th>シリーズ</th><th>回答</th><th>楽しさ / 5</th><th>また遊びたい</th><th>おすすめしたい</th><th>感想</th></tr></thead>
 <tbody>${summary.map(r=>`<tr><td>${label(r)}</td><td>${r.n}</td><td><strong>${r.rating}</strong></td><td>${percent(r.againY,r.againN)}</td><td>${percent(r.recY,r.recN)}</td><td>${r.notes}</td></tr>`).join('')}</tbody></table>
-<small>割合は各設問に回答した人のうち「はい」を選んだ人の比率です。経路はリンクによる分類です。</small></div>
+<small>割合は各設問に回答した人のうち「はい」を選んだ人の比率です。</small></div>
 <h2>ひとこと</h2><small>新しい順に100件まで</small>
 ${comments.map(r=>`<article><strong>${label(r)}　${r.rating} / 5</strong>　<small>${r.day} JST</small><p>${escape(r.note)}</p></article>`).join('')||'<article>感想はまだありません。</article>'}</html>`;
 const key = '/' + randomBytes(24).toString('hex');
