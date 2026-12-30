@@ -1,34 +1,26 @@
 const { test, expect } = require('@playwright/test');
 
-test('Couples only measures the first question after an explicit campaign opt-in', async ({ page }) => {
-  const base = 'http://127.0.0.1:4174/couples/';
-  const hits = [];
-  await page.addInitScript(() => {
-    if (window === window.top) localStorage.setItem('omoi-for-series:welcome-seen:couples', '1');
+for (const [path, params] of [['/', '?ninja-uid=test&req_id=test'], ['/couples/', '?from=ninja']]) {
+  test('campaign visit without ad prompts or measurement on ' + path, async ({page}) => {
+    const hits = [];
+    await page.addInitScript(() => {
+      for (const suffix of ['',':couples']) localStorage.setItem('omoi-for-series:welcome-seen'+suffix,'1');
+    });
+    await page.route(/shinobi\.jp|omoi-ad-referrers|couples\/started|ad-visit\.mjs|measurement\.mjs/, route => {
+      hits.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(path + params);
+    if (path === '/') await expect(page.locator('.hub-links .couples')).toBeVisible();
+    else await expect(page.locator('#game-prompt')).toBeVisible();
+    await expect(page.getByText(/計測しない|同意する/)).toHaveCount(0);
+    if (path === '/') await page.locator('.hub-links .couples').click();
+    await page.locator('[data-game=lite]').click();
+    await page.locator('.choice-guide button').first().press('Enter');
+    await page.getByRole('button', {name:/この端末/}).click();
+    await page.locator('[data-action=start]').click();
+    await expect(page.locator('#question-card')).toBeVisible();
+    await expect(page.locator('iframe[sandbox]')).toHaveCount(0);
+    expect(hits).toEqual([]);
   });
-  await page.route('https://x9.shinobi.jp/**', route => {
-    hits.push(route.request().frame().url());
-    return route.fulfill({ contentType: 'text/javascript', body: "if (window.localStorage === undefined) document.title = 'storage unavailable'" });
-  });
-  await page.goto(base);
-  await expect(page.locator('#game-prompt')).toBeVisible();
-  await expect(page.getByText('同意する')).toHaveCount(0);
-  await page.goto(base + 'started/');
-  await page.goto(base + '?from=ninja');
-  await page.getByText('計測しない').click();
-  await page.evaluate(() => document.dispatchEvent(new Event('couples:first-question')));
-  await expect(page.locator('iframe[sandbox]')).toHaveCount(0);
-  expect(hits).toEqual([]);
-  await page.goto(base + '?from=ninja');
-  await page.getByText('同意する').click();
-  await page.locator('[data-game=lite]').click();
-  await page.locator('.choice-guide button').first().press('Enter');
-  await page.getByRole('button', { name: /この端末/ }).click();
-  expect(hits).toEqual([]);
-  await page.getByRole('button', { name: 'はじめる', exact: true }).click();
-  await expect(page.locator('#question-card')).toBeVisible();
-  await page.evaluate(() => document.dispatchEvent(new Event('couples:first-question')));
-  await expect(page.locator('iframe[src="/couples/started/"]')).toHaveCount(1);
-  await expect(page.frameLocator('iframe[src="/couples/started/"]').locator('title')).toHaveJSProperty('textContent', 'storage unavailable');
-  await expect.poll(() => hits).toEqual([base + 'started/']);
-});
+}
