@@ -30,6 +30,7 @@ if (campaign) {
   };
   const ready = new MutationObserver(showNotice);
   ready.observe(root, { childList: true, subtree: true });
+  showNotice();
 }
 
 function measureStart() {
