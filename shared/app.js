@@ -247,7 +247,6 @@ function startSession() {
   revealed = false;
   discussionIndex = 0;
   cardNeedsEntrance = true;
-  if (couples) document.dispatchEvent(new Event("couples:first-question"));
   return true;
 }
 
