@@ -141,11 +141,11 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
     if (id !== 'job' && story?.fan) issues.push(`${id} にファンの視点は設定できません。`);
     if (REFLECTION_STORIES.has(id)) {
       requireText(story?.reflection, id + '.reflection', ['question', 'context', 'example', 'nextStep']);
-      if (['crime', 'law', 'lawUrl', 'answer', 'reason', 'repair', 'reply'].some(field => story?.[field] !== undefined)) {
+      if (['crime', 'law', 'lawUrl', 'answer', 'reason', 'repair'].some(field => story?.[field] !== undefined)) {
         issues.push(id + ' の振り返りに法律の解説や正解は設定できません。');
       }
     } else {
-      requireText(story, id, ['answer', 'crime', 'reason', 'law', 'lawUrl', 'repair', 'reply']);
+      requireText(story, id, ['answer', 'crime', 'reason', 'law', 'lawUrl', 'repair']);
       if (story?.reflection !== undefined) issues.push(id + ' の法律の解説が振り返りで隠れています。');
     }
     if (id !== 'dm') {
@@ -190,6 +190,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       requireText(branch, path, ['label', 'time', 'text']);
       if (id === 'dm') {
         requireText(branch, path, ['perspective', first === 3 ? 'regret' : 'reminder']);
+        if (first === 3) requireText(branch?.supportExample, path + '.supportExample', ['heading', 'text']);
         checkBeforeReveal(branch, path, ['label', 'time', 'text', 'reminder', 'regret', 'perspective']);
         if (Boolean(branch?.breakup) !== (first === 3) || String(branch?.text).includes('別れよう') !== (first === 3)) {
           issues.push(path + '.breakup は最初の④だけです。');

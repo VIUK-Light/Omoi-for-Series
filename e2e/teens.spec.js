@@ -105,7 +105,7 @@ async function readEnding(page, story, ending, branch) {
   await expect(later).toContainText(ending.later, { useInnerText: true });
   if (story.id === 'record' && ending === story.choices[0].choices[0]) {
     await expect(later).toContainText('その先の人の名前、聞いて');
-    await expect(later).toContainText('こっちからケイに聞くね');
+    await expect(later).toContainText('こっちから圭に聞くね');
   }
   await expect(page.locator('main')).not.toContainText(ending.advice);
   const main = page.locator('main');
@@ -117,26 +117,27 @@ async function readEnding(page, story, ending, branch) {
     if (story.id === 'record') {
       const visit = ending === story.choices[1].choices[1]
         ? /^父と警察署に行ったのは、あの日から一週間後だった。/
-        : /^あのあと、ハルはお姉さんと警察に相談した。/;
+        : /^あのあと、春はお姉さんと警察に相談した。/;
       await expect(main.locator('.prose > p').first()).toHaveText(visit);
-      await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時');
+      await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時',
+        '紙を受け取った父が、カレンダーに丸をつけた。', '僕は圭にしか送ってないのに', 'あなたには失望した……');
       await expect(main).not.toContainText('逮捕');
       await expect(main.locator('.chat-messages p')).toHaveText([
-        'ケイ：お前んとこにも届いた？', '僕：何が？', 'ケイ：家庭裁判所のやつ',
-        '僕：……うん', 'ケイ：俺んちにも来た。親に全部バレた',
+        '圭：お前んとこにも届いた？', '僕：何が？', '圭：家庭裁判所のやつ',
+        '僕：……うん', '圭：俺んちにも来た。親に全部バレた',
         '僕：そういえば、お前が動画送ったやつは？',
-        'ケイ：部活のグループに流したやつ？',
+        '圭：部活のグループに流したやつ？',
         '僕：うん',
-        'ケイ：あいつも警察に呼ばれたって。学校にも知られて、最近は部活にも来てないらしい',
+        '圭：あいつも警察に呼ばれたって。学校にも知られて、最近は部活にも来てないらしい',
         '僕：動画は？',
-        'ケイ：グループからは消したって',
+        '圭：グループからは消したって',
         '僕：保存したやつも全員消したの？',
-        'ケイ：知らん',
+        '圭：知らん',
       ]);
       await expect(main.locator('.chat-draft')).toHaveText('未送信だから誰にも見せんなって言ったじゃん');
-      await expect(main.locator('.closing-chat > p').last()).toHaveText('ハルも、僕に同じことを言っていた。');
+      await expect(main.locator('.closing-chat > p').last()).toHaveText('春も、僕に同じことを言っていた。');
     }
-    if (story.id === 'fan') await expectScreen(page, 'リサにしか頼めない', 'ミナにしか頼めない', '捨てられなかった');
+    if (story.id === 'fan') await expectScreen(page, '理沙にしか頼めない', '美奈にしか頼めない', '捨てられなかった');
   }
   await expect(action(page, 'answer')).toHaveText(story.reflection ? 'この選択を振り返る' : 'こたえを見る');
   await action(page, 'answer').click();
@@ -153,12 +154,14 @@ async function readEnding(page, story, ending, branch) {
     if (story.id === 'fan') {
       const secondDM = branch?.text.includes('借りて給料日に返せばよくない？');
       await expect(main.locator('blockquote')).toHaveText(secondDM
-        ? /^友達に借りてでも買ってほしいって言われた/ : /^「ミナにしか頼めない」って、私の名前で来たんだよ/);
+        ? /^友達に借りてでも買ってほしいって言われた/ : /^「美奈にしか頼めない」って、私の名前で来たんだよ/);
     }
     await expect(main.locator('.law')).toHaveCount(0);
     await expect(main).not.toContainText('こたえ');
   } else {
-    await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.reply, story.repair);
+    await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.repair);
+    await expect(main).not.toContainText('こんなふうに伝える');
+    await expect(main.locator('blockquote')).toHaveCount(0);
     const law = main.getByRole('link', { name: story.law });
     await expect(law).toHaveAttribute('href', story.lawUrl);
     await expect(law).toHaveAttribute('rel', /\bnoreferrer\b/);
@@ -313,7 +316,7 @@ for (const id of Object.keys(routes)) {
 }
 
 for (const [id, firstReply, secondReply] of [
-  ['record', '店には入らないで。今日は帰って', 'ハルに直接連絡しないで'],
+  ['record', '店には入らないで。今日は帰って', '春に直接連絡しないで'],
   ['bike', '名前、残しといて', '顧問の先生には、まだ言わないでほしい'],
 ]) {
   test('Teens ' + id + ': replaying the unlocked ending follows the current first choice', async ({ page }) => {
@@ -333,8 +336,8 @@ for (const [id, firstReply, secondReply] of [
       await choice(page, 2).click();
       const scene = page.locator('main .prose');
       if (id === 'record') {
-        await expect(scene).toContainText('今日、ケイから、友達に転送したって聞いた');
-        await expect(scene.getByText('窓の外で、ケイが自転車の向きを変えた。')).toHaveCount(first === 0 ? 1 : 0);
+        await expect(scene).toContainText('今日、圭から、友達に転送したって聞いた');
+        await expect(scene.getByText('窓の外で、圭が自転車の向きを変えた。')).toHaveCount(first === 0 ? 1 : 0);
       }
       if (first === 0) {
         await expect(scene).toContainText(firstReply);
@@ -495,22 +498,22 @@ test('Teens account: the memo from a normal ending opens a new first reply and k
 test('Teens record: the family court letter appears even without opening the optional follow-up', async ({ page }) => {
   await page.goto('/teens/');
   await storyButton(page, 'record').click();
-  await expectScreen(page, '二人とも十四歳', 'いいよ。でも、見るのは二人だけだよ', '自慢したかった', 'ケイに動画を送った');
+  await expectScreen(page, '二人とも十四歳', 'いいよ。でも、見るのは二人だけだよ', '自慢したかった', '圭に動画を送った');
   await action(page, 'read').click();
   await expectScreen(page, '部活のグループに流した');
   await choice(page, 0).click();
   await choice(page, 1).click();
   await action(page, 'perspective').click();
-  await expectScreen(page, 'ケイの視点', '小学校のときの友達に動画を送った');
+  await expectScreen(page, '圭の視点', '小学校のときの友達に動画を送った');
   await expect(page.locator('details.later')).toHaveJSProperty('open', false);
   await action(page, 'epilogue').click();
-  await expectScreen(page, '僕宛ての封筒', '家庭裁判所', 'その日の夜、ケイからLINEが来た。', 'あいつも警察に呼ばれたって', 'そこまで打って、消した。');
+  await expectScreen(page, '僕宛ての封筒', '家庭裁判所', 'その日の夜、圭からLINEが来た。', 'あいつも警察に呼ばれたって', 'そこまで打って、消した。');
   await action(page, 'answer').click();
   await expectScreen(page, '第2条・第7条第2項、第6項', '「撮っていいよ」', '二人は14歳');
   await action(page, 'back').click();
   await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
   await action(page, 'back').click();
-  await expectScreen(page, 'ケイの視点');
+  await expectScreen(page, '圭の視点');
 });
 
 for (const first of ['job', 'fan']) {
@@ -523,7 +526,7 @@ for (const first of ['job', 'fan']) {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto('/teens/');
     await storyButton(page, 'job').click();
-    await expectScreen(page, '演者のレンで遊ぶ', 'ファンのミナで遊ぶ');
+    await expectScreen(page, '演者のレンで遊ぶ', 'ファンの美奈で遊ぶ');
     await expect(page.locator('.role-note')).toContainText('両方の視点で振り返りまで進むと');
     await expect(action(page, 'together')).toHaveCount(0);
     await roleButton(page, 'fan').press('Enter');
@@ -540,7 +543,7 @@ for (const first of ['job', 'fan']) {
     await choice(page, 2).click();
     await readEnding(page, firstStory, investigations[first].ending, first === 'job' ? firstStory.choices[0] : undefined);
     const advance = action(page, 'continue');
-    await expect(advance).toHaveText(second === 'fan' ? 'ファンのミナで遊ぶ' : '演者のレンで遊ぶ');
+    await expect(advance).toHaveText(second === 'fan' ? 'ファンの美奈で遊ぶ' : '演者のレンで遊ぶ');
     await advance.click();
     await expectScene(page, secondStory, secondStory.opening);
     await action(page, 'read').click();
@@ -558,7 +561,7 @@ for (const first of ['job', 'fan']) {
     const secondView = page.locator(`[data-view="${first === 'job' ? 'performer' : 'fan'}"]`);
     await expect(firstView).toContainText(investigations[first].ending.otherView);
     await expect(secondView).toContainText(initial.otherView);
-    await expectScreen(page, '二週間後、ミナのスマホケースには、あの「バイト合格おめでとう！」のチェキが、裏返しで入っていた。');
+    await expectScreen(page, '二週間後、美奈のスマホケースには、あの「バイト合格おめでとう！」のチェキが、裏返しで入っていた。');
     await action(page, 'choose').click();
     await expect(page.locator('[data-role] small')).toContainText(['読了', '読了']);
     await roleButton(page, first === 'job' ? 'performer' : 'fan').click();
@@ -892,9 +895,15 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await expect(main).not.toContainText(/BAD END|保健室|メモの一行/);
       await expect(action(page, 'next')).toHaveCount(0);
       await checkPicture('end');
-      const replyHeading = first.breakup ? 'もし自分の写真を送ってしまったら' : 'こんなふうに伝える';
+      const checkSupport = async () => {
+        await expect(main).not.toContainText('こんなふうに伝える');
+        await expect(main.getByRole('heading', { name: 'もし自分の写真を送ってしまったら' }))
+          .toHaveCount(first.breakup ? 1 : 0);
+        await expect(main.locator('blockquote')).toHaveCount(first.breakup ? 1 : 0);
+        if (first.breakup) await expect(main.locator('blockquote')).toHaveText(first.supportExample.text);
+      };
       await action(page, 'answer').click();
-      await expect(main.getByRole('heading', { name: replyHeading })).toBeVisible();
+      await checkSupport();
       await action(page, 'back').click();
       await action(page, 'riku').click();
       await expectScreen(page, puzzle.riku.opening.title);
@@ -919,7 +928,7 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await checkPicture('last');
       await action(page, 'answer').click();
       await expectScreen(page, story.answer, puzzle.advice, story.crime, story.repair);
-      await expect(main.getByRole('heading', { name: replyHeading })).toBeVisible();
+      await checkSupport();
       await checkPicture('rikuAnswer');
       await expect(main.locator('.law')).toHaveAttribute('href', story.lawUrl);
       await expect(action(page, 'search')).toHaveCount(0);
