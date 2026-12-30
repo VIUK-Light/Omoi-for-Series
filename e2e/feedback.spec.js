@@ -42,3 +42,16 @@ for (const series of ['couples','self-care']) {
     expect(sent).toEqual([{id:expect.any(String),series,source:series==='couples'?'ninja':'other',rating:4,again:null,recommend:null,note:'',turnstileToken:''}]);
   });
 }
+
+test('first result is expanded, later results sample once per game', async ({page}) => {
+  for (const [roll, expanded] of [[0.9,true],[0.2,false],[0.19,true]]) {
+    await page.goto('/self-care/');
+    await page.locator('[data-action=start]').click();
+    await page.locator('[data-action=finish]').click();
+    await page.evaluate(value => { Math.random = () => value; }, roll);
+    await page.locator('.action-confirm .primary-button').click();
+    await expect(page.locator(expanded ? '.feedback-card' : '.feedback-link')).toBeVisible();
+    if (expanded) await page.locator('[data-feedback-skip]').click();
+    await expect(page.locator('.feedback-link')).toBeVisible();
+  }
+});
