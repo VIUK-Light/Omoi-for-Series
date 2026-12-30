@@ -210,14 +210,14 @@ test('Ren can see Mina showing her phone, but can only guess what was on the scr
 
 test('Mina tells Natsu about the request before sharing the private wording of the DM', () => {
   const { fan } = stories.find(story => story.id === 'job');
-  assert.match(fan.text, /レンちゃんに頼まれた。.*ナツに、小声で言った/s);
-  assert.match(games.fan.result, /まだ「ミナにしか頼めない」のところを見せてない/);
-  assert.match(investigations.fan.ending.advice, /「二人だけ」のDMを見せたら、ナツも先月のことを話してくれた/);
+  assert.match(fan.text, /レンちゃんに頼まれた。.*夏に、小声で言った/s);
+  assert.match(games.fan.result, /まだ「美奈にしか頼めない」のところを見せてない/);
+  assert.match(investigations.fan.ending.advice, /「二人だけ」のDMを見せたら、夏も先月のことを話してくれた/);
 });
 
 test('The release uses original numbers and only the five chosen episodes', () => {
   assert.deepEqual(release.stories.map(s => [s.number, s.title]), [
-    [1, '七か月記念日'], [5, '今日、電話できない'], [4, 'ケイにだけ'],
+    [1, '七か月記念日'], [5, '今日、電話できない'], [4, '圭にだけ'],
     [3, 'そこ、分かるんだ'], [7, '誰と座りたいですか'],
   ]);
   assert.deepEqual(held.map(s => s.number), [2, 6, 8, 9]);
@@ -225,6 +225,17 @@ test('The release uses original numbers and only the five chosen episodes', () =
   assert.ok(validateTeensRelease({ ...release, stories }).length);
   assert.ok(validateTeensRelease({ ...release, games }).length);
   assert.ok(validateTeensRelease({ ...release, investigations }).length);
+});
+
+test('Character names agree across the stories and games, including the held episodes', () => {
+  const copy = JSON.stringify({ stories, investigations, games });
+  assert.doesNotMatch(copy, /ケイ|ハル|茉奈|ミナ|ユウ|ナツ|リサ|すず/);
+  const concert = stories.find(s => s.id === 'job');
+  assert.match(concert.opening.text, /優.*レン.*美奈/s);
+  assert.equal(investigations.job.ending.perspective.who, 'ソラ');
+  assert.equal(games.print.title, 'まなとのアルバム');
+  assert.equal(investigations.print.ending.perspective.who, 'まな');
+  assert.equal(investigations.bike.ending.perspective.who, '妹の鈴');
 });
 
 test('Returning to a photo does not forget the memory and guesses need not be correct', () => {
@@ -250,8 +261,8 @@ test('Riko distinguishes editing a photo from posting it and compares the origin
   assert.match(oneSide.perspective.text, /莉子に送った二枚.*見比べた/);
   assert.match(oneSide.advice, /教室で二枚を見比べた.*待ち受け/);
   for (const text of [oneSide.later, oneSide.laterSummary]) {
-    assert.match(text, /茉奈のすました顔.*私の開いた口/);
-    assert.match(text, /茉奈にも?聞.*戻し/);
+    assert.match(text, /まなのすました顔.*私の開いた口/);
+    assert.match(text, /まなにも?聞.*戻し/);
   }
   assert.match(story.reflection.question, /直すことと、載せること/);
   const { ending } = investigations.print;
@@ -295,16 +306,33 @@ test('The listener’s five endings keep the right speaker, timing and shared me
   }
 });
 
+test('Kei explains why he wants to call Haru before the player decides', () => {
+  const story = stories.find(s => s.id === 'record');
+  const branch = story.choices[1];
+  assert.match(branch.text, /誰に送ったか、春に直接説明したい.*春に電話してもいい/s);
+  assert.match(branch.choices[0].text, /僕がかけてって頼んだ/);
+  assert.match(branch.choices[1].label, /電話はしないで/);
+  assert.match(story.epilogue.text, /父が食卓で待っていた.*圭にしか送ってない.*父がペンを置いて.*あなたには失望した/s);
+});
+
 test('The last step of the video timeline identifies Kei before rewinding to the narrator', () => {
   const game = games.record;
   const state = game.create();
-  assert.match(game.render(state), /2月15日.*ケイが友達に送ったとき/);
+  assert.match(game.render(state), /2月15日.*圭が友達に送ったとき/);
   game.move(state, 'stop');
-  assert.match(game.render(state), /ケイが友達に送る前/);
-  assert.doesNotMatch(game.render(state), /ケイが友達に送ったとき/);
+  assert.match(game.render(state), /圭が友達に送る前/);
+  assert.doesNotMatch(game.render(state), /圭が友達に送ったとき/);
   game.move(state, 'earlier');
-  assert.match(game.render(state), /ケイに送る前/);
-  assert.doesNotMatch(game.render(state), /ケイが友達に送ったとき/);
+  assert.match(game.render(state), /圭に送る前/);
+  assert.doesNotMatch(game.render(state), /圭が友達に送ったとき/);
+});
+
+test('Nao explains her relief before the promise of a free evening falls through', () => {
+  const story = stories.find(s => s.id === 'call');
+  assert.match(story.opening.text, /^彼氏の航からLINEが来た。.*電話できない.*よっしゃ！/s);
+  assert.match(story.opening.text, /千尋に借りた漫画の六巻.*誰とLINEしてんの？.*今日は、声出して笑える/s);
+  assert.match(story.opening.action, /千尋に/);
+  assert.match(story.text, /千尋から返事.*航だ。.*いとこ.*今日、電話できるよ！.*何時からにする？/s);
 });
 
 test('The three outgoing calls each have their own reason, and only all three unlock the first reply', () => {

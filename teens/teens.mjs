@@ -1,6 +1,6 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt, rolePickers } from './library.mjs?v=3';
+import { stories, investigations, games, episodeArt, rolePickers } from './library.mjs?v=4';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
@@ -404,8 +404,9 @@ function createReader(story, page, roles) {
         <p>${story.reason}</p>
         <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
       </div>
-      <h2>${branch?.replyHeading ?? 'こんなふうに伝える'}</h2>
-      <blockquote>${story.reply}</blockquote>
+      ${branch?.supportExample ? `
+        <h2>${branch.supportExample.heading}</h2>
+        <blockquote>${branch.supportExample.text}</blockquote>` : ''}
       <h2>もう関わっていたら</h2>
       <p>${story.repair}</p>`;
     const continuation = roles?.finish(ending);

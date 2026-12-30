@@ -1,6 +1,6 @@
-import { story as call } from './episodes/call.mjs?v=3';
-import { story as record } from './episodes/record.mjs?v=7';
-import { story as photo } from './episodes/print.mjs?v=3';
+import { story as call } from './episodes/call.mjs?v=4';
+import { story as record } from './episodes/record.mjs?v=8';
+import { story as photo } from './episodes/print.mjs?v=4';
 import { story as ride } from './episodes/ticket.mjs?v=3';
 
 const dm = {
@@ -43,7 +43,10 @@ const dm = {
       time: '土曜の午後　ファミレス',
       text: '「うん。俺、真帆にスマホ見せろとか、言いたくないし」\nよかった。やっとわかってくれた。\n「だから、別れよう」\n陸は伝票を持って立った。二人分払って、私が靴ひもを結び直してる間に、店を出ていった。\n窓の向こうで信号が二回変わった。陸は戻ってこなかった。',
       breakup: true,
-      replyHeading: 'もし自分の写真を送ってしまったら',
+      supportExample: {
+        heading: 'もし自分の写真を送ってしまったら',
+        text: '16歳です。自分の写真を何人かに送りました。どこまで広がったかわかりません。画像を見せずに相談できますか。',
+      },
       perspective: '自動ドアを出たところで、いつもみたいに真帆を待ってた。気づいて、歩き出した。\n「自由じゃないの？」って聞かれて、言えなくなった。\n俺が嫌だったら、やめてくれるかもって、ちょっと期待してたこと。',
       regret: '「何がいけないの？」って言ったとき、陸がどんな顔をしてたか、見てなかった。',
     },
@@ -53,7 +56,6 @@ const dm = {
   lawUrl: 'https://laws.e-gov.go.jp/law/411AC1000000052#Mp-At_7',
   answer: '自分の写真でも、送れば犯罪になることがある。',
   reason: '18歳未満の人の性的な写真は、内容によっては児童ポルノに当たる。該当する画像を渡す行為は、お金を取らずにDMで一人に送るだけでも処罰の対象になり得る。「自分の写真だから」「お互いに欲しかったから」で問題がなくなるわけではない。',
-  reply: '16歳です。自分の写真を何人かに送りました。どこまで広がったかわかりません。画像を見せずに相談できますか。',
   repair: '投稿を消しても、送った写真は取り戻せない。でも、これ以上広がるのを防ぐためにできることはある。これ以上送らず、相手にも求めない。募集の投稿を取り下げ、画像をコピー・転送せず、相手のIDや日時を控えて、信頼できる大人や警察に相談しよう。自分から送っても、勝手に広めた人の責任まで背負う必要はない。',
 };
 

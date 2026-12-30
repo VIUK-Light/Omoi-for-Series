@@ -194,7 +194,7 @@ const eveningClock = `
   <path stroke="#b64b48" stroke-width="6" stroke-linecap="round" d="M0 0v-51" transform="rotate(282)"/>
   <circle r="7" fill="#463249"/>`;
 
-// An opened envelope and the folded notice beside the date his mother marked.
+// An opened envelope and the folded notice beside the date his father marked.
 const courtLetter = table + `
   <path fill="#47304d" opacity=".23" d="M0 0h130L45 200H0Zm513 0h127v200H429Z"/>
   <g transform="translate(184 110) rotate(-12)">
