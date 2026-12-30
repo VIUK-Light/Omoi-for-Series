@@ -11,7 +11,7 @@ if (params.get('from') === 'ninja' && !params.has('room') &&
     const notice = document.createElement('aside');
     notice.style.cssText = 'max-width:34rem;margin:12px auto;padding:12px;border:1px solid currentColor;border-radius:16px;font-size:14px;line-height:1.6';
     notice.innerHTML = `
-      忍者広告の効果測定と配信改善のため、今回の訪問とゲーム開始を計測してもいいですか？
+      忍者広告の効果測定と配信改善のため、今回のゲーム開始を計測してもいいですか？
       回答や名前は送りません。断っても遊べます。
       <a href="../terms.html#providers" target="_blank" rel="noopener">詳細</a>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
@@ -24,8 +24,7 @@ if (params.get('from') === 'ninja' && !params.has('room') &&
         notice.remove();
         menu.focus({ preventScroll: true });
         if (index === 1) {
-          measure('visit');
-          document.addEventListener('couples:first-question', () => measure('started'), { once: true });
+          document.addEventListener('couples:first-question', measureStart, { once: true });
         }
       };
     });
@@ -33,12 +32,12 @@ if (params.get('from') === 'ninja' && !params.has('room') &&
   ready.observe(root, { childList: true, subtree: true });
 }
 
-function measure(stage) {
+function measureStart() {
   // Never run the advertising script alongside Live form fields or room credentials.
   const frame = document.createElement('iframe');
   frame.hidden = true;
   frame.sandbox = 'allow-scripts';
   frame.referrerPolicy = 'no-referrer';
-  frame.src = '/couples/' + stage + '/';
+  frame.src = '/couples/started/';
   document.body.append(frame);
 }

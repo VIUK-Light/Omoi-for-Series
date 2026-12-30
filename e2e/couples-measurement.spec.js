@@ -8,7 +8,7 @@ test('Couples only measures the first question after an explicit campaign opt-in
   });
   await page.route('https://x9.shinobi.jp/**', route => {
     hits.push(route.request().frame().url());
-    return route.fulfill({ contentType: 'text/javascript', body: 'void 0' });
+    return route.fulfill({ contentType: 'text/javascript', body: "if (window.localStorage === undefined) document.title = 'storage unavailable'" });
   });
   await page.goto(base);
   await expect(page.locator('#game-prompt')).toBeVisible();
@@ -24,10 +24,11 @@ test('Couples only measures the first question after an explicit campaign opt-in
   await page.locator('[data-game=lite]').click();
   await page.locator('.choice-guide button').first().press('Enter');
   await page.getByRole('button', { name: /この端末/ }).click();
-  await expect.poll(() => hits).toEqual([base + 'visit/']);
+  expect(hits).toEqual([]);
   await page.getByRole('button', { name: 'はじめる', exact: true }).click();
   await expect(page.locator('#question-card')).toBeVisible();
   await page.evaluate(() => document.dispatchEvent(new Event('couples:first-question')));
   await expect(page.locator('iframe[src="/couples/started/"]')).toHaveCount(1);
-  await expect.poll(() => hits).toEqual([base + 'visit/', base + 'started/']);
+  await expect(page.frameLocator('iframe[src="/couples/started/"]').locator('title')).toHaveJSProperty('textContent', 'storage unavailable');
+  await expect.poll(() => hits).toEqual([base + 'started/']);
 });
