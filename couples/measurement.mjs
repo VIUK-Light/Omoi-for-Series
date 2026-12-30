@@ -1,17 +1,15 @@
-// Only the campaign link offers measurement. Invite links and reloads never opt in.
-const params = new URLSearchParams(location.search);
-if (params.get('from') === 'ninja' && !params.has('room') &&
-    performance.getEntriesByType('navigation')[0]?.type === 'navigate' &&
-    !navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+import { campaign, countVisit } from '../shared/ad-visit.mjs';
+
+if (campaign) {
   const root = document.getElementById('take-for-app');
-  const ready = new MutationObserver(() => {
+  const showNotice = () => {
     const menu = root.querySelector('#game-prompt');
     if (!menu) return;
     ready.disconnect();
     const notice = document.createElement('aside');
     notice.style.cssText = 'max-width:34rem;margin:12px auto;padding:12px;border:1px solid currentColor;border-radius:16px;font-size:14px;line-height:1.6';
     notice.innerHTML = `
-      忍者広告の効果測定と配信改善のため、今回のゲーム開始を計測してもいいですか？
+      忍者広告の効果測定と配信改善のため、参照元のドメインと今回のゲーム開始を計測してもいいですか？
       回答や名前は送りません。断っても遊べます。
       <a href="../terms.html#providers" target="_blank" rel="noopener">詳細</a>
       <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
@@ -24,12 +22,15 @@ if (params.get('from') === 'ninja' && !params.has('room') &&
         notice.remove();
         menu.focus({ preventScroll: true });
         if (index === 1) {
+          countVisit('couples');
           document.addEventListener('couples:first-question', measureStart, { once: true });
         }
       };
     });
-  });
+  };
+  const ready = new MutationObserver(showNotice);
   ready.observe(root, { childList: true, subtree: true });
+  showNotice();
 }
 
 function measureStart() {
