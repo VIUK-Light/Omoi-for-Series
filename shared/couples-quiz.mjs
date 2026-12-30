@@ -1,4 +1,4 @@
-import { feedbackButton } from './question-report.mjs?v=feedback-1';
+import { feedbackButton } from './question-report.mjs?v=feedback-2';
 import { quizQuestionMarkup } from './display-copy/quiz.mjs';
 
 const roles = ['本音', 'おとり', 'はずれ'];

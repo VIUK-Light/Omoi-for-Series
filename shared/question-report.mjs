@@ -13,7 +13,25 @@ export function reportButton(id, part, prompt, candidateNumber) {
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>${candidateNumber ? '' : '報告'}</button>`;
 }
 
-export const feedbackButton = '<button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">感想を送る<span>任意</span></button>';
+const ratings = [['1','全然'],['2','あまり'],['3','普通'],['4','楽しい'],['5','最高']];
+function face(index) {
+  const curve = [10, 14, 18, 23, 27][index];
+  return `<svg width="32" height="32" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="16" cy="16" r="14"/><path stroke-linecap="round" d="M11 11v2m10-2v2M10 19Q16 ${curve} 22 19"/>
+  </svg>`;
+}
+
+// Render in the result page so the recap and replay always remain available.
+export const feedbackButton = `<section class="feedback-card" aria-label="感想アンケート">
+  <div class="feedback-top"><strong>アンケート（任意）</strong>
+    <button type="button" data-feedback-skip>スキップ</button>
+  </div>
+  <h2>遊んでみて、どうだった？</h2>
+  <div class="feedback-picks">${ratings.map(([value, label], i) =>
+    `<button type="button" data-feedback="${value}" aria-haspopup="dialog">${face(i)}${label}</button>`).join('')}
+  </div>
+  <p>選ぶと回答画面が開きます。</p>
+</section>`;
 
 function scale(name, legend, values) {
   return `<fieldset><legend>${legend}</legend><div class="feedback-scale">
@@ -28,7 +46,7 @@ function survey() {
     <p class="report-privacy">評価だけでも送れます。回答は運営だけが確認します。</p>
     <form id="report-form" autocomplete="off">
       <fieldset>
-        ${scale('rating', '楽しさ', [['1','全然'],['2','あまり'],['3','普通'],['4','楽しい'],['5','最高']])}
+        ${scale('rating', '楽しさ', ratings)}
         ${scale('again', 'また遊びたい？（任意）', choices)}
         ${scale('recommend', '誰かにおすすめしたい？（任意）', choices)}
         <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
@@ -43,6 +61,12 @@ export function installQuestionReports(app) {
   const query = new URLSearchParams(location.search);
   const source = query.get('from') === 'ninja' && !query.has('room') ? 'ninja' : 'other';
   app.addEventListener('click', event => {
+    if (event.target.closest('[data-feedback-skip]')) {
+      const card = event.target.closest('.feedback-card');
+      card.outerHTML = '<button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">感想を送る</button>';
+      app.querySelector('.feedback-link')?.focus({ preventScroll: true });
+      return;
+    }
     const invite = event.target.closest('[data-feedback]');
     if (invite && !document.querySelector('.question-report[open]')) {
       openReport({ series: document.body.dataset.audience, source, id: crypto.randomUUID() }, null, invite);
@@ -94,6 +118,7 @@ function openReport(target, excerpt, invite = null) {
     </div>`;
   const find = selector => dialog.querySelector(selector);
   const form = find('form');
+  if (invite?.dataset.feedback) form.elements.rating.value = invite.dataset.feedback;
   const fields = find('fieldset');
   const submit = find('[type="submit"]');
   const close = find('.secondary-button');
@@ -192,8 +217,8 @@ function openReport(target, excerpt, invite = null) {
         removeWidget();
         form.hidden = submit.hidden = true;
         if (feedback) {
-          invite.disabled = true;
-          invite.textContent = '感想を送信しました';
+          const container = invite.closest('.feedback-card') || invite;
+          container.outerHTML = '<p class="feedback-thanks" role="status">感想を送信しました。ありがとうございます！</p>';
           status.textContent = '感想をありがとうございます。今後の改善に役立てます。';
         } else status.textContent = '報告を送信しました。ありがとうございます。';
         close.focus();
