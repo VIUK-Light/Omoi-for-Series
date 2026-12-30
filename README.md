@@ -141,15 +141,15 @@ Couples・Us・Adults の各チェックは `newUniqueId()` で専用の Durable
 
 ## ゲーム終了後の感想
 
-Couples・Us・Adults・Self-Care の終了画面から任意で送れます。送信前に評価と同意が必要です。広告用リンクは `?from=ninja` かつ room パラメーターなしで判定し、実際の広告クリックや個人の識別には使いません。ゲームの回答やURL全体は送信しません。
+Couples・Us・Adults・Self-Care の終了画面から任意で送れます。送信前に評価と同意が必要です。広告経由かどうかは収集しません。ゲームの回答やURL全体は送信しません。
 
 ### 運営向けの集計
 
-Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login` → `npm run feedback` の順に実行します。Cloudflare で対象の D1 を読み取れるアカウントが必要です。表示されたこの端末専用のURLを開いてください。URLを共有しないでください。実行時点の過去30日分をシリーズ・経路別に集計し、最新の自由記述100件を表示します。15分または Ctrl+C で終了します。最新の集計を見るには再実行します。集計にテスト回答を混ぜないように、開発時は `npm run feedback -- --local` を使います。
+Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login` → `npm run feedback` の順に実行します。Cloudflare で対象の D1 を読み取れるアカウントが必要です。表示されたこの端末専用のURLを開いてください。URLを共有しないでください。実行時点の過去30日分をシリーズ別に集計し、最新の自由記述100件を表示します。15分または Ctrl+C で終了します。最新の集計を見るには再実行します。集計にテスト回答を混ぜないように、開発時は `npm run feedback -- --local` を使います。
 
 ### 開発・保守
 
-- 初回は `npx wrangler d1 execute omoi-series-feedback --local -c wrangler.dev.toml --file=migrations/0001_feedback.sql` で開発用テーブルを作成します。
+- 初回は `npx wrangler d1 migrations apply omoi-series-feedback --local -c wrangler.dev.toml` で開発用テーブルを作成します。
 - 本番用のテーブルは作成済みです。Worker の FEEDBACK バインディングと Turnstile、送信回数制限を使用し、公開APIは POST /api/feedback だけです。公開サイトの更新前にWorkerを更新します。
 - 毎日 00:17 UTC に30日を過ぎたレコードを削除します。回答には送信単位のUUIDを用い、同じフォームの通信再試行を重複して保存しません。自由記述は個人情報を含む可能性があるため転載・公開しないでください。
 
