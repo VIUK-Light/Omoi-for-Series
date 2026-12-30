@@ -1,5 +1,5 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
-import { installQuestionReports, reportButton } from '../shared/question-report.mjs';
+import { installQuestionReports, reportButton } from '../shared/question-report.mjs?v=feedback-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=us-fit-2';
@@ -9,9 +9,9 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=us-games-4';
-import { roundMarkup, roundProgress } from './play-together.mjs?v=report-1';
+import { roundMarkup, roundProgress } from './play-together.mjs?v=feedback-1';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=us-fit-2';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=us-menu-2';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=feedback-1';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
 import { choiceOptions, gameCardMarkup, usReportButton } from './card-view.mjs?v=report-1';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';

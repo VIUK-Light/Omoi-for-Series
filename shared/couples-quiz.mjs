@@ -1,3 +1,4 @@
+import { feedbackButton } from './question-report.mjs?v=feedback-1';
 import { quizQuestionMarkup } from './display-copy/quiz.mjs';
 
 const roles = ['本音', 'おとり', 'はずれ'];
@@ -185,7 +186,7 @@ export function createQuizUI({ escape, send, render }) {
       return `<p class="quiz-count">ふたりクイズ　全${v.total}問の結果</p>
         ${title(winners.length === 2 ? '引き分け！' : winners[0].name + 'さんの勝ち！')}${scores(v, true)}
         ${v.you.host ? button('again', 'もう一度遊ぶ') + button('lobby', '問題数や種類を変える', false, true) : wait('ホストが選ぶまで待ってね。')}
-        <details><summary>全${v.total}問を振り返る</summary>${v.rounds.map(round =>
+        ${feedbackButton}<details><summary>全${v.total}問を振り返る</summary>${v.rounds.map(round =>
           `<h2>${quizQuestionMarkup(round.quizPrompt)}</h2>${reveal(v, round)}`).join('')}</details>`;
     }
     const partner = v.players.find(p => p.id !== v.you.id);
