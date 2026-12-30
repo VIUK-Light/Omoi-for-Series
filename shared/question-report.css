@@ -102,3 +102,26 @@ html:has(.question-report[open]) { overflow: hidden; }
   .report-consent { margin-top: 4px; }
   .report-actions { margin-top: 10px; }
 }
+
+.feedback-link {
+  display: flex; gap: 8px; align-items: center; justify-content: center;
+  margin: 14px auto; padding: 8px 14px; border: 1px solid var(--line, #aaa);
+  border-radius: 24px; background: transparent; color: inherit;
+  min-height: 44px; font: inherit; font-size: 14px; cursor: pointer;
+}
+.feedback-link span { font-size: 11px; opacity: .75; }
+.feedback-link:hover { background: color-mix(in srgb, currentColor 7%, transparent); }
+.question-report.feedback { text-align: left; }
+.feedback > .report-privacy { margin: 5px 0 16px; }
+.feedback-scale { display: flex; gap: 5px; margin: 6px 0 15px; }
+.feedback-scale label { position: relative; flex: 1; min-width: 0; cursor: pointer; }
+.feedback-scale label span {
+  display: grid; place-items: center; min-height: 44px; border-radius: 10px;
+  border: 1px solid var(--line, #aaa); color: inherit; font-weight: 600;
+}
+.feedback-scale input { position: absolute; inset: 0; opacity: 0; }
+.feedback-scale input:checked + span { color: white; background: #5142a5; border-color: #5142a5; }
+.feedback-scale input:focus-visible + span { outline: 2px solid currentColor; outline-offset: 2px; }
+.feedback .report-actions button { border: 1px solid var(--line, #aaa); background: transparent; color: inherit; border-radius: 12px; cursor: pointer; }
+.feedback .report-actions [type=submit] { background: #5142a5; border: 0; color: white; }
+.feedback .report-actions button:disabled { opacity: .5; cursor: default; }

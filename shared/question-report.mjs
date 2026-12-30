@@ -13,8 +13,41 @@ export function reportButton(id, part, prompt, candidateNumber) {
     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M5 21V4c5-4 9 4 15 0v10c-6 4-10-4-15 0"/></svg>${candidateNumber ? '' : '報告'}</button>`;
 }
 
+export const feedbackButton = '<button type="button" class="feedback-link" data-feedback aria-haspopup="dialog">感想を送る<span>任意</span></button>';
+
+function scale(name, legend, values) {
+  return `<fieldset><legend>${legend}</legend><div class="feedback-scale">
+    ${values.map(([value, label]) => `<label><input type="radio" name="${name}" value="${value}" ${name === 'rating' ? 'required' : ''}><span>${label}</span></label>`).join('')}
+  </div></fieldset>`;
+}
+
+const choices = [['yes','はい'], ['maybe','わからない'], ['no','いいえ']];
+function survey() {
+  return `
+    <h2 id="report-title" tabindex="-1" autofocus>遊んでみて、どうだった？</h2>
+    <p class="report-privacy">評価だけでも送れます。回答は運営だけが確認します。</p>
+    <form id="report-form" autocomplete="off">
+      <fieldset>
+        ${scale('rating', '楽しさ', [['1','全然'],['2','あまり'],['3','普通'],['4','楽しい'],['5','最高']])}
+        ${scale('again', 'また遊びたい？（任意）', choices)}
+        ${scale('recommend', '誰かにおすすめしたい？（任意）', choices)}
+        <label for="report-note">ひとこと<span>（任意・500文字まで）</span></label>
+        <textarea id="report-note" rows="2" maxlength="500" placeholder="よかったところ、変えてほしいところなど" aria-describedby="report-hint"></textarea>
+        <p id="report-hint">名前・連絡先・ゲームの回答・ルームコードは書かないでください。</p>
+        <label class="report-consent"><input type="checkbox" required>感想とシリーズ名、忍者広告用リンクかどうかを送信することに同意します</label>
+      </fieldset>
+      <p class="report-privacy"><a href="../terms.html#feedback" target="_blank" rel="noopener noreferrer">感想の取り扱い</a></p>`;
+}
+
 export function installQuestionReports(app) {
+  const query = new URLSearchParams(location.search);
+  const source = query.get('from') === 'ninja' && !query.has('room') ? 'ninja' : 'other';
   app.addEventListener('click', event => {
+    const invite = event.target.closest('[data-feedback]');
+    if (invite && !document.querySelector('.question-report[open]')) {
+      openReport({ series: document.body.dataset.audience, source, id: crypto.randomUUID() }, null, invite);
+      return;
+    }
     const button = event.target.closest('[data-report-id]');
     if (!button || document.querySelector('.question-report[open]')) return;
     // Live can replace the card while the dialog is open. Snapshot the target now.
@@ -25,11 +58,13 @@ export function installQuestionReports(app) {
 
 const requestOptions = { credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' };
 
-function openReport(target, excerpt) {
+function openReport(target, excerpt, invite = null) {
+  const feedback = Boolean(invite);
+  const sendLabel = feedback ? '感想を送信' : '報告を送信';
   const dialog = document.createElement('dialog');
-  dialog.className = 'question-report';
+  dialog.className = feedback ? 'question-report feedback' : 'question-report';
   dialog.setAttribute('aria-labelledby', 'report-title');
-  dialog.innerHTML = `
+  const fieldsMarkup = feedback ? survey() : `
     <h2 id="report-title" tabindex="-1" autofocus>問いを報告</h2>
     <p class="report-excerpt"></p>
     <form id="report-form" autocomplete="off">
@@ -47,13 +82,15 @@ function openReport(target, excerpt) {
         <label class="report-consent"><input type="checkbox" required>問いのID・理由・補足の送信に同意します</label>
       </fieldset>
       <p class="report-privacy">運営だけが確認します。<a href="../terms.html#reports" target="_blank" rel="noopener noreferrer">報告の取り扱い</a></p>
+    `;
+  dialog.innerHTML = fieldsMarkup + `
       <div class="report-check"></div>
       <button class="text-button" type="button" hidden>確認をやり直す</button>
     </form>
     <p role="status"></p>
     <div class="report-actions">
       <button type="button" class="secondary-button">閉じる</button>
-      <button type="submit" class="primary-button" form="report-form" disabled>報告を送信</button>
+      <button type="submit" class="primary-button" form="report-form" disabled>${sendLabel}</button>
     </div>`;
   const find = selector => dialog.querySelector(selector);
   const form = find('form');
@@ -69,8 +106,8 @@ function openReport(target, excerpt) {
   let busy = false;
 
   function sync() {
-    submit.disabled = busy || token === null || !form.elements.reason.value || !find('[type="checkbox"]').checked;
-    submit.textContent = !busy && token === null && retry.hidden ? '確認中…' : '報告を送信';
+    submit.disabled = busy || token === null || !form.elements[feedback ? 'rating' : 'reason'].value || !find('[type="checkbox"]').checked;
+    submit.textContent = !busy && token === null && retry.hidden ? '確認中…' : sendLabel;
   }
 
   function removeWidget() {
@@ -98,7 +135,7 @@ function openReport(target, excerpt) {
       await ensureScript();
       if (!dialog.open) return;
       widget = window.turnstile.render(slot, {
-        sitekey: config.turnstileSiteKey, action: 'report-question',
+        sitekey: config.turnstileSiteKey, action: feedback ? 'series-feedback' : 'report-question',
         size: slot.clientWidth < 300 ? 'compact' : 'normal',
         callback(value) {
           if (!retry.hidden) status.textContent = '';
@@ -120,7 +157,7 @@ function openReport(target, excerpt) {
     sync();
   }
 
-  find('.report-excerpt').textContent = excerpt;
+  if (!feedback) find('.report-excerpt').textContent = excerpt;
   form.addEventListener('change', sync);
   retry.onclick = () => {
     removeWidget();
@@ -135,13 +172,18 @@ function openReport(target, excerpt) {
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (submit.disabled || busy || !form.checkValidity()) return;
-    const body = { ...target, reason: form.elements.reason.value, note: find('textarea').value.trim(), turnstileToken: token };
+    const answers = feedback ? {
+      rating: Number(form.elements.rating.value),
+      again: form.elements.again.value || null,
+      recommend: form.elements.recommend.value || null,
+    } : { reason: form.elements.reason.value };
+    const body = { ...target, ...answers, note: find('textarea').value.trim(), turnstileToken: token };
     busy = true;
     fields.disabled = submit.disabled = true;
     status.textContent = '送信しています…';
     let message = '送信に失敗しました。少し待ってから、もう一度お試しください。';
     try {
-      const response = await fetch(base + '/api/report-question', {
+      const response = await fetch(base + (feedback ? '/api/feedback' : '/api/report-question'), {
         ...requestOptions, method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
       });
@@ -149,11 +191,15 @@ function openReport(target, excerpt) {
         if (!dialog.open) return;
         removeWidget();
         form.hidden = submit.hidden = true;
-        status.textContent = '報告を送信しました。ありがとうございます。';
+        if (feedback) {
+          invite.disabled = true;
+          invite.textContent = '感想を送信しました';
+          status.textContent = '感想をありがとうございます。今後の改善に役立てます。';
+        } else status.textContent = '報告を送信しました。ありがとうございます。';
         close.focus();
         return;
       }
-      if (response.status === 429) message = '報告が続いています。1分ほど待ってから、もう一度お試しください。';
+      if (response.status === 429) message = '送信が続いています。1分ほど待ってから、もう一度お試しください。';
     } catch { /* Keep the note and original target for a retry. */ }
     if (!dialog.open) return;
     status.textContent = message;
