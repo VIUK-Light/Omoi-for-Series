@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { stories } from '../teens/stories.mjs';
-import { investigations } from '../teens/investigations.mjs';
-import { episodeArt, encore } from '../teens/scenes/episodes.mjs';
+import { stories, investigations, episodeArt, encore } from '../src/teens/catalog.mjs';
+import { print, ticket } from '../teens/scenes/classmates.mjs';
+import { listener, whalePainting } from '../src/teens/scenes/listener.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
 function checkDrawing(svg) {
@@ -43,13 +43,18 @@ test('The Sunday chat and Wataru’s draft follow the speakers, and his phone sh
   }
 });
 
-test('The album magnifier reuses the class photo marked by the teacher', () => {
-  const story = stories.find(story => story.id === 'album');
-  const art = episodeArt(story, investigations.album);
-  const [, print] = art.result.match(/<g id="classPrint">(.+?)<\/g>\s*<clipPath/s);
-  assert.ok(art.decision().includes(print));
-  assert.ok(art.decision(story.choices[0]).includes(print));
-  assert.ok(!art.opening.includes(print));
+test('The close-up on both phones uses the exact original whale painting and waves', () => {
+  assert.ok(whalePainting.includes('#2261ba'));
+  assert.equal(listener.outcomes[4].split(whalePainting).length - 1, 2);
+  for (const svg of [listener.outcomes[4], listener.perspectives[4]]) {
+    assert.ok(svg.split('clip-path="url(#tail)"')[1].includes(whalePainting));
+  }
+});
+
+test('Each memory game has three separate images in addition to the game and its result', () => {
+  for (const panels of [print, ticket, listener]) {
+    assert.equal(new Set([panels.game, panels.result, ...panels.snapshots]).size, 5);
+  }
 });
 
 for (const story of stories.slice(1).flatMap(s => s.fan ? [s, s.fan] : [s])) {
