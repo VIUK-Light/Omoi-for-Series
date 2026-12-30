@@ -1,6 +1,6 @@
 import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
-import { requestSeat } from './room-request.mjs';
-import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
+import { requestSeat } from './room-request.mjs?v=live-wire-1';
+import { createOnlineSocket, fetchOnlineView, LiveVersionError } from './online-socket.mjs?v=live-wire-1';
 import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { mountRoomInvite } from './room-invite.mjs';
@@ -266,7 +266,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       onMessage(msg) {
         if (seat !== current) return;
         if (msg.type === 'view') show(msg.view);
-        if (msg.type === 'room_gone') leave('部屋の有効期限が切れました。');
+        if (msg.type === 'room_gone') leave(msg.message || '部屋の有効期限が切れました。');
         if (msg.type === 'error') find('.adults-notice').textContent = msg.message;
       },
       onStatus(status) {
@@ -314,7 +314,10 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
         show(current);
         if (current.screen !== 'ended') connect();
       }
-    } catch { connect(); } // On network loss the socket retries, keeping the seat.
+    } catch (error) {
+      if (error instanceof LiveVersionError) leave(error.message);
+      else connect(); // On network loss retry, keeping the seat.
+    }
     return true;
   }
 

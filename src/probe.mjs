@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from '../shared/live-version.mjs';
 import { couplesPool } from '../couples/pool.mjs';
 import cards from '../shared/questions/couples.json' with { type: 'json' };
 
@@ -32,14 +33,14 @@ async function connect(stub, seat, sockets) {
   socket.addEventListener('message', ({ data }) => {
     try {
       const message = JSON.parse(data);
-      if (message.type !== 'view' || !message.view) return fail();
+      if (message.type !== 'view' || message.liveProtocol !== LIVE_PROTOCOL || !message.view) return fail();
       view = message.view;
       listener?.();
     } catch { fail(); }
   });
   socket.accept();
   const send = message => socket.send(JSON.stringify(message));
-  send({ type: 'auth', playerId: seat.playerId, seatToken: seat.seatToken });
+  send({ type: 'auth', liveProtocol: LIVE_PROTOCOL, playerId: seat.playerId, seatToken: seat.seatToken });
   return {
     send,
     wait(predicate) {

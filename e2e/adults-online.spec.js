@@ -163,7 +163,7 @@ test('Deep invite shows the partner and topic settings, keeps answers hidden on 
   expect(JSON.stringify(before)).not.toContain('非公開');
   expect(host.url()).not.toContain(before.playerId);
   const guestSeat = await seat(guest);
-  const url = `http://127.0.0.1:8790/api/room/view?roomId=${code}`;
+  const url = `http://127.0.0.1:8790/api/room/view?roomId=${code}&liveProtocol=${LIVE_PROTOCOL}`;
   const response = await guest.request.get(url, { headers: { Authorization: `Bearer ${guestSeat.playerId}` } });
   expect(response.ok()).toBeTruthy();
   expect(response.headers()['cache-control']).toContain('no-store');

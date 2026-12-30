@@ -1,7 +1,7 @@
 // Cloudflare Worker entry point for the series' Live games.
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. GitHub Pages serves the static files.
-import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
+import { LIVE_PROTOCOL, LIVE_VERSION_CODE, LIVE_UPDATE_MESSAGE, liveVersionProblem } from '../shared/live-version.mjs';
 export { Room } from './room.js';
 
 const CORS_HEADERS = {
@@ -101,6 +101,7 @@ async function handleApi(request, env, url) {
   // A single Turnstile token covers creation and the creator's seat.
   if (path === '/api/room/create' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
+    if (body?.liveProtocol !== LIVE_PROTOCOL) return versionMismatch();
     const kind = ['couples', 'adults'].includes(body.kind) ? body.kind : 'us';
     const ip = request.headers.get('CF-Connecting-IP') || '';
     const ok = await verifyTurnstile(env, body.turnstileToken, 'create-room', ip);
@@ -115,6 +116,7 @@ async function handleApi(request, env, url) {
   // Join room
   if (path === '/api/room/join' && request.method === 'POST') {
     const body = await request.json().catch(() => ({}));
+    if (body?.liveProtocol !== LIVE_PROTOCOL) return versionMismatch();
     const { roomId, name } = body;
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'ルームコードを確認してください。' }, 400);
     const ip = request.headers.get('CF-Connecting-IP') || '';
@@ -128,6 +130,7 @@ async function handleApi(request, env, url) {
 
   // The caller's own sanitized view (used on load and after reconnects)
   if (path === '/api/room/view' && request.method === 'GET') {
+    if (url.searchParams.get('liveProtocol') !== String(LIVE_PROTOCOL)) return versionMismatch();
     const roomId = url.searchParams.get('roomId');
     if (!roomId || !ROOM_CODE.test(roomId)) return jsonResponse({ error: 'roomId required' }, 400);
     // Keep private seats out of request URLs and access logs.
@@ -139,6 +142,7 @@ async function handleApi(request, env, url) {
   if (path === '/api/voice/upload' && request.method === 'POST') {
     if (!env.VOICE) return jsonResponse({ error: '音声の保存先が設定されていません。' }, 503);
     const formData = await request.formData();
+    if (formData.get('liveProtocol') !== String(LIVE_PROTOCOL)) return versionMismatch();
     const roomId = formData.get('roomId');
     const audio = formData.get('audio');
     if (!roomId || !ROOM_CODE.test(roomId) || !(audio instanceof File)) return jsonResponse({ error: 'missing fields' }, 400);
@@ -148,6 +152,10 @@ async function handleApi(request, env, url) {
       method: 'POST',
       headers: { Authorization: request.headers.get('Authorization') || '' },
     }));
+    if (keyResponse.status === 409) {
+      const problem = await keyResponse.clone().json().catch(() => null);
+      if (problem?.code === LIVE_VERSION_CODE) return keyResponse;
+    }
     if (!keyResponse.ok) return jsonResponse({ error: 'ルームに参加していません。' }, 404);
     const { key } = await keyResponse.json();
     await env.VOICE.put(key, await audio.arrayBuffer(), {
@@ -169,6 +177,10 @@ async function handleApi(request, env, url) {
   }
 
   return new Response('Not found', { status: 404, headers: CORS_HEADERS });
+}
+
+function versionMismatch() {
+  return jsonResponse(liveVersionProblem(LIVE_UPDATE_MESSAGE), 409);
 }
 
 function jsonResponse(data, status = 200) {
