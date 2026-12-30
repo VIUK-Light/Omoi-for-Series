@@ -1,0 +1,18 @@
+name = "omoi-ad-referrers"
+main = "worker.mjs"
+compatibility_date = "2026-11-28"
+workers_dev = true
+preview_urls = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "omoi-ad-referrers"
+database_id = "cd889b54-7fa7-4905-8461-9c32e005074a"
+
+[[ratelimits]]
+name = "LIMIT"
+namespace_id = "310103"
+simple = { limit = 10, period = 60 }
+
+[triggers]
+crons = ["27 15 * * *"]
