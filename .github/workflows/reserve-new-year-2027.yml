@@ -1,0 +1,46 @@
+name: Reserve v3.1.0 (New Year 2027)
+run-name: 22時の公開候補を確定して検証済みの版を元日0時に正式リリース
+on:
+  push:
+    branches: [release/new-year-2027-reservation]
+    paths: ['.github/workflows/reserve-new-year-2027.yml', '.github/new-year/reserve.mjs']
+permissions:
+  contents: read
+concurrency:
+  group: new-year-2027-release
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    environment: omoi-2027-capture
+    timeout-minutes: 55
+    outputs:
+      source: ${{ steps.snapshot.outputs.source }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/new-year
+          persist-credentials: false
+      - id: snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/new-year/reserve.mjs capture
+  publish:
+    needs: capture
+    runs-on: ubuntu-latest
+    environment: omoi-2027-publish
+    timeout-minutes: 150
+    permissions:
+      contents: write
+      statuses: read
+      deployments: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          sparse-checkout: .github/new-year
+          persist-credentials: false
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE: ${{ needs.capture.outputs.source }}
+        run: node .github/new-year/reserve.mjs publish
