@@ -12,7 +12,7 @@ env:
   REPO: VIUK-Light/Omoi-for-Series
   RUN: '52883819854'
   BASE: 609a193123568fed72c3a0c782bb9cc733ce6126
-  READY: e01ab2ebc3803c61ef80c36edd17f2fcb0eef78a
+  READY: 13f65310b5ec224c442fc9046516f75438001897
   PR: '58'
   HEAD_BRANCH: release/verified-v31-newyear
 jobs:
@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: e01ab2ebc3803c61ef80c36edd17f2fcb0eef78a
+          ref: 13f65310b5ec224c442fc9046516f75438001897
           fetch-depth: 0
       - id: pin
         name: Wait for the independent 22 JST snapshot
