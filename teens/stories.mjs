@@ -1,7 +1,8 @@
-import { story as call } from './episodes/call.mjs?v=5';
-import { story as record } from './episodes/record.mjs?v=9';
-import { story as photo } from './episodes/print.mjs?v=5';
-import { story as ticket } from './episodes/ticket.mjs?v=6';
+import { story as bank } from './episodes/bank.mjs?v=2';
+import { story as call } from './episodes/call.mjs?v=6';
+import { story as record } from './episodes/record.mjs?v=10';
+import { story as photo } from './episodes/print.mjs?v=6';
+import { story as ticket } from './episodes/ticket.mjs?v=7';
 
 const dm = {
   id: 'dm',
@@ -43,7 +44,7 @@ const dm = {
       time: '土曜の午後　ファミレス',
       text: '「うん。俺、真帆にスマホ見せろとか、言いたくないし」\nよかった。やっとわかってくれた。\n「だから、別れよう」\n陸は伝票を持って立った。二人分払って、私が靴ひもを結び直してる間に、店を出ていった。\n窓の向こうで信号が二回変わった。陸は戻ってこなかった。',
       breakup: true,
-      answer: '陸の「スマホ見せろとか、言いたくないし」を、真帆はどう受け取ったのでしょうか。',
+      answer: '真帆が「わかってくれた」とほっとしたとき、陸はなぜ別れを決めたのでしょうか。',
       advice: 'もしこのあと自分の性的な写真を送ったら、相手の手元に残った画像を自分で消すことはできません。',
       perspective: '自動ドアを出たところで、いつもみたいに真帆を待ってた。気づいて、歩き出した。\n「自由じゃないの？」って聞かれて、言えなくなった。\n俺が嫌だったら、やめてくれるかもって、ちょっと期待してたこと。',
       regret: '「何がいけないの？」って言ったとき、陸がどんな顔をしてたか、見てなかった。',
@@ -64,4 +65,5 @@ export const stories = [
   { ...record, playType: '時間を巻き戻す' },
   { ...photo, playType: '写真をめくる' },
   { ...ticket, playType: '誰の言葉か選ぶ' },
+  { ...bank, playType: '明細とDMを見比べる' },
 ].map((story, index) => ({ ...story, number: index + 1 }));

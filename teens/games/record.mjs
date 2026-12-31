@@ -40,7 +40,7 @@ export const game = {
       <p class="receipt-guide">「前へ」で時間を戻そう。どこで止まれば「二人だけで見る」という約束を守れる？</p>
       <div class="tabletop">
         <div class="receipt" aria-live="polite">
-          <div class="slip-head">${stopped ? 'ここで止めていたら' : '実際にどこまで広がった？'}</div>
+          <div class="slip-head">${stopped ? 'ここで止めていたら' : '僕と圭は何をした？'}</div>
           ${moments.map(({ action }, i) =>
             `<div class="slip-line">${action}<strong>${i < completed ? 'はい' : 'いいえ'}</strong></div>`).join('')}
         </div>

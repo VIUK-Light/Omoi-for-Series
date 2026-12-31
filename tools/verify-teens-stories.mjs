@@ -37,7 +37,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
 
   const laterScenes = new Set();
   function checkEnding(ending, path, id) {
-    if (['print', 'ticket', 'call'].includes(id)) {
+    if (['print', 'ticket', 'bank', 'call'].includes(id)) {
       requireText(ending, path, ['title', 'laterTitle', 'laterSummary']);
     }
     requireText(ending, path, ['label', 'time', 'text', 'advice', 'later']);
@@ -103,7 +103,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       return;
     }
     checkGame(id);
-    if (Boolean(puzzle.atFirstChoice) !== ['print', 'call', 'ticket'].includes(id)) {
+    if (Boolean(puzzle.atFirstChoice) !== ['print', 'call', 'ticket', 'bank'].includes(id)) {
       issues.push(`${path}.atFirstChoice が物語の分岐位置と一致しません。`);
     }
     checkEnding(puzzle.ending, `${path}.ending`, id);

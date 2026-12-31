@@ -1,7 +1,8 @@
-import { investigation as call } from './episodes/call.mjs?v=5';
-import { investigation as record } from './episodes/record.mjs?v=9';
-import { investigation as print } from './episodes/print.mjs?v=5';
-import { investigation as ticket } from './episodes/ticket.mjs?v=6';
+import { investigation as bank } from './episodes/bank.mjs?v=2';
+import { investigation as call } from './episodes/call.mjs?v=6';
+import { investigation as record } from './episodes/record.mjs?v=10';
+import { investigation as print } from './episodes/print.mjs?v=6';
+import { investigation as ticket } from './episodes/ticket.mjs?v=7';
 
 export const investigations = {
   dm: {
@@ -99,5 +100,5 @@ export const investigations = {
     },
     advice: '写真を送ったあとで気が変わっても、相手の手元にある画像を自分で消すことはできません。相手が誰でも、性的な写真を送ったり、送るように頼んだりしないでください。',
   },
-  call, record, print, ticket,
+  call, record, print, ticket, bank,
 };
