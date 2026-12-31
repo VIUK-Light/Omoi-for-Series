@@ -1,7 +1,8 @@
 import { requestSeat, RoomRequestError } from '../shared/room-request.mjs';
+import { installQuestionReports, reportButton } from '../shared/question-report.mjs?v=feedback-6';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
-import { termsLink } from '../shared/series-menu.mjs?v=terms-1';
+import { termsLink } from '../shared/series-menu.mjs?v=series-13';
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=clock-1';
 import { sessionTools, closeSessionTools, largeText, setTextSize } from './display.mjs?v=4';
 // Shared Omoi Live client for Omoi for Us (used by both /us/ and /online/).
@@ -9,12 +10,12 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 // (src/online-game.mjs); this module only renders views with the shared card
 // UI and forwards actions. It never receives the answer before the reveal.
 import { majority, teamResult } from './score.mjs?v=clock-1';
-import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=clock-1';
-import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=clock-1';
+import { confirmVote, roundMarkup, roundProgress } from './play-together.mjs?v=series-13';
+import { canContinue, minPlayers } from '../shared/us-sync-round.mjs?v=series-13';
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=clock-1';
-import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=clock-1';
+import { games, gameArt, gameMenu, resultHeading } from './menu.mjs?v=series-13';
 import { DECK_LABELS, isUsDeck } from './deck.mjs?v=live-auth-1';
-import { ASK_IDEAS, choiceOptions, gameCardMarkup } from './card-view.mjs?v=clock-1';
+import { ASK_IDEAS, choiceOptions, gameCardMarkup, usReportButton } from './card-view.mjs?v=series-13';
 import { questionCardFrameMarkup, focusQuestionCard, updateQuestionCardSide } from '../shared/question-card.mjs?v=card-ui-1';
 import { createOnlineSocket, fetchOnlineView } from '../shared/online-socket.mjs?v=live-auth-1';
 import { liveApiBase, checkLiveProtocol } from '../shared/live-api.mjs?v=series-6';
@@ -36,6 +37,7 @@ export function createUsOnlineController({
   backHref = '../us/',
 }) {
   const API_BASE = liveApiBase({ allowOverride: true });
+  installQuestionReports(app);
   const VOICE_URL = key => `${API_BASE}/api/voice/${key.split('/').map(encodeURIComponent).join('/')}`;
 
   let cfg = { maxPlayers: 6, voiceMaxSeconds: 30, voiceAvailable: false };
@@ -75,7 +77,10 @@ export function createUsOnlineController({
   function primary(label, action, extra = '') {
     return `<button class="us-primary" data-action="${action}" type="${['create-room', 'join-room'].includes(action) ? 'submit' : 'button'}" ${extra}>${label}</button>`;
   }
-  const liveFrameMarkup = props => `<div class="card-stage">${questionCardFrameMarkup(props)}</div>`;
+  const liveFrameMarkup = props => {
+    const card = cardById(props.id);
+    return `<div class="card-stage">${card ? usReportButton(card) : ''}${questionCardFrameMarkup(props)}</div>`;
+  };
   function notices() {
     const items = [];
     if (connectionLost) items.push('<p class="us-notice" role="status">接続が切れています。再接続しています…</p>');
@@ -286,7 +291,11 @@ export function createUsOnlineController({
       ? '<span>主役です。答えたいカードを１枚選んでね</span>'
       : `<span>${escape(v.main.name)}さんが問いを選んでいます。</span>`;
     if (isMain) {
-      const list = v.candidates.map((candidate, index) => `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${usQuestionMarkup(cardById(candidate.id)?.prompt ?? candidate.prompt)}</span></button></li>`).join('');
+      const list = v.candidates.map((candidate, index) => {
+        const prompt = cardById(candidate.id)?.prompt ?? candidate.prompt;
+        return `<li><button class="us-option online-pick" data-pick="${candidate.id}" type="button"><span class="us-choice-number">${index + 1}</span><span class="us-option-text">${usQuestionMarkup(prompt)}</span></button>
+          ${reportButton(candidate.id, 'main', prompt, index + 1)}</li>`;
+      }).join('');
       shell(`${gameArt(v.category)}<p class="us-instruction">${instruction}</p><ol class="us-options online-pick-list" aria-label="候補の問い">${list}</ol>
         <div class="us-actions">${passButton(v, '候補を引き直す')}</div>`, true);
       return;
@@ -889,6 +898,7 @@ export function createUsOnlineController({
         conditionOpen = !conditionOpen;
         const card = app.querySelector('#question-card');
         updateQuestionCardSide(card, conditionOpen);
+        app.querySelector('.report-button').outerHTML = usReportButton(cardById(view.card.id), conditionOpen);
         card.querySelector('.us-card-condition').classList.toggle('us-condition', conditionOpen);
         button.textContent = conditionLabel();
         button.setAttribute('aria-pressed', String(conditionOpen));

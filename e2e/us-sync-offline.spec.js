@@ -43,6 +43,10 @@ for (const category of ['solo', 'split']) {
         await expect(action(page, 'sync-submit')).toHaveCount(0);
         await action(page, 'sync-ready').click();
         if (!round && !player && category === 'split') await opened();
+        if (!round && !player) {
+          await expect(page.locator('.report-button')).toHaveAttribute('data-report-part', category);
+          await expect(action(page, 'sync-submit').last()).toBeInViewport({ ratio: 1 });
+        }
         if (category === 'solo') await expect(page.locator('.us-option small')).toHaveText('宣言　1番・2番');
         const options = action(page, 'sync-submit');
         if (!player) firstOrder = await options.allTextContents();

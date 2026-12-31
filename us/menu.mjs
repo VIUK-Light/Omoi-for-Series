@@ -1,3 +1,4 @@
+import { feedbackButton } from '../shared/question-report.mjs?v=feedback-6';
 export const games = {
   solo: {
     genre: '心理戦', title: 'ひとりじめ',
@@ -37,7 +38,7 @@ export function gameHeading(key, heading) {
 }
 
 export function resultHeading(key, endedEarly) {
-  return gameHeading(key, endedEarly ? 'ここまでの結果' : '今回の結果');
+  return gameHeading(key, endedEarly ? 'ここまでの結果' : '今回の結果') + feedbackButton;
 }
 
 // Keep the introduction brief. Show the full covers once a device is chosen.

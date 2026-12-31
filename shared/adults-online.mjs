@@ -1,5 +1,6 @@
 import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
 import { requestSeat } from './room-request.mjs';
+import { feedbackButton, reportButton } from './question-report.mjs?v=feedback-6';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
 import { questionCardMarkup, updateQuestionCardText, focusQuestionCard } from './question-card.mjs?v=card-ui-1';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
@@ -125,7 +126,10 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
         <p class="progress">質問 ${v.round}${v.followUp ? '・深掘り' : ''}${writing ? '' : '　ふたりの答え'}</p>
         ${writing ? '<button class="text-button" data-action="online-pass" type="button">パス</button>' : ''}
       </div>
-      <div class="card-stage">${questionCardMarkup(card)}</div>${content}`;
+      <div class="card-stage">
+        ${reportButton(card.id, v.followUp ? 'follow-up' : 'main', v.followUp ? card.followUp : card.text)}
+        ${questionCardMarkup(card)}
+      </div>${content}`;
   }
 
   const selectedChoice = () => find('input[name="adults-choice"]:checked')?.value;
@@ -220,7 +224,7 @@ export function createAdultsOnline({ app, apiBase, brandMarkup, escapeHtml: esca
       find('.adults-end').close();
       main.innerHTML = `<h1 class="page-title" tabindex="-1">おつかれさま</h1>
         <p class="page-intro">${view.completed ? `${view.completed}問、話しました。` : '部屋を閉じました。'}答えは残りません。</p>
-        <div class="online-form-actions"><button class="primary-button" data-action="online-reset" type="button">あそびかたに戻る</button></div>`;
+        <div class="online-form-actions"><button class="primary-button" data-action="online-reset" type="button">あそびかたに戻る</button></div>${feedbackButton}`;
     } else if (view.screen === 'waiting') {
       main.innerHTML = waiting(view);
       if (!view.partner) mountRoomInvite(main, seat.roomId);

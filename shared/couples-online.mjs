@@ -1,4 +1,5 @@
 import { confirmAction, closeActionConfirm } from './action-confirm.mjs?v=1';
+import { feedbackButton, reportButton } from './question-report.mjs?v=feedback-6';
 import { showChoiceGuide } from './choice-guide.mjs?v=2';
 // Couplesオンライン: ふたり専用セッションのクライアント。shared/app.js の選択UIで
 // 「Omoi Live」で入室すると、ここへ委譲される。流れは 質問 → 意見 → 相手の予想 →
@@ -9,10 +10,10 @@ import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
 import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=filter-3';
 import { requestSeat, RoomRequestError } from './room-request.mjs';
 import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-6';
-import { createQuizUI } from './couples-quiz.mjs?v=card-ui-1';
+import { createQuizUI } from './couples-quiz.mjs?v=feedback-6';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
 import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
-import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-7';
+import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-8';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-2';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
 import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
@@ -116,7 +117,9 @@ function render() {
   if (!view) return shell('<h1 class="page-title">ルームに接続しています。</h1>', { canFinish: false });
   if (confirmingFinish) return finishWarningScreen();
   if (view.screen.startsWith('quiz-')) {
-    shell(quiz.markup(view) + `<div class="online-partner-status">${partnerConnectionNote(view)}</div>`);
+    const report = view.followUp ? reportButton(view.quizId, 'follow-up', view.followUp)
+      : reportButton(view.quizId, 'main', view.prompt);
+    shell(quiz.markup(view) + report + `<div class="online-partner-status">${partnerConnectionNote(view)}</div>`);
     if (view.screen === 'quiz-ready' && !view.ready) showQuizGuide({ automatic: true });
     return;
   }
@@ -215,11 +218,13 @@ function waitingScreen(v) {
 
 function cardMarkup(card, revealed) {
   if (!card) return '';
+  const text = displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches);
   const followUp = displayTextForQuestion(card, 'followUp', displayCopies, copyViewport.matches) ?? discussionPromptsForQuestion(card, 'couples')[0];
-  return `<div class="card-stage"><div class="online-card-holder">${questionCardMarkup({
+  const report = reportButton(card.id, revealed ? 'follow-up' : 'main', revealed ? followUp : text);
+  return `<div class="card-stage">${report}<div class="online-card-holder">${questionCardMarkup({
     id: card.id,
     target: 'Couples',
-    text: displayTextForQuestion(card, 'text', displayCopies, copyViewport.matches),
+    text,
     followUp,
     textFormat: card.textFormat,
     revealed,
@@ -354,6 +359,7 @@ function endedScreen(v) {
   shell(`<h1 class="page-title">今日はここまで</h1>
     <p class="page-intro">${rounds.length ? `${rounds.length}問、話しました。` : '今日はここまでにしました。'}</p>
     ${partnerEnded ? '<p class="selection-note" role="status">相手が今日はここまでにしました。</p>' : ''}
+    ${feedbackButton}
     ${recapMarkup(rounds)}
     <div class="finish-actions"><button class="primary-button" data-action="online-reset" type="button">最初へ戻る</button></div>`, { canFinish: false });
   app.querySelector('[data-action="online-reset"]')?.focus({ preventScroll: true });

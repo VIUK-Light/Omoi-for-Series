@@ -334,6 +334,13 @@ test('everyone is the Live default and opening a condition is private to that de
   const first = host.locator('[data-pick]').first();
   const id = await first.getAttribute('data-pick');
   const original = require('../shared/questions/us-everyone.json').questions.find(q => q.id === id);
+  const candidateReport = host.getByRole('button', { name: '候補1の問いを報告' });
+  await expect(candidateReport).toHaveAttribute('data-report-id', id);
+  await candidateReport.click();
+  await expect(host.locator('.report-excerpt')).toHaveText(original.prompt);
+  await expect(guest.locator('[data-report-id]')).toHaveCount(0);
+  await host.keyboard.press('Escape');
+  await expect(first).toHaveAttribute('data-pick', id);
   await first.click();
   await host.locator('[data-answer-choice="1"]').click();
   await host.locator('#online-reason').fill('まずやってみたいから');
@@ -387,6 +394,8 @@ test('everyone is the Live default and opening a condition is private to that de
   const toggle = page => page.locator('[data-action="toggle-condition"]');
   await toggle(guest).click();
   await expect(guest.locator('.us-condition-copy')).toHaveText(original.condition);
+  await expect(guest.locator('.report-button')).toHaveAttribute('data-report-part', 'condition');
+  await expect(host.locator('.report-button')).toHaveAttribute('data-report-part', 'main');
   await expect(guest.locator('#follow-up-question')).toBeFocused();
   await expect(guest.locator('.question-card-front')).toHaveAttribute('inert', '');
   await expect(host.locator('.question-card-front')).toHaveAttribute('aria-hidden', 'false');

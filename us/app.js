@@ -2,19 +2,19 @@ import { sessionTools, closeSessionTools, largeText, setTextSize } from './displ
 import { createGame, advanceGame, correctCount, currentCard, guesserCount, mainPlayer, restoreGame, nextPlayerName, totalTurns, DEFAULT_ROUNDS, STORAGE_KEY } from './game-engine.mjs?v=clock-1';
 import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
-import { gameCardMarkup } from './card-view.mjs?v=clock-1';
+import { gameCardMarkup } from './card-view.mjs?v=series-13';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { createUsOnlineController } from './us-online.mjs?v=clock-2';
+import { seriesReturn } from '../shared/series-menu.mjs?v=series-13';
+import { createUsOnlineController } from './us-online.mjs?v=series-13';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
 import { openGuide, closeGuide, guideButton } from './rules.mjs?v=clock-1';
 import { tabState } from '../shared/tab-state.mjs';
-import { isSyncGame } from '../shared/us-sync-round.mjs?v=clock-1';
-import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=clock-1';
+import { isSyncGame } from '../shared/us-sync-round.mjs?v=series-13';
+import { gameArt, gameHeading, resultHeading, gameMenu, welcome } from './menu.mjs?v=series-13';
 import { majority, teamResult } from './score.mjs?v=clock-1';
-import { confirmVote, createTogetherCards } from './play-together.mjs?v=clock-1';
+import { confirmVote, createTogetherCards } from './play-together.mjs?v=series-13';
 
 const app = document.querySelector('#us-app');
 const dialog = document.querySelector('#us-dialog');
