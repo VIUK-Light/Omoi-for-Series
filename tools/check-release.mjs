@@ -5,9 +5,10 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkLiveProtocol, liveApiBase } from '../shared/live-api.mjs';
+import { RELEASE_AT } from './stage-new-year.mjs';
 import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 
-export function releaseIssues({ pages, mode, config }) {
+export function releaseIssues({ pages, mode, config, timed = false, now = Date.now() }) {
   const issues = [];
   if (pages !== 'workflow') {
     issues.push('GitHub Pages の公開元を GitHub Actions にしてください。ブランチ配信には生成済みPDFが含まれません。');
@@ -18,7 +19,11 @@ export function releaseIssues({ pages, mode, config }) {
   if (!config) {
     issues.push('本番の Omoi Live 設定を取得できません。');
   } else {
-    if (checkLiveProtocol(config)) {
+    if (timed && now < RELEASE_AT) {
+      if (config.liveProtocol !== 4 || config.nextLiveProtocol !== LIVE_PROTOCOL || config.releaseAt !== RELEASE_AT) {
+        issues.push('本番の旧版・次の通信仕様・切替日時が予約と一致しません。');
+      }
+    } else if (checkLiveProtocol(config)) {
       const actual = Number.isSafeInteger(config.liveProtocol) ? config.liveProtocol : '不明';
       issues.push(`Omoi Live の通信仕様が不一致です（画面 ${LIVE_PROTOCOL}、本番 Worker ${actual}）。同じ版の Worker を先に配信してください。`);
     }
@@ -48,7 +53,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const config = response?.ok ? await response.json().catch(() => null) : null;
   const pages = github('api', 'repos/{owner}/{repo}/pages', '--jq', '.build_type');
   const mode = process.env.OMOI_PRINT_PAGES ?? github('variable', 'get', 'OMOI_PRINT_PAGES');
-  const issues = releaseIssues({ pages, mode, config });
+  const issues = releaseIssues({ pages, mode, config, timed: process.argv.includes('--timed') });
   const summary = issues.length
     ? '公開前に必要な対応\n\n' + issues.map(issue => '- ' + issue).join('\n')
     : `GitHub Pages (Actions) ・印刷版の配信設定・Omoi Live (仕様 ${LIVE_PROTOCOL}) ・Turnstile を確認しました。`;

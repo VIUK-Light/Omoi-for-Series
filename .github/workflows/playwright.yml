@@ -3,6 +3,7 @@ name: Playwright
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,9 +36,12 @@ jobs:
     runs-on: ubuntu-latest
     env:
       preview: ${{ github.event_name == 'push' && github.ref == 'refs/heads/v3.1' }}
-      publish: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled') }}
+      publish: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled') }}
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
@@ -102,7 +106,10 @@ jobs:
           path: ${{ runner.temp }}/site/
           if-no-files-found: error
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v3
+      - name: Prepare the midnight transition for the tested version
+        if: env.publish == 'true'
+        run: node tools/stage-new-year.mjs "$RUNNER_TEMP/site"
+      - uses: actions/upload-pages-artifact@v5
         if: env.publish == 'true'
         with:
           path: ${{ runner.temp }}/site
@@ -117,7 +124,7 @@ jobs:
 
   pages:
     needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled')
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -137,6 +144,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
-        run: npm run check:release
+        run: npm run check:release -- --timed
       - uses: actions/deploy-pages@v4
         id: deploy

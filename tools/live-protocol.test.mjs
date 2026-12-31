@@ -40,3 +40,14 @@ test('publication requires the matching Worker, Turnstile and generated Pages ar
     assert.ok(releaseIssues({ ...ready, ...change }).length);
   }
 });
+
+test('only the exact scheduled v4 to v6 switch can be staged with production checks', () => {
+  const cutoff = Date.parse('2026-12-31T15:00:00Z');
+  const config = {liveProtocol:4, nextLiveProtocol:LIVE_PROTOCOL, releaseAt:cutoff, turnstileEnabled:true, turnstileSiteKey:'test'};
+  const options = { pages:'workflow', mode:'initial', config, timed:true, now:cutoff-1 };
+  assert.deepEqual(releaseIssues(options), []);
+  for(const change of [{nextLiveProtocol:5},{releaseAt:cutoff+1},{turnstileEnabled:false},{liveProtocol:LIVE_PROTOCOL}])
+    assert.ok(releaseIssues({...options,config:{...config,...change}}).length);
+  assert.ok(releaseIssues({...options,now:cutoff}).length);
+  assert.deepEqual(releaseIssues({...options,now:cutoff,config:{...config,liveProtocol:LIVE_PROTOCOL}}), []);
+});
