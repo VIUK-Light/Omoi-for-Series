@@ -45,6 +45,8 @@ for (const colorScheme of ['light', 'dark']) {
 }
 
 test('first-time invitees can read the guide and keep the room code', async ({ page }) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
   for (const [id, steps] of [['couples', 6], ['adults', 4]]) {
     const entry = id === 'couples' ? '/couples/invite/' : '/adults/';
     await page.goto(entry + '?room=AB23CD');
@@ -60,6 +62,10 @@ test('first-time invitees can read the guide and keep the room code', async ({ p
     await expect(page.getByLabel('ルームコード')).toHaveValue('EF23GH');
     await expect(modal).toHaveCount(0);
   }
+  await page.clock.setFixedTime(now + 24 * 60 * 60 * 1000);
+  await page.goto('/couples/invite/?room=GH23JK');
+  await expect(page.locator('#welcome:modal')).toBeVisible();
+  await expect(page.getByLabel('ルームコード')).toHaveValue('GH23JK');
 });
 
 test('leaving a guide partway through keeps it available on the next visit', async ({ page }) => {
@@ -77,7 +83,7 @@ for (const [id, choices] of Object.entries({
 })) {
   test(id + ': each selection shows its own example on every visit', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.addInitScript(id => localStorage.setItem('omoi-for-series:welcome-seen:' + id, '1'), id);
+    await page.addInitScript(id => localStorage.setItem('omoi-for-series:welcome-seen:' + id, String(Date.now())), id);
     await page.goto('/' + id + '/');
     for (const [key, title] of Object.entries(choices)) {
       for (let visit = 0; visit < 2; visit++) {
