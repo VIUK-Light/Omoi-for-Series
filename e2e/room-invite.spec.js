@@ -110,7 +110,7 @@ for (const series of ['couples', 'us', 'online']) {
     } else {
       await expect(guest.getByRole('heading', { name: 'ひとりじめ' })).toBeVisible();
       await host.locator('[data-action="sync-start"]').click();
-      await expect(guest.getByRole('dialog', { name: '遊び方' })).toContainText('ひとつだけ選ぼう');
+      await expect(guest.getByRole('dialog', { name: '遊び方' })).toContainText('まずは宣言しよう');
     }
   });
 }
@@ -188,7 +188,7 @@ for (const series of ['couples', 'adults', 'us']) {
   test(series + ': an older Worker blocks room creation until the configuration is compatible', async ({ page }) => {
     let compatible = false;
     await page.route('**/api/config', route => route.fulfill({
-      json: { turnstileEnabled: false, ...(compatible ? { liveProtocol: LIVE_PROTOCOL } : {}) },
+      json: { turnstileEnabled: false, liveProtocol: compatible ? LIVE_PROTOCOL : 4 },
     }));
     await page.goto('/' + series + '/');
     await openRoomForm(page, series);

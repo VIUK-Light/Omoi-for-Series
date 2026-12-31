@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildUsDataset, readEdits } from './build-us-dataset.mjs';
-import { validateUsDataset, validateUsGames } from './verify-us-dataset.mjs';
+import { validateClockGame, validateOddGame, validateUsDataset, validateUsGames } from './verify-us-dataset.mjs';
 import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
+import { CLOCK_CARDS } from '../shared/us-clock-cards.mjs';
 import { playableCards } from '../us/deck.mjs';
 
 const read = path => JSON.parse(readFileSync(new URL(`../${path}`, import.meta.url), 'utf8'));
@@ -120,5 +122,34 @@ test('the prize and split sets are complete and cannot be released while pending
     const cards = structuredClone(SYNC_CARDS);
     mutate(cards[1]);
     assert.ok(validateUsGames(manifest, cards).length);
+  }
+});
+
+test('おしゃべり時計 releases only the approved set of twenty-four prompts', () => {
+  assert.deepEqual(validateClockGame(manifest), []);
+  for (const mutate of [
+    cards => { cards[1].reviewStatus = 'pending'; },
+    cards => { cards[1].prompt = cards[0].prompt; },
+    cards => { cards[1].prompt += '変更'; },
+    cards => { cards.pop(); },
+  ]) {
+    const cards = structuredClone(CLOCK_CARDS);
+    mutate(cards);
+    assert.ok(validateClockGame(manifest, cards).length);
+  }
+});
+
+test('まぎれもの releases only the approved set of twenty complete question pairs', () => {
+  assert.deepEqual(validateOddGame(manifest), []);
+  for (const mutate of [
+    card => { card.reviewStatus = 'pending'; },
+    card => { card.options[1] = card.options[0]; },
+    card => { card.options.pop(); },
+    card => { card.questions[1] = card.questions[0]; },
+    card => { card.questions[0] += '変更'; },
+  ]) {
+    const cards = structuredClone(ODD_CARDS);
+    mutate(cards[1]);
+    assert.ok(validateOddGame(manifest, cards).length);
   }
 });

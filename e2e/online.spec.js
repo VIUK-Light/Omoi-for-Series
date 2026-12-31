@@ -90,6 +90,7 @@ test('two players complete one round and the answer stays hidden until the revea
   await expect(host.locator('[data-answer-choice="2"]')).toHaveAttribute('aria-pressed', 'true');
   await expect(host.locator('#online-reason')).toHaveValue('自分はいつも逆だから');
   await host.getByRole('button', { name: '答えを送る' }).click();
+  await guest.getByRole('button', { name: '声で聞いた・質問しない' }).click();
   // The main moves to the waiting screen; their committed answer is not shown.
   await expect(host.locator('[data-action="reveal"]')).toBeVisible();
 
@@ -141,6 +142,7 @@ test('two players complete one round and the answer stays hidden until the revea
   await guest.locator('[data-answer-choice="1"]').click();
   await guest.locator('#online-reason').fill('よくあることだから');
   await guest.getByRole('button', { name: '答えを送る' }).click();
+  await host.locator('[data-action="ask-skip"]').click();
   await expectFitChoices(host, 'guess');
   await host.locator('[data-guess-choice="1"]').click();
   await host.locator('#online-reason').fill('ゲストらしいから');
@@ -187,6 +189,12 @@ test('a reloaded player rejoins the same room and keeps their view', async ({ br
   await host.locator('[data-answer-choice]').first().click();
   await host.locator('#online-reason').fill('reloadingでも残る理由');
   await host.getByRole('button', { name: '答えを送る' }).click();
+  // The asker keeps the question through a reload, and the main can answer out loud.
+  await guest.reload();
+  await guest.getByLabel('主役への質問').fill('きのうもそうだった？');
+  await guest.getByRole('button', { name: '質問を送る' }).click();
+  await host.getByRole('button', { name: '声で答えた' }).click();
+  await expect(guest.locator('.online-asked dd')).toHaveText(['きのうもそうだった？', '声で答えました']);
   await expect(host.locator('[data-action="reveal"]')).toBeVisible();
 
   // The guest reloads mid-turn and must land back on the guess screen.
@@ -337,6 +345,29 @@ test('everyone is the Live default and opening a condition is private to that de
   await host.locator('[data-answer-choice="1"]').click();
   await host.locator('#online-reason').fill('まずやってみたいから');
   await host.getByRole('button', { name: '答えを送る' }).click();
+
+  // One guesser asks and the main dodges. Typing survives everybody else's updates.
+  const ask = guest.getByLabel('主役への質問');
+  const sendAsk = guest.getByRole('button', { name: '質問を送る' });
+  await expect(sendAsk).toBeDisabled();
+  await guest.getByRole('button', { name: 'どんなときにそう思う？' }).click();
+  await expect(ask).toHaveValue('どんなときにそう思う？');
+  await expect(ask).toBeFocused();
+  await ask.fill('いつも');
+  await third.reload();
+  await expect(third.locator('.us-instruction')).toHaveText('ゲストさんが質問を考えています');
+  await expect(third.locator('#online-reason, [data-action="ask-skip"], [data-guess-choice]')).toHaveCount(0);
+  await expect(ask).toBeFocused();
+  await ask.pressSequentially('そう？');
+  await sendAsk.click();
+  await expect(third.locator('main')).toContainText('いつもそう？');
+  await expect(host.locator('main')).toContainText('いつもそう？');
+  await host.getByLabel('あなたの返事').fill('日によるかな');
+  await host.getByRole('button', { name: '返事を送る' }).click();
+  for (const page of [host, guest, third]) {
+    await expect(page.locator('.online-asked dd')).toHaveText(['いつもそう？', '日によるかな']);
+  }
+  for (const page of [guest, third]) await expect(page.locator('main')).not.toContainText('まずやってみたいから');
   await third.locator('[data-guess-choice="2"]').click();
   const typing = third.getByLabel('そう予想した理由');
   await typing.fill('きっと');
@@ -391,6 +422,7 @@ test('a Live voice prediction stays playable on both sides of the card until the
   await host.locator('[data-answer-choice="2"]').click();
   await host.locator('#online-reason').fill('自分のペースがいい');
   await host.locator('[data-action="send-answer"]').click();
+  await guest.locator('[data-action="ask-skip"]').click();
 
   // Supply a tone only to MediaRecorder. No microphone or speaker is used.
   await guest.evaluate(() => {
@@ -460,6 +492,8 @@ async function reachPredictionWait(host, ...guests) {
   await host.locator('[data-answer-choice="1"]').click();
   await host.locator('#online-reason').fill('迷っても最後は試したいから');
   await host.locator('[data-action="send-answer"]').click();
+  // The first seat after the main asks. They talked on their call instead.
+  await guests[0].locator('[data-action="ask-skip"]').click();
   await expect(host.locator('[data-action="reveal"]')).toBeDisabled();
   for (const guest of guests) await expectFitChoices(guest, 'guess');
 }
@@ -558,6 +592,7 @@ test('a delayed guess cannot cross a pass, affect scoring or appear on the next 
     await host.locator('[data-answer-choice="1"]').click();
     await host.locator('#online-reason').fill('自分の理由');
     await host.locator('[data-action="send-answer"]').click();
+    await guest.locator('[data-action="ask-skip"]').click();
     await guest.locator('[data-guess-choice="1"]').click();
   }
   await answer();

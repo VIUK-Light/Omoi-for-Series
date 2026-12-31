@@ -1,8 +1,11 @@
 {
   "name": "omoi-for-series",
   "scripts": {
+    "build:print": "npm run verify:data && node tools/build-print.mjs",
+    "check:release": "node tools/check-release.mjs",
     "test": "node --test tools/*.test.mjs",
     "verify:data": "node tools/verify-series-datasets.mjs && node tools/verify-followups.mjs && node tools/verify-display-copy.mjs && node tools/build-us-dataset.mjs --check",
+    "pretest:e2e": "node tools/build-print.mjs",
     "test:e2e": "playwright test",
     "test:health": "rm -rf .wrangler/health && wrangler deploy --dry-run --outdir .wrangler/health && node tools/probe-integration.mjs .wrangler/health/worker.js",
     "dev": "wrangler dev -c wrangler.dev.toml",
@@ -12,6 +15,12 @@
   },
   "devDependencies": {
     "@playwright/test": "^1.64.0",
+    "pdf-lib": "1.17.1",
     "wrangler": "^4.177.0"
+  },
+  "overrides": {
+    "miniflare": {
+      "ws": "8.23.4"
+    }
   }
 }

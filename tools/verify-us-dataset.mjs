@@ -5,7 +5,9 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { assertGameDataset } from '../us/deck.mjs';
 import { US_CONTRACT, matchesApprovedSet } from './series-contracts.mjs';
-import { SYNC_CARDS, SYNC_HAND_SIZE } from '../shared/us-sync-cards.mjs';
+import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
+import { ODD_CARDS } from '../shared/us-odd-cards.mjs';
+import { CLOCK_CARDS } from '../shared/us-clock-cards.mjs';
 
 const root = resolve(fileURLToPath(import.meta.url), '../..');
 const read = path => JSON.parse(readFileSync(resolve(root, path), 'utf8'));
@@ -82,19 +84,45 @@ export function validateEveryoneDataset(data, manifest, adapted) {
   return issues;
 }
 
+const distinct = (items, count) => Array.isArray(items) && items.length === count
+  && items.every(value => typeof value === 'string' && normalize(value))
+  && new Set(items.map(normalize)).size === count;
+
 export function validateUsGames(manifest, cards = SYNC_CARDS) {
   const issues = [];
-  const distinct = (items, count) => Array.isArray(items) && items.length === count
-    && items.every(value => typeof value === 'string' && normalize(value))
-    && new Set(items.map(normalize)).size === count;
   if (cards.some(card => !['pending', 'approved'].includes(card.reviewStatus))) issues.push('カードにレビュー状態が必要です。');
   if (manifest?.series?.us?.status !== 'published' || cards.some(card => card.reviewStatus !== 'approved')) {
     issues.push('未承認のカードを公開できません。');
   }
   if (!matchesApprovedSet('sync', cards)) issues.push('心理戦・協力戦のカードが承認時の内容と一致しません。');
-  if (SYNC_HAND_SIZE !== 5 || ['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 12))
-      || cards.some(card => !distinct(card.solo, 3) || !distinct(card.split, 2))) {
-    issues.push('12枚それぞれに、ひとりじめの3候補とぴったり半分の2候補が必要です。');
+  if (['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 24))
+      || cards.some(card => !distinct(card.solo, 4) || !distinct(card.split, 2))) {
+    issues.push('24枚それぞれに、ひとりじめの4候補とぴったり半分の2候補が必要です。');
+  }
+  return issues;
+}
+
+export function validateOddGame(manifest, cards = ODD_CARDS) {
+  const issues = [];
+  if (manifest?.series?.us?.status !== 'published' || cards.some(card => card.reviewStatus !== 'approved')) {
+    issues.push('まぎれものの未承認のカードを公開できません。');
+  }
+  if (!matchesApprovedSet('odd', cards)) issues.push('まぎれもののカードが承認時の内容と一致しません。');
+  if (!distinct(cards.map(card => card.id), 20) || !distinct(cards.flatMap(card => card.questions), 40)
+      || cards.some(card => card.questions.length !== 2 || !distinct(card.options, 4))) {
+    issues.push('まぎれものは20枚それぞれに、重複のない2つの質問と4つの答えが必要です。');
+  }
+  return issues;
+}
+
+export function validateClockGame(manifest, cards = CLOCK_CARDS) {
+  const issues = [];
+  if (manifest?.series?.us?.status !== 'published' || cards.some(card => card.reviewStatus !== 'approved')) {
+    issues.push('おしゃべり時計の未承認のお題を公開できません。');
+  }
+  if (!matchesApprovedSet('clock', cards)) issues.push('おしゃべり時計のお題が承認時の内容と一致しません。');
+  if (['id', 'prompt'].some(key => !distinct(cards.map(card => card[key]), 24))) {
+    issues.push('おしゃべり時計には、重複のない24のお題が必要です。');
   }
   return issues;
 }
@@ -106,7 +134,9 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     ...validateUsDataset(data, manifest),
     ...validateEveryoneDataset(read('shared/questions/us-everyone.json'), manifest, data),
     ...validateUsGames(manifest),
+    ...validateOddGame(manifest),
+    ...validateClockGame(manifest),
   ];
   if (issues.length) { issues.forEach(issue => console.error(`FAIL: ${issue}`)); process.exitCode = 1; }
-  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦12枚、公開ゲート');
+  else console.log('PASS: Us 全380問（だれとでも64・家族166・友人150）、心理戦・協力戦24枚、まぎれもの20枚、おしゃべり時計24問、公開ゲート');
 }

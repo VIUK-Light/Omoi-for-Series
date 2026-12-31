@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { probeRoom } from '../src/probe.mjs';
@@ -41,7 +42,7 @@ for (const failure of ['join', 'connect', 'sync', 'cleanup']) {
                 settings: { intensity:'lite', exclude:false, version:0, confirmed:type !== 'auth' },
                 questionId: i ? 'wrong' : 'health-check',
               };
-              peer.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({type:'view', view}) }));
+              peer.dispatchEvent(new MessageEvent('message', { data: JSON.stringify({type:'view', liveProtocol: LIVE_PROTOCOL, view}) }));
             });
           };
           return { status:101, webSocket:socket };

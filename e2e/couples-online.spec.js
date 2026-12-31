@@ -383,9 +383,9 @@ test('a consultation keeps predictions private through edits and rejoining, then
   await expect(partner.locator('#main-question')).not.toHaveText(prompt);
 });
 
-test('a deep question runs stance prediction and the written follow-ups with the filter on', async ({ browser }) => {
+test('the unfiltered deck keeps letter 155, stance prediction and all three follow-ups', async ({ browser }) => {
   const letter = 'editorial-couples-episode-155';
-  const { host, partner } = await startLivePair(browser, { deep: true, letter, exclude: true });
+  const { host, partner } = await startLivePair(browser, { deep: true, letter });
   for (const page of [host, partner]) {
     await expect(page.locator('#main-question')).toContainText('俺じゃ満足できないんだろうな');
     await expect(page.locator('#main-question br')).toHaveCount(4);

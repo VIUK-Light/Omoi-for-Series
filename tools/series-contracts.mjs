@@ -12,12 +12,17 @@ export const SERIES_CONTRACTS = Object.freeze({
 // The historical Family/Friends adaptations keep a separate source contract.
 export const US_CONTRACT = Object.freeze({ total: 380, adapted: 316, family: 166, friends: 150, everyone: 64 });
 
+// Story IDs connect each topic to its illustration and help information.
+export const TEENS_STORY_IDS = Object.freeze(['dm', 'call', 'record', 'print', 'ticket', 'bank']);
+
 // User-approved content as of 2026-12-20. Approval applies to the exact set,
 // independently of status fields. Only update a digest after a fresh review.
 const approvedSha256 = {
   adapted: '5b58bc8a191f68b8649fdbdf264207167c06571a8fdce1c75ca229025d737b15',
   everyone: '4b5d8774090faa2fbe2e5611fbdfd85e9b4e42db2cfa788bfd348fcaa0bd7cc6',
-  sync: '6479970941b1ef6221e1d6eaeab300fc0208f4f7cabf4088d0ab7a1ad5f1ffc2',
+  sync: '45c0c4f14ba1ab281be274947b4a4e09581a55556e6d383abee904ff45575cc7', // approved 2026-12-27
+  odd: 'ac73eaad01afd7301b7c828ddba58b24c153f0bd4e426e9b5f3764a8cd389751', // approved 2026-12-27
+  clock: 'aadae6d21e82babf6a8d528116dac82aa16faaf071ce5072424b79c5302adbf7', // approved 2026-12-28
   couplesLite: 'cf26acdc4b3c364b0f9e812a9dc825d99336dbe5ff7f7aab6655a1e491a52881',
 };
 

@@ -127,7 +127,7 @@ test('Couples starts with three illustrated games and only asks for a name in Li
   await expect(page.getByRole('alert')).toHaveCount(0);
 });
 
-test('Couples Deep remembers the filter and draws only the 21 eligible letters offline', async ({ page }) => {
+test('Couples Deep remembers the filter and draws only the 20 eligible letters offline', async ({ page }) => {
   const filter = page.getByRole('button', { name: '性的な話題を含む質問を排除' });
   await page.goto('/couples/');
   await page.locator('[data-game="lite"]').click();
@@ -146,7 +146,7 @@ test('Couples Deep remembers the filter and draws only the 21 eligible letters o
   await filter.click();
   await page.locator('[data-action="start"]').click();
   const seen = [];
-  const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154','155'];
+  const eligible = ['011','015','016','017','024','028','133','134','135','139','140','143','144','146','147','149','151','152','153','154'];
   for (let i = 0; i < eligible.length; i++) {
     const last = i === eligible.length - 1;
     if (i === 3 || last) await page.reload();
@@ -163,7 +163,7 @@ test('Couples Deep remembers the filter and draws only the 21 eligible letters o
   }
   expect([...seen].sort()).toEqual(eligible.map(id => 'editorial-couples-episode-' + id));
   await expect(page.locator('#question-card')).toHaveCount(0);
-  await expect(page.locator('.finish-content')).toContainText('カードを21枚表示しました。');
+  await expect(page.locator('.finish-content')).toContainText('カードを20枚表示しました。');
   await page.getByRole('button', { name: 'もう一度' }).click();
   await expect(page.locator('.progress')).toHaveText('相談 1');
   await expect(page.locator('#question-card')).not.toHaveAttribute('data-question-id', seen.at(-1));

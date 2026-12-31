@@ -29,7 +29,7 @@ test('the hub opens the terms on a narrow screen and links back to the series', 
 });
 
 test('all series, guides and legacy pages link to the same terms', async ({ page }) => {
-  const series = ['couples', 'us', 'adults', 'self-care', 'family', 'friends'];
+  const series = ['couples', 'us', 'adults', 'self-care', 'teens', 'family', 'friends'];
   for (const path of ['/howto.html', ...series.flatMap(id => [`/${id}/`, `/${id}/howto.html`])]) {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     await expect(terms(page), path).toBeVisible();

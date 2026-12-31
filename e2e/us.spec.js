@@ -45,10 +45,10 @@ async function complete(page, choice = '2') {
   await page.locator('[data-action="advance"]').click();
 }
 
-test('the hub has one Us entry and keeps the other three series', async ({ page }) => {
+test('the hub lists all five series and opens Us from its single entry', async ({ page }) => {
   await page.goto('/');
   await finishHomeGuide(page);
-  await expect(page.locator('.hub-links > a')).toHaveCount(4);
+  await expect(page.locator('.hub-links > a strong')).toHaveText(['Couples', 'Us', 'Adults', 'Self-Care', 'Teens']);
   await page.locator('.hub-links a[href="us/"]').click();
   await expect(page.getByRole('group', { name: '端末を選ぶ' })).toBeVisible();
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
@@ -92,14 +92,15 @@ test('the main player commits on screen and the guess screen reveals no selected
   await expect(page.locator('[data-choice] .us-option-text')).toHaveText(labels);
   await page.locator('[data-choice="1"]').click();
   await page.locator('[data-action="receive"]').click();
-  await expect(page.locator('.us-perspective')).toHaveText('主役にあてはまる？');
+  await expect(page.locator('.us-perspective')).toHaveText(['質問タイム', '主役にあてはまる？']);
+  await expect(page.locator('.us-ask-examples li')).toHaveCount(3);
   expect((await snapshot(page)).screen).toBe('guess');
   await expect(page.locator('[data-choice], .us-revealed')).toHaveCount(0);
   await expect(page.locator('#question-card [aria-pressed="true"], #question-card [aria-selected="true"]')).toHaveCount(0);
   // The shared controls show both possible predictions with no clue to the private answer.
   await expect(page.locator('[data-prediction]')).toHaveText(['そうと予想', 'ちがうと予想']);
   await expect(page.locator('.question-card-front .us-option')).toHaveCount(0);
-  await expect(page.locator('#question-card .us-reason').first()).toContainText('予想してみよう');
+  await expect(page.locator('#question-card .us-reason').first()).toContainText('ひとつだけ質問しよう');
   await page.reload();
   await expect(page.locator('[data-prediction="1"]')).toBeVisible();
   await expect(page.locator('.us-notice')).toHaveCount(0);
@@ -112,15 +113,20 @@ test('the main player commits on screen and the guess screen reveals no selected
 });
 
 test('six people complete one turn each in 24 clicks', async ({ page }) => {
-  await start(page, 6); let clicks = 0;
+  await start(page, 6);
+  const counts = page.locator('[data-prediction]'); let clicks = 0;
   const click = async locator => { await locator.click(); clicks++; };
   for (let turn = 0; turn < 6; turn++) {
     await click(page.locator('[data-choice="1"]'));
     await click(page.locator('[data-action="receive"]'));
-    await click(page.locator('[data-prediction="1"]'));
+    await expect(counts).toHaveText(['0人', '1人', '2人', '3人', '4人', '5人']);
+    await click(counts.nth(turn));
+    await expect(page.locator('.us-goal')).toContainText(turn ? `＋${turn}点` : '0点');
     await click(page.locator('[data-action="advance"]'));
   }
   expect(clicks).toBe(24);
+  await expect(page.locator('.us-result')).toContainText('15 / 30 点');
+  await expect(page.locator('.us-result')).toContainText('負け');
   await expect(page.getByRole('heading', { name: '今回の結果', exact: true })).toBeVisible();
   await page.getByText('問いを振り返る', { exact: true }).click();
   await expect(page.locator('.us-discoveries li')).toHaveCount(6);
@@ -130,7 +136,7 @@ test('six people complete one turn each in 24 clicks', async ({ page }) => {
   await page.locator('[data-action="choose-game"][data-category="solo"]').click();
   await expect(page.locator('[data-action="sync-count"][data-count="6"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action="sync-start"]').click();
-  await expect(page.locator('[data-action="sync-ready"]')).toBeVisible();
+  await expect(page.locator('[data-action="sync-declare"]')).toHaveCount(4);
 });
 
 test('the optional condition flips the same card and adds neither a second guess nor points', async ({ page }) => {
@@ -318,7 +324,7 @@ test('pass and early finish discard the unfinished turn', async ({ page }) => {
   await expect(page.locator('.us-modes')).toHaveCount(0);
   expect(await snapshot(page)).toBeNull();
   await page.reload();
-  await expect(page.locator('.us-game-list button')).toHaveCount(3);
+  await expect(page.locator('.us-game-list button')).toHaveCount(5);
 });
 
 test('damaged saved progress recovers to setup', async ({ page }) => {
@@ -510,9 +516,9 @@ test('each setup choice reveals only the next question and never starts the game
   await page.locator('[data-rounds="3"]').click();
   await expect(startButton).toBeInViewport({ ratio: 1 });
   await expect(page.locator('#us-rounds-help')).toHaveText('1人3回ずつ主役・全12問');
-  await expect(page.locator('.us-goal')).toHaveText('全12問中、7点で勝ち！');
+  await expect(page.locator('.us-goal')).toHaveText('全12問・36点満点。19点で勝ち！');
   await page.locator('[data-people="2"]').click();
-  await expect(page.locator('.us-goal')).toHaveText('全6問中、4点で勝ち！');
+  await expect(page.locator('.us-goal')).toHaveText('全6問・6点満点。4点で勝ち！');
   expect(await snapshot(page)).toBeNull();
   await page.getByRole('button', { name: /ゲームを選び直す/ }).click();
   await page.locator('[data-action="choose-game"][data-category="predict"]').click();
@@ -571,11 +577,12 @@ test('version 3 can resume without resetting progress', async ({ page }) => {
   await page.locator('[data-prediction="1"]').click();
   await page.evaluate(key => {
     const game = JSON.parse(sessionStorage.getItem(key));
-    game.version = 3; delete game.rounds; delete game.initialRounds;
+    game.version = 3; game.prediction = '1'; delete game.rounds; delete game.initialRounds;
     sessionStorage.setItem(key, JSON.stringify(game));
   }, STORAGE);
   await page.reload();
-  await expect(page.locator('[data-prediction="1"], [data-action="advance"]')).toBeVisible();
+  await expect(page.locator('[data-action="advance"]')).toBeVisible();
+  await expect(page.locator('.us-prediction')).toContainText('「そう」');
   expect((await snapshot(page)).rounds).toBe(1);
 });
 
@@ -660,12 +667,12 @@ test('Us follows the system palette through a turn without changing the answer',
 
 const menuSizes = [[320, 568], [390, 844], [430, 932], [768, 1024], [834, 700], [1280, 800], [812, 375]];
 
-test('Us fits the game previews in one row with device choices below and a link at the bottom', async ({ page }) => {
+test('Us fits every game preview above the fold with device choices below and a link at the bottom', async ({ page }) => {
   await page.goto('/us/');
   const covers = page.locator('.us-preview li');
   const back = page.getByRole('link', { name: 'シリーズ選択へ戻る', exact: true });
-  await expect(covers).toHaveCount(3);
-  await expect(covers.locator('img[alt=""]')).toHaveCount(3);
+  await expect(covers).toHaveCount(5);
+  await expect(covers.locator('img[alt=""]')).toHaveCount(5);
   await page.evaluate(async () => {
     await document.fonts.ready;
     await Promise.all(Array.from(document.images, img => img.decode()));
@@ -673,12 +680,17 @@ test('Us fits the game previews in one row with device choices below and a link 
   for (const [width, height] of menuSizes) {
     await page.setViewportSize({ width, height });
     const rects = await covers.evaluateAll(els => els.map(el => el.getBoundingClientRect().toJSON()));
-    const [first, second, third] = rects;
-    expect(first.right).toBeLessThan(second.left);
-    expect(second.right).toBeLessThan(third.left);
+    const [first, second] = rects;
+    // Phones show three games and then two, wider screens a single row.
+    const columns = width < 480 ? 3 : 5;
+    for (const [i, rect] of rects.entries()) {
+      if (i % columns) {
+        expect(rect.left).toBeGreaterThan(rects[i - 1].right);
+        expect(rect.top).toBe(rects[i - 1].top);
+      } else if (i) expect(rect.top).toBeGreaterThan(rects[i - 1].bottom);
+    }
     expect(first.top).toBeGreaterThan(height * 0.12);
     expect(first.top).toBe(second.top);
-    expect(second.top).toBe(third.top);
     expect(Math.max(...rects.map(r => r.height))).toBeLessThan(110);
     const modes = await page.locator('.us-modes').boundingBox();
     expect(modes.y).toBeGreaterThanOrEqual(Math.max(...rects.map(r => r.bottom)));
@@ -700,10 +712,10 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
     const offline = mode === 'offline';
     const choices = page.locator(offline ? '.us-game-toggle' : '.us-modes button');
     const back = page.locator('[data-action="back-to-mode"]');
-    await expect(choices).toHaveCount(offline ? 3 : 2);
+    await expect(choices).toHaveCount(offline ? 5 : 2);
     if (offline) {
-      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度']);
-      await expect(choices.locator('.us-game-copy > span')).toHaveCount(3);
+      await expect(choices.locator('small')).toHaveText(['心理戦', '協力戦', '理解度', '推理戦・3人から', '集中戦']);
+      await expect(choices.locator('.us-game-copy > span')).toHaveCount(5);
     }
     for (const [width, height] of menuSizes) {
       await page.setViewportSize({ width, height });
@@ -711,10 +723,17 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
       expect(rects[0].top).toBeLessThan(height / 2);
       expect(rects.at(-1).bottom).toBeGreaterThan(height / 2);
       for (const [index, rect] of rects.entries()) {
-        expect(rect.height).toBeGreaterThanOrEqual(offline ? 100 : 44);
+        expect(rect.height).toBeGreaterThanOrEqual(!offline ? 44 : height < 520 ? 80 : 100);
         if (!index) continue;
-        if (offline && width >= 640) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
+        // Two games per row, three on a phone on its side; the devices are always stacked.
+        const columns = !offline ? 1 : width >= 640 && height <= 520 ? 3 : 2;
+        if (index % columns) expect(rect.left).toBeGreaterThan(rects[index - 1].right);
         else expect(rect.top).toBeGreaterThan(rects[index - 1].bottom);
+      }
+      // The odd one at the end leaves no gap beside it, and every game is visible at once.
+      if (offline) {
+        expect(rects.at(-1).right).toBeCloseTo(Math.max(...rects.map(r => r.right)), 0);
+        expect(rects.at(-1).bottom).toBeLessThanOrEqual(height);
       }
       await expect(back).toBeInViewport({ ratio: 1 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
@@ -725,14 +744,17 @@ test('Us keeps the full game covers after choosing a device and fits the Live op
 
 test('Us previews every game before one device choice, then lets the group choose and switch games', async ({ page }) => {
   await page.goto('/us/');
-  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？'];
+  const titles = ['ひとりじめ', 'ぴったり半分', 'なんて答える？', 'まぎれもの', 'おしゃべり時計'];
   const menu = page.locator('.us-game-list');
   await expect(menu.locator('li')).toHaveText(titles);
   await expect(menu.getByRole('button')).toHaveCount(0);
   const art = await menu.locator('img').evaluateAll(images => images.map(image => image.src));
   await expect(page.locator('.us-modes')).toHaveCount(1);
   await expect(page.locator('.us-modes strong')).toHaveText(['Omoi Live', 'この端末']);
+  // Every game is best with a screen each, so the device choice says so once.
+  await expect(page.locator('.us-modes em')).toHaveText('推奨');
   const live = page.getByRole('button', { name: /Omoi Live/ });
+  await expect(live).toContainText('推奨');
   await expect(live).toContainText('各自の端末');
   await live.focus();
   await page.keyboard.press('Tab');
@@ -745,7 +767,7 @@ test('Us previews every game before one device choice, then lets the group choos
     await menu.getByRole('button', { name: title }).press('Space');
     await expect(page.getByRole('heading', { name: title })).toBeVisible();
     await page.getByRole('button', { name: /ゲームを選び直す/ }).press('Enter');
-    await expect(menu.getByRole('button')).toHaveCount(3);
+    await expect(menu.getByRole('button')).toHaveCount(5);
   }
   await page.getByRole('button', { name: /端末を選び直す/ }).click();
   await expect(live).toBeVisible();
@@ -793,7 +815,7 @@ test('coming back to Us leaves the previous answer hidden until explicit resume'
   expect(await snapshot(page)).toEqual(saved);
 });
 
-test('group predictions earn one point each, survive reload, and reset on replay', async ({ page }) => {
+test('each correct prediction earns a point, and points survive reload, and reset on replay', async ({ page }) => {
   await start(page, 2);
   await reveal(page, '1');
   await expect(page.locator('.us-goal')).toContainText('的中');
@@ -812,7 +834,7 @@ test('group predictions earn one point each, survive reload, and reset on replay
   await complete(page, '1');
   await page.locator('[data-choice="2"]').click();
   await page.locator('[data-action="receive"]').click();
-  await page.locator('[data-prediction="2"]').click();
+  await page.locator('[data-prediction="0"]').click();
   await page.locator('[data-action="advance"]').click();
   await expect(page.locator('.us-result')).toContainText('満点');
 });

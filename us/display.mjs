@@ -1,3 +1,5 @@
+import { bellOn } from './clock.mjs?v=1';
+
 // The same preference applies when switching devices/modes within this tab.
 const key = 'omoi-for-us:large-text';
 export let largeText = false;
@@ -7,7 +9,7 @@ const menuIcon = `<svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor
   <circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/>
 </svg>`;
 
-export function sessionTools({ round, turn, score }, canFinish = true) {
+export function sessionTools({ round, turn, score, bell }, canFinish = true) {
   const content = `<div class="us-progress" role="group" aria-label="進み具合">
       <p><span>${round}</span><span>${turn}</span></p>
       ${score ? `<p>${score}</p>` : ''}
@@ -19,6 +21,13 @@ export function sessionTools({ round, turn, score }, canFinish = true) {
         <button type="button" data-action="set-text-size" data-size="large" aria-pressed="${largeText}">大きめ</button>
       </div>
     </div>
+    ${bell ? `<div class="us-size-row">
+      <span>鐘の音</span>
+      <div class="us-text-size" role="group" aria-label="鐘の音">
+        <button type="button" data-action="set-bell" data-bell="on" aria-pressed="${bellOn}">あり</button>
+        <button type="button" data-action="set-bell" data-bell="off" aria-pressed="${!bellOn}">なし</button>
+      </div>
+    </div>` : ''}
     ${canFinish ? '<button class="us-finish" data-action="finish" aria-haspopup="dialog" type="button">ここで終える</button>' : ''}`;
   const toggle = 'class="us-tools-toggle" aria-label="ゲームメニュー" title="ゲームメニュー"';
   // Older browsers can still expand the same controls without the Popover API.
@@ -41,7 +50,7 @@ export function setTextSize(app, size) {
   try { sessionStorage.setItem(key, String(largeText)); } catch { /* Keep the in-memory value. */ }
   // Leave draft answers and the current card in place.
   app.classList.toggle('us-large-text', largeText);
-  for (const button of app.querySelectorAll('.us-text-size button')) {
+  for (const button of app.querySelectorAll('[data-action="set-text-size"]')) {
     button.setAttribute('aria-pressed', String(button.dataset.size === size));
   }
   closeSessionTools(app);
