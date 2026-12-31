@@ -4,7 +4,7 @@ import { releaseMarker } from './live-switch-id.mjs';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 
-const previous = 'cbe3756d4a1c55ecc2c56ba1662380c2c979e2f4';
+const previous = '1ad37033b59b048171328b9c472ec7569d74830a';
 const root = new URL('../', import.meta.url);
 const git = (...args) => execFileSync('git', args, { cwd: root, maxBuffer: 24 * 1024 * 1024 });
 
