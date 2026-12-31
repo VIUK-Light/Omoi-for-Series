@@ -11,6 +11,10 @@ test('the hub opens the terms on a narrow screen and links back to the series', 
   await terms(page).click();
   await expect(page).toHaveURL('/terms.html');
   await expect(page.getByRole('heading', { level: 1, name: '利用規約' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'VIUK-Lightのお問い合わせ窓口' }))
+    .toHaveAttribute('href', 'https://viuk-light.org/contact.html#email');
+  await expect(page.getByRole('link', { name: 'contact@viuk-light.org', exact: true }))
+    .toHaveAttribute('href', 'mailto:contact@viuk-light.org');
   const adults = page.locator('#topics + ol li').filter({ has: page.getByText('Adults', { exact: true }) });
   await expect(adults).toContainText('大人向け');
   await expect(adults).not.toContainText(/\d+歳/);
