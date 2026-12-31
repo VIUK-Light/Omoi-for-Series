@@ -1,0 +1,201 @@
+name: Midnight release · 22 JST verification
+on:
+  push:
+    branches: [automation/final-check-2027]
+    paths: ['.github/workflows/ny27-final.yml']
+permissions:
+  contents: read
+concurrency:
+  group: ny27-final
+  cancel-in-progress: false
+env:
+  REPO: VIUK-Light/Omoi-for-Series
+  RUN: '52883819854'
+  BASE: 609a193123568fed72c3a0c782bb9cc733ce6126
+  READY: e01ab2ebc3803c61ef80c36edd17f2fcb0eef78a
+  PR: '58'
+  HEAD_BRANCH: release/verified-v31-newyear
+jobs:
+  freeze:
+    if: github.repository == 'VIUK-Light/Omoi-for-Series'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: read
+      contents: write
+    outputs:
+      source: ${{ steps.pin.outputs.source }}
+      tested: ${{ steps.pin.outputs.tested }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: e01ab2ebc3803c61ef80c36edd17f2fcb0eef78a
+          fetch-depth: 0
+      - id: pin
+        name: Wait for the independent 22 JST snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cutoff=$(date -u -d '2026-12-31 13:00:00 UTC' +%s)
+          now=$(date +%s)
+          (( now < cutoff + 300 ))
+          if ((now < cutoff)); then sleep "$((cutoff-now+5))"; fi
+          for i in {1..30}; do
+            job=$(gh api "repos/$REPO/actions/runs/$RUN/jobs" --jq '.jobs[]|select(.name=="capture" and .conclusion=="success")|.id')
+            if [[ "$job" =~ ^[0-9]+$ ]]; then break; fi
+            sleep 5
+          done
+          [[ "$job" =~ ^[0-9]+$ ]]
+          curl -fsSL --retry 4 -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/$REPO/actions/jobs/$job/logs" -o "$RUNNER_TEMP/capture.log"
+          source=$(grep -Eo 'source=[0-9a-f]{40}' "$RUNNER_TEMP/capture.log" | cut -d= -f2 | sort -u)
+          [[ "$source" =~ ^[0-9a-f]{40}$ ]]
+          echo "22 JST snapshot $source"
+          git fetch --no-tags origin refs/heads/v3.1:refs/remotes/origin/v3.1 refs/heads/main:refs/remotes/origin/main
+          test "$(git rev-parse origin/main^{tree})" = "$BASE"
+          test "$(git rev-parse HEAD)" = "$READY"
+          git merge-base --is-ancestor 7f6f61ad8c5d3c3715aa2d5ea9a3963b10f5b151 "$source"
+          git merge-base --is-ancestor "$source" origin/v3.1
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git merge --no-edit --no-ff "$source"
+          git diff --exit-code origin/main HEAD -- .github/workflows
+          git merge-base --is-ancestor "$source" HEAD
+          git merge-tree --write-tree origin/main HEAD > "$RUNNER_TEMP/tree"
+          test "$(head -1 "$RUNNER_TEMP/tree")" = "$(git rev-parse HEAD^{tree})"
+          test "$(gh api "repos/$REPO/git/ref/heads/$HEAD_BRANCH" --jq .object.sha)" = "$READY"
+          if [[ "$(git rev-parse HEAD)" != "$READY" ]]; then git push origin "HEAD:refs/heads/$HEAD_BRANCH"; fi
+          echo "source=$source" >> "$GITHUB_OUTPUT"
+          echo "tested=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  validate:
+    needs: freeze
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.freeze.outputs.tested }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: |
+          npm test
+          npm run verify:data
+          npm run test:health
+          node tools/prepare-live-switch.mjs
+          node_modules/.bin/wrangler deploy src/worker-new-year.js --config wrangler.toml --dry-run --outdir .wrangler/new-year-preview
+          node tools/test-live-switch.mjs
+          node tools/build-print.mjs
+          mkdir "$RUNNER_TEMP/site"
+          git archive HEAD CNAME *.html robots.txt sitemap.xml adults couples family friends online print self-care shared teens us docs/screenshots | tar -xf - -C "$RUNNER_TEMP/site"
+          cp -R print/files "$RUNNER_TEMP/site/print/"
+          export OMOI_SITE_DIR="$RUNNER_TEMP/site"
+          npx playwright test
+          node tools/stage-new-year.mjs "$OMOI_SITE_DIR"
+          node e2e/static-server.mjs 4189 > "$RUNNER_TEMP/http.log" 2>&1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          curl -fsS --retry 6 --retry-connrefused http://127.0.0.1:4189/ -o /dev/null
+          node tools/check-new-year-ui.mjs
+      - name: Confirm version-bound Live switch and Pages prerequisites
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
+        run: node tools/check-release.mjs --timed
+  publish:
+    needs: [freeze, validate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+      statuses: write
+      checks: read
+      pages: read
+      deployments: read
+    env:
+      SOURCE: ${{ needs.freeze.outputs.source }}
+      TESTED: ${{ needs.freeze.outputs.tested }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Verify the protected PR and merge only the tested commit
+        id: land
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$REPO/pages" --jq .build_type)" = workflow
+          test "$(gh api "repos/$REPO/commits/main" --jq .commit.tree.sha)" = "$BASE"
+          gh api "repos/$REPO/pulls/$PR" > pr.json
+          jq -e --arg sha "$TESTED" --arg ref "$HEAD_BRANCH" '.state=="open" and .draft==false and .base.ref=="main" and .head.sha==$sha and .head.ref==$ref and .mergeable==true' pr.json
+          gh api "repos/$REPO/commits/$TESTED/check-runs?per_page=100" --jq '.check_runs' > checks.json
+          jq -e 'all(.[]; .conclusion=="success" or .conclusion=="neutral" or .conclusion=="skipped")' checks.json
+          test "$(date +%s)" -lt "$(date -u -d '2026-12-31 14:32:00 UTC' +%s)"
+          main=$(gh api -X PUT "repos/$REPO/pulls/$PR/merge" -f sha="$TESTED" -f merge_method=merge --jq 'select(.merged==true)|.sha')
+          [[ "$main" =~ ^[0-9a-f]{40}$ ]]
+          test "$(gh api "repos/$REPO/git/commits/$main" --jq .tree.sha)" = "$(gh api "repos/$REPO/git/commits/$TESTED" --jq .tree.sha)"
+          echo "main=$main" >> "$GITHUB_OUTPUT"
+      - name: Publish verified staged pages and confirm the deployment
+        env:
+          MAIN: ${{ steps.land.outputs.main }}
+        run: |
+          set -euo pipefail
+          dispatch() {
+            local file=$1
+            shift
+            test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$MAIN"
+            gh workflow run "$file" --ref main --repo "$REPO" "$@"
+            for i in {1..30}; do
+              ID=$(gh run list --repo "$REPO" --workflow "$file" --branch main --commit "$MAIN" --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+              if [[ "$ID" =~ ^[0-9]+$ ]]; then break; fi
+              sleep 5
+            done
+            [[ "$ID" =~ ^[0-9]+$ ]]
+            echo "$file https://github.com/$REPO/actions/runs/$ID"
+          }
+          complete() {
+            for i in {1..95}; do
+              result=$(gh api "repos/$REPO/actions/runs/$ID" --jq '.conclusion // "pending"')
+              if [[ "$result" != pending ]]; then test "$result" = success; return; fi
+              sleep 15
+            done
+            exit 1
+          }
+
+          dispatch publish-series.yml
+          complete
+          dep=$(gh api "repos/$REPO/deployments?environment=github-pages&per_page=1" --jq '.[0]|[.sha,.id]|@tsv')
+          read -r sha id <<< "$dep"
+          test "$sha" = "$MAIN"
+          test "$(gh api "repos/$REPO/deployments/$id/statuses" --jq '.[0].state')" = success
+          for i in {1..40}; do
+            if curl -fsSL --retry 2 'https://omoi-for.viuk-light.org/' -o home.html && grep -q '1798729200000, show, true' home.html; then break; fi
+            sleep 10
+          done
+          grep -q '1798729200000, show, true' home.html
+          gh api -X POST "repos/$REPO/statuses/$MAIN" -f state=success -f "context=new-year-2027/$RUN" -f "description=v3.1.0 verified $SOURCE" --jq '[.state,.context,.sha]'
+  clean:
+    needs: publish
+    runs-on: ubuntu-latest
+    timeout-minutes: 145
+    permissions:
+      contents: read
+      actions: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: After the release, serve native pages
+        run: |
+          set -eu
+          end=$(date -u -d '2026-12-31 15:02:00 UTC' +%s)
+          now=$(date +%s)
+          if ((now<end)); then sleep "$((end-now))"; fi
+          test "$(gh api "repos/$REPO/actions/runs/$RUN" --jq .conclusion)" = success
+          test "$(gh api "repos/$REPO/git/ref/heads/main" --jq .object.sha)" = "$(gh api "repos/$REPO/git/ref/tags/v3.1.0" --jq .object.sha)"
+          gh workflow run publish-series.yml --repo "$REPO" --ref main
