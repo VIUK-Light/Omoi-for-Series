@@ -105,7 +105,7 @@
 
 全380問を好みや習慣、行動についての文にそろえました。各カードには「そう」「ちがう」の2択と、その場面の条件を変えるおまけがあります。家族・友人の[改稿済み316問](../shared/questions/us.json)と新作を、端末とLiveの両方で読み込みます。
 
-[Family](../shared/questions/family.json)と[Friends](../shared/questions/friends.json)の原文、深掘り、表示文はそのままです。移行前のリポジトリ全体は `f0042facf16bc8f792a19fa912b3b5fe17618346`、タグ `archive/family-friends-before-us-v3` に保存されています。
+[Family](../shared/questions/family.json)と[Friends](../shared/questions/friends.json)の原文、深掘り、表示文はそのままです。移行前のリポジトリ全体は `cdc251827d22755d7f56fb1090e750e271bb37aa`、タグ `archive/family-friends-before-us-v3` に保存されています。
 
 改稿表は、元の配列での1始まりの番号、本文、そう、ちがう、追加条件の5項目です。`source-contract.json` が元ファイルのコミットとSHA-256を固定し、生成データが元の質問ID・本文ハッシュ・カテゴリ・Levelを記録します。生成時に原文の並びやハッシュが変わっていれば停止します。新作に元データの出典や承認を引き継ぎません。
 
