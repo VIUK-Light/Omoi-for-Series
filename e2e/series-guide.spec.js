@@ -11,6 +11,7 @@ async function openGuide(page) {
   const dialog = guide(page);
   await expect(dialog.locator('.howto-steps')).toBeVisible();
   await expect(dialog.locator('.howto-start')).toHaveCount(0);
+  await expect(dialog.getByRole('navigation', { name: '関連する特集' })).toHaveCount(0);
   await dialog.locator('article').evaluate(node => { node.scrollTop = node.scrollHeight; });
   await expect(dialog.getByRole('button', { name: '戻る' })).toBeInViewport({ ratio: 1 });
 }
