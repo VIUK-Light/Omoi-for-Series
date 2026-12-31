@@ -31,7 +31,15 @@ function picked({ room, ids }, mainIndex = 0) {
   return handleMessage(room, ids[mainIndex], { type: 'pick', questionId: candidates[0] }, cards, fixed);
 }
 function answered({ room, ids }, mainIndex = 0, choice = '1', reason = '本音の理由') {
-  return handleMessage(room, ids[mainIndex], { type: 'answer', choice, reason }, cards, fixed);
+  const result = handleMessage(room, ids[mainIndex], { type: 'answer', choice, reason }, cards, fixed);
+  if (room.game.screen === 'ask') skipAsk(room);
+  return result;
+}
+// The group asked and answered out loud.
+function skipAsk(room, deck = cards) {
+  const { ask } = room.game;
+  const id = ask.question === null ? ask.askerId : viewFor(room, ask.askerId, deck).main.id;
+  assert.ok(handleMessage(room, id, { type: 'ask-skip' }, deck, fixed).changed);
 }
 function guessed({ room, ids }, guesserIndex, choice = '2', reason = 'こう考えているはず') {
   return handleMessage(room, ids[guesserIndex], { type: 'guess', choice, reason }, cards, fixed);
@@ -159,6 +167,89 @@ test('guessers send the choice plus what the main must be thinking; only the rev
   assert.equal(room.game.candidates.length, 5);
   assert.equal(viewFor(room, ids[0], cards).main.id, ids[1]);
   assert.equal(room.guesses['0'], undefined);
+});
+
+const say = (room, id, type, text) => handleMessage(room, id, { type, text }, cards, fixed);
+const onlyAnswer = (session, mainIndex = 0) => {
+  picked(session, mainIndex);
+  const { room, ids } = session;
+  assert.ok(handleMessage(room, ids[mainIndex], { type: 'answer', choice: '1', reason: '本音の理由' }, cards, fixed).changed);
+};
+
+test('one guesser asks, only the main replies, and the answer stays on the server throughout', () => {
+  const session = started(3);
+  const { room, ids: [main, asker, other] } = session;
+  onlyAnswer(session);
+  const view = id => viewFor(room, id, cards);
+  assert.equal(view(other).screen, 'ask');
+  assert.deepEqual(view(other).ask, { askerId: asker, askerName: '人2', question: null, reply: null });
+  assert.equal(guessed(session, 2, '1').changed, false, 'nobody predicts before the question');
+  for (const id of [main, other]) assert.equal(say(room, id, 'ask', 'いつ？').changed, false);
+  for (const text of ['', '  ', 'あ'.repeat(101), 5, undefined]) assert.equal(say(room, asker, 'ask', text).changed, false);
+  assert.equal(say(room, main, 'reply', 'まだ').changed, false);
+  assert.ok(say(room, asker, 'ask', ' 最近いつあった？ ').changed);
+  assert.equal(say(room, asker, 'ask', '二度目').changed, false);
+  assert.equal(view(other).screen, 'ask');
+  assert.equal(view(other).ask.question, '最近いつあった？');
+  for (const id of [asker, other]) assert.equal(say(room, id, 'reply', '代わりに').changed, false);
+  assert.equal(say(room, asker, 'ask-skip').changed, false);
+  for (const id of [asker, other]) assert.ok(!JSON.stringify(view(id)).includes('本音の理由') && view(id).answer === null);
+  assert.deepEqual(view(main).ownAnswer, { choice: '1', reason: '本音の理由' });
+  assert.ok(say(room, main, 'reply', 'きのうかも').changed);
+  assert.equal(view(other).screen, 'guess');
+  assert.equal(view(other).ask.reply, 'きのうかも');
+  assert.equal(say(room, main, 'reply', '訂正').changed, false);
+  guessed(session, 1, '1'); guessed(session, 2, '2');
+  revealed(session);
+  assert.equal(view(asker).ask.question, '最近いつあった？');
+  advanced(session);
+  assert.equal(room.game.ask, null);
+  assert.ok(!JSON.stringify(room).includes('きのうかも'), 'the conversation is not kept for the review');
+});
+
+test('the asker rotates each round and either side can move on when they talked instead', () => {
+  const session = started(3, 5);
+  const { room, ids } = session;
+  const askers = [];
+  for (let turn = 0; turn < 6; turn++) {
+    onlyAnswer(session, turn % 3);
+    const { askerId } = room.game.ask;
+    assert.notEqual(askerId, ids[turn % 3]);
+    askers.push(askerId);
+    if (turn % 2) {
+      say(room, askerId, 'ask', '今日もした？');
+      assert.ok(say(room, ids[turn % 3], 'ask-skip').changed);
+      assert.equal(viewFor(room, askerId, cards).ask.reply, null);
+    } else skipAsk(room);
+    assert.equal(room.game.screen, 'guess');
+    for (const id of ids) if (id !== ids[turn % 3]) handleMessage(room, id, { type: 'guess-pass' }, cards, fixed);
+    revealed(session, turn % 3); advanced(session, turn % 3);
+  }
+  for (let i = 0; i < 3; i++) assert.notEqual(askers[i], askers[i + 3]);
+});
+
+test('a missing asker hands the question over, but a question already asked stays', () => {
+  for (const already of [false, true]) {
+    const session = started(4);
+    const { room, ids: [main, asker, next] } = session;
+    onlyAnswer(session);
+    if (already) say(room, asker, 'ask', 'いつもそう？');
+    assert.ok(handleMessage(room, main, disconnected(room, asker), cards, fixed).changed);
+    const v = viewFor(room, main, cards);
+    assert.equal(v.screen, 'ask');
+    assert.equal(v.ask.question, already ? 'いつもそう？' : null);
+    if (already) assert.ok(say(room, main, 'reply', 'どうかな').changed);
+    else {
+      assert.equal(v.ask.askerId, next);
+      assert.ok(say(room, next, 'ask', 'いつもそう？').changed);
+    }
+  }
+  const session = started(3);
+  onlyAnswer(session);
+  say(session.room, session.ids[1], 'ask', '消える質問');
+  assert.ok(handleMessage(session.room, session.ids[0], { type: 'pass' }, cards, fixed).changed);
+  assert.equal(session.room.game.screen, 'pick');
+  assert.ok(!JSON.stringify(session.room).includes('消える質問'));
 });
 
 test('passing redraws the candidates for the same main, is main-only, and returns the turn voice keys', () => {
@@ -325,7 +416,7 @@ test('after predict the host can take all seats to another game and back with th
   assert.ok(!JSON.stringify(room).includes('本音の理由'));
   send('select-game', { category: 'solo' });
   send('sync-start');
-  assert.equal(view().screen, 'sync-choose');
+  assert.equal(view().screen, 'sync-declare');
   assert.equal(view().gameNumber, gameNumber + 1);
   send('sync-finish', { match: view().match, turnIndex: 0 });
   send('lobby');
@@ -404,6 +495,7 @@ test('losing the main skips private answers, keeps the right candidates private 
     const send = (who, type, data = {}) => handleMessage(restored, who, { type, ...data }, cards, fixed);
     assert.ok(send(id, 'pick', { questionId: restored.game.candidates[0] }).changed);
     assert.ok(send(id, 'answer', { choice: '1', reason: '理由' }).changed);
+    skipAsk(restored);
     for (const other of [a, c, d]) if (id !== other) send(other, 'guess', { choice: '1' });
     assert.ok(send(id, 'reveal').changed);
     assert.ok(send(id, 'advance').changed);
@@ -454,12 +546,17 @@ test('both sync games can recover on host loss, reject stale votes and proceed i
     const { room, ids: [a, b, c] } = makeRoom();
     room.category = category;
     handleMessage(room, a, { type: 'sync-start' }, cards, fixed);
-    const pick = { type: 'sync-submit', choice: 0, turnIndex: 0, match: room.game.match };
+    const pick = { type: category === 'solo' ? 'sync-declare' : 'sync-submit', choice: 0, turnIndex: 0, match: room.game.match };
     assert.ok(handleMessage(room, b, pick, cards).changed);
     assert.ok(handleMessage(room, b, disconnected(room, a), cards, fixed).changed);
     assert.equal(room.hostId, b);
     assert.equal(handleMessage(room, c, pick, cards).changed, false);
     assert.deepEqual(viewFor(room, c, cards).submittedIds, []);
+    if (category === 'solo') {
+      assert.deepEqual(viewFor(room, c, cards).declaredIds, []);
+      for (const id of [b, c]) assert.ok(handleMessage(room, id, { ...pick, match: room.game.match }, cards).changed);
+      pick.type = 'sync-submit';
+    }
     for (const id of [b, c]) assert.ok(handleMessage(room, id, { ...pick, match: room.game.match }, cards).changed);
     assert.equal(viewFor(room, b, cards).screen, 'sync-reveal');
     assert.ok(handleMessage(room, b, { type: 'sync-next', match: room.game.match, turnIndex: 0 }, cards).changed);
@@ -474,6 +571,7 @@ test('a pass invalidates queued actions even when a small deck repeats the card'
   const answer = () => {
     assert.ok(send(host, 'pick', { questionId: deck[0].id }).changed);
     assert.ok(send(host, 'answer', { choice: '1', reason: '今の理由' }).changed);
+    skipAsk(room, deck);
   };
   answer();
   const step = viewFor(room, guest, deck).step;

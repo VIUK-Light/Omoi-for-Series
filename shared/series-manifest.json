@@ -36,6 +36,11 @@
       "questionFile": "us.json",
       "developmentPreview": false,
       "draftPreview": false
+    },
+    "teens": {
+      "status": "published",
+      "storyFile": "teens/stories.mjs",
+      "draftPreview": false
     }
   }
 }

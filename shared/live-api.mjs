@@ -1,4 +1,4 @@
-import { LIVE_PROTOCOL } from './live-spec.mjs';
+import { LIVE_PROTOCOL } from './live-spec.mjs?v=6';
 import { isDevelopmentHost, isPrivateLanHost } from './question-engine.mjs';
 
 const officialHost = 'omoi-for.viuk-light.org';

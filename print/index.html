@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>カードを印刷｜Omoi for Series</title>
+  <meta name="description" content="Couples、Adults、Self-Care の質問カードをA4用紙に印刷。PDFを保存して自宅やコンビニで印刷し、切り取って遊べます。">
+  <link rel="canonical" href="https://omoi-for.viuk-light.org/print/">
+  <link rel="icon" href="../shared/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../shared/wordmark.css?v=8">
+  <link rel="stylesheet" href="print.css?v=4">
+  <link rel="stylesheet" href="paper.css?v=5">
+  <script>
+    try {
+      const theme = localStorage.getItem('omoi-theme');
+      if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+    } catch {}
+  </script>
+</head>
+<body>
+  <header class="top"><a class="wordmark" href="../">Omoi for <span class="brand-target">Series</span></a>
+    <a href="../">シリーズ一覧</a>
+  </header>
+  <main class="studio" data-audience="couples">
+    <section class="options" aria-labelledby="page-title">
+      <h1 id="page-title">カードを印刷</h1>
+      <p class="lead">自宅やコンビニで、A4用紙に印刷して遊べます。</p>
+      <noscript>印刷するカードを選ぶにはJavaScriptを有効にしてください。</noscript>
+      <fieldset><legend>シリーズ</legend><div class="series" id="series"></div></fieldset>
+      <p class="note" id="adults" hidden><strong>大人向け</strong>　Lite にも性や身体についての直接的な表現があります。ふたりが同意した範囲で話してください。</p>
+      <fieldset>
+        <legend id="mode-label">カードの種類</legend>
+        <div class="switch" id="modes"></div>
+        <label class="filter" hidden><input type="checkbox" id="exclude" checked>性的な話題を除く</label>
+      </fieldset>
+      <p id="state" role="status">カードを準備しています。</p>
+      <div id="controls" hidden>
+        <fieldset>
+          <legend>印刷する範囲</legend>
+          <div class="switch" id="range">
+            <label><input type="radio" name="range" value="page" checked><span>このページ</span></label>
+            <label><input type="radio" name="range" value="all"><span>全ページ</span></label>
+            <label hidden><input type="radio" name="range" value="changes"><span>変更分</span></label>
+          </div>
+          <div class="pick-actions">
+            <button type="button" id="choose" aria-haspopup="dialog" aria-controls="picker" aria-pressed="false">カードを選ぶ</button>
+            <button type="button" id="random" aria-pressed="false">おまかせで8枚</button>
+          </div>
+        </fieldset>
+        <p id="update" class="note" hidden></p>
+      </div>
+    </section>
+    <div class="print-panel">
+      <section id="proof" aria-label="印刷プレビュー" hidden>
+        <div class="toolbar">
+          <h2>仕上がり</h2>
+          <div class="pages">
+            <button id="prev" type="button" aria-label="前のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+            <select id="page" aria-label="表示ページ"></select>
+            <button id="next" type="button" aria-label="次のページ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+        </div>
+        <button type="button" id="zoom" aria-label="印刷するページを拡大" aria-haspopup="dialog">
+          <span id="thumbnail" aria-hidden="true"></span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15.5 15.5 5.5 5.5M7 10h6m-3-3v6"/></svg>
+        </button>
+        <p class="caption"></p>
+      </section>
+      <div id="output" hidden>
+        <p class="summary" aria-live="polite" aria-atomic="true"></p>
+        <div class="actions">
+          <a id="download" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+            <span>PDFを保存</span>
+          </a>
+          <button id="print" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8V3h12v5M6 17H2V8h20v9h-4M6 13h12v8H6zM17 10.5h1"/></svg>
+            <span>印刷する</span>
+          </button>
+        </div>
+        <p id="native" hidden>印刷画面で「PDFに保存」を選ぶと、ファイルに保存できます。</p>
+        <p class="license">個人で遊ぶための印刷用です。<a href="#license">利用範囲</a></p>
+      </div>
+    </div>
+    <section class="help">
+      <details>
+        <summary>自宅・コンビニでの印刷方法</summary>
+        <p>自宅では「印刷する」を押すか、保存したPDFを開きます。コンビニではPDFを端末に保存し、店舗のプリントサービスで普通紙印刷を選びます。店舗での印刷料金はご自身でご負担ください。</p>
+        <p>A4縦・片面・1枚に1ページで印刷してください。白黒でも遊べます。倍率は「実際のサイズ」または100%を選び、ヘッダーとフッターはオフにします。実線に沿って切り、「恋の相談室」は点線で山折りにします。</p>
+      </details>
+      <details id="license">
+        <summary>印刷したカードの利用範囲</summary>
+        <p>このページで提供するカードは、個人で遊ぶためにPDFを保存し、自宅やコンビニで印刷して、その場で一緒に遊ぶ人に手渡せます。PDFの再配布やカードの販売はこの許諾に含まれません。<a href="../terms.html#rights">利用規約第11条</a>もご確認ください。</p>
+      </details>
+      <details>
+        <summary>前に印刷したカードを更新するには</summary>
+        <p>用紙上部の版を確認してください。ひとつ前の版をお持ちの場合は「変更分」で追加・修正されたカードだけを印刷できます。同じ番号のカードを差し替え、取り下げた番号のカードは外してください。</p>
+        <p>初版や、取り下げだけのときは「変更分」は表示されません。ふたつ以上前の版をお持ちの場合は全ページをご利用ください。</p>
+      </details>
+    </section>
+  </main>
+  <footer><a href="../">シリーズ一覧</a><a href="../terms.html">利用規約</a><small>© 2026-2027 VIUK-Light</small></footer>
+  <dialog aria-labelledby="preview-title">
+    <div class="zoom-title"><strong id="preview-title">印刷プレビュー</strong><button id="close" type="button" autofocus>閉じる</button></div>
+    <div id="enlarged"></div>
+  </dialog>
+  <dialog id="picker" aria-labelledby="picker-title">
+    <div class="picker-top">
+      <div class="picker-title">
+        <h2 id="picker-title" tabindex="-1" autofocus>カードを選ぶ</h2>
+        <button type="button" id="cancel-pick">キャンセル</button>
+      </div>
+      <p id="picker-deck"></p>
+      <input type="search" id="search" aria-label="番号・本文で検索" placeholder="番号・本文で検索" autocomplete="off">
+      <div class="pick-tools">
+        <label><input type="checkbox" id="only-picked">選択中のみ</label>
+        <button type="button" id="clear-pick">すべて解除</button>
+      </div>
+    </div>
+    <div id="pick-list" role="group" aria-label="印刷するカード"></div>
+    <div class="pick-bottom">
+      <p id="picked-count" aria-live="polite" aria-atomic="true"></p>
+      <button type="button" id="apply-pick" disabled>仕上がりを見る</button>
+    </div>
+  </dialog>
+  <div id="paper"></div>
+  <script type="module" src="print.mjs?v=8"></script>
+</body>
+</html>

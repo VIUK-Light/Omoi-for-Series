@@ -1,5 +1,5 @@
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("../us/fonts/omoi-us-ui-regular.woff2?v=series-menu-1") format("woff2"); }
-@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("../us/fonts/omoi-us-ui-bold.woff2?v=series-menu-1") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 400; font-display: swap; src: url("../us/fonts/omoi-us-ui-regular.woff2?v=clock-1") format("woff2"); }
+@font-face { font-family: "Omoi Us UI"; font-style: normal; font-weight: 700; font-display: swap; src: url("../us/fonts/omoi-us-ui-bold.woff2?v=clock-1") format("woff2"); }
 body {
   --font-sans: "Omoi Us UI", "BIZ UDPGothic", "BIZ UDGothic", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
   --menu-copy: #625c54;

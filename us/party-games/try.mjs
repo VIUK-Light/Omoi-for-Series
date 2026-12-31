@@ -1,6 +1,6 @@
 // 特集ページのお試し。お題・採点・画面は本編のものを使い、相手の選択だけをこのページで自動にする。
-import { deal, submit, syncView } from '../../shared/us-sync-round.mjs?v=approved-1';
-import { roundMarkup } from '../play-together.mjs?v=live-auth-1';
+import { deal, declare, submit, syncView } from '../../shared/us-sync-round.mjs?v=clock-1';
+import { roundMarkup } from '../play-together.mjs?v=clock-1';
 
 const escape = text => String(text).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const you = { id: 'you', host: true };
@@ -27,9 +27,12 @@ for (const root of document.querySelectorAll('[data-try-game]')) {
     if (!button) return;
     if (button.dataset.try === 'again') start();
     else {
+      const move = game.screen === 'sync-declare' ? declare : submit;
       for (const { id } of players) {
-        const choice = id === you.id ? Number(button.dataset.syncChoice) : Math.floor(Math.random() * game.card.options.length);
-        submit(game, id, choice);
+        // 相手は3回に2回、宣言どおりに選ぶ。
+        const said = Math.random() < 2 / 3 ? game.declared?.[id] : undefined;
+        const choice = id === you.id ? Number(button.dataset.syncChoice) : said ?? Math.floor(Math.random() * game.card.options.length);
+        move(game, id, choice);
       }
       render();
     }

@@ -2,15 +2,23 @@ import { feedbackButton } from '../shared/question-report.mjs?v=feedback-6';
 export const games = {
   solo: {
     genre: '心理戦', title: 'ひとりじめ',
-    summary: '自分だけなら得点。\nかぶると0点！',
+    summary: 'うその宣言もOK。\nかぶると0点！',
   },
   split: {
     genre: '協力戦', title: 'ぴったり半分',
-    summary: '相談はなし！\nお題の人数に分かれよう。',
+    summary: 'ハートがなくなるまで\n人数ぴったりに挑戦！',
   },
   predict: {
     genre: '理解度', title: 'なんて答える？',
-    summary: 'あの人の答えを\n2択で当てよう。',
+    summary: '質問はひとつだけ。\n答えを見抜こう。',
+  },
+  odd: {
+    genre: '推理戦・3人から', title: 'まぎれもの',
+    summary: 'ひとりだけ違う質問。\n誰なのか見つけよう。',
+  },
+  clock: {
+    genre: '集中戦', title: 'おしゃべり時計',
+    summary: '話しながら時間を予想。\n鐘が鳴る直前に押そう。',
   },
 };
 
@@ -55,8 +63,8 @@ export function welcome() {
   return `${gameMenu({ preview: true })}
     <h1 class="us-menu-title us-sr-only" id="device-title" tabindex="-1">端末を選ぶ</h1>
     <div class="us-modes" role="group" aria-labelledby="device-title">
-      <button type="button" data-action="choose-live">
-        <strong>Omoi Live</strong><span>各自の端末で参加</span>
+      <button type="button" class="is-recommended" data-action="choose-live">
+        <strong>Omoi Live</strong><em>推奨</em><span>各自の端末で参加</span>
       </button>
       <button type="button" data-action="choose-offline">
         <strong>この端末</strong><span>1台を順番に回す</span>

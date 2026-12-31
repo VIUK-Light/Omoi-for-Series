@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { Room } from '../src/index.js';
@@ -8,9 +9,9 @@ const preview = 'https://v3-review.test';
 const request = (operation, body, origin = preview) => new Request(`${origin}/api/room/${operation}`, {
   method: 'POST',
   headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify(body),
+  body: JSON.stringify({ liveProtocol: LIVE_PROTOCOL, ...body }),
 });
-const viewRequest = (roomId, seatToken, origin = preview) => new Request(`${origin}/api/room/view?roomId=${roomId}`, {
+const viewRequest = (roomId, seatToken, origin = preview) => new Request(`${origin}/api/room/view?roomId=${roomId}&liveProtocol=${LIVE_PROTOCOL}`, {
   headers: { Authorization: `Bearer ${seatToken}` },
 });
 const socket = roomId => new Request(`${preview}/ws/${roomId}`, { headers: { Upgrade: 'websocket' } });
@@ -73,7 +74,7 @@ for (const kind of ['us', 'couples']) {
       assert.ok(!JSON.stringify([guest, await view(seatToken)]).includes(token));
     }
     assert.equal((await worker.fetch(viewRequest(roomId, playerId), env)).status, 404);
-    const noBearer = new Request(`${preview}/api/room/view?roomId=${roomId}&playerId=${playerId}`);
+    const noBearer = new Request(`${preview}/api/room/view?roomId=${roomId}&liveProtocol=${LIVE_PROTOCOL}&playerId=${playerId}`);
     assert.equal((await worker.fetch(noBearer, env)).status, 404);
     assert.equal(guest.you.host, false);
     assert.deepEqual(guest.players.map(player => player.name), ['A', 'B']);
@@ -97,7 +98,7 @@ for (const kind of ['us', 'couples']) {
     const created = await worker.fetch(request('create', { kind }), env);
     assert.equal(created.status, 200);
     const data = await created.json();
-    assert.deepEqual(Object.keys(data), ['roomId']);
+    assert.deepEqual(Object.keys(data), ['roomId', 'liveProtocol']);
     const { roomId } = data;
     assert.match(roomId, /^[A-Z2-9]{6}$/);
     const players = new Set();
@@ -202,7 +203,7 @@ test('a configured Turnstile check still rejects missing tokens on preview hosts
 
 test('a waking Us room rebuilds presence from sockets and keeps a seat online until its last tab closes', async () => {
   const saved = {
-    code: 'ABC234', gameNumber: 1, expiresAt: Date.now() + 60_000,
+    code: 'ABC234', liveProtocol: LIVE_PROTOCOL, gameNumber: 1, expiresAt: Date.now() + 60_000,
     seatTokens: { p1: 'seat-a', p2: 'seat-b', p3: 'seat-c' }, hostId: 'p1', category: null,
     players: [
       { id: 'p1', name: 'A', online: true },
@@ -211,7 +212,7 @@ test('a waking Us room rebuilds presence from sockets and keeps a seat online un
     ],
   };
   const socketFor = playerId => ({
-    readyState: 1, deserializeAttachment: () => ({ playerId }),
+    readyState: 1, deserializeAttachment: () => ({ playerId, liveProtocol: LIVE_PROTOCOL }),
     send(data) { this.latest = JSON.parse(data).view; },
   });
   const b = socketFor('p2'), anotherB = socketFor('p2'), c = socketFor('p3');
@@ -232,4 +233,21 @@ test('a waking Us room rebuilds presence from sockets and keeps a seat online un
   assert.deepEqual(room.room.seatTokens, { p3: 'seat-c' });
   assert.equal(c.latest.you.host, true);
   assert.deepEqual(c.latest.players.map(p => p.id), ['p3']);
+});
+
+test('a stale client is rejected before verification, room lookup, or creation', async () => {
+  const env = {
+    TURNSTILE_SECRET: 'must-not-be-used',
+    ROOM: { idFromName() { throw Error('stale request must not access a room'); } },
+  };
+  for (const liveProtocol of [undefined, 4, '6', LIVE_PROTOCOL + 1]) {
+    for (const op of ['create', 'join']) {
+      const response = await worker.fetch(request(op, { roomId: 'ABC234', name: 'A', liveProtocol }), env);
+      assert.equal(response.status, 409);
+      assert.equal((await response.json()).code, 'live_protocol_mismatch');
+    }
+  }
+  const response = await worker.fetch(new Request(preview + '/api/room/view?roomId=ABC234'), env);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).code, 'live_protocol_mismatch');
 });

@@ -100,7 +100,10 @@ test('the guest confirms the current settings before the host can draw', () => {
   assert.ok(!handleMessage(room, guest, ready).changed);
   assert.ok(handleMessage(room, guest, { ...ready, version: 1 }).changed);
   assert.ok(!handleMessage(room, guest, start).changed);
-  assert.ok(!handleMessage(room, host, { ...start, questionId: 'editorial-couples-episode-148' }).changed);
+  assert.equal(viewFor(room, host).consultationCount, 20);
+  for (const questionId of ['editorial-couples-episode-148', 'editorial-couples-episode-155']) {
+    assert.ok(!handleMessage(room, host, { ...start, questionId }).changed);
+  }
   assert.ok(handleMessage(room, host, start).changed);
   assert.equal(room.game.deep, true);
 });

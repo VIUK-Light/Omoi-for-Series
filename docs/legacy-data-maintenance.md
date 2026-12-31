@@ -153,7 +153,7 @@ node tools/validate-grok-questions.mjs --series adults --release-ready
 
 AI初期案を検証しただけでは公開されません。公開にはレビュー状態を`approved`にし、データと[`shared/series-manifest.json`](../shared/series-manifest.json)の公開状態を明示的に変更する必要があります。現在のAdultsとSelf-Careは、2026-10-16のユーザーによる公開指示を`releaseApproval`に記録して公開しました。外部の専門審査を受けたという記録ではありません。Grok/Codexの初期案を自動承認する処理はありません。生成・取り込み・検証・レビューの各段階を分けて管理します。
 
-v3ではUsの380問、心理戦・協力戦のカード12枚、Couples Liteの深掘り116問が承認済みです。両シリーズのプレビューを無効にしています。`npm run verify:data` で、承認済みデータが[承認時の内容](../tools/series-contracts.mjs)と一致しているか、公開設定にプレビューが残っていないかを確認します。改稿後は、再承認を受けた範囲だけ承認記録を更新してください。
+v3ではUsの380問、心理戦・協力戦のカード24枚、Couples Liteの深掘り116問が承認済みです。両シリーズのプレビューを無効にしています。`npm run verify:data` で、承認済みデータが[承認時の内容](../tools/series-contracts.mjs)と一致しているか、公開設定にプレビューが残っていないかを確認します。改稿後は、再承認を受けた範囲だけ承認記録を更新してください。
 
 既存シリーズの深掘りは、内容を人が確認した後に`shared/followups/<series>.json`の`reviewStatus`を`approved`へ変更すると本番でも利用できます。Couples Deepの`discussionQuestions`は`discussionReviewStatus`で承認します。新2シリーズは各質問の承認と、データ・マニフェスト両方の公開状態変更が必要です。
 
@@ -234,6 +234,6 @@ Liteへの移動16組は`tools/curation-couples-lite-restorations.json`に記録
 
 Liveのホストは、Workerが対応する件数までをデッキの先頭から出題します。件数を返さない旧Workerでは従来の32件（除外時は20件）を使います。新しい相談は末尾に追加してください。
 
-「性的な話題を含む質問を排除」をオンにすると、既存の4件と追加分の8件を除いた21件が出題されます。末尾155は恋人への信頼と嫉妬が主題のため、オンでも出題します。新しい相談を加えるときは、本文に加えてLiveと追加の問いも確認し、除外対象に該当しないIDだけを`couples/pool.mjs`に登録します。Liveではホストの設定を使います。確認用の14番（末尾148）はどちらの参加者も「この相談を飛ばす」で次へ進めます。飛ばした相談と回答は振り返りに残りません。
+「性的な話題を含む質問を排除」をオンにすると、既存の4件と追加分の9件を除いた20件が出題されます。末尾155は本文に性的な表現を含むため、オンのときは1台・Live・印刷のすべてで対象外です。新しい相談を加えるときは、本文に加えてLiveと追加の問いも確認し、除外対象に該当しないIDだけを`couples/pool.mjs`に登録します。Liveではホストの設定を使います。確認用の14番（末尾148）はどちらの参加者も「この相談を飛ばす」で次へ進めます。飛ばした相談と回答は振り返りに残りません。
 
 `node tools/card-preview.mjs`で確認画面を起動し、`/preview/?mode=couples-deep&card=editorial-couples-episode-135`からDeep33件を選べます。「裏を見る」で1問目、「次の追加質問」で残りの問いを確認できます。

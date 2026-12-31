@@ -3,9 +3,12 @@
 // pushes one sanitized view per session after every change. The turn rules all
 // live in the per-kind flow modules.
 import { PROBE_CODE } from './probe.mjs';
+import { LIVE_PROTOCOL, LIVE_VERSION_CODE, LIVE_UPDATE_MESSAGE, LEGACY_ROOM_MESSAGE, liveVersionProblem } from '../shared/live-version.mjs';
 import * as usGame from './online-game.mjs';
 import * as couplesGame from './couples-game.mjs';
 import * as adultsGame from './adults-game.mjs';
+import { BELL } from './us-sync-game.mjs';
+import { ring, ringsAt } from '../shared/us-sync-round.mjs';
 import { playableCards } from '../us/deck.mjs';
 import manifest from '../shared/series-manifest.json' with { type: 'json' };
 import adultsData from '../shared/questions/adults.json' with { type: 'json' };
@@ -53,8 +56,21 @@ export class Room {
       // Rooms without an expiry predate private seats. Never restore those
       // sessions or assign their old answers to a new participant.
       if (!saved.expiresAt || saved.expiresAt <= Date.now()) return this.expire();
+      // A persisted room from a different release must never be interpreted by
+      // this version's game rules. Let it expire on the original deadline.
+      if (!this.isCurrentRoom()) {
+        for (const ws of state.getWebSockets()) this.closeForUpdate(ws, LEGACY_ROOM_MESSAGE);
+        await state.storage.setAlarm(saved.expiresAt);
+        return;
+      }
       for (const ws of state.getWebSockets()) {
-        const playerId = ws.deserializeAttachment()?.playerId;
+        const attachment = ws.deserializeAttachment();
+        if (!attachment?.playerId) continue; // A newly accepted, unauthenticated socket.
+        if (attachment.liveProtocol !== LIVE_PROTOCOL) {
+          this.closeForUpdate(ws);
+          continue;
+        }
+        const playerId = attachment.playerId;
         if (saved.players.some(p => p.id === playerId)) this.sessions.set(ws, playerId);
       }
       // A restart can lose a close event. Only attached sockets are still
@@ -62,6 +78,21 @@ export class Room {
       const connected = new Set(this.sessions.values());
       for (const player of saved.players) player.online = connected.has(player.id);
     });
+  }
+
+  isCurrentRoom() {
+    return this.room?.liveProtocol === LIVE_PROTOCOL;
+  }
+
+  closeForUpdate(ws, message = LIVE_UPDATE_MESSAGE) {
+    this.sessions.delete(ws);
+    if (ws.readyState !== 1) return;
+    try {
+      // Old clients already know room_gone as a terminal event; new clients
+      // also show the explicit update message. No view or answer is sent.
+      ws.send(JSON.stringify({ type: 'room_gone', code: LIVE_VERSION_CODE, message }));
+      ws.close(1008, 'live protocol mismatch');
+    } catch { /* The peer may already have disconnected. */ }
   }
 
   async fetch(request) {
@@ -81,8 +112,9 @@ export class Room {
       if (this.room) return json({ error: 'もう一度部屋を作ってください。' }, 409);
       const game = flowFor(options);
       const room = game.createRoom({ ...options, maxPlayers: kind === 'couples' ? 2 : Number(maxPlayers) || 6 });
+      room.liveProtocol = LIVE_PROTOCOL;
       if (kind !== 'adults') room.seatTokens = {};
-      // Older Us and Couples clients omit the name and join separately.
+      // A two-step creation can omit the name and reserve a seat separately.
       let seat;
       if (kind === 'adults' || name !== undefined) {
         try { seat = reserveSeat(room, name); }
@@ -90,11 +122,12 @@ export class Room {
       }
       this.room = room;
       await this.save(true);
-      return json({ roomId: code, ...seat });
+      return json({ roomId: code, ...seat, liveProtocol: LIVE_PROTOCOL });
     }
 
     if (url.pathname === '/internal/join' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
+      if (!this.isCurrentRoom()) return json(liveVersionProblem(LEGACY_ROOM_MESSAGE), 409);
       const { name, kind } = await request.json().catch(() => ({}));
       const series = this.room.kind ?? 'us';
       if ((kind !== undefined || series === 'adults') && kind !== series) {
@@ -104,7 +137,7 @@ export class Room {
         const seat = reserveSeat(this.room, name);
         await this.save(true);
         this.pushViews();
-        return json(seat);
+        return json({ ...seat, liveProtocol: LIVE_PROTOCOL });
       } catch (error) {
         return json({ error: error.message }, 409);
       }
@@ -114,14 +147,16 @@ export class Room {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
       const playerId = authenticatedSeat(this.room, bearer(request));
       if (!playerId) return json({ error: 'このルームには参加していません。' }, 404);
+      if (!this.isCurrentRoom()) return json(liveVersionProblem(LEGACY_ROOM_MESSAGE), 409);
       const view = flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room));
-      return json({ view });
+      return json({ view, liveProtocol: LIVE_PROTOCOL });
     }
 
     if (url.pathname === '/internal/voice-key' && request.method === 'POST') {
       if (!this.room) return json({ error: 'ルームが見つかりません。' }, 404);
       const playerId = authenticatedSeat(this.room, bearer(request));
       if (!playerId || !this.room.voiceKeys) return json({ error: 'このルームには参加していません。' }, 404);
+      if (!this.isCurrentRoom()) return json(liveVersionProblem(LEGACY_ROOM_MESSAGE), 409);
       try {
         if (this.room.game?.screen !== 'guess') {
           return json({ error: '予想の受付は終了しました。' }, 409);
@@ -143,7 +178,7 @@ export class Room {
       if (!this.room) {
         server.send(JSON.stringify({ type: 'room_gone' }));
         server.close(1000, 'missing');
-      }
+      } else if (!this.isCurrentRoom()) this.closeForUpdate(server, LEGACY_ROOM_MESSAGE);
       return new Response(null, { status: 101, webSocket: client });
     }
 
@@ -178,8 +213,10 @@ export class Room {
 
     if (!this.room) return;
     if (this.room.expiresAt <= Date.now()) return this.expire();
+    if (!this.isCurrentRoom()) return this.closeForUpdate(ws, LEGACY_ROOM_MESSAGE);
     let playerId = this.sessions.get(ws);
     if (!playerId) {
+      if (msg.liveProtocol !== LIVE_PROTOCOL) return this.closeForUpdate(ws);
       const token = this.room.kind === 'adults' ? msg.playerId : msg.seatToken;
       playerId = authenticatedSeat(this.room, token);
       if (msg.type !== 'auth' || !playerId || playerId !== msg.playerId) {
@@ -187,7 +224,7 @@ export class Room {
         ws.close(1008, 'invalid session');
         return;
       }
-      ws.serializeAttachment({ playerId });
+      ws.serializeAttachment({ playerId, liveProtocol: LIVE_PROTOCOL });
       this.sessions.set(ws, playerId);
       this.setOnline(playerId, true);
       await this.save();
@@ -201,7 +238,7 @@ export class Room {
     if (!result.changed) {
       // A retry can arrive after the original acknowledgement was lost.
       if (msg.type === 'end' && this.room.game?.screen === 'ended') {
-        ws.send(JSON.stringify({ type: 'view', view: flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room)) }));
+        ws.send(JSON.stringify({ type: 'view', liveProtocol: LIVE_PROTOCOL, view: flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room)) }));
       }
       return;
     }
@@ -227,7 +264,7 @@ export class Room {
     await this.ready;
     const playerId = this.sessions.get(ws) ?? ws.deserializeAttachment?.()?.playerId;
     this.sessions.delete(ws);
-    if (!playerId || !this.room) return;
+    if (!playerId || !this.isCurrentRoom()) return;
     if ([...this.sessions.values()].includes(playerId)) return;
     this.setOnline(playerId, false);
     await this.save();
@@ -244,16 +281,28 @@ export class Room {
     // Heartbeats and reconnects must not keep abandoned answers alive.
     if (activity) {
       this.room.expiresAt = Date.now() + (this.room.code === PROBE_CODE ? 60_000 : ROOM_IDLE_MS);
-      return Promise.all([storage.put('room', this.room), storage.setAlarm(this.room.expiresAt)]);
+      return Promise.all([storage.put('room', this.room), this.setAlarm()]);
     }
     return storage.put('room', this.room);
+  }
+
+  // An object has one alarm. The Us clock borrows it while its bell is due.
+  setAlarm() {
+    return this.state.storage.setAlarm(this.isCurrentRoom()
+      ? Math.min(this.room.expiresAt, ringsAt(this.room.game) ?? Infinity) : this.room.expiresAt);
   }
 
   async alarm() {
     await this.ready;
     if (!this.room) return;
-    if (this.room.expiresAt > Date.now()) return this.state.storage.setAlarm(this.room.expiresAt);
-    await this.expire();
+    if (this.room.expiresAt <= Date.now()) return this.expire();
+    if (!this.isCurrentRoom()) return this.setAlarm();
+    const rang = ring(this.room.game);
+    await this.setAlarm();
+    if (!rang) return;
+    // The bell is nobody's activity, so the room does not live any longer for it.
+    await this.save();
+    this.pushViews(null, BELL);
   }
 
   async expire() {
@@ -285,11 +334,11 @@ export class Room {
   }
 
   pushViews(excludeWs = null, announce = '') {
-    if (!this.room) return;
+    if (!this.isCurrentRoom()) return;
     for (const [ws, playerId] of this.sessions) {
       if (ws === excludeWs || ws.readyState !== 1) continue;
       const view = flowFor(this.room).viewFor(this.room, playerId, cardsFor(this.room));
-      const payload = { type: 'view', view };
+      const payload = { type: 'view', liveProtocol: LIVE_PROTOCOL, view };
       if (announce) payload.announce = announce;
       ws.send(JSON.stringify(payload));
     }

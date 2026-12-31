@@ -190,6 +190,10 @@
 
 /* ---- 遊び方を紹介するページ ---- */
 .reading-index { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 28px !important; }
+.reading-index:has(> :nth-child(4)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) a { flex-direction: row; align-items: center; gap: 28px; }
+.reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) img { margin-bottom: 0; }
 .reading-index a {
   display: flex;
   flex-direction: column;
@@ -288,7 +292,7 @@
   background: var(--accent-soft);
 }
 .reading-product h2 { font-size: clamp(28px, 3.4vw, 36px); }
-.reading-product h2 span { white-space: nowrap; }
+.reading-product h2 span { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .reading-product > p { max-width: 36em; margin-top: 14px; line-height: 1.85; }
 .reading-product > .promo-free { margin-top: 16px; font-size: 18px; font-weight: 700; }
 .reading-product > .promo-detail { margin-top: 14px; color: var(--muted); font-size: 15px; }
@@ -330,7 +334,7 @@
 .party-ways { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 32px; margin-top: 24px !important; }
 .party-ways dt { font-weight: 700; }
 .party-ways dd { color: var(--muted); font-size: 15px; }
-.party-screens { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
+.party-screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 28px; }
 .reading :is(.party-live, .discord-room) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 280px); gap: 32px; align-items: center; margin-top: 32px; }
 .reading :is(.party-live, .discord-room) .reading-screen img { max-height: 460px; object-fit: cover; object-position: top; }
 .party-live h3 { margin-bottom: 8px; font-size: 20px; }
@@ -368,8 +372,8 @@
   .reading-list li > a { padding: 18px; }
   .reading-list .aside { padding: 14px 18px; }
   .reading :is(.reading-card, .reading-game, .reading-about) { padding: 20px 18px; }
-  .reading-index { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: -4px !important; }
-  .reading-index a { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
+  .reading-index, .reading-index:has(> :nth-child(4)) { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-inline: -4px !important; }
+  .reading-index a, .reading-index:has(> :nth-child(4)) > :last-child:nth-child(odd) a { flex-direction: row; align-items: center; gap: 16px; padding: 14px 16px; }
   .reading-index img { flex: none; width: 76px; margin: 0; }
   .reading-facts, .reading-more ul, .party-ways { grid-template-columns: minmax(0, 1fr); }
   .reading-more ul { gap: 8px; }

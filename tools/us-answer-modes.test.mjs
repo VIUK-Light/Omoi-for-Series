@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  advanceGame, catalogSignature, createGame, currentCard, restoreGame,
+  advanceGame, catalogSignature, createGame, currentCard, restoreGame, correctCount,
 } from '../us/game-engine.mjs';
 import { assertGameDataset } from '../us/deck.mjs';
 
@@ -65,39 +65,53 @@ test('the catalog signature changes when a choice label changes', () => {
 test('a completed turn keeps no answer text', () => {
   let state = advanceGame(begin(), { type: 'ANSWER', choice: '1' }, deck);
   state = advanceGame(state, { type: 'RECEIVE' }, deck);
-  state = advanceGame(state, { type: 'REVEAL', prediction: '1' }, deck);
+  state = advanceGame(state, { type: 'REVEAL', prediction: 1 }, deck);
   state = advanceGame(state, { type: 'ADVANCE' }, deck, fixed);
   assert.equal(state.completedTurns.length, 1);
   assert.equal(state.answer, null);
   assert.deepEqual(restoreGame(JSON.stringify(state), deck), state);
 });
 
-test('group guesses score exactly once and leave only totals after moving on', () => {
+test('each correct guesser scores exactly once and only totals remain after moving on', () => {
+  const guessers = begin().players.length - 1;
   const handoff = advanceGame(begin(), { type: 'ANSWER', choice: '2' }, deck);
-  assert.equal(advanceGame(handoff, { type: 'REVEAL', prediction: '2' }, deck), handoff);
+  assert.equal(advanceGame(handoff, { type: 'REVEAL', prediction: 0 }, deck), handoff);
   const guess = advanceGame(handoff, { type: 'RECEIVE' }, deck);
   assert.equal(advanceGame(guess, { type: 'RESELECT' }, deck), guess);
   assert.equal(advanceGame(guess, { type: 'REVEAL' }, deck), guess);
-  assert.equal(advanceGame(guess, { type: 'REVEAL', prediction: '3' }, deck), guess);
-  const reveal = advanceGame(guess, { type: 'REVEAL', prediction: '2' }, deck);
+  for (const prediction of [-1, .5, '1', guessers + 1]) {
+    assert.equal(advanceGame(guess, { type: 'REVEAL', prediction }, deck), guess);
+  }
+  // Nobody showed そう, so everyone was right about ちがう.
+  const reveal = advanceGame(guess, { type: 'REVEAL', prediction: 0 }, deck);
   assert.deepEqual(restoreGame(JSON.stringify(reveal), deck), reveal);
   assert.equal(advanceGame(reveal, { type: 'PASS' }, deck), reveal);
   const discarded = advanceGame(reveal, { type: 'FINISH' }, deck);
   assert.equal(discarded.prediction, null);
   assert.equal(discarded.teamPoints, 0);
   const next = advanceGame(reveal, { type: 'ADVANCE' }, deck);
-  assert.equal(next.teamPoints, 1);
+  assert.equal(next.teamPoints, guessers);
   assert.equal(next.scoredTurns, 1);
   assert.equal(next.prediction, null);
   assert.equal(next.answer, null);
   assert.equal(advanceGame(next, { type: 'ADVANCE' }, deck), next);
   assert.deepEqual(Object.keys(next.completedTurns[0]).sort(), ['correctIds', 'playerId', 'questionId']);
-  for (const invalid of [{teamPoints: 2}, {teamPoints: -1}, {scoredTurns: 0}, {scoredTurns: 2}, {prediction: '1'}]) {
+  for (const invalid of [{teamPoints: guessers + 1}, {teamPoints: -1}, {scoredTurns: 0}, {scoredTurns: 2}, {prediction: 1}]) {
     assert.equal(restoreGame(JSON.stringify({ ...next, ...invalid }), deck), null);
   }
-  const legacy = { ...next };
+  const legacy = { ...next, version: 4 };
   delete legacy.prediction;
   delete legacy.teamPoints;
   delete legacy.scoredTurns;
   assert.deepEqual(restoreGame(JSON.stringify(legacy), deck), { ...next, teamPoints: 0, scoredTurns: 0 });
+});
+
+test('a split vote counts only the guessers who were right', () => {
+  const four = createGame({ names: ['あ', 'い', 'う', 'え'], audience: deck[0].audience, rounds: 1 }, deck, fixed);
+  for (const [choice, yes, points] of [['1', 2, 2], ['2', 2, 1], ['1', 0, 0], ['2', 0, 3], ['1', 3, 3]]) {
+    let state = advanceGame(advanceGame(four, { type: 'ANSWER', choice }, deck), { type: 'RECEIVE' }, deck);
+    state = advanceGame(state, { type: 'REVEAL', prediction: yes }, deck);
+    assert.equal(correctCount(state), points);
+    assert.equal(advanceGame(state, { type: 'ADVANCE' }, deck, fixed).teamPoints, points);
+  }
 });
