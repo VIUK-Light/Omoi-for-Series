@@ -5,6 +5,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkLiveProtocol, liveApiBase } from '../shared/live-api.mjs';
+import { liveSwitchId } from './live-switch-id.mjs';
 import { RELEASE_AT } from './stage-new-year.mjs';
 import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 
@@ -20,8 +21,8 @@ export function releaseIssues({ pages, mode, config, timed = false, now = Date.n
     issues.push('本番の Omoi Live 設定を取得できません。');
   } else {
     if (timed && now < RELEASE_AT) {
-      if (config.liveProtocol !== 4 || config.nextLiveProtocol !== LIVE_PROTOCOL || config.releaseAt !== RELEASE_AT) {
-        issues.push('本番の旧版・次の通信仕様・切替日時が予約と一致しません。');
+      if (config.liveProtocol !== 4 || config.nextLiveProtocol !== LIVE_PROTOCOL || config.releaseAt !== RELEASE_AT || config.liveSwitchId !== liveSwitchId()) {
+        issues.push('本番の旧版・次の通信仕様・切替日時・Worker識別子が予約と一致しません。');
       }
     } else if (checkLiveProtocol(config)) {
       const actual = Number.isSafeInteger(config.liveProtocol) ? config.liveProtocol : '不明';

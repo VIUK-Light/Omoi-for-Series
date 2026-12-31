@@ -1,4 +1,5 @@
 // テスト済みの Pages 出力に、時刻切替用の HTML と旧版の静的ファイルを加える。
+import { releaseMarker } from './live-switch-id.mjs';
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, writeFileSync, existsSync, copyFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -57,7 +58,8 @@ function timedPage(page, previous, next) {
 
 export function stage(site, now=Date.now()) {
   if (!existsSync(join(site,'print/files/catalog.json'))) throw new Error('印刷版の生成が必要です');
-  if (now >= RELEASE_AT) return;
+  const ready = () => writeFileSync(join(site, 'new-year-2027-ready.json'), releaseMarker());
+  if (now >= RELEASE_AT) return ready();
   const archive = join(site,prefix);
   mkdirSync(archive);
   const oldFiles = ['adults','couples','family','friends','online','self-care','shared','us','docs/screenshots'];
@@ -96,5 +98,6 @@ export function stage(site, now=Date.now()) {
     const previous=oldPages.has(page)?oldHTML(git('show',PREVIOUS_RELEASE+':'+page).toString(),page,archive):null;
     writeFileSync(path,timedPage(page,previous,next));
   }
+  ready();
 }
 if(process.argv[1]===fileURLToPath(import.meta.url))stage(resolve(process.argv[2]));
