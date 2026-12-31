@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Room } from '../src/index.js';
@@ -174,7 +175,7 @@ test('the room alarm rings the bell, survives a restart, and still expires the r
         },
       };
       sockets.push(ws);
-      await room.onMessage(ws, JSON.stringify({ type: 'auth', ...seat }));
+      await room.onMessage(ws, JSON.stringify({ type: 'auth', liveProtocol: LIVE_PROTOCOL, ...seat }));
       return ws;
     };
     return { room, storage, post, connect };
