@@ -8,7 +8,7 @@ import { showChoiceGuide } from './choice-guide.mjs?v=2';
 import { closeQuizGuide, openQuizGuide, quizHelp } from './couples-quiz-guide.mjs?v=4';
 import { mountRoomInvite } from './room-invite.mjs?v=invite-3';
 import { couplesPage, couplesWordmark, gameHeading, gameMenu } from '../couples/menu.mjs?v=filter-3';
-import { requestSeat, RoomRequestError } from './room-request.mjs';
+import { requestSeat, RoomRequestError } from './room-request.mjs?v=live-wire-1';
 import { couplesPool, topicFilterButton, excludesSexualTopics } from '../couples/topic-filter.mjs?v=series-6';
 import { createQuizUI } from './couples-quiz.mjs?v=feedback-6';
 import { questionCardMarkup, focusQuestionCard } from './question-card.mjs?v=topics-2';
@@ -16,7 +16,7 @@ import { displayTextForQuestion, MOBILE_COPY_QUERY } from './display-copy.mjs';
 import { consultationMarkup, consultationStatus, stanceMarkup } from '../couples/consultation.mjs?v=series-8';
 import { discussionQuestionMarkup } from './display-copy/discussion.mjs?v=topics-2';
 import { chooseSessionQuestions, discussionPromptsForQuestion, COUPLES_SHARED_DISCUSSION_OPENING } from './question-engine.mjs?v=topics-1';
-import { createOnlineSocket, fetchOnlineView } from './online-socket.mjs?v=live-auth-1';
+import { createOnlineSocket, fetchOnlineView, LiveVersionError } from './online-socket.mjs?v=live-wire-1';
 import { liveApiBase } from './live-api.mjs?v=series-6';
 
 const SESSION_KEY = 'omoi-for-couples:online:v1';
@@ -584,7 +584,7 @@ function attachSocket() {
     onMessage: msg => {
       if (msg.type === 'view') renderView(msg.view, msg.announce);
       else if (msg.type === 'error') { notice = msg.message; render(); }
-      else if (msg.type === 'room_gone') { forgetRoomInUrl(); stopCouplesOnline(); onStop?.('ルームが見つかりませんでした。', '', true); }
+      else if (msg.type === 'room_gone') { forgetRoomInUrl(); stopCouplesOnline(); onStop?.(msg.message || 'ルームが見つかりませんでした。', '', true); }
     },
     onStatus: ({ lost }) => {
       if (lost) { notice = '接続が切れています。再接続しています…'; render(); }
@@ -813,7 +813,13 @@ export async function startCouplesOnline({ code = '', name, questions: pool, cop
   rememberRoomInUrl(session.roomId);
   try {
     view = await fetchOnlineView({ apiBase, roomId: session.roomId, seatToken: session.seatToken });
-  } catch {
+  } catch (error) {
+    if (error instanceof LiveVersionError) {
+      forgetRoomInUrl();
+      stopCouplesOnline();
+      onStop?.(error.message, '', true);
+      return true;
+    }
     // A temporary HTTP failure must not discard the only credential for this seat.
     attachSocket();
     if (ending) { requestEnd(); render(); }

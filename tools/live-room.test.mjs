@@ -1,3 +1,4 @@
+import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker, { Room } from '../src/index.js';
@@ -6,8 +7,8 @@ import { checkLiveProtocol, liveApiBase } from '../shared/live-api.mjs';
 const HOUR = 60 * 60 * 1000;
 const origin = 'https://omoi-for.viuk-light.org';
 
-function localRoom(saved) {
-  const sockets = [];
+function localRoom(saved, hibernating = []) {
+  const sockets = [...hibernating];
   const deletedVoice = [];
   const storage = {
     saved,
@@ -30,7 +31,7 @@ function localRoom(saved) {
       close() { this.readyState = 3; },
     };
     sockets.push(ws);
-    await room.onMessage(ws, JSON.stringify({ type: 'auth', ...credentials }));
+    await room.onMessage(ws, JSON.stringify({ type: 'auth', liveProtocol: LIVE_PROTOCOL, ...credentials }));
     return ws;
   };
   return { room, storage, post, view, connect, deletedVoice };
@@ -51,7 +52,7 @@ for (const kind of ['us', 'couples']) {
     }
     const connected = await connect(a);
     assert.equal(connected.frames[0].view.you.name, 'A');
-    assert.deepEqual(connected.attachment, { playerId: a.playerId });
+    assert.deepEqual(connected.attachment, { playerId: a.playerId, liveProtocol: LIVE_PROTOCOL });
     assert.ok(!JSON.stringify(connected.frames).includes(a.seatToken));
     const restored = localRoom(storage.saved);
     const reconnected = await restored.connect(b);
@@ -176,4 +177,67 @@ test('monitor rooms expire after one minute if the calling Worker is interrupted
   await room.alarm();
   assert.equal(storage.saved, undefined);
   assert.equal(room.room, null);
+});
+
+test('a stale or unversioned socket cannot receive views or bind a current seat', async () => {
+  const { room, post, connect, storage } = localRoom();
+  const host = await (await post('create', { kind: 'us', name: 'A', code: 'ABC234' })).json();
+  const before = structuredClone(storage.saved);
+  for (const liveProtocol of [undefined, 4, '6', LIVE_PROTOCOL + 1]) {
+    const stale = await connect({ ...host, liveProtocol });
+    assert.equal(stale.readyState, 3);
+    assert.equal(stale.frames.length, 1);
+    assert.equal(stale.frames[0].type, 'room_gone');
+    assert.equal(stale.frames[0].code, 'live_protocol_mismatch');
+    assert.equal(room.sessions.size, 0);
+    assert.deepEqual(storage.saved, before);
+  }
+  const current = await connect(host);
+  assert.equal(current.frames[0].liveProtocol, LIVE_PROTOCOL);
+  assert.equal(current.frames[0].view.you.name, 'A');
+});
+
+test('legacy rooms are frozen through reconnects and alarms until the original expiry', async t => {
+  const now = Date.UTC(2026, 10, 1);
+  t.mock.timers.enable({ apis: ['Date'], now });
+  const initial = localRoom();
+  const host = await (await initial.post('create', { kind: 'us', code: 'ABC234', name: 'A' })).json();
+  await initial.post('join', { kind: 'us', name: 'B' });
+  const old = structuredClone(initial.storage.saved);
+  delete old.liveProtocol; // The production v4 format did not record a version.
+  old.game = { mode: 'sync', category: 'solo', screen: 'sync-choose', picks: { [host.playerId]: 0 } };
+  old.voiceKeys = ['voice/temporary'];
+  const hibernating = {
+    readyState: 1, frames: [],
+    deserializeAttachment: () => ({ playerId: host.playerId }),
+    send(data) { this.frames.push(JSON.parse(data)); },
+    close() { this.readyState = 3; },
+  };
+  const legacy = localRoom(old, [hibernating]);
+  await legacy.room.ready;
+  assert.equal(hibernating.readyState, 3);
+  assert.equal(hibernating.frames[0].code, 'live_protocol_mismatch');
+  assert.deepEqual(legacy.storage.saved, old);
+  assert.equal(legacy.storage.deadline, old.expiresAt);
+  const current = await legacy.view(host.seatToken);
+  assert.equal(current.status, 409);
+  assert.equal((await current.json()).code, 'live_protocol_mismatch');
+  assert.equal((await legacy.post('join', { kind: 'us', name: 'C' })).status, 409);
+  const stale = await legacy.connect({ ...host, liveProtocol: 4 });
+  const fresh = await legacy.connect(host);
+  for (const ws of [stale, fresh]) {
+    assert.equal(ws.readyState, 3);
+    assert.equal(ws.frames[0].code, 'live_protocol_mismatch');
+    await legacy.room.onMessage(ws, '{"type":"sync-next"}');
+    await legacy.room.handleClose(ws);
+  }
+  t.mock.timers.tick(1000);
+  await legacy.room.alarm();
+  assert.deepEqual(legacy.storage.saved, old);
+  assert.equal(legacy.storage.deadline, old.expiresAt);
+  assert.deepEqual(legacy.deletedVoice, []);
+  t.mock.timers.tick(old.expiresAt - Date.now());
+  await legacy.room.alarm();
+  assert.equal(legacy.storage.saved, undefined);
+  assert.deepEqual(legacy.deletedVoice, ['voice/temporary']);
 });

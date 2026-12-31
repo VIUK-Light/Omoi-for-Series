@@ -4,8 +4,8 @@ import { prepareBell, ringBell, setBell, watchClock } from './clock.mjs?v=1';
 import { DECK_LABELS, isUsDeck, loadUsCards } from './deck.mjs?v=live-auth-1';
 import { gameCardMarkup } from './card-view.mjs?v=series-13';
 import { updateQuestionCardSide, focusQuestionCard } from '../shared/question-card.mjs?v=card-ui-1';
-import { seriesReturn } from '../shared/series-menu.mjs?v=series-13';
-import { createUsOnlineController } from './us-online.mjs?v=series-13';
+import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
+import { createUsOnlineController } from './us-online.mjs?v=live-wire-1';
 import { confirmAction, closeActionConfirm } from '../shared/action-confirm.mjs?v=1';
 import { isReloadNavigation } from '../shared/navigation.mjs?v=couples-live-5';
 
