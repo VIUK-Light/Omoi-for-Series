@@ -2,7 +2,7 @@ const { test, expect } = require('@playwright/test');
 
 test.use({ reducedMotion: 'reduce', storageState: { cookies: [], origins: [] } });
 
-const storyIds = ['dm', 'call', 'record', 'print', 'ticket'];
+const storyIds = ['dm', 'call', 'record', 'print', 'ticket', 'bank'];
 const catalog = import('../teens/library.mjs');
 
 const storyButton = (page, id) => page.locator(`[data-story="${id}"]`);
@@ -144,7 +144,7 @@ test('Teens: readers can check the topics separately from the spoiler-free cover
   await expect(topics).toHaveJSProperty('open', false);
   await expect(page.locator('[data-story]')).toHaveCount(storyIds.length);
   expect(await page.locator('[data-story]').evaluateAll(covers => covers.map(c => c.dataset.story))).toEqual(storyIds);
-  expect(stories.map(story => story.number)).toEqual([1, 2, 3, 4, 5]);
+  expect(stories.map(story => story.number)).toEqual([1, 2, 3, 4, 5, 6]);
   const labels = await page.locator('.play-type').allTextContents();
   expect(new Set(labels.filter(Boolean)).size).toBe(stories.length);
   for (const story of stories) {
@@ -168,6 +168,7 @@ const routes = {
   record: [['stop'], ['earlier', 'stop'], ['earlier', 'stop']],
   call: [['sat', 'sun'], ['mon']],
   ticket: [['guess-0-0', 'guess-1-1'], ['guess-2-0']],
+  bank: [['sort-0-0', 'sort-1-1'], ['sort-2-2']],
 };
 
 async function solveGame(page, id, game) {
@@ -310,6 +311,39 @@ test('Teens record: replaying the unlocked ending follows the current first choi
       await expect(choice(page, 2).locator('small')).toHaveText('選択済み');
     }
   }
+});
+
+test('Teens ticket: returning after card three hides the answered question without unlocking a choice', async ({ page }) => {
+  const { games } = await catalog;
+  await page.goto('/teens/');
+  await storyButton(page, 'ticket').click();
+  await action(page, 'read').click();
+  const investigate = action(page, 'investigate');
+  await investigate.click();
+  await page.locator('[data-move="guess-0-1"]').click();
+  await action(page, 'skip').click();
+  await expect(investigate).toContainText(games.ticket.lead);
+
+  await investigate.click();
+  await page.locator('[data-move="guess-2-0"]').click();
+  await expect(page.locator('main')).toContainText('誰も言っていない。');
+  await action(page, 'skip').click();
+  await expect(investigate).toHaveText('三つの言葉を見返す');
+  await expect(choice(page, 2)).toHaveCount(0);
+
+  await investigate.click();
+  await page.locator('[data-move="guess-1-0"]').click();
+  await action(page, 'check').click();
+  await expect(page.locator('main h1')).toHaveText(games.ticket.resultTitle);
+  await action(page, 'back').click();
+  await action(page, 'back').click();
+  await expect(investigate).toHaveText(games.ticket.replayLabel);
+  await expect(choice(page, 2)).toHaveCount(0);
+
+  await investigate.click();
+  await action(page, 'reset').click();
+  await action(page, 'skip').click();
+  await expect(investigate).toContainText(games.ticket.lead);
 });
 
 test('Teens ticket: the legal answer also preserves a skipped week and a change of reply', async ({ page }) => {
@@ -700,6 +734,10 @@ for (const firstIndex of [0, 1, 2, 3]) {
         await expect(main).not.toContainText('こんなふうに伝える');
         await expect(main.locator('h1')).toHaveText(first.answer ?? story.answer);
         await expectScreen(page, first.advice ?? puzzle.advice, story.crime, story.reason, story.repair);
+        if (first.breakup) {
+          await expect(main.locator('h1')).toContainText('陸はなぜ別れを決めた');
+          await expect(main.locator('.law-note h2 + p')).toHaveText(first.advice);
+        }
         await expect(main.locator('.fiction-note')).toHaveText('登場人物は架空です。');
         await expect(main.locator('blockquote')).toHaveCount(0);
         await expect(main).not.toContainText(/実体験|実話|脚色|もし自分の写真を送ってしまったら/);

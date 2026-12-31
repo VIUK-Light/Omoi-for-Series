@@ -1,5 +1,5 @@
-import { diner, dinerRiku, mahoReplies, rikuReplies } from './diner.mjs?v=2';
-import { mahoFarewells, rikuFarewells } from './station.mjs?v=2';
+import { diner, dinerRiku, mahoReplies, rikuReplies } from './diner.mjs?v=3';
+import { mahoFarewells, rikuFarewells } from './station.mjs?v=3';
 
 export const letter = `
   <defs>

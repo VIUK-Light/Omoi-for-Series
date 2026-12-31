@@ -1,10 +1,10 @@
 // Load all of the first story's scenery together. Fetching individual images
 // while reading would disclose which answers led to a particular scene.
-import { diner, mahoReplies, rikuReplies } from './diner.mjs?v=2';
-import { atGate, mahoGate, rikuGate } from './station.mjs?v=2';
-import { mahoEnd, rikuEnd } from './memories.mjs?v=4';
+import { diner, mahoReplies, rikuReplies } from './diner.mjs?v=3';
+import { atGate, mahoGate, rikuGate } from './station.mjs?v=3';
+import { mahoEnd, rikuEnd } from './memories.mjs?v=5';
 import { midnight, city, clear, forecast, messages, alert, alarm } from './evening.mjs?v=4';
-import { mahoAnswer, rikuAnswer } from './reflection.mjs?v=3';
+import { mahoAnswer, rikuAnswer } from './reflection.mjs?v=4';
 
 const shared = {
   opening: midnight, first: diner, account: messages, escalation: city,

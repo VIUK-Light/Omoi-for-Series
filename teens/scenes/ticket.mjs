@@ -311,12 +311,20 @@ const locked =
   ln('M487 0V200', sun, 5) +
   g(405, 54, 0.86, 0, latch) +
   g(405, 145, 0.86, 0, latch);
-const housePhone =
+const phoneBase =
   r(-84, -33, 168, 107, '#8c5252', 13) +
   r(-79, -42, 158, 106, ivory, 12) +
   r(-44, -27, 88, 18, sea, 5) +
-  many(12, (i) => r(-37 + (i % 3) * 27, 3 + 12 * Math.floor(i / 3), 20, 8, '#bd8f78', 3)) +
+  many(12, (i) => r(-37 + (i % 3) * 27, 3 + 12 * Math.floor(i / 3), 20, 8, '#bd8f78', 3));
+const housePhone =
+  phoneBase +
   p('M-100-43Q-93-74 0-71Q90-74 100-43L95-19H51L45-43H-45L-51-19H-94Z', plum);
+// The woman keeps the dispatcher on the line. The cord leads down to her offscreen.
+const handsetCord = 'M79 12q20 0 27 10' + 'c14 15 18-11 6-4s-2 18 6 12'.repeat(5) + 'q24 15 22 66';
+const phoneInUse =
+  phoneBase +
+  r(-72, -34, 21, 24, '#c1836c', 6) + r(51, -34, 21, 24, '#c1836c', 6) +
+  ln(handsetCord, ink, 8) + ln(handsetCord, '#e2ad89', 4);
 const station =
   gradient('#84528c', '#ffc783') +
   dot(455, 98, 40, '#ffe69f') +
@@ -450,7 +458,7 @@ export const ticket = storyPanels({
     p('M302 177Q304 79 349 89Q398 91 396 177Q350 204 302 177Z', plum) +
     g(371, 75, 0.21, -16, phone('', blue)) +
     ln('M381 142L369 94', plum, 15) +
-    g(81, 140, 0.72, 14, housePhone),
+    g(88, 126, 0.72, 14, phoneInUse),
   w1: bandRoom + g(149, 64, 0.94, -13, cymbal) + g(283, 123, 1.12, 0, drum) + g(457, 136, 1.15, -36, bass),
   r1: locked + g(210, 122, 1.11, -14, envelope),
   // Two bandmates, or the kitchen at home.

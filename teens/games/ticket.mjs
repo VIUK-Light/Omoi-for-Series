@@ -1,4 +1,4 @@
-import { ticket } from '../scenes/ticket.mjs?v=2';
+import { ticket } from '../scenes/ticket.mjs?v=3';
 import { snapshot, lines, progress } from './memories.mjs?v=1';
 
 const cards = [
@@ -31,8 +31,8 @@ export const game = {
     '「颯太に声かけてよかったわ」\nあれを読んだとき、俺、うれしくてスクショまで撮った。\nその一枚を何回見直しても、「一回でいいよ」なんて、どこにも書いてない。\n「颯太？　土曜どうする？」\nまだ直樹と電話つながってた。',
   submit: 'やりとりを見返す',
   trackReview: true,
-  replayLabel: '三つの言葉をもう一度見る',
-  hideLeadOnReplay: true,
+  replayLabel: '三つの言葉を見返す',
+  hideLead: ({ guesses }, unlocked) => unlocked || Boolean(guesses[2]),
   fromReview: { time: '木曜の夜　直樹に返事をする前', choiceLabel: '最初の選択に戻る' },
   create: () => ({ guesses: cards.map(() => '') }),
   render({ guesses }) {

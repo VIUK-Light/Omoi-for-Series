@@ -63,7 +63,7 @@ test('Teens requires the offense, law and a direct e-Gov law link for each legal
   }
 });
 
-test('Teens separates open reflections from legal explanations and credits the sources of stories 2–5', () => {
+test('Teens separates open reflections from legal explanations and credits the sources of stories 2–6', () => {
   const edited = structuredClone(stories);
   assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['call', 'print']);
   assert.deepEqual(edited[0].background, { note: '登場人物は架空です。' });
@@ -151,13 +151,14 @@ test('Teens DM needs both perspectives and a complete closing scene', () => {
     'choices[3].regret', 'epilogue.text']) assert.ok(errors.includes(key), errors);
 });
 
-test('The shelf lists exactly five stories, numbered in reading order', () => {
+test('The shelf lists exactly six stories, numbered in reading order', () => {
   assert.deepEqual(stories.map(story => [story.number, story.title]), [
     [1, '七か月記念日'],
     [2, '今日、電話できない'],
     [3, '圭にだけ'],
     [4, 'そこ、分かるんだ'],
     [5, '土曜、空いてる？'],
+    [6, 'ほんとにもらえた'],
   ]);
   const edited = structuredClone(stories);
   edited[4].number = 7;
@@ -165,7 +166,7 @@ test('The shelf lists exactly five stories, numbered in reading order', () => {
   const errors = validateTeensStories(edited, manifest).join('\n');
   assert.match(errors, /第5話の話数/);
   assert.match(errors, /record.playType/);
-  assert.match(validateTeensStories([...stories, stories[0]], manifest).join('\n'), /全5話/);
+  assert.match(validateTeensStories([...stories, stories[0]], manifest).join('\n'), /全6話/);
   const guide = readFileSync(new URL('../teens/howto.html', import.meta.url), 'utf8');
   assert.match(guide, /登場人物は架空です。/);
   assert.doesNotMatch(guide, /実際の体験|実体験|脚色/);
@@ -175,7 +176,7 @@ test('The shelf lists exactly five stories, numbered in reading order', () => {
   assert.ok(guide.includes(answers + 'には「こたえ」'));
 });
 
-test('All five stories have covers and each game has five unique follow-ups', () => {
+test('All six stories have covers and each game has five unique follow-ups', () => {
   const followUps = new Set();
   for (const story of stories) {
     const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
@@ -185,7 +186,7 @@ test('All five stories have covers and each game has five unique follow-ups', ()
     assert.equal(endings.length, 5);
     for (const ending of endings) followUps.add(ending.later);
   }
-  assert.equal(followUps.size, 20);
+  assert.equal(followUps.size, 25);
   const edited = structuredClone(stories);
   delete edited[1].choices[0].choices[1].later;
   edited[4].choices[1].choices[0].later = investigations.ticket.ending.later;
@@ -231,6 +232,7 @@ test('Riko distinguishes editing a photo from posting it and compares the origin
   const { ending } = investigations.print;
   assert.match(ending.text, /私がまなの分も.*どっちが撮っても.*直す前の私/s);
   assert.match(ending.perspective.text, /元のやつ/);
+  assert.match(ending.perspective.text, /去年は私が、莉子の口についてた青のりを消した。\n今度は莉子が私の前髪/);
   assert.match(ending.later, /元の写真を開き直して、自分の前髪だけ直した/);
 });
 
@@ -257,7 +259,7 @@ test('Sota’s replies, the other viewpoints and the short follow-ups preserve t
   const [friend, home] = decline.choices;
   assert.match(visit.text, /直樹との電話を切って、先輩に紹介された人に「日曜は行けません」/);
   assert.match(paid.perspective.text, /お金を取りに来た子.*頼んだんじゃないの.*誰にも頼んでない/s);
-  for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜は行かなかった/);
+  for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜のバイトには行かなかった/);
   assert.equal(friend.time, '木曜の夜　自分の部屋');
   assert.match(friend.text, /今スタジオ取るとこ.*何も言えなかった.*何のバイト？/s);
   assert.match(friend.answer, /直樹を選んだ/);
@@ -283,6 +285,8 @@ test('Kei explains why he wants to call Haru before the player decides', () => {
     assert.match(path.extraEnding.text, /春がスマホを伏せた。\n「もう帰って。今日は連絡しないで」/);
   }
   assert.match(story.epilogue.text, /父が食卓で待っていた.*圭にしか送ってない.*父がペンを置いて.*あなたには失望した/s);
+  assert.match(story.laterByline, /2月23日/);
+  assert.match(investigations.record.ending.later, /^この前、学校で.*春の分までプリント/);
 });
 
 test('The video timeline distinguishes what happened from stopping before each action', () => {
@@ -294,7 +298,7 @@ test('The video timeline distinguishes what happened from stopping before each a
     ['僕が圭に見せたとき', '画面を見せる前', 0],
   ]) {
     const before = game.render(state);
-    assert.match(before, /実際にどこまで広がった？.*2月15日/s);
+    assert.match(before, /僕と圭は何をした？.*2月15日/s);
     assert.ok(before.includes(actual) && !before.includes(stopped));
     assert.equal(before.match(/>はい</g).length, 3);
     game.move(state, 'stop');
@@ -312,6 +316,8 @@ test('Nao explains her relief before the promise of a free evening falls through
   assert.match(story.opening.text, /千尋に借りた漫画の六巻.*誰とLINEしてんの？.*今日は、声出して笑える/s);
   assert.match(story.opening.action, /千尋に/);
   assert.match(story.text, /千尋から返事.*航だ。.*いとこ.*今日、電話できるよ！.*何時からにする？/s);
+  assert.match(story.opening.time, /午後7時12分/);
+  assert.match(story.choices[1].choices[0].perspective.text, /^七時すぎに来た「そっかー」/);
 });
 
 test('The three outgoing calls each have their own reason, and only all three unlock the first reply', () => {
@@ -402,3 +408,19 @@ for (const [id, game] of Object.entries(games)) {
     assert.deepEqual(game.create(), initial);
   });
 }
+
+test('Teens bank: Mio has already sent the money before deciding whether to post', () => {
+  const story = stories.find(item => item.id === 'bank');
+  assert.match(story.opening.text, /お金配り/);
+  assert.match(story.opening.text, /銀行のアプリ.*一万円.*ちゃんとある/s);
+  assert.match(story.text, /昨日の一万円.*今日の入金.*十万円を送った.*当選のご報告/s);
+  const board = games.bank.render(games.bank.create());
+  assert.match(board, /木曜.*＋10,000円.*金曜.*＋100,000円.*−100,000円/s);
+  assert.doesNotMatch(JSON.stringify([story, investigations.bank]), /九万円|差額/);
+  assert.match(story.choices[0].label, /投稿する/);
+  assert.match(story.choices[1].choices[0].perspective.text, /最後のツアー/);
+  assert.match(games.bank.result, /名前が違う/);
+  assert.match(investigations.bank.ending.text, /銀行.*残ったお金も動かさない/s);
+  assert.match(story.reason, /マネーロンダリング/);
+  assert.match(story.repair, /すでに送った場合も.*銀行/);
+});
