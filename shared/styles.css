@@ -313,6 +313,35 @@ button:focus-visible, a:focus-visible, .card-copy:focus-visible { outline: 2px s
 .howto-note p, .howto-age-notice p { color: #6a6059; font-size: 12px; line-height: 1.85; margin: 8px 0 0; }
 .howto-start { margin-top: 30px; }
 
+/* Keep related reading outside .howto-content, which also supplies the in-game dialog. */
+.howto-shell .howto-content:has(+ .guide-reading) { padding-bottom: 24px; }
+.guide-reading { width: min(100%, 520px); margin: 8px auto 24px; }
+.howto-shell .guide-reading { width: min(100%, 560px); }
+.guide-reading h2 { font-size: 15px; margin: 0 0 8px; }
+.guide-reading a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 46px;
+  padding: 10px 4px 10px 0;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  font-size: 14px;
+  line-height: 1.65;
+  text-decoration: none;
+}
+.guide-reading a::after {
+  content: "";
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.guide-reading a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
 .terms-content { font-size: 15px; line-height: 1.9; overflow-wrap: anywhere; line-break: strict; }
 .terms-content h2 { border-top: 1px solid var(--line); font-size: clamp(16px, 4.8vw, 18px); line-height: 1.6; margin: 32px 0 0; padding-top: 24px; text-wrap: balance; }
 .terms-content p, .terms-content ol { margin: 14px 0 0; }

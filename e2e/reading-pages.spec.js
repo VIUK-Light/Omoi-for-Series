@@ -50,6 +50,18 @@ const productName = {
 
 test.describe('JavaScriptを使わない場合', () => {
   test.use({ javaScriptEnabled: false });
+  test('各シリーズの使い方から対応する特集へ移れる', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 650 });
+    for (const series of ['couples', 'us', 'adults', 'self-care']) {
+      await page.goto(`/${series}/howto.html`);
+      const links = page.getByRole('navigation', { name: '関連する特集' }).getByRole('link');
+      const expected = Object.values(pages).filter(path => path.startsWith(`/${series}/`));
+      const hrefs = await links.evaluateAll(items => items.map(link => link.getAttribute('href')));
+      expect(hrefs.sort(), series).toEqual(expected.sort());
+      expect(await page.evaluate(() => document.documentElement.scrollWidth), series).toBe(320);
+    }
+  });
+
 
   test('Couplesの話題20選で、場面別の会話例を開いて一覧に戻れる', async ({ page }) => {
     await page.goto(pages.topics);
