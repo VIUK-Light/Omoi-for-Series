@@ -32,7 +32,7 @@ export const game = {
   submit: 'やりとりを見返す',
   trackReview: true,
   replayLabel: '三つの言葉をもう一度見る',
-  hideLeadOnReplay: true,
+  hideLead: ({ guesses }, unlocked) => unlocked || Boolean(guesses[2]),
   fromReview: { time: '木曜の夜　直樹に返事をする前', choiceLabel: '最初の選択に戻る' },
   create: () => ({ guesses: cards.map(() => '') }),
   render({ guesses }) {

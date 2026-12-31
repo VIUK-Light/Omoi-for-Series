@@ -1,6 +1,6 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt } from './library.mjs?v=7';
+import { stories, investigations, games, episodeArt } from './library.mjs?v=10';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
@@ -140,7 +140,7 @@ function createReader(story, page) {
   }
 
   function showGameLead() {
-    return !unlocked || !game.hideLeadOnReplay;
+    return !game.hideLead?.(state, unlocked);
   }
 
   function choicesFor(branch) {

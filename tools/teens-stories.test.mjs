@@ -63,7 +63,7 @@ test('Teens requires the offense, law and a direct e-Gov law link for each legal
   }
 });
 
-test('Teens separates open reflections from legal explanations and credits the sources of stories 2–5', () => {
+test('Teens separates open reflections from legal explanations and credits the sources of stories 2–6', () => {
   const edited = structuredClone(stories);
   assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['call', 'print']);
   assert.deepEqual(edited[0].background, { note: '登場人物は架空です。' });
@@ -151,13 +151,14 @@ test('Teens DM needs both perspectives and a complete closing scene', () => {
     'choices[3].regret', 'epilogue.text']) assert.ok(errors.includes(key), errors);
 });
 
-test('The shelf lists exactly five stories, numbered in reading order', () => {
+test('The shelf lists exactly six stories, numbered in reading order', () => {
   assert.deepEqual(stories.map(story => [story.number, story.title]), [
     [1, '七か月記念日'],
     [2, '今日、電話できない'],
     [3, '圭にだけ'],
     [4, 'そこ、分かるんだ'],
     [5, '土曜、空いてる？'],
+    [6, 'ほんとにもらえた'],
   ]);
   const edited = structuredClone(stories);
   edited[4].number = 7;
@@ -165,7 +166,7 @@ test('The shelf lists exactly five stories, numbered in reading order', () => {
   const errors = validateTeensStories(edited, manifest).join('\n');
   assert.match(errors, /第5話の話数/);
   assert.match(errors, /record.playType/);
-  assert.match(validateTeensStories([...stories, stories[0]], manifest).join('\n'), /全5話/);
+  assert.match(validateTeensStories([...stories, stories[0]], manifest).join('\n'), /全6話/);
   const guide = readFileSync(new URL('../teens/howto.html', import.meta.url), 'utf8');
   assert.match(guide, /登場人物は架空です。/);
   assert.doesNotMatch(guide, /実際の体験|実体験|脚色/);
@@ -175,7 +176,7 @@ test('The shelf lists exactly five stories, numbered in reading order', () => {
   assert.ok(guide.includes(answers + 'には「こたえ」'));
 });
 
-test('All five stories have covers and each game has five unique follow-ups', () => {
+test('All six stories have covers and each game has five unique follow-ups', () => {
   const followUps = new Set();
   for (const story of stories) {
     const cover = new URL(`../teens/covers/${story.id}.svg`, import.meta.url);
@@ -185,7 +186,7 @@ test('All five stories have covers and each game has five unique follow-ups', ()
     assert.equal(endings.length, 5);
     for (const ending of endings) followUps.add(ending.later);
   }
-  assert.equal(followUps.size, 20);
+  assert.equal(followUps.size, 25);
   const edited = structuredClone(stories);
   delete edited[1].choices[0].choices[1].later;
   edited[4].choices[1].choices[0].later = investigations.ticket.ending.later;
@@ -402,3 +403,19 @@ for (const [id, game] of Object.entries(games)) {
     assert.deepEqual(game.create(), initial);
   });
 }
+
+test('Teens bank: Mio has already sent the money before deciding whether to post', () => {
+  const story = stories.find(item => item.id === 'bank');
+  assert.match(story.opening.text, /お金配り/);
+  assert.match(story.opening.text, /銀行のアプリ.*一万円.*ちゃんとある/s);
+  assert.match(story.text, /昨日の一万円.*今日の入金.*十万円を送った.*当選のご報告/s);
+  const board = games.bank.render(games.bank.create());
+  assert.match(board, /木曜.*＋10,000円.*金曜.*＋100,000円.*−100,000円/s);
+  assert.doesNotMatch(JSON.stringify([story, investigations.bank]), /九万円|差額/);
+  assert.match(story.choices[0].label, /投稿する/);
+  assert.match(story.choices[1].choices[0].perspective.text, /最後のツアー/);
+  assert.match(games.bank.result, /名前が違う/);
+  assert.match(investigations.bank.ending.text, /銀行.*残ったお金も動かさない/s);
+  assert.match(story.reason, /マネーロンダリング/);
+  assert.match(story.repair, /すでに送った場合も.*銀行/);
+});

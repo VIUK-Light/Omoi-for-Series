@@ -1,10 +1,11 @@
+import { bank } from './bank.mjs?v=1';
 // Scenes for all currently available choices load together.
 import { record } from './february.mjs?v=7';
 import { call } from './call.mjs?v=2';
 import { print } from './classmates.mjs?v=5';
 import { ticket } from './ticket.mjs?v=2';
 
-const sets = { call, record, print, ticket };
+const sets = { call, record, print, ticket, bank };
 
 function frame(drawing) {
   return `<svg class="scene-art" viewBox="0 0 640 200" aria-hidden="true" focusable="false">${drawing}</svg>`;

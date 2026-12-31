@@ -1,3 +1,4 @@
+import { story as bank } from './episodes/bank.mjs?v=2';
 import { story as call } from './episodes/call.mjs?v=5';
 import { story as record } from './episodes/record.mjs?v=9';
 import { story as photo } from './episodes/print.mjs?v=5';
@@ -64,4 +65,5 @@ export const stories = [
   { ...record, playType: '時間を巻き戻す' },
   { ...photo, playType: '写真をめくる' },
   { ...ticket, playType: '誰の言葉か選ぶ' },
+  { ...bank, playType: '明細とDMを見比べる' },
 ].map((story, index) => ({ ...story, number: index + 1 }));
