@@ -41,11 +41,11 @@
 
 | 話数 | タイトル | 確認する場面 |
 |---|---|---|
-| 第1話 | 七か月記念日 | 最初の④で別れた場合と、ほかの返事から駅に進んだ場合を合わせた13通り。真帆が選んだ言葉が陸の視点に反映される。[最初の④](docs/screenshots/teens-v31-dm-early.png)は陸の台詞を問い、[改札前まで進む場合](docs/screenshots/teens-v31-answer.png)は写真についての注意を示す。どちらも「登場人物は架空です。」と表示する。 |
-| 第2話 | 今日、電話できない | [航からのLINE](docs/screenshots/teens-v31-call-open.png)を見て奈緒が喜んだ理由を読める。三日分の通話履歴をすべて開くと新しい選択肢が増える。[別れたあとの振り返り](docs/screenshots/teens-v31-call-ends.png)から奈緒の一週間後を読み直せる。 |
-| 第3話 | 圭にだけ | 圭が春に電話したい理由を読んでから返事を選べる。巻き戻しでは[実際に起きたこと](docs/screenshots/teens-v31-record-actual.png)と、各場面で止めた場合を区別する。2月23日の後日談を飛ばしても、家庭裁判所からの手紙と圭とのLINEが表示される。 |
-| 第4話 | そこ、分かるんだ | [集合写真が取り消された場面](docs/screenshots/teens-v31-photo-choice.png)から[まなとのアルバム](docs/screenshots/teens-v31-album-open.png)を開き、三枚の写真を裏返す。順番を変えたり同じ写真を見直したりしても[結果](docs/screenshots/teens-v31-album-result.png)に進める。[一週間後](docs/screenshots/teens-v31-album-later.png)と[振り返り](docs/screenshots/teens-v31-album-review.png)では、二人が選んだ写真の表と裏が見られる。 |
-| 第5話 | 土曜、空いてる？ | [先輩からの誘い](docs/screenshots/teens-v31-ticket-open.png)と、颯太が自分の中で決めた「一回だけ」を区別する。[三つの言葉の送り主](docs/screenshots/teens-v31-ticket-game.png)を選ぶと、予想が外れていても新しい返事が開く。3枚目を確認したあとは「先輩、一回でいいって言ってたよな？」が消え、やりとりは読み返せる。 |
+| 第1話 | 七か月記念日 | 最初の④で別れた場合と、ほかの返事から駅に進んだ場合を合わせた13通り。最初の①では陸の視点にも真帆の言葉が反映され、ケチャップは真帆からは右奥、陸からは左手前に見える。[最初の④](docs/screenshots/teens-v31-dm-early.png)では陸が別れを決めた理由を問い、写真の注意書きを法律の見出しの下に置く。[改札前まで進む場合](docs/screenshots/teens-v31-answer.png)は写真についての注意を示す。どちらも「登場人物は架空です。」と表示する。 |
+| 第2話 | 今日、電話できない | [航からのLINE](docs/screenshots/teens-v31-call-open.png)を見て奈緒が喜んだ理由を読める。「10分だけ」の分岐では、航が気にしていたのは午後7時すぎの返事だと分かる。三日分の通話履歴をすべて開くと新しい選択肢が増える。[別れたあとの振り返り](docs/screenshots/teens-v31-call-ends.png)から奈緒の一週間後を読み直せる。 |
+| 第3話 | 圭にだけ | 圭が春に電話したい理由を読んでから返事を選べる。巻き戻しでは[僕と圭は何をした？](docs/screenshots/teens-v31-record-actual.png)と、各場面で止めた場合を区別する。新しい返事を選ぶと、2月23日に「僕」が以前学校で春の分までプリントを取ったことを思い出す。後日談を飛ばしても、家庭裁判所からの手紙と圭とのLINEが表示される。 |
+| 第4話 | そこ、分かるんだ | [集合写真が取り消された場面](docs/screenshots/teens-v31-photo-choice.png)から[まなとのアルバム](docs/screenshots/teens-v31-album-open.png)を開き、三枚の写真を裏返す。順番を変えたり同じ写真を見直したりしても[結果](docs/screenshots/teens-v31-album-result.png)に進める。まなの視点では、去年はまなが莉子の青のりを消し、今年は莉子に前髪を直してほしかったと分かる。[一週間後](docs/screenshots/teens-v31-album-later.png)と[振り返り](docs/screenshots/teens-v31-album-review.png)では、二人が選んだ写真の表と裏が見られる。 |
+| 第5話 | 土曜、空いてる？ | [先輩からの誘い](docs/screenshots/teens-v31-ticket-open.png)と、颯太が自分の中で決めた「一回だけ」を区別する。[三つの言葉の送り主](docs/screenshots/teens-v31-ticket-game.png)を選ぶと、予想が外れていても答えを確認できる。3枚目を確認してから物語に戻ると、ボタンは「三つの言葉を見返す」に変わる。新しい返事は結果画面で開く。「閉まったドア」では女性が通報中のため受話器が台から外れている。日曜に行かなかったのはバイトだと後日談と要約の両方で分かる。 |
 | 第6話 | ほんとにもらえた | 明細とDMを見比べると、銀行に電話する選択肢が開く。当選報告の有無で、紗季や姉との会話が変わる。 |
 
 第2〜6話には通常の4つの結末とゲームで開く1つの結末があります。結末ごとに、もう一人の視点、後日談、最後の画面の挿絵が変わります。第1・3・5・6話の最後は「こたえ」、第2・4話は「この選択を振り返る」です。第5話の「先輩の名前」では「一週間後」を飛ばしても、[こたえの要約](docs/screenshots/teens-v31-ticket-answer.png)で、その夜に警察署へ行き、一週間後に半券をしまったことが分かります。

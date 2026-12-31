@@ -63,7 +63,15 @@ const chipDefs = `
     </g>
 `;
 
-const sharedPlate = `
+const ketchupDish = `<path d="M351 70q33-17 84 1l36 33q2 11-39 12l-45-11Z" fill="#ae7b6e" opacity=".6"/>
+  <path fill="#b1c4c9" d="M339 54h97l-9 37c-4 14-69 14-77 1Z"/>
+  <path fill="#fff2d7" d="m339 54 57 14-10 33q-30 0-36-9Z"/>
+  <ellipse cx="387" cy="54" rx="49" ry="19" fill="#fffae8"/>
+  <ellipse cx="387" cy="54" rx="42" ry="14" fill="#a03d46"/>
+  <path fill="#de5547" d="M347 58q6-11 29-10 14 1 24-3l-2 4q24-1 29 9-36 19-80 0Z"/>
+  <path d="M361 56q9-6 23-4m4 9 18-3" stroke="#ffb073" fill="none" stroke-width="3" stroke-linecap="round"/>`;
+
+const sharedPlate = (dip = ketchupDish) => `
   <ellipse cx="295" cy="158" rx="258" ry="75" fill="#664562" opacity=".46"/>
   <ellipse cx="248" cy="127" rx="262" ry="82" fill="#73869f"/>
   <ellipse cx="248" cy="111" rx="264" ry="88" fill="url(#plate)" stroke="#fff6df" stroke-width="4"/>
@@ -93,13 +101,7 @@ const sharedPlate = `
   <use href="#chip" transform="translate(256 96) rotate(-7)"/>
   <use href="#chip" transform="translate(112 127) rotate(12) scale(.81 1)"/>
   <use href="#chip" transform="translate(359 127) rotate(11) scale(.75 1)"/>
-  <path d="M351 70q33-17 84 1l36 33q2 11-39 12l-45-11Z" fill="#ae7b6e" opacity=".6"/>
-  <path fill="#b1c4c9" d="M339 54h97l-9 37c-4 14-69 14-77 1Z"/>
-  <path fill="#fff2d7" d="m339 54 57 14-10 33q-30 0-36-9Z"/>
-  <ellipse cx="387" cy="54" rx="49" ry="19" fill="#fffae8"/>
-  <ellipse cx="387" cy="54" rx="42" ry="14" fill="#a03d46"/>
-  <path fill="#de5547" d="M347 58q6-11 29-10 14 1 24-3l-2 4q24-1 29 9-36 19-80 0Z"/>
-  <path d="M361 56q9-6 23-4m4 9 18-3" stroke="#ffb073" fill="none" stroke-width="3" stroke-linecap="round"/>
+  ${dip}
   <g fill="#e49d59"><path d="m93 103 6-3 5 7-8 1zm182 51 5-3 2 5-5 2zm69-6 8-1-3 4h-3z"/><circle cx="155" cy="150" r="2"/><circle cx="287" cy="155" r="1.7"/></g>
 `;
 
@@ -114,7 +116,7 @@ ${chipDefs}
   <g fill="none" stroke="#fff8d4" stroke-width="2" opacity=".76">
     <ellipse cx="539" cy="46" rx="60" ry="18"/><ellipse cx="541" cy="47" rx="66" ry="20"/><ellipse cx="453" cy="17" rx="5" ry="2"/><ellipse cx="574" cy="77" rx="6" ry="2.5"/>
   </g>
-${sharedPlate}
+${sharedPlate()}
   <path fill="#2e3553" d="m546 200 94-76v76Z"/>
   <path fill="#4c5777" stroke="#647e94" stroke-width="3" d="m530 200 110-87v87Z"/>
   <path fill="#697f99" d="m563 200 77-61v35l-32 26Z"/>
@@ -246,12 +248,13 @@ export const dinerExit = `
   <path d="M640 158h-64q-18 0-18 18v25M617 159v41" stroke="#363c59" stroke-width="8" fill="none"/>
 `;
 
-// Riku pushes the plate towards Maho. Her glass is on the far side.
+// Across the table the dip is near Riku's left hand. Keep the plate and its shadow upright.
+const nearDip = `<g transform="translate(-270 66)">${ketchupDish}</g>`;
 const pushedPlate = rikuTable + `
   <defs>${chipDefs}</defs>
   <path fill="#71566c" opacity=".42" d="m98 164 93-6 98 42H136zm165-54 40-5 190 55-46 7Z"/>
   <use href="#cup" transform="translate(296 38) scale(.69)"/>
-  <g transform="translate(271 63) scale(.57 .54)">${sharedPlate}</g>
+  <g transform="translate(271 63) scale(.57 .54)">${sharedPlate(nearDip)}</g>
   <use href="#cup" transform="translate(155 71) scale(.94)"/>
   <g stroke="#ffedca" fill="none" opacity=".67">
     <ellipse cx="162" cy="174" rx="52" ry="10" stroke-width="2"/>

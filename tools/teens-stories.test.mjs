@@ -232,6 +232,7 @@ test('Riko distinguishes editing a photo from posting it and compares the origin
   const { ending } = investigations.print;
   assert.match(ending.text, /私がまなの分も.*どっちが撮っても.*直す前の私/s);
   assert.match(ending.perspective.text, /元のやつ/);
+  assert.match(ending.perspective.text, /去年は私が、莉子の口についてた青のりを消した。\n今度は莉子が私の前髪/);
   assert.match(ending.later, /元の写真を開き直して、自分の前髪だけ直した/);
 });
 
@@ -258,7 +259,7 @@ test('Sota’s replies, the other viewpoints and the short follow-ups preserve t
   const [friend, home] = decline.choices;
   assert.match(visit.text, /直樹との電話を切って、先輩に紹介された人に「日曜は行けません」/);
   assert.match(paid.perspective.text, /お金を取りに来た子.*頼んだんじゃないの.*誰にも頼んでない/s);
-  for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜は行かなかった/);
+  for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜のバイトには行かなかった/);
   assert.equal(friend.time, '木曜の夜　自分の部屋');
   assert.match(friend.text, /今スタジオ取るとこ.*何も言えなかった.*何のバイト？/s);
   assert.match(friend.answer, /直樹を選んだ/);
@@ -284,6 +285,8 @@ test('Kei explains why he wants to call Haru before the player decides', () => {
     assert.match(path.extraEnding.text, /春がスマホを伏せた。\n「もう帰って。今日は連絡しないで」/);
   }
   assert.match(story.epilogue.text, /父が食卓で待っていた.*圭にしか送ってない.*父がペンを置いて.*あなたには失望した/s);
+  assert.match(story.laterByline, /2月23日/);
+  assert.match(investigations.record.ending.later, /^この前、学校で.*春の分までプリント/);
 });
 
 test('The video timeline distinguishes what happened from stopping before each action', () => {
@@ -295,7 +298,7 @@ test('The video timeline distinguishes what happened from stopping before each a
     ['僕が圭に見せたとき', '画面を見せる前', 0],
   ]) {
     const before = game.render(state);
-    assert.match(before, /実際にどこまで広がった？.*2月15日/s);
+    assert.match(before, /僕と圭は何をした？.*2月15日/s);
     assert.ok(before.includes(actual) && !before.includes(stopped));
     assert.equal(before.match(/>はい</g).length, 3);
     game.move(state, 'stop');
@@ -313,6 +316,8 @@ test('Nao explains her relief before the promise of a free evening falls through
   assert.match(story.opening.text, /千尋に借りた漫画の六巻.*誰とLINEしてんの？.*今日は、声出して笑える/s);
   assert.match(story.opening.action, /千尋に/);
   assert.match(story.text, /千尋から返事.*航だ。.*いとこ.*今日、電話できるよ！.*何時からにする？/s);
+  assert.match(story.opening.time, /午後7時12分/);
+  assert.match(story.choices[1].choices[0].perspective.text, /^七時すぎに来た「そっかー」/);
 });
 
 test('The three outgoing calls each have their own reason, and only all three unlock the first reply', () => {
