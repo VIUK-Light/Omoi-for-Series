@@ -292,7 +292,7 @@
   background: var(--accent-soft);
 }
 .reading-product h2 { font-size: clamp(28px, 3.4vw, 36px); }
-.reading-product h2 span { white-space: nowrap; }
+.reading-product h2 span { display: inline-block; max-width: 100%; overflow-wrap: anywhere; }
 .reading-product > p { max-width: 36em; margin-top: 14px; line-height: 1.85; }
 .reading-product > .promo-free { margin-top: 16px; font-size: 18px; font-weight: 700; }
 .reading-product > .promo-detail { margin-top: 14px; color: var(--muted); font-size: 15px; }
