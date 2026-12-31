@@ -1,4 +1,4 @@
-import { hasSeenGuide, rememberGuide } from './first-visit.mjs';
+import { hasSeenGuide, rememberGuide } from './first-visit.mjs?v=2';
 
 const guides = {
   couples: {
