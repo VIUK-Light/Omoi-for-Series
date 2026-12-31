@@ -1,6 +1,6 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt } from './library.mjs?v=6';
+import { stories, investigations, games, episodeArt } from './library.mjs?v=7';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
@@ -34,7 +34,7 @@ function render(markup, focus = 'h1') {
   }
 }
 
-const cover = story => `<img src="covers/${story.id}.svg?v=5" alt="" width="320" height="180">`;
+const cover = story => `<img src="covers/${story.id}.svg?v=6" alt="" width="320" height="180">`;
 function paragraphs(text, notice) {
   return text.split('\n').map((line, index) => {
     if (index === notice?.paragraph) {
@@ -58,7 +58,7 @@ function closingChat({ intro, messages, draft, closing }) {
 const next = (name, label) => `<button class="primary-button" data-action="${name}">${label}</button>`;
 
 function storyBackground(background) {
-  if (!background) return '';
+  if (!background.sources) return `<p class="fiction-note">${background.note}</p>`;
   return `<details class="background">
     <summary>物語の背景と参考資料</summary>
     <p>${background.note}</p>
@@ -216,7 +216,7 @@ function createReader(story, page) {
       ? '<div class="options">' + scene.choices.map((choice, i) =>
         `<button data-choice="${i}"><span>${choice.label.replace(/([。？、]|……)/g, '$1<wbr>')}</span></button>`).join('') + '</div>'
       : done
-        ? `${next('riku', '陸の視点で読む')}
+        ? `${next('riku', '陸の視点で、七か月記念日まで読む')}
           <button class="text-button rewind" data-action="answer">こたえを見る</button>`
         : next('next', '続きを読む');
     page(scene.title, scene.time, `
@@ -234,10 +234,14 @@ function createReader(story, page) {
       }
     } else if (done) {
       action('riku').onclick = () => readRiku(first, second, again, draw);
-      action('answer').onclick = () => answer(first, puzzle, { back: again, picture: draw('mahoAnswer') });
+      action('answer').onclick = () => conversationAnswer(first, again, draw('mahoAnswer'));
     } else {
       action('next').onclick = () => conversation(index + 1, first, second);
     }
+  }
+
+  function conversationAnswer(first, back, picture) {
+    answer(first, first.breakup ? first : puzzle, { back, picture });
   }
 
   function readRiku(first, second, returnToEnd, draw) {
@@ -250,7 +254,7 @@ function createReader(story, page) {
         <div class="prose">${paragraphs(scene.text)}</div>
         ${last ? next('answer', 'こたえを見る') : next('next', '続きを読む')}`,
         index ? () => show(index - 1) : returnToEnd, 'perspective');
-      if (last) action('answer').onclick = () => answer(first, puzzle, { back: () => show(index), picture: draw('rikuAnswer') });
+      if (last) action('answer').onclick = () => conversationAnswer(first, () => show(index), draw('rikuAnswer'));
       else action('next').onclick = () => show(index + 1);
     }
     show(0);
@@ -344,7 +348,7 @@ function createReader(story, page) {
       ${art.perspective(ending)}
       <div class="prose">${paragraphs(other.text)}</div>
       <details class="later">
-        <summary>一週間後を読む<small>${story.author ?? '主人公'}の視点</small></summary>
+        <summary>一週間後を読む<small>${story.laterByline ?? `${story.author ?? '主人公'}の視点`}</small></summary>
         ${ending.laterTitle ? `<h2>${ending.laterTitle}</h2>` : ''}
         ${art.later(ending)}
         <div class="prose">${endingParagraphs(branch, ending, 'later')}</div>
@@ -386,7 +390,7 @@ function createReader(story, page) {
     const { reflection } = story;
     if (game?.trackReview) reviewed.add(ending);
     const showSummary = !laterOpened && ending.laterSummary;
-    const heading = reflection ? reflection.question : story.answer;
+    const heading = reflection?.question ?? ending.answer ?? story.answer;
     const summary = showSummary ? `<p class="later-summary">
         ${story.author ? `<strong>一週間後　${story.author}の視点</strong><br>` : ''}${ending.laterSummary}</p>
       ${story.author ? '<button class="text-button" data-action="later">一週間後を詳しく読む</button>' : ''}` : '';
@@ -396,7 +400,7 @@ function createReader(story, page) {
       ${summary}
       ${paragraphs(ending.advice)}
       <h2>${reflection.exampleHeading ?? '気持ちを伝えるなら'}</h2>
-      <blockquote>${reflection.example}</blockquote>
+      <blockquote>${ending.example ?? reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       ${paragraphs(reflection.nextStep)}` : `
       ${summary}
@@ -406,9 +410,6 @@ function createReader(story, page) {
         <p>${story.reason}</p>
         <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
       </div>
-      ${branch?.supportExample ? `
-        <h2>${branch.supportExample.heading}</h2>
-        <blockquote>${branch.supportExample.text}</blockquote>` : ''}
       <h2>もう関わっていたら</h2>
       <p>${story.repair}</p>`;
     page(heading.replace(/([。、])/g, '$1<wbr>'), `「${story.title}」の${reflection ? '振り返り' : 'こたえ'}`, `

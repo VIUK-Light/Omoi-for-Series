@@ -1,4 +1,4 @@
-import { print } from '../scenes/classmates.mjs?v=4';
+import { print } from '../scenes/classmates.mjs?v=5';
 import { snapshot, lines, progress } from './memories.mjs?v=1';
 
 const album = {

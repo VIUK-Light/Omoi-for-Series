@@ -66,7 +66,8 @@ test('Teens requires the offense, law and a direct e-Gov law link for each legal
 test('Teens separates open reflections from legal explanations and credits the sources of stories 2–5', () => {
   const edited = structuredClone(stories);
   assert.deepEqual(edited.filter(story => story.reflection).map(story => story.id), ['call', 'print']);
-  assert.equal(edited[0].background, undefined);
+  assert.deepEqual(edited[0].background, { note: '登場人物は架空です。' });
+  delete edited[0].background.note;
   delete edited[1].reflection.context;
   edited[1].background.sources[0].url = 'javascript:void(0)';
   edited[2].reflection = {};
@@ -76,7 +77,7 @@ test('Teens separates open reflections from legal explanations and credits the s
   delete edited[4].background.note;
   delete edited[4].law;
   const errors = validateTeensStories(edited, manifest).join('\n');
-  for (const field of ['call.reflection.context', 'record の法律', 'record.background.sources',
+  for (const field of ['dm.background.note', 'call.reflection.context', 'record の法律', 'record.background.sources',
     'call.background.sources[0].url', 'print の振り返り', 'ticket.background.note', 'ticket.law', 'print.reflection.question']) {
     assert.ok(errors.includes(field), errors);
   }
@@ -166,6 +167,8 @@ test('The shelf lists exactly five stories, numbered in reading order', () => {
   assert.match(errors, /record.playType/);
   assert.match(validateTeensStories([...stories, stories[0]], manifest).join('\n'), /全5話/);
   const guide = readFileSync(new URL('../teens/howto.html', import.meta.url), 'utf8');
+  assert.match(guide, /登場人物は架空です。/);
+  assert.doesNotMatch(guide, /実際の体験|実体験|脚色/);
   const instructions = guide.split('<h2>物語の中で、返事を考える</h2>')[1].split('</li>')[0];
   assert.deepEqual([...instructions.matchAll(/<p>「([^」]+)」では/g)].map(m => m[1]), stories.map(s => s.title));
   const answers = stories.filter(s => s.law).map(s => '第' + s.number + '話').join('、');
@@ -211,6 +214,7 @@ test('Returning to a photo does not forget the memory and guesses need not be co
 
 test('Riko distinguishes editing a photo from posting it and compares the originals in class', () => {
   const story = stories.find(s => s.id === 'print');
+  assert.match(story.text, /集合写真.*まだまなに回してない.*送信を取り消した.*ほっとした.*二人で撮った写真.*二つとも当たってた/s);
   const camera = story.choices[0].choices[1];
   for (const text of [camera.later, camera.laterSummary, camera.advice]) assert.match(text, /スマホ/);
   const compare = story.choices[1];
@@ -225,6 +229,7 @@ test('Riko distinguishes editing a photo from posting it and compares the origin
   }
   assert.match(story.reflection.question, /直すことと、載せること/);
   const { ending } = investigations.print;
+  assert.match(ending.text, /私がまなの分も.*どっちが撮っても.*直す前の私/s);
   assert.match(ending.perspective.text, /元のやつ/);
   assert.match(ending.later, /元の写真を開き直して、自分の前髪だけ直した/);
 });
@@ -254,9 +259,13 @@ test('Sota’s replies, the other viewpoints and the short follow-ups preserve t
   assert.match(paid.perspective.text, /お金を取りに来た子.*頼んだんじゃないの.*誰にも頼んでない/s);
   for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜は行かなかった/);
   assert.equal(friend.time, '木曜の夜　自分の部屋');
+  assert.match(friend.text, /今スタジオ取るとこ.*何も言えなかった.*何のバイト？/s);
+  assert.match(friend.answer, /直樹を選んだ/);
+  assert.match(home.answer, /すぐ助けを呼んでいい/);
   assert.doesNotMatch(home.text, /同じ住所/);
   assert.match(home.perspective.text, /番地を.*間違えた/);
   const { ending } = investigations.ticket;
+  assert.match(ending.answer, /身分証を送ったあとでも/);
   assert.match(ending.perspective.text, /ライブに出られる.*スタジオは別の日/);
   assert.doesNotMatch(ending.perspective.text, /また一緒に/);
   for (const text of [ending.later, ending.laterSummary]) {
@@ -270,19 +279,31 @@ test('Kei explains why he wants to call Haru before the player decides', () => {
   assert.match(branch.text, /誰に送ったか、春に直接説明したい.*春に電話してもいい/s);
   assert.match(branch.choices[0].text, /僕がかけてって頼んだ/);
   assert.match(branch.choices[1].label, /電話はしないで/);
+  for (const path of story.choices) {
+    assert.match(path.extraEnding.text, /春がスマホを伏せた。\n「もう帰って。今日は連絡しないで」/);
+  }
   assert.match(story.epilogue.text, /父が食卓で待っていた.*圭にしか送ってない.*父がペンを置いて.*あなたには失望した/s);
 });
 
-test('The last step of the video timeline identifies Kei before rewinding to the narrator', () => {
+test('The video timeline distinguishes what happened from stopping before each action', () => {
   const game = games.record;
   const state = game.create();
-  assert.match(game.render(state), /2月15日.*圭が友達に送ったとき/);
-  game.move(state, 'stop');
-  assert.match(game.render(state), /圭が友達に送る前/);
-  assert.doesNotMatch(game.render(state), /圭が友達に送ったとき/);
-  game.move(state, 'earlier');
-  assert.match(game.render(state), /圭に送る前/);
-  assert.doesNotMatch(game.render(state), /圭が友達に送ったとき/);
+  for (const [actual, stopped, completed] of [
+    ['圭が友達に送ったとき', '圭が友達に送る前', 2],
+    ['僕が圭に送ったとき', '圭に送る前', 1],
+    ['僕が圭に見せたとき', '画面を見せる前', 0],
+  ]) {
+    const before = game.render(state);
+    assert.match(before, /実際にどこまで広がった？.*2月15日/s);
+    assert.ok(before.includes(actual) && !before.includes(stopped));
+    assert.equal(before.match(/>はい</g).length, 3);
+    game.move(state, 'stop');
+    const after = game.render(state);
+    assert.match(after, /ここで止めていたら/);
+    assert.ok(after.includes(stopped) && !after.includes(actual));
+    assert.equal(after.match(/>はい</g)?.length ?? 0, completed);
+    if (completed) game.move(state, 'earlier');
+  }
 });
 
 test('Nao explains her relief before the promise of a free evening falls through', () => {
@@ -317,7 +338,11 @@ test('The three outgoing calls each have their own reason, and only all three un
 });
 
 test('Nao covers the mic before asking for a repeat, and the last route dates both nights', () => {
-  const first = stories.find(s => s.id === 'call').choices[0].choices[0];
+  const story = stories.find(s => s.id === 'call');
+  const first = story.choices[0].choices[0];
+  const breakup = story.choices[1].choices[1];
+  assert.match(breakup.laterSummary, /^あの夜の翌日/);
+  assert.match(breakup.example, /別れたい.*一緒に帰ってくれる/);
   for (const text of [first.later, first.laterSummary]) {
     assert.match(text, /マイクを手で覆.*今の、もう一回言って.*手を離して.*向けた。.*ちょっと大きい声で/s);
   }

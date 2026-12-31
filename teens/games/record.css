@@ -29,9 +29,8 @@
   background: linear-gradient(135deg, #fff9e9 50%, transparent 52%) 0 0/6px 6px;
 }
 .game-record .receipt::before { top: -4px; bottom: auto; transform: rotate(180deg); }
-.game-record .slip-head, .game-record .slip-line { display: flex; align-items: center; justify-content: space-between; }
-.game-record .slip-head { border-bottom: 1px dashed #96665f; padding-bottom: 6px; margin-bottom: 6px; font-size: 13px; }
-.game-record .slip-head span { border: 1px solid; padding: 0 6px; color: #9c392a; font-weight: 700; }
+.game-record .slip-head { border-bottom: 1px dashed #96665f; padding-bottom: 6px; margin-bottom: 6px; font-size: 14px; color: #9c392a; font-weight: 700; }
+.game-record .slip-line { display: flex; align-items: center; justify-content: space-between; }
 .game-record .slip-line strong { font-size: 17px; }
 .game-record .shuttle { display: grid; grid-template-columns: auto 1fr auto; align-items: center; }
 .game-record .shuttle div { text-align: center; color: var(--muted); font-size: 12px; line-height: 1.6; }

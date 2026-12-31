@@ -1,12 +1,14 @@
 const moments = [
   {
-    when: '2月15日　部活帰り', place: '画面を見せる前',
+    when: '2月15日　部活帰り', place: '僕が圭に見せたとき',
+    stoppedPlace: '画面を見せる前',
     action: '僕が圭に見せた',
     memory: '「おまえにだけ見せてやるよ」\n僕はスマホの画面を圭に向けた。',
     instead: '僕はスマホをポケットに戻した。圭は動画を見ていない。',
   },
   {
-    when: '2月15日　その場で', place: '圭に送る前',
+    when: '2月15日　その場で', place: '僕が圭に送ったとき',
+    stoppedPlace: '圭に送る前',
     action: '僕が圭に送った',
     memory: '「それ、俺にも送ってよ」\n「絶対、誰にも見せんなよ」\n僕は動画を送った。',
     instead: '「送れないよ」と断った。圭のスマホに動画は残らない。でも、僕の画面で見た。',
@@ -32,13 +34,13 @@ export const game = {
   create: () => ({ index: moments.length - 1, stopped: false }),
   render({ index, stopped }) {
     const item = moments[index];
-    const place = stopped && item.stoppedPlace ? item.stoppedPlace : item.place;
+    const place = stopped ? item.stoppedPlace : item.place;
     const completed = stopped ? index : moments.length;
     return `
       <p class="receipt-guide">「前へ」で時間を戻そう。どこで止まれば「二人だけで見る」という約束を守れる？</p>
       <div class="tabletop">
         <div class="receipt" aria-live="polite">
-          <div class="slip-head">動画の行き先<span>${stopped ? 'もしも' : '実際'}</span></div>
+          <div class="slip-head">${stopped ? 'ここで止めていたら' : '実際にどこまで広がった？'}</div>
           ${moments.map(({ action }, i) =>
             `<div class="slip-line">${action}<strong>${i < completed ? 'はい' : 'いいえ'}</strong></div>`).join('')}
         </div>

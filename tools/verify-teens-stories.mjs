@@ -135,9 +135,9 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       requireText(story, id, ['answer', 'crime', 'reason', 'law', 'lawUrl', 'repair']);
       if (story?.reflection !== undefined) issues.push(id + ' の法律の解説が振り返りで隠れています。');
     }
+    requireText(story?.background, id + '.background', ['note']);
     if (id !== 'dm') {
       const path = id + '.background';
-      requireText(story?.background, path, ['note']);
       const sources = story?.background?.sources;
       if (!Array.isArray(sources) || !sources.length) {
         issues.push(path + '.sources に参考資料が必要です。');
@@ -157,7 +157,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       for (const term of ['児童ポルノ', '提供']) {
         if (!String(story?.crime).includes(term)) issues.push('dm.crime に「' + term + '」が必要です。');
       }
-      if (!String(story?.answer).includes('犯罪')) issues.push('dm.answer に警告が必要です。');
+      if (!/性的な写真.*(犯罪|法律に触れる)/.test(story?.answer)) issues.push('dm.answer に性的な写真についての警告が必要です。');
       checkBeforeReveal(story?.opening, `${id}.opening`, ['title', 'time', 'text', 'action']);
       checkBeforeReveal(story, id, ['title', 'teaser', 'topic', 'time', 'text']);
     }
@@ -177,7 +177,7 @@ export function validateTeensStories(stories, manifest, cases = investigations, 
       requireText(branch, path, ['label', 'time', 'text']);
       if (id === 'dm') {
         requireText(branch, path, ['perspective', first === 3 ? 'regret' : 'reminder']);
-        if (first === 3) requireText(branch?.supportExample, path + '.supportExample', ['heading', 'text']);
+        if (first === 3) requireText(branch, path, ['answer', 'advice']);
         checkBeforeReveal(branch, path, ['label', 'time', 'text', 'reminder', 'regret', 'perspective']);
         if (Boolean(branch?.breakup) !== (first === 3) || String(branch?.text).includes('別れよう') !== (first === 3)) {
           issues.push(path + '.breakup は最初の④だけです。');

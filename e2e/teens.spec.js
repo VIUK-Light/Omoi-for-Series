@@ -65,6 +65,7 @@ async function readEnding(page, story, ending, branch) {
   await expect(later).toHaveJSProperty('open', false);
   await expect(action(page, story.epilogue ? 'epilogue' : 'answer')).toBeEnabled();
   await expect(later.locator('summary')).toContainText('一週間後を読む');
+  if (story.id === 'record') await expect(later.locator('small')).toHaveText('2月23日　僕の視点');
   await later.locator('summary').click();
   await expect(later).toHaveJSProperty('open', true);
   if (ending.laterTitle) await expect(later.locator('h2')).toHaveText(ending.laterTitle);
@@ -85,7 +86,7 @@ async function readEnding(page, story, ending, branch) {
     await expectPicture(page.locator('main section > svg.scene-art'), art.epilogue);
     if (story.id === 'record') {
       const visit = ending === story.choices[1].choices[1]
-        ? /^父と警察署に行ったのは、あの日から一週間後だった。/
+        ? /^春にファミレスで聞かれてから一週間後、父と警察署に行った。/
         : /^あのあと、春はお姉さんと警察に相談した。/;
       await expect(main.locator('.prose > p').first()).toHaveText(visit);
       await expectScreen(page, '僕宛ての封筒', '家庭裁判所', '調査官と面接する日時',
@@ -112,12 +113,13 @@ async function readEnding(page, story, ending, branch) {
   await expectPicture(main.locator('section > svg.scene-art'), art.answer(ending));
   if (story.reflection) {
     const { question, context, example, nextStep } = story.reflection;
-    await expectScreen(page, ending.advice, question, context, example, nextStep);
+    await expectScreen(page, ending.advice, question, context, ending.example ?? example, nextStep);
     await expect(main.locator('.later-summary')).toHaveCount(0);
     await expect(main.locator('.law')).toHaveCount(0);
     await expect(main).not.toContainText('こたえ');
   } else {
-    await expectScreen(page, ending.advice, story.answer, story.crime, story.reason, story.repair);
+    await expect(main.locator('h1')).toHaveText(ending.answer ?? story.answer);
+    await expectScreen(page, ending.advice, story.crime, story.reason, story.repair);
     await expect(main).not.toContainText('こんなふうに伝える');
     await expect(main.locator('blockquote')).toHaveCount(0);
     const law = main.getByRole('link', { name: story.law });
@@ -399,6 +401,16 @@ test('Teens record: the family court letter appears even without opening the opt
   await expectScreen(page, '僕宛ての封筒', '家庭裁判所');
   await action(page, 'back').click();
   await expectScreen(page, '圭の視点');
+});
+
+test('Teens call: the skipped week is identified and can be read from the reflection', async ({ page }) => {
+  await page.goto('/teens/');
+  for (const control of readingPath(page, 'call')) await control.click();
+  await expect(page.locator('.later-summary strong')).toHaveText('一週間後　奈緒の視点');
+  await action(page, 'later').click();
+  await expect(page.locator('details.later')).toHaveJSProperty('open', true);
+  await action(page, 'answer').click();
+  await expect(page.locator('.later-summary')).toHaveCount(0);
 });
 
 test('Teens call: reopening a log entry preserves progress, reset and leaving the story clear it', async ({ page }) => {
@@ -686,14 +698,16 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await checkPicture('end');
       const checkSupport = async () => {
         await expect(main).not.toContainText('こんなふうに伝える');
-        await expect(main.getByRole('heading', { name: 'もし自分の写真を送ってしまったら' }))
-          .toHaveCount(first.breakup ? 1 : 0);
-        await expect(main.locator('blockquote')).toHaveCount(first.breakup ? 1 : 0);
-        if (first.breakup) await expect(main.locator('blockquote')).toHaveText(first.supportExample.text);
+        await expect(main.locator('h1')).toHaveText(first.answer ?? story.answer);
+        await expectScreen(page, first.advice ?? puzzle.advice, story.crime, story.reason, story.repair);
+        await expect(main.locator('.fiction-note')).toHaveText('登場人物は架空です。');
+        await expect(main.locator('blockquote')).toHaveCount(0);
+        await expect(main).not.toContainText(/実体験|実話|脚色|もし自分の写真を送ってしまったら/);
       };
       await action(page, 'answer').click();
       await checkSupport();
       await action(page, 'back').click();
+      await expect(action(page, 'riku')).toHaveText('陸の視点で、七か月記念日まで読む');
       await action(page, 'riku').click();
       await expectScreen(page, puzzle.riku.opening.title);
       await expect(main.locator('.eyebrow')).toHaveText('あの金曜の夜');
@@ -716,7 +730,6 @@ for (const firstIndex of [0, 1, 2, 3]) {
       await expectScreen(page, puzzle.riku.last.title, ...puzzle.riku.last.text.split('\n'));
       await checkPicture('last');
       await action(page, 'answer').click();
-      await expectScreen(page, story.answer, puzzle.advice, story.crime, story.repair);
       await checkSupport();
       await checkPicture('rikuAnswer');
       await expect(main.locator('.law')).toHaveAttribute('href', story.lawUrl);
