@@ -1,8 +1,9 @@
 import { usQuestionMarkup } from '../shared/display-copy/us.mjs?v=clock-1';
-import { accuse, advance, clockPoints, deal, declare, isLastRound, minPlayers, press, redeclare, rewindClock, ring, ringsAt, soloPoints, startClock, submit, syncView } from '../shared/us-sync-round.mjs?v=clock-1';
-import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=clock-1';
+import { accuse, advance, clockPoints, deal, declare, isLastRound, minPlayers, press, redeclare, rewindClock, ring, ringsAt, soloPoints, startClock, submit, syncView } from '../shared/us-sync-round.mjs?v=series-13';
+import { games, gameArt, gameHeading, resultHeading } from './menu.mjs?v=series-13';
 import { recordResult } from './score.mjs?v=clock-1';
 import { confirmAction } from '../shared/action-confirm.mjs?v=1';
+import { reportButton } from '../shared/question-report.mjs?v=feedback-6';
 
 export function roundProgress(v, localPhase) {
   // On a shared phone the final pick can already have changed the score.
@@ -139,6 +140,7 @@ export function roundMarkup(v, { primary, escape }, local = false) {
   }
 
   const stage = (expression, body, owner = '') => `${owner}<div class="card-stage us-round-stage">
+    ${v.category === 'solo' || v.category === 'split' ? reportButton(v.card.id, v.category, v.card.prompt) : ''}
     <div class="us-play">${gameArt(v.category, expression)}${body}</div>
   </div>`;
   if (v.category === 'clock') {

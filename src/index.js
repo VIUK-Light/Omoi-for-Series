@@ -2,6 +2,8 @@
 // HTTP routing, WebSocket upgrades to room Durable Objects, and ephemeral
 // voice storage. GitHub Pages serves the static files.
 import { LIVE_PROTOCOL } from '../shared/live-spec.mjs';
+import { feedbackValues, insertFeedback, expireFeedback } from './feedback.mjs';
+import { readReport, workspaceReport } from './question-report.mjs';
 export { Room } from './room.js';
 
 const CORS_HEADERS = {
@@ -14,6 +16,9 @@ const MAX_VOICE_BYTES = 1024 * 1024;
 const ROOM_CODE = /^[A-Z2-9]{6}$/;
 
 export default {
+  async scheduled(_event, env) {
+    await env.FEEDBACK.prepare(expireFeedback).run();
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     if (env.ENVIRONMENT === 'production') {
@@ -96,6 +101,34 @@ async function handleApi(request, env, url) {
       turnstileSiteKey: env.TURNSTILE_SITE_KEY || '1x00000000000000000000AA',
       turnstileEnabled: Boolean(env.TURNSTILE_SECRET),
     });
+  }
+
+  const feedback = path === '/api/feedback';
+  if ((feedback || path === '/api/report-question') && request.method === 'POST') {
+    const ip = request.headers.get('CF-Connecting-IP');
+    const unavailable = () => jsonResponse({ error: '送信を受け付けられません。' }, 503);
+    try {
+      if (env.ENVIRONMENT === 'production' && (!env.REPORT_LIMIT || !ip)) return unavailable();
+      if (env.REPORT_LIMIT) {
+        const rate = await env.REPORT_LIMIT.limit({ key: ip || 'local' });
+        if (!rate.success) return jsonResponse({ error: 'しばらくお待ちください。' }, 429);
+      }
+      const body = await readReport(request);
+      const report = feedback ? feedbackValues(body) : workspaceReport(body);
+      if (!report) return jsonResponse({ error: '報告内容を確認してください。' }, 400);
+      if (!await verifyTurnstile(env, body.turnstileToken, feedback ? 'series-feedback' : 'report-question', ip)) {
+        return jsonResponse({ error: 'bot check failed' }, 403);
+      }
+      if (feedback) {
+        const saved = await env.FEEDBACK.prepare(insertFeedback).bind(...report).run();
+        return saved.success ? jsonResponse({ ok: true }) : unavailable();
+      }
+      const result = await env.QUESTION_REPORTS.submit(report);
+      return result?.ok === true ? jsonResponse({ ok: true }) : unavailable();
+    } catch {
+      // Never log the note, forward it to a public fallback, or claim delivery.
+      return unavailable();
+    }
   }
 
   // A single Turnstile token covers creation and the creator's seat.

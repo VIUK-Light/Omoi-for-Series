@@ -30,3 +30,11 @@ TURNSTILE_SECRET = "1x0000000000000000000000000000000AA"
 # Bound to all interfaces so other devices on the same LAN can play.
 ip = "0.0.0.0"
 port = 8790
+
+[[d1_databases]]
+binding = "FEEDBACK"
+database_name = "omoi-series-feedback"
+database_id = "00000000-0000-0000-0000-000000000001"
+
+[triggers]
+crons = ["17 0 * * *"]

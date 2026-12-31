@@ -136,6 +136,14 @@ npm run dev
 - **同じ Wi-Fi の端末で試す場合**は、静的サーバーを `node e2e/static-server.mjs 4174 0.0.0.0` で起動します。招待する側も `http://<開発マシンのLAN内IP>:4174/` から開いてください。HTTP 通信は暗号化されないため、信頼できるネットワークで使ってください。
 - Us の接続先は、ローカル・LAN 開発時に `?api=auto` または `?api=<WorkerのURL>` で指定できます。音声録音の確認には、マイクが使える `localhost` または HTTPS と、開発用の R2 が必要です。
 
+### 問いの報告
+
+出題画面の旗の「報告」から、表示中の問いについて理由と補足（任意・500文字以内）を送れます。1台でも Omoi Live でも、報告は相手には届きません。通信にはインターネット接続が必要です。[報告の取り扱い](https://omoi-for.viuk-light.org/terms.html#reports)
+
+- `POST /api/report-question` はルームとは独立しています。Worker は送信回数の制限、公開データとの照合、Turnstile の検証後、サービスバインディング `QUESTION_REPORTS` で Workspace の非公開の質問報告に渡します。質問文、回答、名前、URL、IPアドレス、認証トークンは受信箱に渡しません。
+- 受信箱のコードは `series_<シリーズ>_<カードID>_<箇所>_<元のレベル>` です。`main` は表、`follow-up` は裏、`extra-1` 以降は相談の追加の問い、`stance` は相談の二択、`condition` は Us の追加条件です。ふたりクイズの ID は `quiz-テーマ番号-カード番号`（どちらも0始まり）、Us の共通カードは箇所で `solo` と `split` を区別します。本家の受信箱のレベル欄は2〜4に限られるため、レベル1と設定なしは2にまとめ、コード末尾にそれぞれ `L1` と `NA` を残します。
+- 本番は `viuk-light-dashboard` の `QuestionReports` と送信制限用の `REPORT_LIMIT` を使います。開発用 Worker は受信箱に接続しません。受信箱が使えない場合は 503 を返し、公開 Issue は作りません。ブラウザテストでは送信先を差し替えています。
+
 ## テストとデータ管理
 
 初回は `npm ci` で依存関係を入れます。[GitHub Actions](.github/workflows/playwright.yml) でも、プッシュ時とプルリクエスト時に単体テスト、データ検証、ブラウザテストを実行します。
@@ -158,12 +166,12 @@ npm run test:e2e
 
 ## 公開構成
 
-GitHub Pages は画面と印刷用PDF、[Cloudflare Worker](src/worker.js) は Omoi Live の API と WebSocket を配信します。ルームの状態は [Durable Objects](src/room.js) で管理します。
+GitHub Pages は画面と印刷用PDF、[Cloudflare Worker](src/worker.js) は Omoi Live の API と WebSocket、問いの報告と終了後のアンケートを担当します。ルームの状態は [Durable Objects](src/room.js) で管理します。
 
 1. `v3.1` の GitHub Actions で `test` と `readiness` の結果を確認します。後者は公開元・印刷設定・本番の [API 設定](https://omoi-for-us-online.omoi-live.workers.dev/api/config) を読み取り、必要な作業を実行結果の概要に表示します。ブランチでは公開も設定変更も行いません。
 2. 初回は **マージの前に** [Pages の公開元を GitHub Actions に切り替えます](docs/card-print-plan.md#ブランチでの確認と公開)。ブランチ直接配信のままではテストや公開前検査を経ずに画面だけが更新されます。
 3. 公開時は `main` のテストと成果物作成を先に済ませます。`pages` の配信直前に `npm run check:release` が本番の通信仕様と [LIVE_PROTOCOL](shared/live-spec.mjs) の一致、Turnstile、Pages と印刷設定を検査します。不一致や取得失敗の場合は画面の配信を止めます。手元でも GitHub CLI の Pages と変数の読み取り権限があれば実行できます。
-4. Worker の更新が必要な場合は利用の少ない時間帯に、同じコミットで [本番設定](wrangler.toml) の `TURNSTILE_SITE_KEY`、`TURNSTILE_HOSTNAMES` と登録済みの `TURNSTILE_SECRET` を確認して `npm run deploy` を実行します。本番では音声共有用の R2 は無効です。更新後、停止していた `pages` ジョブだけを再実行します。画面との切替中は旧タブの利用者に再読み込みを案内します。
+4. Worker の更新が必要な場合は利用の少ない時間帯に、同じコミットで [本番設定](wrangler.toml) の `TURNSTILE_SITE_KEY`、`TURNSTILE_HOSTNAMES` と登録済みの `TURNSTILE_SECRET` を確認して `npm run deploy` を実行します。報告用の `QUESTION_REPORTS` と `REPORT_LIMIT`、アンケート用の `FEEDBACK` を維持します。問いの追加・変更時は Worker の照合用データも更新します。本番では音声共有用の R2 は無効です。更新後、停止していた `pages` ジョブだけを再実行します。画面との切替中は旧タブの利用者に再読み込みを案内します。
 5. 公開後は Couples・Us・Adults で、部屋の作成、招待、合流、回答、再読み込みからの復帰を2台で確認します。「まぎれもの」は3人で確認します。切替に失敗した場合は画面と Worker を同じ正常版に戻します。
 
 [Omoi](https://github.com/VIUK-Light/Omoi) と Omoi for Series は別のプロダクトです。質問データやレベルの定義はそれぞれ独立して管理しています。
@@ -177,3 +185,19 @@ Couples・Us・Adults の各チェックは `newUniqueId()` で専用の Durable
 終了時に部屋を削除します。処理中断時も最後の操作から60秒で失効し、アラームが保存データを削除します。本番の通常ルームの有効期間は従来通り1時間です。公開サイトの通信経路、Turnstile、ブラウザ描画の確認は別途必要です。
 
 ローカルで `npm run test:health` を実行すると、Wrangler のドライランで生成したコードを Miniflare で検証できます。外部のルームを作成しません。
+
+## ゲーム終了後の感想
+
+Couples・Us・Adults・Self-Care の終了画面から任意で送れます。送信前に評価と同意が必要です。広告経由かどうかは収集しません。ゲームの回答やURL全体は送信しません。
+
+### 運営向けの集計
+
+Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login` → `npm run feedback` の順に実行します。Cloudflare で対象の D1 を読み取れるアカウントが必要です。表示されたこの端末専用のURLを開いてください。URLを共有しないでください。実行時点の過去30日分をシリーズ別に集計し、最新の自由記述100件を表示します。15分または Ctrl+C で終了します。最新の集計を見るには再実行します。集計にテスト回答を混ぜないように、開発時は `npm run feedback -- --local` を使います。
+
+### 開発・保守
+
+- 初回は `npx wrangler d1 migrations apply omoi-series-feedback --local -c wrangler.dev.toml` で開発用テーブルを作成します。
+- 本番用のテーブルは作成済みです。Worker の FEEDBACK バインディングと Turnstile、送信回数制限を使用し、公開APIは POST /api/feedback だけです。公開サイトの更新前にWorkerを更新します。
+- 毎日 00:17 UTC に30日を過ぎたレコードを削除します。回答には送信単位のUUIDを用い、同じフォームの通信再試行を重複して保存しません。自由記述は個人情報を含む可能性があるため転載・公開しないでください。
+
+広告の参照元集計・ゲーム開始の広告計測は終了しました。referrers の Worker は過去の集計の保存期限を守るための日次削除専用です。

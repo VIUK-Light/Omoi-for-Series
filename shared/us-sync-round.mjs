@@ -270,7 +270,7 @@ export function syncView(game, id, now = Date.now()) {
   const reveal = screen === 'sync-reveal';
   const view = {
     mode: 'sync', category, screen, turnIndex, match, totalTurns: game.hand.length,
-    totals: { ...totals }, score, streak, lead, card, endedEarly,
+    totals: { ...totals }, score, streak, lead, card: card && { ...card, id: game.hand[turnIndex] }, endedEarly,
     target: reveal || lead !== id ? game.target : undefined,
     submittedIds: game.order.filter(key => Object.hasOwn(game.picks, key)),
     picks: reveal || screen === 'sync-vote' ? { ...game.picks } : null,
