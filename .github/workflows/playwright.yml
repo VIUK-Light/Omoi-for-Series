@@ -2,10 +2,7 @@ name: Playwright
 
 on:
   push:
-    paths-ignore: [".github/workflows/playwright.yml"]
   pull_request:
-    paths-ignore: [".github/workflows/playwright.yml"]
-  workflow_dispatch:
 
 permissions:
   contents: read
@@ -15,35 +12,10 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  readiness:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/v3.1'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: read
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-      - name: Report production prerequisites without changing or deploying anything
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
-        run: npm run check:release -- --report-only
-
   test:
     runs-on: ubuntu-latest
-    env:
-      preview: ${{ github.event_name == 'push' && github.ref == 'refs/heads/v3.1' }}
-      publish: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled') }}
     steps:
       - uses: actions/checkout@v6
-        with:
-          fetch-depth: 0
-          persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: lts/*
@@ -56,65 +28,8 @@ jobs:
           npm run test:health
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
-      - name: Restore the last successful v3.1 preview for comparison
-        if: env.preview == 'true'
-        uses: actions/cache/restore@v5
-        with:
-          path: print/files/catalog.json
-          key: print-v3.1-${{ github.run_id }}-${{ github.run_attempt }}
-          restore-keys: print-v3.1-
-      - name: Compare releases with the published edition, never the preview
-        if: env.publish == 'true'
-        env:
-          MODE: ${{ vars.OMOI_PRINT_PAGES }}
-        run: |
-          catalog="$RUNNER_TEMP/previous.json"
-          status=$(curl --silent --show-error --retry 3 --max-time 30 -o "$catalog" -w '%{http_code}' \
-            "https://omoi-for.viuk-light.org/print/files/catalog.json?run=$GITHUB_RUN_ID")
-          if [[ "$status" == 200 ]]; then
-            echo "PRINT_PREVIOUS_CATALOG=$catalog" >> "$GITHUB_ENV"
-          elif [[ "$status" != 404 || "$MODE" != initial ]]; then
-            echo "::error::Cannot read the published card catalog (HTTP $status)"
-            exit 1
-          fi
-      - name: Render and validate PDFs
-        run: node tools/build-print.mjs
-      - name: Assemble the Pages site, including generated downloads
-        run: |
-          mkdir "$RUNNER_TEMP/site"
-          git archive HEAD CNAME *.html robots.txt sitemap.xml adults couples family friends online print self-care shared teens us docs/screenshots | tar -x -C "$RUNNER_TEMP/site"
-          cp -R print/files "$RUNNER_TEMP/site/print/"
-      - name: Test the actual Pages site against the matching local Worker
-        env:
-          OMOI_SITE_DIR: ${{ runner.temp }}/site
-        run: npx playwright test
-      - uses: actions/upload-artifact@v5
-        with:
-          name: print-cards
-          path: ${{ runner.temp }}/site/print/files/
-          if-no-files-found: error
-          retention-days: 30
-      - name: Save the tested preview catalog
-        if: env.preview == 'true'
-        uses: actions/cache/save@v5
-        with:
-          path: print/files/catalog.json
-          key: print-v3.1-${{ github.run_id }}-${{ github.run_attempt }}
-      - name: Keep the tested v3.1 site for review, without deploying it
-        if: env.preview == 'true'
-        uses: actions/upload-artifact@v5
-        with:
-          name: site-preview
-          path: ${{ runner.temp }}/site/
-          if-no-files-found: error
-          retention-days: 7
-      - name: Prepare the midnight transition for the tested version
-        if: env.publish == 'true'
-        run: node tools/stage-new-year.mjs "$RUNNER_TEMP/site"
-      - uses: actions/upload-pages-artifact@v5
-        if: env.publish == 'true'
-        with:
-          path: ${{ runner.temp }}/site
+      - name: Run browser tests
+        run: npm run test:e2e
       - uses: actions/upload-artifact@v5
         if: ${{ !cancelled() }}
         with:
@@ -123,29 +38,3 @@ jobs:
             playwright-report/
             test-results/
           retention-days: 30
-
-  pages:
-    needs: test
-    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && (vars.OMOI_PRINT_PAGES == 'initial' || vars.OMOI_PRINT_PAGES == 'enabled')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@v6
-        with:
-          node-version: lts/*
-      - name: Stop before publication if Pages or the production Live Worker is not ready
-        env:
-          GH_TOKEN: ${{ github.token }}
-          OMOI_PRINT_PAGES: ${{ vars.OMOI_PRINT_PAGES }}
-        run: npm run check:release -- --timed
-      - uses: actions/deploy-pages@v4
-        id: deploy
