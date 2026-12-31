@@ -16,7 +16,7 @@ Family／Friendsを、身近な人の選択を予想するゲーム「Omoi for U
 
 ## 316問の改稿と原文
 
-元の`shared/questions/family.json`（166問）と`friends.json`（150問）、深掘り、表示文は変更していません。保存時点は`f0042facf16bc8f792a19fa912b3b5fe17618346`、保存用タグは`archive/family-friends-before-us-v3`です。タグは共通コードを含む移行前リポジトリ全体を指します。
+元の`shared/questions/family.json`（166問）と`friends.json`（150問）、深掘り、表示文は変更していません。保存時点は`cdc251827d22755d7f56fb1090e750e271bb37aa`、保存用タグは`archive/family-friends-before-us-v3`です。タグは共通コードを含む移行前リポジトリ全体を指します。
 
 個別の編集内容は`tools/us-edits/family.psv`と`friends.psv`にあります。一行の形式は「元の配列での1始まりの番号 | 問い | 選択肢1 | 選択肢2 | 選択肢3 | 追加条件」です。汎用テンプレートから選択肢や条件を自動補完しません。思い出に関する元の問いは、その思い出をどう話す・残す・振り返るかを選ぶ場面として改稿しています。
 
