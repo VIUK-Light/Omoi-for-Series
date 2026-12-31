@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const runtime = readFileSync(new URL('release-page.js', import.meta.url), 'utf8');
-export const PREVIOUS_RELEASE = 'cbe3756d4a1c55ecc2c56ba1662380c2c979e2f4';
+export const PREVIOUS_RELEASE = '1ad37033b59b048171328b9c472ec7569d74830a';
 export const RELEASE_AT = Date.parse('2027-01-01T00:00:00+09:00');
 const origin = 'https://omoi-for.viuk-light.org/';
 const prefix = 'series-2026';
