@@ -20,7 +20,7 @@ module.exports = defineConfig({
       origins: [{
         origin: 'http://127.0.0.1:4174',
         localStorage: ['couples', 'us', 'adults', 'self-care'].map(id => ({
-          name: `omoi-for-series:welcome-seen:${id}`, value: '1',
+          name: `omoi-for-series:welcome-seen:${id}`, value: String(Date.now()),
         })),
       }],
     },

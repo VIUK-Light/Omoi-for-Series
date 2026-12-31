@@ -178,7 +178,7 @@ test('the first visit guide explains play, introduces v3 and leaves the hub read
   await expect(dialog).toBeHidden();
 });
 
-test('the guide opens once and the footer has no replay button', async ({ page }) => {
+test('a reload after completion skips the guide and the footer has no replay button', async ({ page }) => {
   await page.setViewportSize({ width: 640, height: 320 });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/');
@@ -195,6 +195,31 @@ test('the guide opens once and the footer has no replay button', async ({ page }
   await expect(dialog).toBeHidden();
   await expect(page.locator('footer button')).toHaveCount(0);
   await expect(page.getByRole('link', { name: '使い方' })).toBeVisible();
+});
+
+test('the old welcome flag expires and the 24 hours start at completion', async ({ page }) => {
+  const key = 'omoi-for-series:welcome-seen';
+  const completedAt = Date.UTC(2027, 0, 1, 12);
+  const expiresAt = completedAt + 24 * 60 * 60 * 1000;
+  await page.clock.setFixedTime(completedAt - 60000);
+  await page.goto('/howto.html');
+  await page.evaluate(key => localStorage.setItem(key, '1'), key);
+  await page.goto('/');
+  const dialog = welcome(page);
+  await expect(dialog).toBeVisible();
+  await page.clock.setFixedTime(completedAt);
+  await finishHomeGuide(page);
+
+  await page.clock.setFixedTime(expiresAt - 1);
+  await page.reload();
+  await expect(dialog).toBeHidden();
+  await page.clock.setFixedTime(expiresAt);
+  await page.reload();
+  await expect(dialog).toBeVisible();
+  expect(await page.evaluate(key => localStorage.getItem(key), key)).toBeNull();
+  await finishHomeGuide(page);
+  await page.reload();
+  await expect(dialog).toBeHidden();
 });
 
 test('the guide stays centered with a readable Couples card and one action in both themes', async ({ page }) => {
@@ -238,6 +263,8 @@ test('the guide stays centered with a readable Couples card and one action in bo
 });
 
 test('only つかってみる dismisses the guide, even with localStorage blocked', async ({ page }) => {
+  const now = Date.now();
+  await page.clock.setFixedTime(now);
   await page.addInitScript(() => {
     Object.defineProperty(window, 'localStorage', { get() { throw new Error('blocked'); } });
   });
@@ -258,6 +285,9 @@ test('only つかってみる dismisses the guide, even with localStorage blocke
   await expect(dialog).toBeHidden();
   await page.reload();
   await expect(dialog).toBeHidden();
+  await page.clock.setFixedTime(now + 24 * 60 * 60 * 1000);
+  await page.reload();
+  await expect(dialog).toBeVisible();
 });
 
 test('the guide links to each series and its instructions', async ({ page }) => {
@@ -278,7 +308,7 @@ for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], 
   test(`the wordmark stays at the home position at ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('https://**/*', route => route.abort());
-    await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', '1'));
+    await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', String(Date.now())));
     await page.setViewportSize({ width, height });
     let origin;
     for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/', '/teens/']) {
