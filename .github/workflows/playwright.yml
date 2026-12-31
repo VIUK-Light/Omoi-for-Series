@@ -2,7 +2,9 @@ name: Playwright
 
 on:
   push:
+    paths-ignore: [".github/workflows/playwright.yml"]
   pull_request:
+    paths-ignore: [".github/workflows/playwright.yml"]
   workflow_dispatch:
 
 permissions:
