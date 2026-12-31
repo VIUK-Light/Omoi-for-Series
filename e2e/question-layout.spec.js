@@ -14,7 +14,7 @@ async function start(page, series, intensity, style = 'deep-dive') {
   if (series === 'couples') await page.locator('.choice-guide button').press('Enter');
   if (series !== 'self-care') await page.locator('[data-action="choose-offline"]').click();
   await expect(page.locator('header .wordmark')).toBeVisible();
-  await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
+  await expect(page.locator('.site-copyright')).toHaveText('© 2026-2027 VIUK-Light');
   if (series !== 'couples') await page.locator(`[data-intensity="${intensity}"]`).click();
   if (series !== 'couples' || intensity !== 'deep') await page.locator(`[data-style="${style}"]`).click();
   await page.locator('[data-action="start"]').click();

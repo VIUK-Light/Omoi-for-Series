@@ -23,7 +23,7 @@ test('each series entry has a direct way back to the series selection', async ({
   for (const series of ['couples', 'us', 'adults', 'self-care', 'teens']) {
     await page.goto(`/${series}/`);
     await expect(page.locator('#welcome')).toHaveCount(0);
-    await expect(page.locator('.site-copyright')).toHaveText('© 2026 VIUK-Light');
+    await expect(page.locator('.site-copyright')).toHaveText('© 2026-2027 VIUK-Light');
     const back = page.getByRole('link', { name: /シリーズ選択へ戻る$/ });
     await expect(back).toHaveAttribute('href', '../');
     const gap = await page.locator('.series-return').evaluate(footer => {
