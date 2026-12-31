@@ -98,8 +98,18 @@ const bunting =
     dot(0, 1, 14, '#c8314c') +
     dot(-2, -1, 12, '#fc525a') +
     dot(-6, -6, 3.6, '#ffbfa0'),
-  soda = (fruit = true) =>
-    shade(0, 92, 53) +
+  // The loose cherry is stuck to a hand-cut sign, not a real drink.
+  signEdge = 'M-133-54L-56-54Q-50-105-3-105Q15-105 27-94L39-126L56-120L35-55L133-56L130 75L-32 77L-130 73Z',
+  sign = (fruit) =>
+    g(3, 8, 1, 0, p(signEdge, '#975937')) +
+    g(1, 4, 1, 0, p(signEdge, '#d49859')) +
+    p(signEdge, '#fffdf0') +
+    p('M-126-47L126-48L123 67L-123 66Z', '#afe2cf') +
+    p('M-126-47L-80-47L-117 66H-123ZM123-47V67H77Z', '#87c9b9') +
+    ln('M-89-22l16 14m-34 10 25 5m-15 24 19-7M86-17 70-6m37 9-29 5m13 23-21-8', '#fff7d9', 6) +
+    shine(-66, 40, 1.15) + shine(60, 43, 0.88) +
+    g(-111, -44, 0.8, -27, tape) + g(112, 64, 0.78, -31, tape) +
+    p('M-59-29L-46 64Q-45 88 0 89T46 64L60-29Z', '#fffdf0') +
     ln('M17-40 43-115', red, 9) +
     ln('M20-43 46-114', ivory, 2) +
     p('M-52-28H52L34 72Q23 87 0 87T-34 72Z', '#edfff1') +
@@ -111,7 +121,9 @@ const bunting =
     dot(-3, -52, 43, '#ffda98') +
     dot(-5, -55, 40, ivory) +
     p('M-43-47Q-48-21-55-18Q-28-24-22-10Q-14-5-8-25Q16-28 20-17Q28-15 34-27L46-31 30-48', ivory) +
-    (fruit ? g(-11, -93, 1.26, -12, cherry) : ''),
+    g(-6, -86, 0.34, -13, tape) +
+    (fruit ? g(-6, -91, 1.26, -12, cherry) : ''),
+  sodaSign = sign(false),
   face = (friend, { stamp = false, edited = false, fruit = true, fringe = edited, darkBrow = false } = {}) => {
     const hair = friend ? '#44324a' : '#713c48',
       skin = friend ? '#ffc48e' : '#ffce9d';
@@ -146,12 +158,23 @@ const bunting =
       (stamp ? g(-2, -5, 2.7, 10, cherry) : '')
     );
   };
-const pair = (stamp, edited, fringe = edited) =>
+// The sign fills the foreground but leaves Riko's cheek visible in both versions.
+const signInPhoto =
+    p('M-88 48L-52 47Q-38 17-1 17Q36 17 52 47L88 48V60H-88Z', '#fffdf0') +
+    p('M-88 54H88V60H-88Z', '#afe2cf') +
+    oval(0, 54, 56, 6, '#fff9cc') +
+    p('M-52 60V54H51V60Z', '#24ad94') +
+    p('M-46 52C-36 11 32 10 45 47L50 52Q37 49 31 55Q27 59 22 52Q2 48-15 54Q-24 62-29 54Q-42 49-52 55Z', '#ffda98') +
+    p('M-46 52C-35 13 31 11 35 41Q30 51 20 47Q8 43-7 49Q-17 58-24 49Q-38 46-52 55Z', ivory) +
+    ln('M-34 43Q-30 35-21 33', '#fffdf0', 4) +
+    g(-3, 25, 0.28, -13, tape),
+  pair = (stamp, edited, fringe = edited) =>
     r(-88, -60, 176, 120, '#8ccecd', 2) +
     r(-88, -45, 176, 105, '#468a89') +
-    g(0, -9, 0.51, 0, soda(false)) +
-    g(-44, -1, 0.92, -5, face(false, { stamp, edited })) +
-    g(43, -1, 0.92, 3, face(true, { edited, fringe })),
+    g(-45, -6, 0.92, -5, face(false, { stamp, edited })) +
+    g(44, -6, 0.92, 3, face(true, { edited, fringe })) +
+    ln('M-1 38L6-3', '#fffdf0', 13) + ln('M-1 38L6-3', red, 7) +
+    signInPhoto,
   fringeOnly = pair(false, false, true),
   pol = (content, back = false) =>
     r(-101, -77, 204, 174, '#361f3c4d', 5) +
@@ -213,7 +236,7 @@ const pair = (stamp, edited, fringe = edited) =>
     g(29, -29, 1.5, 9, cherry) +
     p('M-52 21H47L28 77H-28Z', '#6bb8b1') +
     shine(3, 42),
-  sodaCard = pol(r(-87, -60, 174, 120, '#f09d76') + g(0, 7, 0.55, 6, soda(false))),
+  sodaCard = pol(r(-87, -60, 174, 120, '#f09d76') + g(0, 7, 0.48, 6, sodaSign)),
   map = (bg, ...xs) => bg + xs.map(([x, y, s, a, z]) => g(x, y, s, a, z)).join('');
 const photoCards = map(
   desk(2),
@@ -268,20 +291,19 @@ const editor = (photo) => phone(g(0, -27, 0.46, 0, photo) + g(0, 31, 1, 0, slide
       '#48466f',
       10,
     );
-export { cameraPhone, fringeOnly, photoPair };
+export { cameraPhone, fringeOnly, photoPair, sodaSign };
 export const print = storyPanels({
   open: map(
     classroom() + bunting,
-    [436, 117, 1.12, 8, soda(true)],
-    [188, 103, 0.89, 0, phone(dot(0, 0, 32, ivory) + dot(0, 0, 26, sea) + ln('M0 0V-20M0 0H11', ivory, 4), sea)],
+    [415, 116, 0.88, 3, sign(true)],
+    [154, 108, 0.76, 0, phone(dot(0, 0, 32, ivory) + dot(0, 0, 26, sea) + ln('M0 0V-20M0 0H11', ivory, 4), sea)],
     [80, 164, 0.75, 14, tape],
   ),
   choice: map(
     desk(2),
-    [125, 117, 0.75, -12, soda(false)],
+    [125, 117, 0.76, -9, sodaSign],
     [306, 102, 0.94, 9, editPhone],
     [491, 111, 1, -5, photoPair],
-    [53, 35, 0.74, 20, tape],
   ),
   b0: map(
     classroom() + bunting,
@@ -330,7 +352,7 @@ export const print = storyPanels({
   ),
   a4: map(
     classroom() + bunting,
-    [202, 145, 0.76, -12, soda(false)],
+    [139, 120, 0.78, -7, sodaSign],
     [370, 109, 1, 5, photoPair],
     [530, 150, 1.15, 12, cherry],
   ),
@@ -362,7 +384,7 @@ export const print = storyPanels({
     desk(0),
     [261, 91, 1, 8, bigPhoto(false)],
     [445, 118, 1.38, -6, face(true)],
-    [83, 117, 0.81, 8, soda(false)],
+    [91, 116, 0.67, 8, sodaSign],
   ),
   w0: map(
     desk(1),

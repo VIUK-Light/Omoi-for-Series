@@ -1,7 +1,7 @@
-import { investigation as call } from './episodes/call.mjs?v=4';
-import { investigation as record } from './episodes/record.mjs?v=8';
-import { investigation as print } from './episodes/print.mjs?v=4';
-import { investigation as ticket } from './episodes/ticket.mjs?v=5';
+import { investigation as call } from './episodes/call.mjs?v=5';
+import { investigation as record } from './episodes/record.mjs?v=9';
+import { investigation as print } from './episodes/print.mjs?v=5';
+import { investigation as ticket } from './episodes/ticket.mjs?v=6';
 
 export const investigations = {
   dm: {
@@ -97,7 +97,7 @@ export const investigations = {
         text: '「真帆と七か月記念日」\n朝、スマホが鳴った。付き合い始めた日に、二人でふざけて一年分の記念日を入れた。消すの、忘れてた。\n自分から振ったくせに、今日くらい真帆から連絡が来るんじゃないかって、待ってた。\n夜の十一時五十九分。カレンダーを開いた。\n八か月。九か月。十か月。十一か月。\n最後の一件だけ、消すのに時間がかかった。\n「一年記念日。海で日の出を見る」',
       },
     },
-    advice: '写真を送ったあとで気が変わっても、相手の手元にある画像は自分では消せない。相手が誰でも、性的な写真は送らない。相手にも求めない。',
+    advice: '写真を送ったあとで気が変わっても、相手の手元にある画像を自分で消すことはできません。相手が誰でも、性的な写真を送ったり、送るように頼んだりしないでください。',
   },
   call, record, print, ticket,
 };

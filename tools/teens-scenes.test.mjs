@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { stories, investigations, episodeArt } from '../teens/library.mjs';
 import { ticket, ticketCover, stub, signedStub, phoneWithTicket, guitar, bass, earbud, pan } from '../teens/scenes/ticket.mjs';
-import { print, cameraPhone, fringeOnly, photoPair } from '../teens/scenes/classmates.mjs';
+import { print, cameraPhone, fringeOnly, photoPair, sodaSign } from '../teens/scenes/classmates.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
 function checkDrawing(svg) {
@@ -59,6 +59,8 @@ test('The covers match the edited festival photo and the drummer’s live ticket
   const cover = id => readFileSync(new URL(`../teens/covers/${id}.svg`, import.meta.url), 'utf8');
   assert.ok(print.choice.includes(photoPair));
   assert.ok(cover('print').includes(photoPair));
+  assert.ok(print.choice.includes(sodaSign));
+  assert.ok(cover('print').includes(sodaSign));
   assert.ok(cover('ticket').includes(ticketCover));
   assert.ok(phoneWithTicket.includes(stub));
   for (const frame of [ticketCover, ticket.opening, ticket.outcomes[4]]) {

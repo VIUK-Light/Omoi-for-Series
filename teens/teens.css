@@ -196,7 +196,7 @@ blockquote {
 }
 .later summary small { margin-left: 4px; font-weight: 400; color: var(--muted); }
 .later .prose { padding-bottom: 18px; }
-.chapter .answer h1 { word-break: keep-all; overflow-wrap: anywhere; }
+.chapter .answer h1 { word-break: auto-phrase; line-break: strict; overflow-wrap: anywhere; }
 .answer .later-summary {
   margin: 6px 0 14px;
   padding-inline-start: 14px;
@@ -207,6 +207,7 @@ blockquote {
 .law-note { border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px 12px; margin-top: 20px; }
 .chapter .law-note h2 { margin-top: 0; text-wrap: wrap; word-break: auto-phrase; }
 .chapter .answer blockquote { margin-bottom: 0; }
+.answer .fiction-note { margin-top: 24px; color: var(--muted); font-size: 14px; }
 .answer .background {
   margin-top: 24px;
   border-block: 1px solid var(--line);
