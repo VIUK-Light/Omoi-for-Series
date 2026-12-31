@@ -106,11 +106,12 @@ html:has(#welcome[open]) { overflow: hidden; }
 }
 #welcome-v3 dl {
   display: grid;
-  gap: clamp(8px, 1.75svh, 16px);
-  margin: clamp(14px, 2.6svh, 24px) 12px 0;
+  gap: clamp(8px, 1.2svh, 12px);
+  margin: clamp(10px, 1.6svh, 16px) 12px 0;
+  line-height: 1.4;
 }
 #welcome-v3 dt { font-size: 17px; font-weight: 700; color: var(--ink); }
-#welcome-v3 dd { margin: 2px 0 0; }
+#welcome-v3 dd { margin: 2px 0 0; text-wrap: balance; }
 .welcome-actions { padding: clamp(22px, 4.5svh, 40px) var(--gutter) var(--gutter); }
 #welcome-continue {
   width: 100%;
