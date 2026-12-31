@@ -1,7 +1,7 @@
 import { investigation as call } from './episodes/call.mjs?v=4';
 import { investigation as record } from './episodes/record.mjs?v=8';
 import { investigation as print } from './episodes/print.mjs?v=4';
-import { investigation as ticket } from './episodes/ticket.mjs?v=4';
+import { investigation as ticket } from './episodes/ticket.mjs?v=5';
 
 export const investigations = {
   dm: {

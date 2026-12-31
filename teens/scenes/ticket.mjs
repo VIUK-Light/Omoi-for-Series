@@ -60,7 +60,33 @@ const drum =
   oval(0, -18, 101, 25, cream) +
   oval(0, -19, 96, 21, '#e1cfc3') +
   oval(0, -16, 94, 19, ivory);
-const bass =
+// Takumi's six-string guitar and Naoki's bass identify different speakers.
+export const guitar =
+  p(
+    'M-7-40C-35-61-79-56-83-10S-56 64-11 43Q9 32 30 40Q54 50 59 26Q29 29 30 0Q31-29 54-28Q51-50 25-40Q9-32-7-40Z',
+    ink,
+  ) +
+  p(
+    'M-8-34C-40-55-77-44-77-5S-53 56-15 38Q7 26 31 35Q42 39 49 32Q23 32 24-1Q26-31 46-33Q43-41 25-34Q8-26-8-34Z',
+    red,
+  ) +
+  p('M-42-24Q-29-36 3-22L26-27Q6 1 31 29Q6 21-12 27Q-53 29-42-24Z', ivory) +
+  r(-38, -15, 7, 30, ink, 2) +
+  r(-23, -14, 8, 28, plum, 2) +
+  r(-4, -14, 8, 28, plum, 2) +
+  r(8, -12, 132, 24, ink, 3) +
+  many(12, (i) => r(15 + i * 9, -10, 2, 20, '#90656a')) +
+  p('M135-11L174-17L181 0L174 17L135 11Z', ink) +
+  p('M138-8L171-12L176 0L171 12L138 8Z', red) +
+  many(
+    6,
+    (i) =>
+      ln('M-36 ' + (i * 3 - 7.5) + 'h199', '#edc497', 1.2) +
+      dot(142 + (i % 3) * 13, (i < 3 ? -1 : 1) * (14 + (i % 3)), 4, sun),
+  ) +
+  dot(-60, 15, 5, ink) +
+  dot(-46, 28, 4, ink);
+export const bass =
   p(
     'M0 41Q-8 27-24 40Q-53 60-55 30Q-55 19-37 9Q-13-5-31-38Q-48-71-21-83Q16-102 39-76Q54-61 34-34Q21-11 35 8Q47 28 34 28Q18 29 10 14Z',
     ink,
@@ -150,6 +176,29 @@ const screenshot = phone(
     g(0, 13, 0.86, 0, bubble(false)) +
     ln('M-35-47v-10h9M25-57h9v10M-35 44v10h9M25 54h9v-10', ivory, 3),
 );
+// The ticket stays inside the clear case until Sota changes it a week later.
+const stubScale = 0.65;
+const clearCase = (contents) =>
+  r(-52, -94, 110, 200, '#2619344d', 18) +
+  r(-55, -100, 110, 200, '#c0edf94a', 18) +
+  contents +
+  '<rect x="-54" y="-99" width="108" height="198" rx="18" fill="none" stroke="#b4e5ef" stroke-width="4"/>' +
+  '<rect x="-45" y="-90" width="43" height="43" rx="10" fill="none" stroke="#b4e5ef" stroke-width="3"/>' +
+  p('M-51-23L49-83V-61L-51-1ZM-51 9L49-51V-42L-51 18Z', '#fff9ec30') +
+  ln('M-49 40v39q0 15 15 15h27M49-66v48', cream, 2.5);
+export const phoneWithTicket = clearCase(
+  r(-50, -95, 100, 190, ink, 15) +
+    r(-45, -90, 90, 180, blue, 12) +
+    r(-44, -90, 42, 42, ink, 10) +
+    dot(-32, -78, 9, '#68577d') +
+    dot(-32, -78, 5, '#171933') +
+    dot(-14, -59, 9, '#68577d') +
+    dot(-14, -59, 5, '#171933') +
+    dot(-13, -79, 4, ivory) +
+    g(0, 22, stubScale, -87, stub),
+);
+const emptyCase = clearCase(r(-44, -89, 41, 41, '#ba7753', 10));
+export const earbud = dot(0, 0, 13, ivory) + r(-5, 2, 10, 26, ivory, 4) + dot(-3, -2, 6, sea);
 const idCard =
   r(-63, -38, 126, 80, ivory, 4) +
   r(-63, -38, 126, 14, blue, 3) +
@@ -201,7 +250,7 @@ const kitchen = (night = true) =>
   r(0, 123, 640, 77, night ? '#603957' : '#b96855') +
   p('M0 123H640V155L0 184Z', night ? '#cb7161' : '#f9c67e') +
   g(553, 87, 1.02, 0, kettle);
-const pan =
+export const pan =
   ln('M-7-24 157-45', ink, 22) +
   p('M-116-20H85L64 44H-89Z', ink) +
   p('M-104-15H72L55 34H-82Z', '#71516c') +
@@ -346,35 +395,36 @@ export const ticketCover =
   g(527, 106, 1.18, 13, cymbal) +
   g(327, 224, 1.8, 0, drum) +
   g(325, 175, 1.41, 0, sticks) +
-  g(178, 268, 1.36, -14, stub) +
-  g(467, 222, 1.25, 14, incoming);
+  g(191, 222, 1.22, 16, phoneWithTicket) +
+  g(316, 79, 2.4, -5, bubble(false)) +
+  g(458, 171, 2.4, 8, bubble(true, true));
 const callOnHold = call + g(0, -57, 1, 0, bubble(false));
 const twoSticks = g(338, 96, 1.27, 14, sticks);
 
 export const ticket = storyPanels({
-  open: deskNight + g(204, 118, 1.25, -9, stub) + g(385, 102, 0.97, 11, incoming),
+  open: deskNight + g(252, 105, 1.22, 79, phoneWithTicket) + g(439, 55, 2.2, 6, bubble(false)),
   choice: windowNight + g(355, 101, 0.96, 0, shop) + g(142, 122, 0.94, -14, idCard) + g(522, 104, 0.93, 11, call),
   b0: hall + g(461, 76, 0.65, 0, portrait) + g(241, 115, 1.17, -8, envelope),
   b1:
-    kitchen() +
-    g(452, 122, 0.55, 3, pan) +
-    g(224, 102, 0.98, -11, threat) +
-    ln('M224 193Q185 170 47 199', cream, 4),
+    deskNight +
+    g(328, 92, 0.91, -10, threat) +
+    ln('M343 174C351 212 445 173 467 143M412 177Q515 164 547 204', mint, 4) +
+    g(482, 122, 1.04, 35, earbud),
   game:
     bandRoom +
-    g(94, 107, 0.95, -21, bass) +
+    g(77, 120, 0.83, -44, guitar) +
     g(521, 130, 0.95, 0, drum) +
-    g(281, 44, 2.5, 0, bubble(false)) +
+    g(299, 44, 2.5, 0, bubble(false)) +
     g(331, 105, 2.5, 0, bubble(true, true)) +
     g(281, 166, 2.5, 0, bubble(false)),
-  m0: bandRoom + g(180, 100, 1.3, -43, bass) + g(403, 83, 3.8, 0, bubble(false)),
+  m0: bandRoom + g(111, 125, 1.03, -33, guitar) + g(437, 83, 3.8, 0, bubble(false)),
   m1: desk(1) + g(445, 128, 0.95, -12, drum) + g(428, 96, 0.92, -14, sticks) + g(195, 84, 3.6, 0, bubble(true)),
   m2: desk(3) + g(310, 94, 1.22, 5, weekend) + g(515, 120, 0.96, 20, pen),
   result:
     desk(1) +
-    g(230, 117, 1.11, 9, stub) +
-    g(372, 102, 0.98, -10, screenshot) +
-    g(532, 73, 1.7, 3, bubble(false, true)),
+    g(489, 63, 2.7, 0, bubble(true)) +
+    g(320, 100, 0.96, -10, screenshot) +
+    g(148, 132, 2.7, 0, bubble(false)),
   // The same doorway, with and without the handover.
   a0: station + g(314, 147, 0.78, 64, incoming),
   v0: kitchen(false) + g(164, 112, 0.44, 0, bowl) + g(361, 128, 0.97, 2, housePhone),
@@ -407,8 +457,8 @@ export const ticket = storyPanels({
   a2:
     deskNight +
     g(267, 101, 1, -9, phone(g(0, -5, 1, 0, bubble(false)), blue)) +
-    ln('M265 195C380 193 368 127 422 142S492 175 505 131', mint, 4) +
-    g(507, 128, 0.9, 26, dot(0, 0, 13, ivory) + r(-5, 2, 10, 26, ivory, 4) + dot(-3, -2, 6, sea)),
+    ln('M281 191C380 193 368 127 422 142S484 175 497 150', mint, 4) +
+    g(507, 128, 0.9, 26, earbud),
   v2: desk(1) + g(191, 128, 1.27, -46, bass) + g(384, 96, 1.12, -4, rehearsal) + g(522, 109, 0.82, 11, call),
   w2: board + g(117, 157, 1, -22, bass),
   r2:
@@ -429,22 +479,13 @@ export const ticket = storyPanels({
     ln('M282 156 514 38M401 177 587 75', plum, 9) +
     ln('M480 55 490 50M554 93 567 86', mint, 10),
   // The untold part of the invitation and the keepsake Sota can't throw away.
-  a4: windowNight + g(357, 108, 1.25, 8, stub) + g(232, 102, 0.95, -9, call),
+  a4:
+    windowNight +
+    g(377, 99, 0.89, -14, phoneWithTicket) +
+    g(204, 86, 1.45, 0, callIcon) +
+    ln('M258 81v10m10-20v30m10-40v50m10-40v30m10-20v10', mint, 5),
   v4: desk(1) + g(304, 106, 1.8, -82, bass) + g(172, 95, 0.94, 14, callOnHold),
-  w4:
-    cabinet +
-    g(
-      170,
-      73,
-      0.92,
-      73,
-      r(-50, -91, 100, 182, ink, 16) +
-        r(-45, -86, 90, 172, blue, 12) +
-        r(-37, -78, 41, 40, ink, 9) +
-        dot(-25, -66, 8, '#ba7753') +
-        dot(-9, -50, 8, '#ba7753'),
-    ) +
-    g(402, 76, 1.21, -5, signedStub),
+  w4: cabinet + g(218, 76, 1.05, 83, emptyCase) + g(441, 80, 1.05 * stubScale, -6, signedStub),
   r4:
     bandRoom +
     g(136, 106, 0.88, 8, cymbal) +

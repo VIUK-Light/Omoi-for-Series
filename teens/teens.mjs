@@ -1,6 +1,6 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt } from './library.mjs?v=5';
+import { stories, investigations, games, episodeArt } from './library.mjs?v=6';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
 import { illustration } from './scenes/index.mjs?v=4';
 
@@ -34,7 +34,7 @@ function render(markup, focus = 'h1') {
   }
 }
 
-const cover = story => `<img src="covers/${story.id}.svg?v=4" alt="" width="320" height="180">`;
+const cover = story => `<img src="covers/${story.id}.svg?v=5" alt="" width="320" height="180">`;
 function paragraphs(text, notice) {
   return text.split('\n').map((line, index) => {
     if (index === notice?.paragraph) {
@@ -139,6 +139,10 @@ function createReader(story, page) {
     return puzzle.atFirstChoice ? !branch : Boolean(branch);
   }
 
+  function showGameLead() {
+    return !unlocked || !game.hideLeadOnReplay;
+  }
+
   function choicesFor(branch) {
     const choices = (branch ?? story).choices;
     return gameAvailable(branch) && unlocked ? [...choices, puzzle.ending] : choices;
@@ -192,7 +196,8 @@ function createReader(story, page) {
       <div class="prose">${paragraphs(scene.text)}</div>
       ${gameAvailable(branch) && (!unlocked || game.replayLabel) ? `
         <button class="investigate" data-action="investigate">
-          <span>${game.lead}</span><strong>${unlocked ? game.replayLabel : game.action}</strong>
+          ${showGameLead() ? `<span>${game.lead}</span>` : ''}
+          <strong>${unlocked ? game.replayLabel : game.action}</strong>
         </button>` : ''}
       ${choiceButtons(branch)}`, branch ? () => decide() : opening);
     if (action('investigate')) action('investigate').onclick = () => investigate(branch);
@@ -257,7 +262,7 @@ function createReader(story, page) {
     const reopen = () => investigate(branch, review);
     page(game.title, review?.time ?? story.title, `
       ${art.game}
-      ${review ? `<div class="prose">${paragraphs(game.lead)}</div>` : ''}
+      ${review && showGameLead() ? `<div class="prose">${paragraphs(game.lead)}</div>` : ''}
       <div class="board">${game.render(state)}</div>
       <p class="feedback" role="status"></p>
       ${next('check', game.submit)}

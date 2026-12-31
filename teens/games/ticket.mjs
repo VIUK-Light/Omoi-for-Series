@@ -1,4 +1,4 @@
-import { ticket } from '../scenes/ticket.mjs?v=1';
+import { ticket } from '../scenes/ticket.mjs?v=2';
 import { snapshot, lines, progress } from './memories.mjs?v=1';
 
 const cards = [
@@ -32,6 +32,7 @@ export const game = {
   submit: 'やりとりを見返す',
   trackReview: true,
   replayLabel: '三つの言葉をもう一度見る',
+  hideLeadOnReplay: true,
   fromReview: { time: '木曜の夜　直樹に返事をする前', choiceLabel: '最初の選択に戻る' },
   create: () => ({ guesses: cards.map(() => '') }),
   render({ guesses }) {

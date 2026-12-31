@@ -243,6 +243,7 @@ for (const id of Object.keys(routes)) {
       await action(page, 'read').click();
       if (!puzzle.atFirstChoice) await choice(page, 1).click();
       await expectScene(page, story, branch);
+      if (id === 'ticket') await expect(action(page, 'investigate')).toContainText(games[id].lead);
     }
 
     await page.goto('/teens/');
@@ -250,12 +251,19 @@ for (const id of Object.keys(routes)) {
     await action(page, 'investigate').click();
     await solveGame(page, id, games[id]);
     await expectScene(page, story, unlocked);
+    if (id === 'ticket') await expect(action(page, 'investigate')).toHaveText(games[id].replayLabel);
     await choice(page, 2).click();
     await expectScene(page, story, puzzle.ending);
     await action(page, 'back').click();
     await expectScene(page, story, unlocked);
     await choice(page, 2).click();
     await readEnding(page, story, puzzle.ending, puzzle.atFirstChoice ? undefined : branch);
+    if (id === 'ticket') {
+      await action(page, 'search').click();
+      await expect(page.locator('main .board')).toBeVisible();
+      await expect(page.locator('main')).not.toContainText(games[id].lead);
+      await action(page, 'back').click();
+    }
     await action(page, 'menu').click();
     await startBranch();
   });
