@@ -2,7 +2,7 @@
 import { record } from './february.mjs?v=7';
 import { call } from './call.mjs?v=2';
 import { print } from './classmates.mjs?v=4';
-import { ticket } from './ticket.mjs?v=1';
+import { ticket } from './ticket.mjs?v=2';
 
 const sets = { call, record, print, ticket };
 

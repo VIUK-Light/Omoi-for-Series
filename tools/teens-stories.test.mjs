@@ -246,6 +246,24 @@ test('Sota knows what the job is and only he proposes the one-time limit', () =>
   assert.match(story.repair, /110番.*#9110/);
 });
 
+test('Sota’s replies, the other viewpoints and the short follow-ups preserve the same sequence', () => {
+  const [visit, decline] = stories.find(s => s.id === 'ticket').choices;
+  const [paid, refused] = visit.choices;
+  const [friend, home] = decline.choices;
+  assert.match(visit.text, /直樹との電話を切って、先輩に紹介された人に「日曜は行けません」/);
+  assert.match(paid.perspective.text, /お金を取りに来た子.*頼んだんじゃないの.*誰にも頼んでない/s);
+  for (const text of [refused.later, refused.laterSummary]) assert.match(text, /日曜は行かなかった/);
+  assert.equal(friend.time, '木曜の夜　自分の部屋');
+  assert.doesNotMatch(home.text, /同じ住所/);
+  assert.match(home.perspective.text, /番地を.*間違えた/);
+  const { ending } = investigations.ticket;
+  assert.match(ending.perspective.text, /ライブに出られる.*スタジオは別の日/);
+  assert.doesNotMatch(ending.perspective.text, /また一緒に/);
+  for (const text of [ending.later, ending.laterSummary]) {
+    assert.match(text, /あの夜.*警察署.*今日.*半券.*引き出し/s);
+  }
+});
+
 test('Kei explains why he wants to call Haru before the player decides', () => {
   const story = stories.find(s => s.id === 'record');
   const branch = story.choices[1];

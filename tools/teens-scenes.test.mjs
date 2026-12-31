@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { stories, investigations, episodeArt } from '../teens/library.mjs';
-import { ticket, ticketCover, stub, signedStub } from '../teens/scenes/ticket.mjs';
+import { ticket, ticketCover, stub, signedStub, phoneWithTicket, guitar, bass, earbud, pan } from '../teens/scenes/ticket.mjs';
 import { print, cameraPhone, fringeOnly, photoPair } from '../teens/scenes/classmates.mjs';
 import { snapshots } from '../teens/scenes/call.mjs';
 
@@ -60,12 +60,29 @@ test('The covers match the edited festival photo and the drummer’s live ticket
   assert.ok(print.choice.includes(photoPair));
   assert.ok(cover('print').includes(photoPair));
   assert.ok(cover('ticket').includes(ticketCover));
-  assert.ok(ticketCover.includes(stub));
-  assert.ok(ticket.opening.includes(stub));
-  assert.ok(ticket.outcomes[4].includes(stub));
+  assert.ok(phoneWithTicket.includes(stub));
+  for (const frame of [ticketCover, ticket.opening, ticket.outcomes[4]]) {
+    assert.ok(frame.includes(phoneWithTicket));
+  }
+  assert.ok(!ticket.result.includes(stub));
   assert.ok(ticket.later[4].includes(signedStub));
   assert.ok(ticket.answer[4].includes(signedStub));
   assert.equal(ticket.later.filter(svg => svg.includes(signedStub)).length, 1);
+});
+
+test('The ticket story distinguishes the two instruments and stays at the desk until Sota goes to the kitchen', () => {
+  for (const frame of [ticket.game, ticket.snapshots[0]]) {
+    assert.ok(frame.includes(guitar));
+    assert.ok(!frame.includes(bass));
+  }
+  for (const frame of [ticket.perspectives[2], ticket.perspectives[4]]) {
+    assert.ok(frame.includes(bass));
+    assert.ok(!frame.includes(guitar));
+  }
+  assert.ok(ticket.branches[1].includes(earbud));
+  assert.ok(!ticket.branches[1].includes(pan));
+  assert.ok(ticket.outcomes[3].includes(pan));
+  assert.ok(ticket.perspectives[3].includes(pan));
 });
 
 test('Each memory game has three separate images in addition to the game and its result', () => {
