@@ -1,14 +1,30 @@
 // node tools/prepare-live-switch.mjs と時刻版の wrangler deploy --dry-run の後に実行。
 import test from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Miniflare, convertV4MiniflareOptions } from 'miniflare';
 import timed, { Room } from '../src/live-switch.mjs';
 import regular from '../src/index.js';
+import marker from '../.wrangler/live-v4/ready.mjs';
+import { releaseMarker } from './live-switch-id.mjs';
+import { stage } from './stage-new-year.mjs';
+import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+const enabled = { idFromName: name => name, get: () => ({ fetch: async () => new Response('6') }) };
+function gate(env) {
+  const before = env.ROOM;
+  env.ROOM = {
+    idFromName: name => name,
+    get: id => id.startsWith('@live-switch-') ? enabled.get(id) : before.get(id),
+  };
+  return env;
+}
 
 const at = Date.parse('2026-12-31T15:00:00Z');
 const origin = 'https://omoi-for.viuk-light.org';
-const production = { ENVIRONMENT: 'production', TURNSTILE_SITE_KEY: 'public', TURNSTILE_SECRET: 'test',
+const production = { ROOM: enabled, ENVIRONMENT: 'production', TURNSTILE_SITE_KEY: 'public', TURNSTILE_SECRET: 'test',
   TURNSTILE_HOSTNAMES: 'omoi-for.viuk-light.org', MAX_PLAYERS: '6' };
 const req = (path, data, headers) => new Request('https://live' + path, {
   headers: { Origin: origin, 'Content-Type': 'application/json', ...headers },
@@ -46,6 +62,7 @@ function localRoom() {
     async deleteAll() { this.saved = undefined; },
   };
   const env = { ROOM: { idFromName: id => id, get: () => room } };
+  gate(env);
   const room = new Room({storage, getWebSockets: () => sockets}, env);
   const socket = () => {
     const ws = {
@@ -101,6 +118,7 @@ test('a v4 request reaching the room just after midnight cannot create a v6 seat
     clock.mock.mockImplementation(() => at);
     return room.fetch(request);
   } });
+  gate(env);
   const response = await timed.fetch(create(undefined),env);
   assert.equal(response.status,409);
   assert.equal(storage.saved,undefined);
@@ -112,7 +130,7 @@ test('both editions retain reporting, feedback and scheduled expiration', async 
     clock.mock.mockImplementation(() => time);
     const written = [];
     const env = {
-      QUESTION_REPORTS: {async submit(report) { written.push(report.questionId); return {ok:true}; }},
+      ROOM:enabled, QUESTION_REPORTS: {async submit(report) { written.push(report.questionId); return {ok:true}; }},
       FEEDBACK: {prepare(sql) { return { bind(...values) { written.push(values[1]); return this; },
         async run() { written.push(sql.split(' ')[0]); return { success:true }; } }; }},
     };
@@ -138,7 +156,7 @@ test('the dry-run bundle serves the private health probe with the matching proto
         script:'export default {fetch(r,e) {return (new URL(r.url).pathname.startsWith("/check/") ? e.MONITOR : e.LIVE).fetch(r)}}',
         serviceBindings:{ LIVE: 'live', MONITOR:{name:'live',entrypoint:'LiveHealth'}}},
       {name:'live',modules:true,compatibilityDate,
-        script:'const originalParse=Date.parse; Date.parse = text => text==="2027-01-01T00:00:00+09:00" ? '+time+' : originalParse(text);\n'+script,
+        script:'globalThis.fetch = async url => { if(url !== "https://omoi-for.viuk-light.org/new-year-2027-ready.json") throw new Error("Unexpected URL"); return new Response('+JSON.stringify(marker)+'); }; const originalParse=Date.parse; Date.parse = text => text==="2027-01-01T00:00:00+09:00" ? '+time+' : originalParse(text);\n'+script,
         durableObjects:{ROOM:{className:'Room',useSQLite:true}}, bindings:{ENVIRONMENT:'development'}},
     ]}));
     try {
@@ -172,5 +190,66 @@ test('the dry-run bundle serves the private health probe with the matching proto
         assert.deepEqual(await result.json(), {kind,issue:null});
       }
     } finally { await mf.dispose(); }
+  }
+});
+
+
+test('no switch until exact marker, including cold starts and registry restart', async t => {
+  const clock = t.mock.method(Date, 'now', () => at - 1);
+  assert.equal(marker,releaseMarker());
+  let reply = 'wrong', count = 0;
+  t.mock.method(globalThis, 'fetch', async (url, init) => {
+    count++;
+    assert.equal(url,'https://omoi-for.viuk-light.org/new-year-2027-ready.json');
+    assert.equal(init.redirect,'error');
+    if (reply === 'timeout') throw new Error('network unavailable');
+    return new Response(reply, { status: reply === 'missing' ? 404 : 200 });
+  });
+  const values = new Map();
+  function coldStart(){
+    let object;
+    const namespace={
+      idFromName: name=>name,
+      get(id){
+        const state={id, storage:{get:k=>values.get(k),put:(k,v)=>values.set(k,v)},blockConcurrencyWhile:f=>f()};
+        object ??= new Room(state, {ROOM:namespace});
+        return {fetch:url=>object.fetch(new Request(url))};
+      }
+    };
+    return {...production,ROOM:namespace};
+  }
+  const config=async env=>(await (await timed.fetch(req('/api/config'),env)).json());
+  const first=coldStart();
+  assert.equal((await config(first)).liveSwitchId,JSON.parse(marker).liveSwitchId);
+  assert.equal(count,0);
+  let time=at;
+  for (reply of ['missing', 'timeout', 'wrong', marker + ' ', marker.replace('3.1.0','3.1.1')]){
+    clock.mock.mockImplementation(()=>time);
+    assert.equal((await config(first)).liveProtocol,4);
+    assert.equal(values.size,0);
+    time+=6000;
+  }
+  reply=marker;
+  assert.equal((await config(first)).liveProtocol,6);
+  assert.equal(count,6);
+  assert.equal(values.size,1);
+  reply='missing';
+  assert.equal((await config(coldStart())).liveProtocol,6);
+  assert.equal(count,6);
+});
+
+test('Pages publishes the same marker after a staged build or a clean release', () => {
+  for(const time of [at - 1, at]){
+    const site=mkdtempSync('.wrangler/test-site-');
+    try {
+      assert.throws(()=>stage(site,time),/印刷版/);
+      assert.throws(()=>readFileSync(join(site,'new-year-2027-ready.json')),/ENOENT/);
+      const tar=execFileSync('git',['archive','HEAD','CNAME','*.html','robots.txt','sitemap.xml','adults','couples','family','friends','online','print','self-care','shared','teens','us','docs/screenshots'],{maxBuffer:100*1024*1024});
+      execFileSync('tar',['-xf','-','-C',site],{input:tar});
+      mkdirSync(join(site,'print/files'),{recursive:true});
+      writeFileSync(join(site,'print/files/catalog.json'),'{}');
+      stage(site,time);
+      assert.equal(readFileSync(join(site,'new-year-2027-ready.json'),'utf8'),marker);
+    } finally { rmSync(site,{recursive:true}); }
   }
 });

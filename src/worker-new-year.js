@@ -7,7 +7,7 @@ export { default, Room } from './live-switch.mjs';
 
 export class LiveHealth extends CurrentHealth {
   async fetch(request) {
-    if (isReleased()) return super.fetch(request);
+    if (await isReleased(this.env)) return super.fetch(request);
     return PreviousHealth.prototype.fetch.call(this, request);
   }
 }
