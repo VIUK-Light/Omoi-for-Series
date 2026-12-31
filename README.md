@@ -12,7 +12,7 @@
 | [Us](https://omoi-for.viuk-light.org/us/) | 2〜6人 | 家族や友人、初対面の人と5つのゲームで遊ぶ | Omoi Live（推奨）・1台 |
 | [Adults](https://omoi-for.viuk-light.org/adults/) | 2人 | 性や身体についてふたりで話す（大人向け） | 1台・Omoi Live |
 | [Self-Care](https://omoi-for.viuk-light.org/self-care/) | 1人 | 一日を振り返り、自分の気持ちを整理する | 1台 |
-| [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 10代の身近な迷いや犯罪につながる行動を、5つの物語で考える | 1台 |
+| [Teens](https://omoi-for.viuk-light.org/teens/) | 1人 | 10代の身近な迷いや犯罪につながる行動を、6つの物語で考える | 1台 |
 
 ## カードを印刷する
 
@@ -67,7 +67,7 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 
 「見るだけ？　この人たちに、DMも送った？」。半年記念日の二週間前、真帆は陸にスマホの画面を見られます。
 
-物語一覧には次の5話がこの順で並びます。
+物語一覧には次の6話がこの順で並びます。
 
 | 話数 | タイトル | 物語の中でできること |
 |---|---|---|
@@ -76,8 +76,9 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 | 第3話 | 圭にだけ | 二人だけで見る約束だった動画が広がるまでの出来事を巻き戻す |
 | 第4話 | そこ、分かるんだ | 文化祭で友達が加工してくれた自分の顔。二人の写真をめくって、以前の会話を思い出す |
 | 第5話 | 土曜、空いてる？ | 闇バイトだと知りながら「一回だけ」と引き受けた颯太が、先輩とのやりとりを読み返す |
+| 第6話 | ほんとにもらえた | お金配りの当選を信じた美緒が、返金のつもりでマネーロンダリングに巻き込まれる |
 
-第1話では真帆の物語を最後まで読むと「陸の視点で、七か月記念日まで読む」が開きます。ほかの4話には、通常の4つの展開とゲームで見つけるもう一つの展開があります。ゲームの途中で物語に戻っても、同じ話を開いている間は続きから遊べます。
+第1話では真帆の物語を最後まで読むと「陸の視点で、七か月記念日まで読む」が開きます。ほかの5話には、通常の4つの展開とゲームで見つけるもう一つの展開があります。ゲームの途中で物語に戻っても、同じ話を開いている間は続きから遊べます。
 
 <details>
 <summary>第1話の展開と法律上の前提（ネタバレあり）</summary>
@@ -88,7 +89,7 @@ Adults の Omoi Live では、部屋を作る人がレベルと会話のスタ�
 
 </details>
 
-第1・3・5話は「こたえ」で、犯罪になり得る行動、日本の法律、すでに関わったときにできることを紹介します。第2・4話は「この選択を振り返る」で、結末に応じた問いと、気持ちを伝える言葉の例を読めます。
+第1・3・5・6話は「こたえ」で、犯罪になり得る行動、日本の法律、すでに関わったときにできることを紹介します。第2・4話は「この選択を振り返る」で、結末に応じた問いと、気持ちを伝える言葉の例を読めます。
 
 第1話以外の「物語の背景と参考資料」では、体験談や相談事例、調査から参考にしたことと、創作した設定を区別しています。第1話の「こたえ」には「登場人物は架空です。」と表示します。「相談先」は物語を読む前から開けます。選択は採点、保存、送信しません。一覧に戻るかページを読み直すと、見つけた選択肢もリセットされます。
 
@@ -152,7 +153,7 @@ npm run test:e2e
 - [公開状態](shared/series-manifest.json)と[質問数・承認記録](tools/series-contracts.mjs)を基準に検証します。検証や再生成で新たな承認は行いません。
 - Us の[家族・友人の改稿記録](tools/us-edits/)を変更したら、`node tools/build-us-dataset.mjs` で316問を再生成します。[だれとでも](shared/questions/us-everyone.json)の64問と[「ひとりじめ」「ぴったり半分」で共用する24枚](shared/us-sync-cards.mjs)、[「まぎれもの」の20枚](shared/us-odd-cards.mjs)、[「おしゃべり時計」の24問](shared/us-clock-cards.mjs)は別に管理しています。`node tools/verify-us-dataset.mjs` でまとめて検証できます。
 - Couples・Adults・Self-Care のカードを確認するには、`node tools/card-preview.mjs` を実行して[表示確認画面](http://127.0.0.1:4176/preview/)を開きます。[表示用の文章と改行](shared/display-copy/)は[質問の原文](shared/questions/)と分けて管理します。
-- Teens は[全5話](teens/library.mjs)の本文、挿絵、ミニゲームをまとめて読み込みます。[物語一覧](teens/stories.mjs)の順に第1話から番号が付きます。`npm run verify:data` で各話の構成と並びを、`npx playwright test teens.spec.js` で分岐と画面の動作を確認できます。
+- Teens は[全6話](teens/library.mjs)の本文、挿絵、ミニゲームをまとめて読み込みます。[物語一覧](teens/stories.mjs)の順に第1話から番号が付きます。`npm run verify:data` で各話の構成と並びを、`npx playwright test teens.spec.js` で分岐と画面の動作を確認できます。
 - リンクの共有画像は `node tools/render-og.mjs` で[サイト用](shared/og/)と[GitHub 用](.github/social-preview.png)を作り直せます。画像の文を変えたら、各ページの `og:image:alt` と `twitter:image:alt` も更新してください。GitHub 用の画像はリポジトリの Settings → Social preview で設定します。
 - 旧 Family・Friends の原文と深掘りは保存しています。[移行前のタグ](https://github.com/VIUK-Light/Omoi-for-Series/tree/archive/family-friends-before-us-v3) · [旧データの管理手順](docs/legacy-data-maintenance.md) · [出典と承認の履歴](tools/PROVENANCE.md)
 
