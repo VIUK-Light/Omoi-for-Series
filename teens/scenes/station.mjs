@@ -1,4 +1,4 @@
-import { mahoReplies, rikuReplies } from './diner.mjs?v=2';
+import { mahoReplies, rikuReplies } from './diner.mjs?v=3';
 
 export const station = `
   <defs>

@@ -328,8 +328,22 @@ test('Teens ticket: returning after card three hides the answered question witho
   await page.locator('[data-move="guess-2-0"]').click();
   await expect(page.locator('main')).toContainText('誰も言っていない。');
   await action(page, 'skip').click();
-  await expect(investigate).toHaveText(games.ticket.action);
+  await expect(investigate).toHaveText('三つの言葉を見返す');
   await expect(choice(page, 2)).toHaveCount(0);
+
+  await investigate.click();
+  await page.locator('[data-move="guess-1-0"]').click();
+  await action(page, 'check').click();
+  await expect(page.locator('main h1')).toHaveText(games.ticket.resultTitle);
+  await action(page, 'back').click();
+  await action(page, 'back').click();
+  await expect(investigate).toHaveText(games.ticket.replayLabel);
+  await expect(choice(page, 2)).toHaveCount(0);
+
+  await investigate.click();
+  await action(page, 'reset').click();
+  await action(page, 'skip').click();
+  await expect(investigate).toContainText(games.ticket.lead);
 });
 
 test('Teens ticket: the legal answer also preserves a skipped week and a change of reply', async ({ page }) => {
@@ -720,6 +734,10 @@ for (const firstIndex of [0, 1, 2, 3]) {
         await expect(main).not.toContainText('こんなふうに伝える');
         await expect(main.locator('h1')).toHaveText(first.answer ?? story.answer);
         await expectScreen(page, first.advice ?? puzzle.advice, story.crime, story.reason, story.repair);
+        if (first.breakup) {
+          await expect(main.locator('h1')).toContainText('陸はなぜ別れを決めた');
+          await expect(main.locator('.law-note h2 + p')).toHaveText(first.advice);
+        }
         await expect(main.locator('.fiction-note')).toHaveText('登場人物は架空です。');
         await expect(main.locator('blockquote')).toHaveCount(0);
         await expect(main).not.toContainText(/実体験|実話|脚色|もし自分の写真を送ってしまったら/);

@@ -1,8 +1,8 @@
 import { installSeriesGuide } from '../shared/series-guide.mjs?v=series-4';
 import { seriesReturn } from '../shared/series-menu.mjs?v=terms-1';
-import { stories, investigations, games, episodeArt } from './library.mjs?v=10';
+import { stories, investigations, games, episodeArt } from './library.mjs?v=11';
 import { mahoScenes, rikuScenes } from './discovery.mjs?v=10';
-import { illustration } from './scenes/index.mjs?v=4';
+import { illustration } from './scenes/index.mjs?v=5';
 
 const main = document.getElementById('take-for-app');
 const support = document.getElementById('support');
@@ -143,6 +143,11 @@ function createReader(story, page) {
     return !game.hideLead?.(state, unlocked);
   }
 
+  function gameActionLabel() {
+    // A card can answer the opening question before the new reply is unlocked.
+    return game.replayLabel && (unlocked || !showGameLead()) ? game.replayLabel : game.action;
+  }
+
   function choicesFor(branch) {
     const choices = (branch ?? story).choices;
     return gameAvailable(branch) && unlocked ? [...choices, puzzle.ending] : choices;
@@ -197,7 +202,7 @@ function createReader(story, page) {
       ${gameAvailable(branch) && (!unlocked || game.replayLabel) ? `
         <button class="investigate" data-action="investigate">
           ${showGameLead() ? `<span>${game.lead}</span>` : ''}
-          <strong>${unlocked ? game.replayLabel : game.action}</strong>
+          <strong>${gameActionLabel()}</strong>
         </button>` : ''}
       ${choiceButtons(branch)}`, branch ? () => decide() : opening);
     if (action('investigate')) action('investigate').onclick = () => investigate(branch);
@@ -391,6 +396,7 @@ function createReader(story, page) {
     if (game?.trackReview) reviewed.add(ending);
     const showSummary = !laterOpened && ending.laterSummary;
     const heading = reflection?.question ?? ending.answer ?? story.answer;
+    const advice = paragraphs(ending.advice);
     const summary = showSummary ? `<p class="later-summary">
         ${story.author ? `<strong>一週間後　${story.author}の視点</strong><br>` : ''}${ending.laterSummary}</p>
       ${story.author ? '<button class="text-button" data-action="later">一週間後を詳しく読む</button>' : ''}` : '';
@@ -398,15 +404,16 @@ function createReader(story, page) {
       ${paragraphs(reflection.context)}
       <h2>この結末で考えたいこと</h2>
       ${summary}
-      ${paragraphs(ending.advice)}
+      ${advice}
       <h2>${reflection.exampleHeading ?? '気持ちを伝えるなら'}</h2>
       <blockquote>${ending.example ?? reflection.example}</blockquote>
       <h2>${reflection.nextHeading ?? 'もう少し考えてみる'}</h2>
       ${paragraphs(reflection.nextStep)}` : `
       ${summary}
-      ${paragraphs(ending.advice)}
+      ${ending.breakup ? '' : advice}
       <div class="law-note">
         <h2>${story.crime}</h2>
+        ${ending.breakup ? advice : ''}
         <p>${story.reason}</p>
         <a class="law" href="${story.lawUrl}" target="_blank" rel="noopener noreferrer">${story.law}（e-Gov）</a>
       </div>
@@ -422,7 +429,7 @@ function createReader(story, page) {
         <button class="secondary-button" data-action="support" aria-haspopup="dialog">相談先を見る</button>
         <button class="primary-button" data-action="retry">最初の選択に戻る</button>
       </div>
-      ${game && (!unlocked || game.replayLabel) ? `<button class="text-button rewind" data-action="search">${unlocked ? game.replayLabel : game.action}</button>` : ''}`,
+      ${game && (!unlocked || game.replayLabel) ? `<button class="text-button rewind" data-action="search">${gameActionLabel()}</button>` : ''}`,
       back, 'answer');
     if (action('later')) action('later').onclick = () => perspective(branch, ending, true, true);
     if (action('rechoose')) action('rechoose').onclick = () => decide(branch);
