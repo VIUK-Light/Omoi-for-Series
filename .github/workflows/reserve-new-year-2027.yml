@@ -1,5 +1,5 @@
 name: Reserve v3.1.0 (New Year 2027)
-run-name: 22時の公開候補を確定して検証済みの版を元日0時に正式リリース
+run-name: 22:30の公開候補を確定して検証済みの版を元日0時に正式リリース
 on:
   push:
     branches: [release/new-year-2027-reservation]
@@ -7,7 +7,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: new-year-2027-release
+  group: new-year-2027-release-2230
   cancel-in-progress: false
 
 jobs:

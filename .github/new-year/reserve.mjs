@@ -3,7 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises';
 import { appendFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-export const freeze = Date.parse('2026-12-31T22:00:00+09:00');
+export const freeze = Date.parse('2026-12-31T22:30:00+09:00');
 export const midnight = Date.parse('2027-01-01T00:00:00+09:00');
 const shaPattern = /^[a-f0-9]{40}$/;
 const tag = 'v3.1.0';
