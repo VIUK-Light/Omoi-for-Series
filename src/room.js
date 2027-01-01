@@ -2,6 +2,7 @@
 // to storage so the room survives restarts and WebSocket hibernation, and
 // pushes one sanitized view per session after every change. The turn rules all
 // live in the per-kind flow modules.
+import { questionTurn, finishedQuestion } from './question-report.mjs';
 import { PROBE_CODE } from './probe.mjs';
 import { LIVE_PROTOCOL, LIVE_VERSION_CODE, LIVE_UPDATE_MESSAGE, LEGACY_ROOM_MESSAGE, liveVersionProblem } from '../shared/live-version.mjs';
 import * as usGame from './online-game.mjs';
@@ -233,6 +234,7 @@ export class Room {
     }
     if (msg.type === 'ping') { ws.send(JSON.stringify({ type: 'pong' })); return; }
 
+    const turn = this.env.QUESTION_REPORTS && this.room.code !== PROBE_CODE ? questionTurn(this.room) : null;
     const result = flowFor(this.room).handleMessage(this.room, playerId, msg, cardsFor(this.room));
     if (result.error) { ws.send(JSON.stringify({ type: 'error', message: result.error })); return; }
     if (!result.changed) {
@@ -247,7 +249,13 @@ export class Room {
         if (!this.room.players.some(p => p.id === id)) delete this.room.seatTokens[id];
       }
     }
+    const outcome = finishedQuestion(turn, msg.type, this.room.game?.screen);
     await this.save(true);
+    if (outcome) {
+      // An optional, one-shot aggregate. Never delay the room, retry an
+      // ambiguous increment, or log an exception with game data.
+      this.state.waitUntil(this.recordQuestion(outcome));
+    }
     for (const [client, id] of this.sessions) {
       if (this.room.players.some(p => p.id === id)) continue;
       this.sessions.delete(client);
@@ -258,6 +266,11 @@ export class Room {
     }
     await this.deleteVoice(result.voiceKeys);
     this.pushViews(null, result.announce);
+  }
+
+  async recordQuestion(outcome) {
+    try { await this.env.QUESTION_REPORTS.useQuestion(outcome); }
+    catch { /* Workspace availability is independent of play. */ }
   }
 
   async handleClose(ws) {

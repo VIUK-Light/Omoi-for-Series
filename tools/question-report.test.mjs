@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
-import { workspaceReport } from '../src/question-report.mjs';
+import { workspaceReport, questionTurn, finishedQuestion } from '../src/question-report.mjs';
 import { THEMES } from '../src/couples-quiz-deck.mjs';
 import { SYNC_CARDS } from '../shared/us-sync-cards.mjs';
 import couples from '../shared/questions/couples.json' with { type: 'json' };
@@ -103,4 +103,29 @@ test('a missing, rejecting or unavailable private inbox never returns success or
     assert.equal(result.status, 503);
     assert.doesNotMatch(await result.text(), /private|補足/);
   }
+});
+
+test('only terminal actions on a known main question yield a three-field daily increment', () => {
+  const turns = [
+    ['couples', 'editorial-couples-episode-133', 2, 'predicting', 'submit-prediction', 'revealed', 'skip-consultation', 'writing'],
+    ['us', 'us-family-001', 3, 'guess', 'reveal', 'score', 'pass', 'pick'],
+    ['adults', 'adults-closeness-lite-l1-001', 4, 'writing', 'submit-entry', 'revealed', 'accept-pass', 'writing'],
+  ];
+  for (const [kind, code, productId, screen, reveal, next, pass, another] of turns) {
+    const game = { screen, questionId: code, answers: { private: 'never send' } };
+    const room = { kind, game, code: 'ABC234', players: [{ name: 'private' }] };
+    const turn = questionTurn(room);
+    assert.deepEqual(turn, { series: kind, code, screen });
+    assert.deepEqual(finishedQuestion(turn, reveal, next), { productId, code, skipped: false });
+    assert.deepEqual(finishedQuestion(turn, pass, another), { productId, code, skipped: true });
+    assert.equal(finishedQuestion(turn, 'withdraw', screen), null);
+    assert.equal(finishedQuestion(turn, reveal, screen), null);
+    assert.equal(finishedQuestion({ ...turn, screen: next }, pass, another), null);
+    assert.equal(questionTurn({ ...room, game: { ...game, followUp: true } }), null);
+    assert.equal(questionTurn({ ...room, game: { ...game, questionId: 'arbitrary_text' } }), null);
+  }
+  assert.equal(questionTurn({ kind: 'couples', game: { questionId: 'quiz-0-0' } }), null);
+  assert.equal(questionTurn({ game: { mode: 'sync', questionId: 'us-family-001' } }), null);
+  assert.equal(questionTurn({ game: { screen: 'pick' } }), null);
+  assert.equal(finishedQuestion(null, 'pass', 'pick'), null);
 });

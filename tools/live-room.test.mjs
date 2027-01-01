@@ -241,3 +241,43 @@ test('legacy rooms are frozen through reconnects and alarms until the original e
   assert.equal(legacy.storage.saved, undefined);
   assert.deepEqual(legacy.deletedVoice, ['voice/temporary']);
 });
+
+test('Live counts only saved turns, once, even if Workspace is unavailable or a skip is replayed', async () => {
+  for (const code of ['ABC234', '@health']) {
+    const { room, storage, post, connect } = localRoom();
+    const attempts = [];
+    const tasks = [];
+    room.state.waitUntil = promise => tasks.push(promise);
+    room.env.QUESTION_REPORTS = {
+      async useQuestion(payload) {
+        attempts.push({ payload, saved: storage.saved.game.screen });
+        throw new Error('not available');
+      },
+    };
+    const host = await connect(await (await post('create', { kind: 'couples', name: 'A', code })).json());
+    const guest = await connect(await (await post('join', { kind: 'couples', name: 'B' })).json());
+    const send = (ws, type, body) => room.onMessage(ws, JSON.stringify({ type, ...body }));
+    const first = 'editorial-couples-fit-001';
+    await send(guest, 'confirm-settings', { ready: true, version: 0 });
+    await send(host, 'set-question', { questionId: first, version: 0 });
+    assert.equal(room.room.game.screen, 'writing');
+    const skip = { forQuestion: first, round: room.room.round };
+    await send(host, 'skip-consultation', skip);
+    await send(guest, 'skip-consultation', skip);
+    const second = room.room.game.questionId;
+    assert.notEqual(first, second);
+    for (const ws of [host, guest]) await send(ws, 'submit-entry', { thought: 'private' });
+    for (const ws of [host, guest, guest]) await send(ws, 'submit-prediction', { prediction: 'secret' });
+    assert.equal(room.room.game.screen, 'revealed');
+    await send(guest, 'skip-consultation', { forQuestion: second, round: room.room.round });
+    await Promise.all(tasks);
+    assert.deepEqual(attempts, code === '@health' ? [] : [
+      { saved: 'writing', payload: { productId: 2, code: first, skipped: true } },
+      { saved: 'revealed', payload: { productId: 2, code: second, skipped: false } },
+    ]);
+    const third = room.room.game.questionId;
+    storage.put = async () => { throw new Error('store failed'); };
+    await assert.rejects(send(host, 'skip-consultation', { forQuestion: third, round: room.room.round }), /store failed/);
+    assert.equal(tasks.length, code === '@health' ? 0 : 2);
+  }
+});
