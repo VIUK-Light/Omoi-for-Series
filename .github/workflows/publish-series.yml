@@ -31,6 +31,10 @@ jobs:
         run: npm run check:release -- --report-only
 
   test:
+    outputs:
+      indexnow_pages: ${{ steps.indexnow.outputs.pages }}
+      indexnow_fallback: ${{ steps.indexnow.outputs.fallback }}
+      indexnow_proof: ${{ steps.indexnow.outputs.proof }}
     runs-on: ubuntu-latest
     env:
       preview: ${{ github.event_name == 'push' && github.ref == 'refs/heads/v3.1' }}
@@ -107,6 +111,11 @@ jobs:
       - name: Prepare the midnight transition for the tested version
         if: env.publish == 'true'
         run: node tools/stage-new-year.mjs "$RUNNER_TEMP/site"
+      - name: Prepare IndexNow verification and public page hashes
+        id: indexnow
+        if: env.publish == 'true'
+        continue-on-error: true
+        run: python3 .github/indexnow.py stage "$RUNNER_TEMP/site"
       - uses: actions/upload-pages-artifact@v5
         if: env.publish == 'true'
         with:
@@ -145,3 +154,30 @@ jobs:
         run: npm run check:release -- --timed
       - uses: actions/deploy-pages@v4
         id: deploy
+
+  indexnow:
+    needs: [test, pages]
+    if: github.ref == 'refs/heads/main' && github.repository == 'VIUK-Light/Omoi-for-Series'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    concurrency:
+      group: indexnow-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: .github
+      - uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/indexnow-pages.json
+          key: indexnow-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: indexnow-v1-
+      - name: Notify IndexNow after publication
+        env:
+          PAGES: ${{ needs.test.outputs.indexnow_pages }}
+          FALLBACK: ${{ needs.test.outputs.indexnow_fallback }}
+          PROOF: ${{ needs.test.outputs.indexnow_proof }}
+        run: python3 .github/indexnow.py notify "$RUNNER_TEMP/indexnow-pages.json"
