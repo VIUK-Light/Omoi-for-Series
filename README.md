@@ -215,6 +215,6 @@ Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login`
 
 ## ライセンス
 
-このリポジトリは [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）で提供します。
-2027年1月2日に AGPL-3.0 を適用しました。
-同梱の第三者の素材には、それぞれのライセンスが適用されます。書体は [SIL Open Font License](us/fonts/OFL.txt)、アイコンは [MIT License](shared/icons/Phosphor-LICENSE.txt) を参照してください。
+- **プログラム**　ソースコードは [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）で提供します。2027年1月2日に適用しました。
+- **コンテンツ**　プロジェクトが許諾できる質問、深掘り、選択肢、物語などの創作本文は [Creative Commons 表示-継承 4.0 国際（CC BY-SA 4.0）](https://creativecommons.org/licenses/by-sa/4.0/deed.ja) で提供します。対象範囲とクレジットの記載方法は [CONTENT-LICENSE.md](CONTENT-LICENSE.md) を参照してください。
+- **第三者の素材**　個別のライセンスや権利表示がある素材には、その条件が適用されます。書体は [SIL Open Font License](us/fonts/OFL.txt)、アイコンは [MIT License](shared/icons/Phosphor-LICENSE.txt) を参照してください。第三者由来で許諾を確認できない文章は CC BY-SA の対象に含みません。
