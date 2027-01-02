@@ -212,3 +212,9 @@ Node.js 24 でこのリポジトリを開き、`npm ci` → `npx wrangler login`
 - 毎日 00:17 UTC に30日を過ぎたレコードを削除します。回答には送信単位のUUIDを用い、同じフォームの通信再試行を重複して保存しません。自由記述は個人情報を含む可能性があるため転載・公開しないでください。
 
 広告の参照元集計・ゲーム開始の広告計測は終了しました。referrers の Worker は過去の集計の保存期限を守るための日次削除専用です。
+
+## ライセンス
+
+このリポジトリは [GNU Affero General Public License v3.0](LICENSE)（AGPL-3.0）で提供します。
+2027年1月2日に AGPL-3.0 を適用しました。
+同梱の第三者の素材には、それぞれのライセンスが適用されます。書体は [SIL Open Font License](us/fonts/OFL.txt)、アイコンは [MIT License](shared/icons/Phosphor-LICENSE.txt) を参照してください。
