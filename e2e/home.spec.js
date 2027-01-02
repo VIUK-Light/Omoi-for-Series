@@ -278,7 +278,7 @@ for (const [width, height] of [[320, 568], [390, 844], [960, 720], [1024, 500], 
   test(`the wordmark stays at the home position at ${width}x${height}`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.route('https://**/*', route => route.abort());
-    await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', '1'));
+    await page.addInitScript(() => localStorage.setItem('omoi-for-series:welcome-seen', String(Date.now())));
     await page.setViewportSize({ width, height });
     let origin;
     for (const path of ['/', '/howto.html', '/couples/', '/us/', '/adults/', '/self-care/', '/teens/']) {
