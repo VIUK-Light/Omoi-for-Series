@@ -4,7 +4,7 @@ for (const [path, params] of [['/', '?ninja-uid=test&req_id=test'], ['/couples/'
   test('campaign visit without ad prompts or measurement on ' + path, async ({page}) => {
     const hits = [];
     await page.addInitScript(() => {
-      for (const suffix of ['',':couples']) localStorage.setItem('omoi-for-series:welcome-seen'+suffix,'1');
+      for (const suffix of ['',':couples']) localStorage.setItem('omoi-for-series:welcome-seen'+suffix,String(Date.now()));
     });
     await page.route(/shinobi\.jp|omoi-ad-referrers|couples\/started|ad-visit\.mjs|measurement\.mjs/, route => {
       hits.push(route.request().url());

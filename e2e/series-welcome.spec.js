@@ -77,7 +77,7 @@ for (const [id, choices] of Object.entries({
 })) {
   test(id + ': each selection shows its own example on every visit', async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 568 });
-    await page.addInitScript(id => localStorage.setItem('omoi-for-series:welcome-seen:' + id, '1'), id);
+    await page.addInitScript(id => localStorage.setItem('omoi-for-series:welcome-seen:' + id, String(Date.now())), id);
     await page.goto('/' + id + '/');
     for (const [key, title] of Object.entries(choices)) {
       for (let visit = 0; visit < 2; visit++) {

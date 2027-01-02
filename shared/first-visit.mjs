@@ -1,17 +1,24 @@
 // Keep the hub and each series independent. Fall back to this tab in private browsing.
-export function hasSeenGuide(key) {
+const GUIDE_INTERVAL_MS = 24 * 60 * 60 * 1000;
+
+export function hasSeenGuide(key, now = Date.now()) {
   for (const name of ['localStorage', 'sessionStorage']) {
     try {
-      if (window[name].getItem(key)) return true;
+      const value = window[name].getItem(key);
+      // Old records contain only "1" and cannot establish when the guide was read.
+      if (!value || value === '1') continue;
+      const seenAt = Number(value);
+      const elapsed = now - seenAt;
+      if (Number.isSafeInteger(seenAt) && seenAt > 1 && elapsed >= 0 && elapsed < GUIDE_INTERVAL_MS) return true;
     } catch { /* Storage may be blocked. */ }
   }
   return false;
 }
 
-export function rememberGuide(key) {
+export function rememberGuide(key, now = Date.now()) {
   for (const name of ['localStorage', 'sessionStorage']) {
     try {
-      window[name].setItem(key, '1');
+      window[name].setItem(key, String(now));
       return;
     } catch { /* Try the next store. */ }
   }
